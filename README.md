@@ -26,19 +26,21 @@
 
 分类环境与环境测试只需要 Python 3.10+ 标准库。服务器继续复用 `/home/chenzhipeng/anaconda3/envs/cll`，不创建其他虚拟环境。
 
-以下命令生成独立的旧政策测试夹具并运行环境测试；不调用模型、不生成真实轨迹：
+先初始化固定版本依赖，再运行邮件技能接入的离线测试。测试自建带有 `OFFLINE_ONLY` 标记的临时夹具，不依赖服务器上的实验数据，不调用模型：
 
 ```bash
 source /home/chenzhipeng/anaconda3/etc/profile.d/conda.sh
 conda activate cll
-cd /home/chenzhipeng/cll/bench/email_classification_env
+cd /home/chenzhipeng/cll/bench
+git submodule update --init --recursive
 export TMPDIR=/media/chenzhipeng/cll/email_classification_env/tmp
-export PYTHONPYCACHEPREFIX=/media/chenzhipeng/cll/email_classification_env/cache/pycache
-python build_data.py --out data
-python -m unittest discover -s . -p 'test_*.py' -v
+export PYTHONDONTWRITEBYTECODE=1
+PYTHONPATH="$PWD/email_classification_env:$PWD/skill_pyramid" python -m unittest \
+  test_mail_upstream_switch test_mail_trace2skill test_mail_skill_pyramid \
+  test_boolean12_remaining_pipeline test_boolean12_individual20skills -v
 ```
 
-`data/` 是被忽略的生成目录。不要将旧测试夹具当作当前 M01-DANY 数据，也不要用此命令覆盖已有实验数据。
+上面使用服务器现有 Anaconda 环境；其他机器需调整 Python 和临时目录。SkillPyramid 上游声明 Python >=3.11，依赖见子模块的 `pyproject.toml`；本机继续使用已有 `cll` 环境。完整分类环境测试还需其各自的数据夹具，不能用旧政策夹具覆盖现有实验数据。
 
 ## 当前实验入口
 
@@ -55,6 +57,10 @@ python run_m01_thinking_skill_comparison30.py --help
 
 现有 Qwen 服务使用 `http://127.0.0.1:18008/v1`，仅限物理 GPU 8。公共权重只读复用，不写入仓库。整理仓库不会启动或改变服务。
 
-## GitHub 提交
+## Git 与第三方依赖
 
-仓库名称为 `bench`，与旧的 `gradalign` Git 历史独立。新仓库未设置远程地址；源码已暂存供审阅，尚未 commit 或 push。确认 GitHub 上的目标仓库后，为本仓库设置其远程地址再提交。
+仓库名称为 `bench`，与旧的 `gradalign` Git 历史独立。
+
+Trace2Skill 和 SkillPyramid 均作为固定版本 Git 子模块管理，`.gitmodules` 使用官方 URL。首次克隆可用 `git clone --recurse-submodules https://github.com/alex-jojo/bench.git`。
+
+Trace2Skill 当前入口为 `email_classification_env/run_mail_success_skill.py`，使用最小邮件分析适配及上游补丁提示词；SkillPyramid 入口为 `email_classification_env/run_mail_skill_pyramid.py`。参见 [第三方版本说明](TRACE2SKILL.md)、[邮件 Trace2Skill](email_classification_env/README_TRACE2SKILL.md)、[SkillPyramid](email_classification_env/README_SKILL_PYRAMID.md) 和 [源码整理说明](email_classification_env/REPOSITORY_GUIDE.md)。
