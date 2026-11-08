@@ -10,6 +10,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bench import RUNTIME_FILES
 from bench import read_json, score, write_json
 from one_step_mail import OneStepEmailEnvironment, build_prompt, run
 
@@ -52,7 +53,7 @@ def main():
     if model_card.exists():
         (provenance / 'Qwen3-4B_MODEL_CARD.md').write_bytes(model_card.read_bytes())
     (provenance / 'code').mkdir()
-    names = ['one_step_mail.py', 'react_qwen.py', 'bench.py', Path(__file__).name]
+    names = [*RUNTIME_FILES, Path(__file__).name]
     for name in names:
         (provenance / 'code' / name).write_bytes((Path(__file__).parent / name).read_bytes())
     server_source = Path('/home/chenzhipeng/cll/qwen3_runtime/serve_qwen3.py')

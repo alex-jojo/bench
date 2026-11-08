@@ -8,30 +8,15 @@ import os
 import time
 import urllib.error
 from pathlib import Path
-from bench import TOOLS, EmailEnvironment, read_json, write_json
-from react_qwen import completion, completion_payload, parse_decision, split_native_thinking
-
-ONE_STEP_TOOLS = [tool for tool in TOOLS if tool['name'] == 'submit_priority']
-
-
-class OneStepEmailEnvironment(EmailEnvironment):
-    def __init__(self, data, run_dir=None, metadata=None):
-        if len(read_json(Path(data) / 'public/mailbox.json')['messages']) != 1:
-            raise ValueError('One-step classification requires exactly one email')
-        super().__init__(data, run_dir, max_calls=1, feedback='record_only', metadata=metadata)
-
-    def observation(self):
-        return {'task': '根据下面完整邮件提交一次P0/P1/P2/P3分类，提交后任务结束。',
-                'email': copy.deepcopy(next(iter(self.messages.values()))),
-                'email_count': 1, 'feedback_mode': self.feedback, 'terminal': self.closed}
-
-    def _execute(self, name, args):
-        if name != 'submit_priority':
-            raise ValueError('The only available action is submit_priority')
-        result = super()._execute(name, args)
-        self.closed, self.end_reason = True, 'submitted'
-        result['terminal'] = True
-        return result
+# Keep the historical runner API; environment behavior lives in session.py.
+if __package__:
+    from .bench import TOOLS, EmailEnvironment, read_json, write_json
+    from .session import ONE_STEP_TOOLS, OneStepEmailEnvironment
+    from .react_qwen import completion, completion_payload, parse_decision, split_native_thinking
+else:
+    from bench import TOOLS, EmailEnvironment, read_json, write_json
+    from session import ONE_STEP_TOOLS, OneStepEmailEnvironment
+    from react_qwen import completion, completion_payload, parse_decision, split_native_thinking
 
 
 def render_one_step(out, initial, row):

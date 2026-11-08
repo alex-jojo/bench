@@ -9,6 +9,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bench import RUNTIME_FILES
 from bench import classify, read_json, score, write_json
 from one_step_mail import run
 
@@ -69,7 +70,7 @@ def main():
         'questions_sha256': sha256(questions_path), 'answers_sha256': sha256(answers_path),
         'policy_sha256': sha256(policy_path), 'instruction_sha256': sha256(instruction_path),
         'code_sha256': {name: sha256(Path(__file__).parent / name)
-                        for name in ['one_step_mail.py', 'react_qwen.py', 'bench.py', Path(__file__).name]},
+                        for name in [*RUNTIME_FILES, Path(__file__).name]},
     }
     write_json(args.out / 'manifest.json', manifest)
     rows, predictions = [], []

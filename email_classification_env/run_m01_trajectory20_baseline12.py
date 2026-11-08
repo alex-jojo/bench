@@ -10,6 +10,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bench import RUNTIME_FILES
 from bench import read_json, score, write_json
 from one_step_mail import OneStepEmailEnvironment, build_prompt, run
 
@@ -91,7 +92,7 @@ def main():
         'demonstrations_sha256': sha256(demonstrations), 'questions_sha256': sha256(question_path),
         'instruction_sha256': sha256(instruction_path),
         'code_sha256': {name: sha256(Path(__file__).parent / name) for name in
-                       ['one_step_mail.py', 'react_qwen.py', 'bench.py', Path(__file__).name]}})
+                       [*RUNTIME_FILES, Path(__file__).name]}})
     rows, predictions = [], []
     started = time.perf_counter()
     for question in questions:

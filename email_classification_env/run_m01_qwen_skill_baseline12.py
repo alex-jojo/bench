@@ -11,6 +11,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bench import RUNTIME_FILES
 from bench import read_json, score, write_json
 from one_step_mail import OneStepEmailEnvironment, build_prompt, run
 from react_qwen import completion
@@ -42,7 +43,7 @@ def main():
     assert health['cuda_visible_devices'] == 'GPU-b45a1a4c-64fd-77fd-92ad-69ad42649dd8'
     write_json(provenance / 'model_service_health.json', health)
     code_paths = [Path(__file__).parent / name for name in
-                  ['one_step_mail.py', 'react_qwen.py', 'bench.py', Path(__file__).name]]
+                  [*RUNTIME_FILES, Path(__file__).name]]
     (provenance / 'code').mkdir()
     for path in code_paths:
         (provenance / 'code' / path.name).write_bytes(path.read_bytes())

@@ -10,6 +10,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bench import RUNTIME_FILES
 from bench import classify, read_json, score, write_json
 from one_step_mail import OneStepEmailEnvironment, build_prompt, run
 
@@ -57,7 +58,7 @@ def main():
                          ('demonstrations_20.jsonl', args.demonstrations), ('SKILL.md', args.skill)]:
         (provenance / dest).write_bytes(source.read_bytes())
     (provenance / 'code').mkdir()
-    code_names = ['one_step_mail.py', 'react_qwen.py', 'bench.py', Path(__file__).name]
+    code_names = [*RUNTIME_FILES, Path(__file__).name]
     for name in code_names:
         (provenance / 'code' / name).write_bytes((Path(__file__).parent / name).read_bytes())
     with urllib.request.urlopen('http://127.0.0.1:18008/health', timeout=8) as response:

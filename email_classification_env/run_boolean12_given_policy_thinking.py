@@ -11,6 +11,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+from bench import RUNTIME_FILES
 from bench import classify, read_json, score, write_json
 from one_step_mail import OneStepEmailEnvironment, build_prompt, run
 from react_qwen import completion_payload, split_native_thinking
@@ -76,7 +77,7 @@ def main():
         (provenance / ('dataset_' + name)).write_bytes((dataset / name).read_bytes())
     write_json(provenance / 'model_service_health.json', health)
     (provenance / 'code').mkdir()
-    code_names = ['one_step_mail.py', 'react_qwen.py', 'bench.py', Path(__file__).name]
+    code_names = [*RUNTIME_FILES, Path(__file__).name]
     for name in code_names:
         (provenance / 'code' / name).write_bytes(Path(__file__).with_name(name).read_bytes())
     generation = {'enable_thinking': True, 'temperature': 0.6, 'top_p': 0.95,

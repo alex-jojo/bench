@@ -6,7 +6,10 @@ import itertools
 import re
 from collections import Counter
 from pathlib import Path
-from bench import ROOT, LABELS, classify, read_json, write_json
+if __package__:
+    from .bench import ROOT, LABELS, classify, read_json, write_json
+else:
+    from bench import ROOT, LABELS, classify, read_json, write_json
 
 BITS = [
     "111111", "000100", "100000", "001000", "111110",

@@ -1,0 +1,154 @@
+"""English P01 prompts with one shared state-transition learning objective."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from .session import PredictionSession
+from .dataset import PuzzleDataset
+
+PROFILE = "english_transition_v2"
+RULE_OBJECTIVE = """Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
+Compare the complete board before and after each click. For each glyph, infer which cells change, the conditions under which they change, and how the rule applies at board boundaries.
+Use the inferred rules to predict the complete board after one specified click on a new board.
+The recorded goal explains the historical attempt. The reusable skill must describe transition rules that also apply to other boards and goals.
+Observed transitions in an unsuccessful attempt are evidence of the environment's behavior. Keep repeated clicks and other observations when they help distinguish candidate rules.
+Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
+Write the skill in English."""
+
+INDUCTION_SYSTEM = (
+    "You are learning a reusable state-prediction skill from recorded puzzle interactions.\n\n"
+    + RULE_OBJECTIVE
+    + "\n\nReturn one concise, executable Markdown skill. Include a section for each glyph, "
+      "an application procedure, and any unresolved uncertainty."
+)
+
+SEED = """---
+name: p01-next-state
+description: Recover the three glyph rules and predict a board after one specified click.
+---
+
+## Task interface
+
+The input gives a 3 by 3 binary board and one button to click.
+Cells are ordered A through I, left to right and top to bottom.
+The visible layout maps each button to one of the three glyphs.
+Return one JSON object with a nine-character binary next_state string.
+
+## Learning objective
+
+""" + RULE_OBJECTIVE + "\n"
+
+TEST_INSTRUCTION = """Buttons with the same glyph share an unknown update rule.
+Given the complete current board and a specified button, predict the complete board after clicking that button once.
+All cell changes belong to that one operation. Changed cells are not clicked again.
+This question asks for one next state. It provides no goal board or exploration interface.
+Read the nine cells in A B C D E F G H I order, left to right and top to bottom.
+Submit exactly one JSON object, for example {"next_state":"000000000"}.
+An optional string reason is allowed. Each question has one independent submission."""
+
+
+def public_context(pack):
+    return {
+        "instance_id": pack["instance_id"], "rows": pack["rows"], "columns": pack["columns"],
+        "number_of_colors": pack["number_of_colors"], "tiles": pack["tiles"],
+        "learning_task": pack["learning_task"],
+        "public_protocol": (
+            "Buttons with the same glyph share an unknown update rule. The board and remaining clicks "
+            "are observed after each click. A submission receives terminal reward 1 when it exactly "
+            "matches the recorded goal, otherwise 0. The click budget is 10; exhaustion triggers an automatic "
+            "goal check. No intermediate reward is provided."
+        ),
+    }
+
+
+def render_log(pack, trace=None):
+    traces = pack["trajectories"] if trace is None else [trace]
+    return json.dumps({"task_context": public_context(pack), "provenance": "synthetic environment replay",
+                       "trajectories": traces}, ensure_ascii=True)
+
+
+def induction_messages(data, ident=None, *, instance=None):
+    data = PuzzleDataset(data, instance=instance).root
+    pack = json.loads((Path(data) / "public/training/learner_pack.json").read_bytes())
+    trace = None if ident is None else next(trace for trace in pack["trajectories"] if trace["id"] == ident)
+    user = render_log(pack, trace)
+    return [{"role": "system", "content": INDUCTION_SYSTEM}, {"role": "user", "content": user}]
+
+
+def skill_context(skill):
+    return "\nUse the following skill learned from recorded attempts.\n" + skill + "\n"
+
+
+def messages_for(data, case, context="", *, instance=None):
+    initial = PredictionSession.load(data, case, instance=instance).initial()
+    reference = context or "No transition rules, learned skill, or historical examples are provided.\n"
+    return [{"role": "system", "content": "Predict the complete board after one specified click.\n" + reference + "\n" + TEST_INSTRUCTION},
+            {"role": "user", "content": json.dumps({"layout": initial["layout"], "question": initial["question"]}, ensure_ascii=True)}]
+
+
+def rule_context(data, *, instance=None):
+    data = PuzzleDataset(data, instance=instance).root
+    if (data / "private/author_config.json").is_file():
+        from .instances import PuzzleInstance
+        return PuzzleInstance.from_data(data).complete_rules()
+    # Only the explicitly given-rules condition calls this author-side function.
+    rules = json.loads((Path(data) / "private/true_rules.json").read_bytes())
+    expected = {
+        "g1": "翻转自身，其余不变。",
+        "g2": "翻转自身；若自身操作前为1，再翻转右邻。",
+        "g3": "翻转自身；若自身操作前为1，再翻转左邻。",
+    }
+    if rules["rules"] != expected:
+        raise ValueError("the English given-rules translation requires the frozen P01 mechanism")
+    return """The complete transition rules are provided.
+Flipping means 0 becomes 1 and 1 becomes 0.
+g1 flips the clicked cell and leaves all other cells unchanged.
+g2 flips the clicked cell. If that cell was 1 before the click, it also flips its right neighbor.
+g3 flips the clicked cell. If that cell was 1 before the click, it also flips its left neighbor.
+Ignore neighbors outside the board. Do not wrap across rows or trigger chained clicks.
+All conditions read the board before the click. The rules do not depend on goals, history, or remaining clicks.
+"""
+
+
+def context_for(data, condition, *, instance=None):
+    if condition == "direct":
+        return ""
+    if condition == "given_rules":
+        return rule_context(data, instance=instance)
+    if condition == "direct20":
+        return "\nRecorded training attempts follow.\n" + induction_messages(data, instance=instance)[1]["content"] + "\n"
+    raise ValueError(condition)
+
+
+def adapt_evolution_prompt(text):
+    if text.startswith("You are a skill editor") and "## What is a Skill" in text:
+        _, rest = text.split("## What is a Skill", 1)
+        text = (
+            "You are a skill editor for P01 puzzle state-transition prediction. "
+            "Refine the skill folder into an evidence-grounded description of the three glyph rules. "
+            "Keep the skill centered on predicting the next board under those recovered rules.\n\n"
+            "## What is a Skill" + rest
+        )
+    replacements = {
+        "spreadsheet": "puzzle state-transition",
+        "- **recalc.py** — helper script (protected, never modify)\n": "",
+        '"Handle formulas carefully" is weak.': '"Describe the rule carefully" is weak.',
+        '"Insert the formula, recalculate, then read back the result before saving" is useful.':
+            '"Specify the affected cells and observed trigger conditions, then check the candidate rule against the cited transitions" is useful.',
+        '"Be careful with formulas" is useless.': '"Describe the rule carefully" is useless.',
+        '"Use ArrayFormula(ref=..., text=...) for array formulas in openpyxl" is useful.':
+            '"Check a proposed transition rule against the recorded before/action/after triples" is useful.',
+        "Agents keep forgetting recalculation -> mandatory checklist with exact command":
+            "Agents omit observed cell changes -> require checking the complete predicted board against the cited observation",
+        "formula-validation-patterns.md": "transition-rule-evidence.md",
+        "formula-patterns.md": "transition-rule-evidence.md",
+        "Validate Data Structure Before Formulas": "Validate Candidate Rules Against Observations",
+        "Incorrect Formula Logic": "Incorrect State-Transition Hypothesis",
+    }
+    for before, after in replacements.items():
+        text = text.replace(before, after)
+    if re.search(r"spreadsheet|\.xlsx|openpyxl|recalc\.py|formula|worksheet|workbook", text, re.I):
+        raise ValueError("unadapted spreadsheet terminology remains in an evolution prompt")
+    return "# P01 learning objective\n\n" + RULE_OBJECTIVE + "\n\n" + text

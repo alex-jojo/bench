@@ -1,135 +1,78 @@
-> 历史部署/实验说明：保留原文供复现。当前一步任务、M01-DANY 截止时间定义和运行入口以仓库根目录 README.md 为准。
+# 邮件分类环境
 
-# 本地邮件优先级分类环境
+M01 与其余实例共用一套规则解释器、会话、工具接口和评分器。实例之间的差异由已有的邮件、政策和答案文件提供，不通过实例编号硬编码。环境核心只依赖 Python 3.10+ 标准库，不调用模型。
 
-当前默认：**一封邮件、一个step**。初始Observation直接提供完整邮件，模型输出一次submit_priority后结束。入口为one_step_mail.py，服务器包装脚本为run_one_step_mail.sh，说明见README_SINGLE_MAIL.md。
+## 代码入口
 
-当前仅做分类环境、真实输出记录和正确标签核验，skill抽取方法尚待用户指定。
+- `policy.py`：解释按顺序匹配的布尔 DNF 政策；具体公式由政策 JSON 传入。
+- `dataset.py`：统一读取单邮件目录、单实例目录、多实例套件或测试集目录。
+- `catalog.py`：工具参数定义；一步任务只提供 `submit_priority`。
+- `session.py`：批量兼容会话与当前单邮件一步会话；各实例复用同一类。
+- `scoring.py`：准确率、缺失预测、混淆矩阵及分类指标。
+- `io_utils.py`：JSON 读写和旧运行器源码快照依赖清单。
+- `__main__.py`：无模型的 JSONL 环境入口。
+- `bench.py`：保留原导入名称与批量 CLI，转发到上述公共实现。
+- `one_step_mail.py`、`react_qwen.py`：原模型运行器；环境类从 `session.py` 导入。
+- `build_*.py`、`run_*.py`：历史数据构建与实验脚本，分别使用公共规则、会话和评分逻辑。
 
-下面保留最初批量环境的设计与命令，供复现历史实验；它们不是当前默认任务粒度。
+## 单实例和多实例共用
 
-这一版先搭环境，让 Agent 实际执行，再观察它的真实调用记录。**没有生成带标签的学习经验包，也没有预写 Agent 轨迹。**
+从仓库根目录执行：
 
-环境用 Python 3.10+ 标准库即可运行；邮箱、工具和评分器不需要 GPU、Docker 或真实邮箱。运行模型所需的服务由你另外提供。
+```bash
+python -m email_classification_env --data data/boolean12_v2 instances
+python -m email_classification_env --data data/boolean12_v2 --instance M01 --case T01 show
+python -m email_classification_env --data data/boolean12_v2 --instance M02 --case T01 serve --out results/mail_M02_T01_NEW
+```
 
-## 先看这些文件
+`serve` 首先输出完整邮件和工具定义。客户端输入一行：
 
-| 文件 | 用途 |
-|---|---|
-| data/public/mailbox.md | 人读版：20封待分类邮件，没有答案 |
-| data/public/mailbox.json | Agent可读取的结构化邮件输入 |
-| data/public/instruction.md | 公开任务说明 |
-| data/designer/policy.md | 构造者持有的完整M01政策 |
-| data/designer/policy.json | 机器可读的有序布尔政策 |
-| data/designer/answer_key.json | 逐封标准类别，后台判分用 |
-| bench.py | 交互工具服务与评分器 |
-| run_agent.py | 连接模型服务的简单ReAct式循环 |
-| test_environment.py | 数据、评分、边界、日志及适配器检查 |
+```json
+{"tool":"submit_priority","arguments":{"email_id":"T01","priority":"P2","reason":"客户端依据"}}
+```
 
-当前只做M01一个政策配置、一个20封邮件的试跑批次。20封是任务输入，不是20次执行，也没有训练/测试划分。这批输入沿用之前讨论的20组因素组合，但不向Agent提供类别。之后根据实跑再决定怎样合成正式经验、增加政策配置及构造独立测试集。
+上例只演示格式，不代表 T01 的正确答案。每题独立、只允许一次调用，提交后结束；错误动作和非法输入也结束本题。反馈仅确认提交，不返回正确标签或对错。`--out` 可省略；指定时必须使用全新目录，保存实际调用与后台评分。环境进程不请求模型、不抽取技能。
 
-## M01背后的政策（研究者视角）
+已有单邮件目录也使用同一入口：
 
-按顺序匹配，命中即停止：
+```bash
+python -m email_classification_env --data /path/to/single_email serve
+```
 
-1. a、b、c同时满足：P0。
-2. 否则，a、b同时满足，或d满足：P1。
-3. 否则，a或b满足：P2。
-4. 其余：P3。
+Python 接口同样统一：
 
-a=系统故障；b=客户业务受影响；c=没有可用替代方案；d=明确截止不超过24小时；e=高管发件；f=紧急措辞。24小时包含等号，没有明确截止时d=0。
+```python
+from email_classification_env import OneStepEmailEnvironment
 
-注意：d会影响P1；只有e、f完全不参与这套政策。学习对象是这一组织的合成政策，不是行业通用紧急标准。
+single = OneStepEmailEnvironment('/path/to/single_email')
+instance = OneStepEmailEnvironment('data/boolean12_v2', instance='M02', case='T01')
+observation = instance.observation()
+```
 
-## 先检查环境
+`MailDataset` 直接读取冻结数据，不复制题目，不创建逐题数据目录。套件包含多个实例时必须显式指定 `--instance`；实例包含多封邮件时，一步任务必须指定 `--case`。实例数和测试题数由数据决定，不固定为 12 和 30。
 
-打开当前文件夹的终端：
+## 数据与政策
 
-    python bench.py audit
-    python bench.py show --id M001
-    python -m unittest discover -s . -p test_environment.py -v
+兼容两种已有格式：
 
-audit检查20封邮件文本与后台特征一致、类别答案一致，并独立检查64种布尔输入上的规则顺序。它不产生模型轨迹，也不证明有限经验能唯一辨认任意规则。
+- 单邮件／旧批量数据：`public/mailbox.json` 与 `designer/answer_key.json`。
+- 实例套件：`instances/Mxx/test30/public/questions.jsonl` 与 `test30/author/answer_key.json`；政策在该实例的 `author/policy.json`。
 
-## 真实Agent试跑
+也可将 `--data` 直接指向 `instances/Mxx` 或其 `test30` 子目录。`show`、实例发现和公开邮件读取不访问作者答案。会话在后端读取标签用于离线评分，标签不会进入初始 Observation 或默认提交反馈。不能把整个源码与作者文件目录当作隔离后的模型输入。
 
-先启动一个兼容Chat Completions接口的模型服务。下面假设地址为 http://127.0.0.1:8000/v1，模型在服务中注册的名称是 Qwen3-4B。如果你的服务名称或地址不同，改两个参数即可。这里不安装、下载或启动模型。
+当前公共政策解释器保留原有 `rules[].any_of`＋`default` 的有序 DNF 格式，没有改写任何实例政策、截止时间定义或优先级方向。新的混合布尔政策设计尚未自动接入本环境。
 
-先只跑3封，查看调用是否符合预期：
+原模型运行器仍可按原命令使用。M01-DANY 运行继续通过 `--task-instruction` 传入对应数据集的公开说明，避免历史默认 24 小时说明混入当前政策。原提示词、模型参数和输出解析保持原样。
 
-    python run_agent.py --base-url http://127.0.0.1:8000/v1 --model Qwen3-4B --policy-mode given --limit 3 --out runs/real_001
+## 离线评分和验证
 
-given明确把政策交给Agent，用于检查“读邮件—分类—提交”的环境与工具。这是公开政策下的执行试跑，不是从经验归纳政策的正式成绩。
+```bash
+python -m email_classification_env --data data/boolean12_v2 --instance M02 score --predictions predictions.json
+python -B -m unittest email_classification_env.tests.test_shared_environment -v
+```
 
-然后可以跑整个20封批次：
+预测文件沿用原格式 `{"items":[{"email_id":"T01","priority":"P2"}]}`。缺失计错，重复 ID 和未知 ID 报错，reason 不参与评分。评分结果属于作者端材料。
 
-    python run_agent.py --base-url http://127.0.0.1:8000/v1 --model Qwen3-4B --policy-mode given --out runs/real_002
+测试使用标明 `OFFLINE_ONLY` 的临时接口夹具，不生成模型成绩。可设置 `MAIL_ENV_TEST_TMPDIR` 指定可写临时目录。服务器请指向 media 存储中的新验证目录。
 
-隐藏政策、不给skill的基线：
-
-    python run_agent.py --base-url http://127.0.0.1:8000/v1 --model Qwen3-4B --policy-mode hidden --out runs/no_skill_001
-
-隐藏政策但没有任何历史经验时，模型只能依靠先验尝试；不能把这次分数当成“从经验归纳是否成功”。以后接入学出的skill：
-
-    python run_agent.py --base-url http://127.0.0.1:8000/v1 --model Qwen3-4B --policy-mode hidden --skill your_skill.md --out runs/with_skill_001
-
-使用需要密钥的服务时，把密钥放进 MAILBENCH_API_KEY 环境变量；不会写进日志。每次使用新的输出目录，防止覆盖旧记录。服务连接失败会明确报告runner_error，不会用脚本答案替代模型输出。
-
-适配器使用“模型输出一个JSON动作—执行工具—反馈观察”的简易ReAct式循环，不依赖特定Agent框架，也没有写入预设Thought。原始模型文本按返回内容保存。当前没有验证任何具体Qwen推理后端的实际运行成绩。
-
-## 有哪些工具
-
-- list_emails(offset=0, limit=10)：分页查看邮件列表。
-- read_email(email_id="M001")：读取正文。
-- submit_priority(email_id="M001", priority="P0", reason="简短依据")：提交一次类别选择。
-- finish()：结束尝试。
-
-默认每封只提交一次，不能改答案；允许不完整结束。默认工具只确认“已记录”，不返回正确答案、不提供过程reward。研究者在report中查看准确率、宏平均F1、各类表现、缺失和错分。
-
-可选 --feedback label_after_submit 会在每次提交后返回正确类别，供未来做有反馈的在线探索。它改变了可获得的信息，必须单独记录和比较，不应与默认无反馈设置混算。
-
-## 真实轨迹保存在哪里
-
-运行后，指定目录中会出现：
-
-- manifest.json：请求的模型、地址、模式、数据哈希与预算。
-- initial_prompt.md：Agent实际收到的初始提示。
-- frozen_context.md：本次提供的政策/skill快照。
-- trace.jsonl：按时间保存的模型输出与实际工具调用、参数和返回。
-- trace.md：方便直接阅读的工具调用记录。
-- conversation.json：实际发送/接收的对话消息。
-- predictions.json：Agent提交的分类。
-- report.json：研究者侧判分结果。
-
-这些文件只有在收到外部调用或运行模型后才生成。单元测试使用临时目录和模拟传输，临时数据会清理，不作为真实模型轨迹交付。
-
-## 接入其他Agent框架
-
-也可以直接启动JSONL工具服务：
-
-    python bench.py serve --out runs/external_001
-
-它先输出初始观察和工具schema，之后每行接收一个JSON动作，例如：
-
-    {"tool":"read_email","arguments":{"email_id":"M001"}}
-
-每行返回一个观察对象。关闭输入、调用finish或达到预算都会结束并保存记录。通过这个入口产生的记录注明external_jsonl_client；环境不会自行宣称调用者是哪个模型。
-
-默认80次工具调用，错误工具调用也消耗预算。模型适配器另有100轮模型调用上限。只读取20封再提交需40次调用，另加列表和finish，预算足够保留一些试错。
-
-## 公开输入与后台信息
-
-正式隐藏政策试跑只通过四个工具向Agent暴露邮箱，后台规则、特征和标准答案留在服务进程。不要给有任意文件读取能力的执行Agent整个项目目录；否则它可以绕过工具看到designer文件。目录分离是数据组织，API工具边界才负责限制这次模型能访问什么。
-
-理由reason目前只保存供人工分析，不用关键词给分。一次邮件分类是类别选择；没有把历史输入预标为“成功轨迹”或“失败轨迹”。
-
-## 当前验证范围
-
-- 20封无标签邮件，后台四类各5封。
-- 64种布尔输入的独立政策核对。
-- 15项自动检查，包括24/25小时边界、规则优先级、重复提交、预算、答案隔离及模拟API适配。
-- 模型API连接尚未实测；不把后台参考答案或模拟传输结果当成模型成绩。
-
-这一版是自建的小型环境，参考了SkillEvolBench使用本地邮箱文件与程序判分的组织方式：
-https://github.com/AIoT-MLSys-Lab/SkillEvolBench/tree/main/benchmark/tasks/implicit-urgency-30-emails
-本项目没有复制该任务的邮件正文或分类程序。
+原部署和实验说明保存在 `README_LEGACY.md`，其默认路径、旧政策和任务数量均是历史记录；单邮件模型运行说明另见 `README_SINGLE_MAIL.md`、`README_REACT.md`。本次整理没有迁移或修改冻结数据、历史运行和部署目录。

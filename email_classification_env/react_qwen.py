@@ -10,7 +10,10 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
-from bench import ROOT, TOOLS, EmailEnvironment, write_json
+if __package__:
+    from .bench import ROOT, TOOLS, EmailEnvironment, write_json
+else:
+    from bench import ROOT, TOOLS, EmailEnvironment, write_json
 
 def parse_decision(content):
     if not isinstance(content, str):
