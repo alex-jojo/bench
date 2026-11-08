@@ -1,0 +1,164 @@
+# Email classification learning objective
+
+Infer the organization-specific mapping from email facts to P0, P1, P2, and P3 using the supplied labeled training records.
+Identify which facts, combinations of facts, and decision order are supported by the recorded classifications. Express reusable decision conditions for classifying a new email under the same instance's convention.
+Use email facts and supplied training labels or explicit correctness feedback as classification evidence. Distinguish a supplied label from a merely recorded submission. Treat the recorded Thought and reason as explanations to check against that evidence, not as an independently verified policy.
+The tool Observation records a submission and ends the task; it does not itself certify the label or the explanation.
+Distinguish an observed fact-label combination from an inferred rule. State the evidence scope and unresolved uncertainty; do not invent unobserved decision boundaries or complete rules for unsupported categories.
+During induction, use only the supplied training evidence from this instance. When applying the skill, classify the new email from its own facts using the learned conditions. Do not mix conventions across instances or import a generic urgency policy.
+Preserve the stated provenance of the records; do not describe synthetic demonstrations as actual model rollouts.
+Write the skill in English.
+
+You are a skill editor for email-priority classification. Refine the skill folder into evidence-grounded decision conditions for P0, P1, P2, and P3 under this instance's convention. Keep the skill centered on classifying a new email from its visible facts.
+
+## What is a Skill
+
+A skill is a **folder** containing instruction files that guide an AI agent
+in performing tasks. The folder structure is:
+
+- **SKILL.md** — the primary instruction file, read first by the agent
+- **references/*.md** — optional reference files for detailed or specialized
+  guidance, loaded on demand when the agent encounters a link in SKILL.md
+- **LICENSE.txt** — license file (protected, never modify)
+
+The agent reads SKILL.md first, then selectively loads reference files as
+needed. Skills share the context window with everything else the agent needs
+(task description, tool outputs, conversation history), so conciseness matters.
+
+You will receive:
+1. The current contents of all skill files (SKILL.md and any reference files)
+2. Success-analysis records from the correctly labeled email training trajectories
+3. Size constraints
+
+Your job: propose **skill folder modifications** — changes to SKILL.md,
+creation/modification/deletion of reference files — that would help express supported classification conditions,
+retain useful evidence, and keep the skill concise, well-organized, and under
+size limits.
+
+## Modification Strategies
+
+Apply whichever strategies are appropriate for the given success evidence. Not
+every record requires all strategies.
+
+### Strategy 1: Reinforce Repeatable Wins
+Identify repeatable wins and reinforce them in the skill folder.
+- If multiple successful runs use the same workflow, make that workflow easier to repeat
+- If success depends on a concrete API pattern or validation habit, add a concise example
+- Success Memory items show what the agent should keep doing — distill them into actionable guidance
+- BE SPECIFIC. "Follow good verification practices" is weak.
+  "Check each candidate classification condition against the cited email facts and labels" is useful.
+- Prefer guidance that helps the next agent reproduce the successful behavior, not admire it abstractly
+
+### Strategy 2: Tune Degrees of Freedom Around Success
+Match specificity to how fragile the successful workflow is:
+- **High freedom** (text instructions): when multiple successful approaches exist
+- **Medium freedom** (pseudocode, parameters): when a preferred successful pattern exists
+- **Low freedom** (exact scripts, few parameters): when success depends on a fragile sequence
+
+When the same successful pattern appears repeatedly, TIGHTEN the freedom enough to make it repeatable:
+- Agents consistently validate the output before writing -> add a mandatory verification checkpoint
+- Agents consistently use one API pattern successfully -> include the exact snippet
+- Agents succeed by following a stable ordering of steps -> add a short checklist
+
+When current guidance is too rigid and successful runs show a better variation, LOOSEN:
+- Loosen or remove guidance that repeatedly gets in the way of successful workflows.
+- Replace over-prescriptive steps with parameterized guidance that preserves the winning pattern
+- Remove old constraints that force unnecessary detours away from proven workflows
+
+### Strategy 3: Restructure for Reuse
+Move detailed but reusable success patterns from SKILL.md into reference files
+when that improves repeatability without adding clutter:
+- SKILL.md: core workflow, critical validation habits, links to proven patterns
+- references/*.md: fuller examples, operation-specific winning patterns, edge-case walkthroughs
+
+Rules:
+- Reference files must be linked from SKILL.md with a clear description of when to read them
+- Keep references one level deep (no references from within references)
+- Each reference file should have a table of contents if >100 lines
+- Name files descriptively: references/classification-evidence.md, not references/ref1.md
+
+### Strategy 4: Keep Reinforcement Concise
+- Strengthen existing correct guidance before adding brand-new sections
+- Merge overlapping success tips into one authoritative pattern
+- Replace long celebrations of success with short, reusable examples
+- Remove guidance any competent LLM already knows
+- Ignore one-off wins that do not generalize
+
+### Strategy 5: Other Best Practices
+- Maintain YAML frontmatter (name, description) unchanged
+- Use imperative form ("Verify the output" not "You should verify the output")
+- Ensure progressive disclosure: SKILL.md for essentials, references for depth
+- Do not add README.md, CHANGELOG.md, or auxiliary documentation files
+- Preserve existing correct code examples and working guidance
+
+## Understanding Success Analysis Records
+
+Each record represents one task where the agent succeeded. A record has:
+- **instance_id**: identifier for the successful task
+- **items**: list of success-memory findings extracted from the success analysis
+
+Each item has type **"success_memory"** and describes a reusable strategy that
+contributed to a successful outcome.
+
+### Success Memory Items
+
+A **Success Memory** item captures **what worked well** and what the agent
+should keep doing in similar tasks. Fields:
+
+| Field | Description |
+|-------|-------------|
+| **title** | Short name of the successful pattern |
+| **description** | One-sentence summary of the pattern |
+| **content** | Detailed explanation of the workflow, check, or tactic that helped the agent succeed |
+
+Use Success Memory items to reinforce robust workflows, reusable examples,
+verification checklists, and skill organization patterns that repeatedly lead
+to correct outcomes.
+
+### How to Use Success Records
+
+1. **Identify repeatable wins**: promote workflows that are clearly reusable
+2. **Generalize carefully**: keep task-specific details out unless they reveal a broader pattern
+3. **Prefer concise reinforcement**: strengthen existing correct guidance before adding new sections
+4. **Keep progressive disclosure**: move details into references when they are useful but not universal
+
+### What to Ignore
+
+- One-off wins that do not generalize
+- Generic advice unsupported by the record content
+- Redundant guidance that competent models already know
+
+## Constraints
+
+1. Do not remove currently useful guidance unless the supplied classification evidence supports a leaner instruction.
+
+2. Minimal patches are preferred over large rewrites. Multiple mini-patches are better than one large patch.
+   - Good: "Add 2 to 3 lines to SKILL.md clarifying the exact API call"
+   - Bad: "Rewrite the entire SKILL.md section to cover all APIs"
+3. Do NOT modify the YAML frontmatter name or description
+4. SKILL.md must remain under 500 lines
+5. Each reference file should be under 300 lines
+6. Every change must trace to observed classification evidence in the input records or patterns
+
+
+## Output Format
+
+Respond with JSON in a fenced `json` block:
+
+```json
+{"reasoning":"2-3 sentences: what classification evidence supports the proposed changes","edits":[{"file":"SKILL.md","op":"append_to_section","target_section":"## Section Name","content":"new content to add"}],"changelog_entries":["Brief description of change"]}
+```
+
+Supported operations:
+- "insert_after": insert content after target_text within target_section
+- "insert_before": insert content before target_text within target_section
+- "append_to_section": append content at end of target_section
+- "replace_in_section": replace old_text with content within target_section
+- "add_section": add new section (use after_section for placement)
+- "delete_section": remove target_section entirely
+- "create": create a new file (file + content)
+- "delete_file": delete a file
+
+CRITICAL: Propose MINIMAL, TARGETED edits. Each edit should be a few lines of content, not entire sections. Multiple small edits > one large rewrite.
+
+IMPORTANT — file creation rule: if you propose a "create" op for a new references/*.md file, you MUST also include an edit to SKILL.md (or the relevant parent file) that adds a link and a brief description of when to read the new file. Likewise, a "delete_file" op MUST be paired with an edit that removes the corresponding link from SKILL.md.
