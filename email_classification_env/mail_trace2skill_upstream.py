@@ -1,8 +1,8 @@
-"""Minimal mail analysis adaptation followed by the pinned upstream evolver.
+"""Recorded adaptation around the pinned upstream evolution scheduler.
 
-MAP, MERGE, TRANSLATION, VERIFICATION and their message builders are inherited.
-This module adds recording, format/path checks and full-directory prompt loading.
-It does not execute generated scripts or supply policies or test answers.
+Retain complete patches for staged reference validation and verification.
+User-message construction remains inherited from the pinned upstream.
+Generated scripts are never executed and hidden answers are never supplied.
 """
 from __future__ import annotations
 
@@ -20,8 +20,11 @@ import threading
 import urllib.request
 from pathlib import Path, PurePosixPath
 
+from .skill_references import (POLICY as REFERENCE_POLICY, normalize_edits,
+                              reference_issues)
+
 REVISION = '3d0b52a140f002a512930252b613c49048f7d5ac'
-METHOD = 'Trace2Skill_upstream_prompts_mail_minimal_v1'
+METHOD = 'Trace2Skill_upstream_reference_validation_v2'
 PACKAGE = Path(__file__).resolve().parent / 'mail_trace2skill'
 PHASE = contextvars.ContextVar('mail_upstream_phase', default='unspecified')
 DEFAULT_GENERATION = {'temperature': .6, 'top_p': .95, 'max_tokens': 8192,
@@ -77,7 +80,7 @@ def verify_upstream(upstream):
     return success
 
 
-def validate_skill(directory, max_lines=500, frontmatter=None):
+def validate_skill(directory, max_lines=500, frontmatter=None, initial_files=None):
     """Check file format and resolvable local references, not classification logic."""
     directory = Path(directory)
     root = directory / 'SKILL.md'
@@ -94,21 +97,17 @@ def validate_skill(directory, max_lines=500, frontmatter=None):
             return False, 'Missing name or description'
         if len(text.splitlines()) > max_lines:
             return False, 'SKILL.md exceeds line budget'
+        state = {}
         for p in directory.rglob('*'):
             if p.is_symlink():
                 return False, 'Skill symlinks are not supported'
             if p.is_file():
                 checked_path(directory, p.relative_to(directory).as_posix())
-                content = p.read_text(encoding='utf-8')
-                for link in re.findall(r'\]\(([^)]+)\)', content):
-                    if '://' in link or link.startswith('#'):
-                        continue
-                    target = link.split('#', 1)[0]
-                    if not target:
-                        continue
-                    dest = (p.parent / target).resolve()
-                    if not dest.is_relative_to(directory.resolve()) or not dest.is_file():
-                        return False, 'Missing or escaping local reference: ' + link
+                state[p.relative_to(directory).as_posix()] = p.read_text(encoding='utf-8')
+        new_files = set(state) - set(initial_files) if initial_files is not None else set()
+        problems = reference_issues(state, new_files)
+        if problems:
+            return False, 'Local reference validation failed: ' + json.dumps(problems, ensure_ascii=False)
         return True, 'Directory format checked; semantic correctness not asserted'
     except (ValueError, UnicodeError) as error:
         return False, str(error)
@@ -273,12 +272,14 @@ def load_mail_evolver(upstream, record_mode='success'):
     Base = bases[record_mode]
 
     class RecordedUpstreamEvolver(Base):
-        # No system/user prompt builder is overridden by this class.
         def __init__(self, **kwargs):
             self.failed_maps, self.failed_merges = [], []
+            self.reference_audit = []
             super().__init__(**kwargs)
             frontmatter = (self.skill_dir / 'SKILL.md').read_text(encoding='utf-8').split('---', 2)[1]
-            self._evolver.validate_skill = lambda: validate_skill(self.skill_dir, self.max_skill_lines, frontmatter)
+            self.initial_files = set(self.read_skill_state())
+            self._evolver.validate_skill = lambda: validate_skill(
+                self.skill_dir, self.max_skill_lines, frontmatter, self.initial_files)
             apply = self._evolver.apply_edits
 
             def checked_apply(edits):
@@ -286,6 +287,31 @@ def load_mail_evolver(upstream, record_mode='success'):
                     checked_path(self.skill_dir, edit.relative_path)
                 apply(edits)
             self._evolver.apply_edits = checked_apply
+
+        def _check_candidate(self, state, edits, phase):
+            from skill_evolver.parallel_evolving_agent import (Patch, _SUPPORTED_PATCH_OPS,
+                                                              _PATCH_OP_ALIASES)
+            edits = normalize_edits(edits, _SUPPORTED_PATCH_OPS, _PATCH_OP_ALIASES)
+            # This applies only in memory. Keep mismatched create/link operations
+            # together in the private working draft so verification sees the body.
+            candidate, _, _ = self.run_apply_phase_programmatic(
+                state, Patch(reasoning='reference preflight', edits=edits, changelog_entries=[]))
+            final_state = {e.relative_path: e.content for e in candidate if e.action != 'delete'}
+            problems = reference_issues(final_state, set(final_state) - self.initial_files)
+            self.reference_audit.append({'phase': phase, 'policy': REFERENCE_POLICY,
+                'retained_operations': len(edits), 'issues_for_verification': problems,
+                'silently_dropped_operations': 0})
+            if self.output_dir:
+                write_json(self.output_dir / 'REFERENCE_AUDIT.json', self.reference_audit)
+            return edits
+
+        def _enforce_create_pairing(self, patches, skill_state):
+            from dataclasses import replace
+            return [replace(p, edits=self._check_candidate(skill_state, p.edits, 'map'))
+                    for p in patches]
+
+        def _sanitize_translated_edits(self, skill_state, edits):
+            return self._check_candidate(skill_state, edits, 'translation')
 
         def _call_llm(self, system_prompt, user_message, *args, **kwargs):
             phase = next((name for name, attr in [('map', '_map_system_prompt'),
@@ -411,7 +437,7 @@ def extract_instance(folder, actors_path, labels, upstream, *, model='Qwen3-4B',
         write_json(extraction / 'evolution/result.json', serializable(result))
         if evolver.failed_maps or evolver.failed_merges:
             raise ValueError('A MAP/MERGE failed; upstream partial fallback is not evaluated')
-        valid, reason = validate_skill(work)
+        valid, reason = evolver._evolver.validate_skill()
         if not valid:
             raise ValueError(reason)
         if directory_context(work) == (prepared / 'initial_SKILL.md').read_bytes():

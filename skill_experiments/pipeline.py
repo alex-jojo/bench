@@ -60,6 +60,10 @@ class Pipeline:
             save(self.out / "provenance/environment_code" / path.name, path.read_bytes())
         shutil.copytree(Path(__file__).resolve().parent, self.out / "provenance/skill_experiments",
                         ignore=shutil.ignore_patterns("__pycache__"))
+        trace_sources = (list(self.trace_extractor.runtime_sources())
+                         if "trace2skill" in self.conditions and hasattr(self.trace_extractor, "runtime_sources") else [])
+        for path in trace_sources:
+            save(self.out / "provenance/trace_adapter_code" / path.name, path.read_bytes())
         manifest = {"environment": self.adapter.name, "prompt_profile": self.adapter.prompt_profile,
             "instances": list(self.instances), "conditions": {c: CONDITIONS[c] for c in self.conditions},
             "settings": asdict(self.settings), "endpoints": self.model.endpoints,
@@ -69,12 +73,14 @@ class Pipeline:
             "per_trace_skills": "twenty independent complete first outputs, concatenated verbatim without summarization",
             "data_sha256": hashes(self.out / "provenance/data"),
             "source_sha256": hashes(Path(__file__).resolve().parent),
+            "trace_adapter_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in trace_sources},
             "prompt_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources},
             "environment_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in runtime_sources},
             "model_calls_at_prepare": 0, "automatic_retries": 0}
         save(self.out / "manifest.json", manifest)
         def verify_prompt_sources():
-            for path, expected in {**manifest["prompt_sources_sha256"], **manifest["environment_sources_sha256"]}.items():
+            for path, expected in {**manifest["prompt_sources_sha256"], **manifest["environment_sources_sha256"],
+                                   **manifest["trace_adapter_sources_sha256"]}.items():
                 if hashlib.sha256(Path(path).read_bytes()).hexdigest() != expected:
                     raise RuntimeError("prompt source changed during the experiment")
         self.model.before_generate = verify_prompt_sources
@@ -109,7 +115,7 @@ class Pipeline:
                 else:
                     for record in rows:
                         messages = self.adapter.analysis_messages(record)
-                        row = self.model.preflight(messages, self.settings.extraction_tokens)
+                        row = self.model.preflight(messages, self.settings.trace_budget("analysis/" + self.adapter.training_id(record)))
                         ident = self.adapter.training_id(record)
                         fixed.append({"instance": instance, "condition": condition, "trace": ident, **row})
                         save(self.out / "prepared" / instance / condition / (ident + ".json"), messages)

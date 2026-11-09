@@ -54,8 +54,7 @@ def main():
     if args.mode == "run":
         phases = ["test"] + (["extraction"] if any(c in conditions for c in ("qwen_one", "qwen_twenty", "trace2skill")) else [])
         outputs = {"test": settings.test_tokens,
-                   "extraction": max(settings.extraction_tokens, settings.individual_tokens)
-                   if "qwen_twenty" in conditions else settings.extraction_tokens}
+                   "extraction": settings.extraction_cap(conditions)}
         health = transport.check(phases, outputs)
     extractor = UpstreamTrace2Skill(config["upstream"], config.get("trace_max_calls", 200)) if config.get("upstream") else None
     if args.mode == "run" and "trace2skill" in conditions and extractor is None:

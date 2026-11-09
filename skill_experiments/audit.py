@@ -17,7 +17,8 @@ def audit_run(root, counter):
         raise ValueError("frozen input data changed")
     if hashes(Path(__file__).resolve().parent) != manifest["source_sha256"]:
         raise ValueError("pipeline source changed; use the matching frozen code for replay")
-    for path, expected in {**manifest["prompt_sources_sha256"], **manifest.get("environment_sources_sha256", {})}.items():
+    for path, expected in {**manifest["prompt_sources_sha256"], **manifest.get("environment_sources_sha256", {}),
+                           **manifest.get("trace_adapter_sources_sha256", {})}.items():
         if hashlib.sha256(Path(path).read_bytes()).hexdigest() != expected:
             raise ValueError("environment prompt source changed")
     adapter = create_adapter(manifest["environment"], root / "provenance/data", manifest.get("environment_prompt_dir") or None)
@@ -34,6 +35,10 @@ def audit_run(root, counter):
         assert raw["usage"]["prompt_tokens"] == counter(request["messages"]) == state["input_tokens"]
         assert raw["usage"]["total_tokens"] == raw["usage"]["prompt_tokens"] + raw["usage"]["completion_tokens"]
         assert 0 < raw["usage"]["completion_tokens"] <= request["max_tokens"] == state["output_budget"]
+        if row["endpoint"] == "extraction":
+            budget = (settings.trace_budget(row["phase"]) if row["condition"] == "trace2skill" else
+                      settings.individual_tokens if row["condition"] == "qwen_twenty" else settings.extraction_tokens)
+            assert request["max_tokens"] == budget
         reasoning, final, closed = split_response(raw)
         if not settings.enable_thinking and not closed and "<think>" not in raw["choices"][0]["message"]["content"]:
             reasoning, final, closed = "", raw["choices"][0]["message"]["content"], True

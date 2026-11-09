@@ -93,8 +93,29 @@ class Settings:
     top_k: int = 20
     enable_thinking: bool = True
     timeout: int = 1800
+    analysis_tokens: int | None = None
+    verification_tokens: int | None = None
+
+    def trace_budget(self, phase):
+        if phase.startswith("analysis/"):
+            return self.extraction_tokens if self.analysis_tokens is None else self.analysis_tokens
+        if phase == "verification":
+            return self.extraction_tokens if self.verification_tokens is None else self.verification_tokens
+        return self.extraction_tokens
+
+    def extraction_cap(self, conditions):
+        budgets = [self.extraction_tokens]
+        if "qwen_twenty" in conditions:
+            budgets.append(self.individual_tokens)
+        if "trace2skill" in conditions:
+            budgets += [self.trace_budget("analysis/H01"), self.trace_budget("verification")]
+        return max(budgets)
 
     def __post_init__(self):
+        for name in ("analysis_tokens", "verification_tokens"):
+            value = getattr(self, name)
+            if value is not None and (type(value) is not int or value < 1):
+                raise ValueError(name + " must be a positive integer or None")
         for field_name in ("context_window", "test_tokens", "extraction_tokens", "individual_tokens", "top_k", "timeout"):
             value = getattr(self, field_name)
             if type(value) is not int or value < 1:
@@ -136,7 +157,7 @@ class HttpTransport:
             if uuid != endpoint["gpu_uuid"] or health["max_model_len"] < self.settings.context_window:
                 raise RuntimeError("service GPU identity or context window differs from configuration")
             required = ((required_outputs or {}).get(phase) or
-                        (self.settings.test_tokens if phase == "test" else max(self.settings.extraction_tokens, self.settings.individual_tokens)))
+                         (self.settings.test_tokens if phase == "test" else self.settings.extraction_cap(("qwen_twenty", "trace2skill"))))
             if health.get("max_output_tokens", 0) < required:
                 raise RuntimeError("service output cap does not support the configured phase")
             self.health[phase] = health

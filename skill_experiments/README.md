@@ -118,3 +118,27 @@ out/
 ## 已完成的验证范围
 
 本实现是新增公共入口，没有切换任何既有邮件/PR01驱动或重跑历史实验。普通离线测试让两种实际数据走完六条件；真实固定上游源码的无网络模型桩测试额外执行20分析、20MAP、5MERGE、translation、references创建和完整目录加载。这些都是代码验证，不是模型成绩。真实GPU推理仅由明确调用run启动。
+## Trace2Skill reference and evidence repair (2026-11-09)
+
+The clean pinned upstream checkout remains unchanged. The shared adaptation
+preserves complete model patches, resolves Markdown links with markdown-it-py
+(available in the cll environment), and validates the staged file graph. Missing
+targets and unlinked new Markdown files are reported to the existing verification
+loop with their original file bodies retained. Invalid drafts are never frozen.
+Root-relative guessing by basename is not performed. Reference-style links,
+anchors, nested document paths and URI-escaped names share the same resolver.
+
+MAP, MERGE and verification user-message builders are inherited without an
+override from the pinned Trace2Skill implementation. Evolution receives only the
+original parsed analysis items and upstream skill/patch inputs. No additional
+raw trajectories, layout records or semantic rule validator are added. The
+earlier evidence-input enhancement was removed on 2026-11-09 at the user's
+direction; it is not retained as an optional mode.
+
+Optional `analysis_tokens` and `verification_tokens` fall back to
+`extraction_tokens`. Puzzle explicitly sets both to 16384; MAP/MERGE/translation
+remain 8192 and tests remain 4096. Service-cap checks, fixed analysis preflight,
+request recording and replay auditing use the same phase budget selection.
+Old results require their matching frozen source; do not replay or resume them
+using this changed implementation. Existing running deployment copies are not
+modified by edits to the main repository.
