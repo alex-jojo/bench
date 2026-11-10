@@ -27,7 +27,7 @@ REVISION = '3d0b52a140f002a512930252b613c49048f7d5ac'
 METHOD = 'Trace2Skill_upstream_reference_validation_v2'
 PACKAGE = Path(__file__).resolve().parent / 'mail_trace2skill'
 PHASE = contextvars.ContextVar('mail_upstream_phase', default='unspecified')
-DEFAULT_GENERATION = {'temperature': .6, 'top_p': .95, 'max_tokens': 8192,
+DEFAULT_GENERATION = {'temperature': .6, 'top_p': .95, 'max_tokens': 16384,
     'extra_body': {'chat_template_kwargs': {'enable_thinking': True}, 'top_k': 20}}
 
 

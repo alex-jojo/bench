@@ -147,12 +147,16 @@ class PhaseBudgetChecks(unittest.TestCase):
             health['max_output_tokens'] = 16384
             self.assertTrue(transport.check(['extraction']))
 
-    def test_phase_caps_and_backwards_compatible_defaults(self):
-        settings = Settings(analysis_tokens=16384, verification_tokens=16384)
+    def test_explicit_phase_caps_and_16k_defaults(self):
+        settings = Settings(extraction_tokens=8192, analysis_tokens=16384, verification_tokens=16384)
         self.assertEqual([settings.trace_budget(p) for p in ['analysis/H01', 'map', 'merge', 'translation', 'verification']],
                          [16384, 8192, 8192, 8192, 16384])
         self.assertEqual(settings.extraction_cap(['trace2skill']), 16384)
-        self.assertEqual(Settings().trace_budget('analysis/H01'), 8192)
+        defaults = Settings()
+        self.assertEqual(defaults.extraction_tokens, 16384)
+        self.assertEqual(defaults.individual_tokens, 16384)
+        self.assertEqual([defaults.trace_budget(p) for p in ['analysis/H01', 'map', 'merge', 'translation', 'verification']],
+                         [16384] * 5)
         for value in [0, -1, True, 1.5]:
             with self.assertRaises(ValueError):
                 Settings(analysis_tokens=value)
@@ -179,7 +183,7 @@ class PuzzleRepairIntegration(unittest.TestCase):
                 title = 'Success Memory' if adapter.success(row) else 'Failure Memory'
                 final = f'# {title} Item 1\n\n## Title\nFixture\n\n## Description\nOffline only\n\n## Content\nNo raw states here.\n'
             else:
-                self.assertEqual(payload['max_tokens'], 16384 if phase == 'verification' else 8192)
+                self.assertEqual(payload['max_tokens'], 16384)
                 if phase in ('map', 'merge', 'verification'):
                     self.assertNotIn('Public transition evidence (recorded observations)',
                                      payload['messages'][-1]['content'])

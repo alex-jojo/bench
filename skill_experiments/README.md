@@ -135,9 +135,13 @@ raw trajectories, layout records or semantic rule validator are added. The
 earlier evidence-input enhancement was removed on 2026-11-09 at the user's
 direction; it is not retained as an optional mode.
 
-Optional `analysis_tokens` and `verification_tokens` fall back to
-`extraction_tokens`. Puzzle explicitly sets both to 16384; MAP/MERGE/translation
-remain 8192 and tests remain 4096. Service-cap checks, fixed analysis preflight,
+As of 2026-11-10, shared-pipeline skill generation defaults to 16384 output
+tokens in every environment: all-trajectory induction, each individual skill,
+and Trace2Skill analysis, MAP, MERGE, translation and verification. This output
+budget includes native thinking and the final answer. Optional `analysis_tokens`
+and `verification_tokens` fall back to `extraction_tokens`; explicit overrides
+remain supported for matching historical configurations. The context window
+remains 32768 and tests remain 4096. Service-cap checks, fixed analysis preflight,
 request recording and replay auditing use the same phase budget selection.
 Old results require their matching frozen source; do not replay or resume them
 using this changed implementation. Existing running deployment copies are not

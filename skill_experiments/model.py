@@ -86,7 +86,7 @@ class Settings:
     model: str = "Qwen3-4B"
     context_window: int = 32768
     test_tokens: int = 4096
-    extraction_tokens: int = 8192
+    extraction_tokens: int = 16384
     individual_tokens: int = 16384
     temperature: float = .6
     top_p: float = .95
