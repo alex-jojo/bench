@@ -39,10 +39,10 @@ class RunnerTests(unittest.TestCase):
             save(self.data / "evaluation" / iid / "QUESTIONS_12.json", [{"id": t["id"]} for t in tasks])
         self.adapter = SuiteAdapter(self.data)
         self.settings = Settings()
-        self.config = {"instances": self.iids, "conditions": list(CONDITIONS), "settings": asdict(self.settings)}
+        self.config = {"instances": self.iids, "conditions": [c for c in CONDITIONS if c != "trace2skill"], "settings": asdict(self.settings)}
 
     def exercise(self, mode="complete", conditions=None):
-        selected = {**self.config, "conditions": conditions or list(CONDITIONS)}
+        selected = {**self.config, "conditions": conditions or self.config["conditions"]}
         def counter(messages):
             body = json.loads(messages[1]["content"])
             return 32700 if mode == "context" and body.get("reference_context", {}).get("kind") == "skill" else 99

@@ -102,6 +102,20 @@ class SharedPuzzleTests(unittest.TestCase):
         for name in ('../P02','missing'):
             with self.assertRaises(ValueError):PuzzleInstance.load(name)
 
+    def test_shared_p01_public_name_keeps_distinct_dataset_identity(self):
+        self.fixture(self.data / 'P01', PuzzleInstance.load('P01'))
+        early = PuzzleInstance.from_data(self.legacy)
+        current = PuzzleInstance.from_data(self.data, instance='P01')
+        self.assertEqual(early.config['id'], current.config['id'])
+        self.assertEqual(early.configuration_id, 'legacy_P01')
+        self.assertEqual(current.configuration_id, 'P01')
+        self.assertNotEqual(early.predict('110000000', 'A'),
+                            current.predict('110000000', 'A'))
+        # A current author configuration cannot silently reinterpret old P01.
+        write(self.legacy / 'private/author_config.json', current.config)
+        with self.assertRaises(ValueError):
+            PuzzleInstance.from_data(self.legacy)
+
     def test_invalid_config_and_changed_public_layout_are_rejected(self):
         config=PuzzleInstance.load('P02').config
         bad=deepcopy(config);bad['rules']['g1']['neighbor_table_00_01_10_11'][0]=True

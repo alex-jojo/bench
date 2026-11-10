@@ -7,11 +7,13 @@
 - `instances.py`：按实例加载配置并检查依赖合法性。
 - `adapter.py`：连接外部训练／测试数据，创建独立执行任务。需要显式指定数据目录，且会拒绝与当前机制不同的数据；没有模型调用。
 - `tests/test_environment.py`：不同依赖的实际行为、评分、反馈隐藏和数据版本保护检查。
-- `runner.py`：四组实验、归纳与执行隔离、逐步记录、统计和离线重放审计。
+- `runner.py`：五组实验、归纳与执行隔离、逐步记录、统计和离线重放审计。
+- `trace2skill.py`、`prompts/trace2skill_v1/`：复用公共 Trace2Skill 提取器与固定上游 Combined 演化器，适配公开轨迹字段和任务词汇。
 - `cli.py`、`__main__.py`：配置校验、数据版本和 tokenizer 预检、冻结输入、启动及归档入口。
 - `runtime_guard.py`：核对已有本地服务的进程、源码、物理 GPU 与显存；串行派发且不重试生成。
 - `configs/run.example.json`：外部数据、输出目录、模型、服务地址和 GPU 的配置模板。
 - `tests/test_runner.py`：自造小数据的四组实验、失败保存、超长跳过、防覆盖和记录篡改检查，无模型调用。
+- `tests/test_trace2skill.py`：十二实例分析入口、真实固定上游的离线模型桩、成功／失败分流、完整引用文件、预算与失败审计检查。
 
 关键修正：W11 的 G 只需要 F；W12 的 G 需要 B、F，但不需要先装配 E。两者目标 V 都只验收 G。
 其余操作：A 主体预处理、B 主体成形、C 连接件激活、D 连接件塑形、E 装配、F 校准、G 调试、H 包装。
@@ -40,7 +42,7 @@ print(episode.grade())
 python -B -m unittest discover -s workflow_dependency_env/tests -v
 ```
 
-环境和离线测试使用 Python 标准库。实际运行复用 bench 的 `skill_experiments.model`、`skill_experiments.tokenization`，另需现有 transformers tokenizer 和本地模型服务。运行器没有复制共享模块或旧部署代码。
+基础环境和四组运行器测试使用 Python 标准库。Trace2Skill 的实际运行及真实上游离线测试还需要 `skill_experiments/requirements-trace-adapter.txt` 所列依赖和干净的固定版本 `Trace2Skill` 子模块。实际运行复用 bench 的公共模型记录、tokenizer 和 Trace2Skill 提取器，另需现有 transformers tokenizer 和本地模型服务。运行器没有复制公共提取算法或旧部署代码。
 训练／测试轨迹、模型、日志和实验结果继续存放在外部目录，不属于此源码包。
 服务器上旧 `workshop_suite12_gpu6_20261109_v1` 实验仍使用冻结旧规则，与本包新 W12 分开统计；本包没有改变该运行。
 
@@ -58,7 +60,13 @@ python -B -m workflow_dependency_env audit --out /path/to/new-run-output
 
 `preflight` 只读取数据、tokenizer、服务健康状态和 GPU 状态，生成校验凭据，不发送生成请求。`run` 必须显式执行，要求匹配且未变更的凭据；输出目录必须全新。每次请求前再次校验源码、数据、tokenizer 和服务身份，并检查完整当前上下文与输出预算。
 
-四组按 `none` → `given_rules` → `qwen_one` → `qwen_twenty` 串行运行，也可在配置中选择子集。`qwen_one` 一次归纳全部 20 条记录；`qwen_twenty` 分别归纳后按记录顺序拼接 20 个完整原始 final，仅添加外部标题。默认两种归纳均为 16K 输出预算，执行为 4K，使用 native Thinking；每题重新开始执行历史。
+五组按 `none` → `given_rules` → `qwen_one` → `qwen_twenty` → `trace2skill` 串行运行，也可在配置中选择子集。`qwen_one` 一次归纳全部 20 条记录；`qwen_twenty` 分别归纳后按记录顺序拼接 20 个完整原始 final，仅添加外部标题。默认两种归纳均为 16K 输出预算，执行为 4K，使用 native Thinking；每题重新开始执行历史。
+
+`trace2skill` 按 `terminal.task_success` 将 10 成功、10 失败轨迹送入原版成功／失败分析，然后只把解析出的标准条目传入原版 `CombinedParallelSkillEvolver`。MAP、MERGE、translation、verification 的调度和用户消息由固定上游生成；不额外注入原始轨迹，不增加规则语义验证。最终 skill 主文件及所有引用文件原文进入测试上下文，环境反馈与评分沿用 `core.py`。
+
+启用此组时配置必须指定 `upstream`。示例的分析、MAP／合并／翻译、verification 输出预算均为 16K；`analysis_tokens` 和 `verification_tokens` 可分别设置，省略时继承 `extraction_tokens`。`trace_max_calls` 是每实例提取总调用上限，默认 200。预检同时检查 20 条分析输入、上游版本及提示／公共桥接源码，服务输出上限必须覆盖各阶段最大预算；动态演化消息仍在每次派发前核对完整上下文。
+
+当前服务器旧 `w01_suite12_four_gpu6_20261109_v1` 数据的 W01–W11 机制与当前源码一致，W12 仍是旧机制。完整十二实例的新实验需要匹配当前 W12 的独立数据，不能把旧 W12 机制文件替换成新配置后沿用原轨迹。
 
 归纳不完整时保存首次响应并跳过对应实例的该组测试，不补抽或使用残缺 skill；完整 skill 超长时整组实例跳过，不截断。跳过数量单独报告，准确率分母只含实际执行题目。网络失败、运行中上下文超限或输入变化会保留现场并结束；相同输出目录不能重跑或续跑，以免重复请求。
 

@@ -291,6 +291,9 @@ class MailEpisode:
 
 
 def create_adapter(environment, data, prompt_dir=None):
+    if environment == "mail_mixed":
+        from .mixed_mail_adapter import MixedMailAdapter
+        return MixedMailAdapter(data, prompt_dir)
     if environment == "pr01_suite":
         from .pr01_suite_adapter import PR01SuiteAdapter
         return PR01SuiteAdapter(data, prompt_dir)

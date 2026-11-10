@@ -2,6 +2,11 @@
 
 早期单实例 P01 与 P01–P12 套件共用参数化转移、数据读取、单次提交和整盘评分。环境核心只依赖 Python 3.10+ 标准库，不调用模型。实例的布局、规则和学习目标保存在配置中，不为每个实例复制一套代码。
 
+当前推荐数据是 P01–P12 repaired v4，服务器稳定入口为
+`/home/chenzhipeng/cll/bench/data/puzzle12_repaired_v4`。
+该入口链接到 `/media/chenzhipeng/cll/email_classification_env/state_prediction/puzzle12_repaired_v4`，
+其中 96 个数据文件逐字节复制自已核验的冻结版本，不依赖某次实验安装目录。
+
 ## 公共代码
 
 - `core.py`：唯一的参数化转移实现。规则由点击格更新、邻格范围、四位真值表和边界处理组成；同时提供 A–I 字符串和整数状态接口。
@@ -29,9 +34,17 @@ legacy = PuzzleInstance.load('legacy_P01')
 current = PuzzleInstance.load('P01')
 other = PuzzleInstance.load('P02')
 after = other.predict('000000000', 'A')
+assert legacy.configuration_id == 'legacy_P01'
+assert current.configuration_id == 'P01'
 ```
 
 对实际数据应使用 `PuzzleInstance.from_data(data, instance='P02')`，它从所选数据读取作者配置并核对公开布局。早期数据仅在规则文本和旧配置匹配时才使用 legacy 配置，不根据 P01 名称直接套用套件规则。作者配置与实现代码不应进入隐藏规则答题上下文。
+
+`mechanism.py` 的旧 `advance()` 与 `build*.py` 始终保留早期 P01 的语义；
+构建器的 `--help` 明确标记 LEGACY。它们不会重建或更新十二实例数据。
+旧 `serve`、`evaluate` 和 `PredictionSession.load()` 的无 `--data` 兼容调用，
+默认读取仓库 `data/p01_state_prediction_v1`，路径从包位置解析，与当前工作目录无关。
+十二实例入口要求显式选择数据与实例，避免按 P01 名称猜测版本。
 
 ## 十二实例如何扩充
 
@@ -51,9 +64,9 @@ after = other.predict('000000000', 'A')
 从仓库根目录执行，`--data` 指向现有数据，不要求复制或移动它：
 
 ```bash
-python -m state_prediction_env --data /path/to/puzzle12/data instances
-python -m state_prediction_env --data /path/to/puzzle12/data --instance P02 --case T01 show
-python -m state_prediction_env --data /path/to/puzzle12/data --instance P02 --case T01 serve
+python -m state_prediction_env --data data/puzzle12_repaired_v4 instances
+python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 show
+python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 serve
 ```
 
 第一行输出完整公开题面；随后输入一行预测：
@@ -67,14 +80,14 @@ python -m state_prediction_env --data /path/to/puzzle12/data --instance P02 --ca
 `--data` 可指向套件的 data 目录、包含 data 的打包目录，或单个实例目录。套件必须显式选实例。早期单实例直接使用其数据目录即可：
 
 ```bash
-python -m state_prediction_env --data data/p01_state_prediction_v1/data --case T01 serve
+python -m state_prediction_env --data data/p01_state_prediction_v1 --case T01 serve
 ```
 
 原命令也保留：
 
 ```bash
-python -m state_prediction_env.serve --data /path/to/puzzle12/data --instance P02 --case T01
-python -m state_prediction_env.evaluate --data /path/to/puzzle12/data --instance P02 --predictions predictions.jsonl
+python -m state_prediction_env.serve --data data/puzzle12_repaired_v4 --instance P02 --case T01
+python -m state_prediction_env.evaluate --data data/puzzle12_repaired_v4 --instance P02 --predictions predictions.jsonl
 ```
 
 ## Python 接口与评分
@@ -106,3 +119,12 @@ python -B -m unittest state_prediction_env.tests.test_shared_environment -v
 旧 `build*.py` 仍是早期 P01 的数据构建脚本；十二实例原始设计、轨迹构建和 repaired v4 修订脚本属于作者侧工作流，本次没有重新执行或搬入模型运行接口。后续同类扩展可新增配置并复用内核；当前公开状态格式仍固定为 3×3、两色和九位字符串，改变棋盘大小需同步调整协议与评分。
 
 原 P01 部署与实验命令保存在 `README_LEGACY.md`。
+
+## 实验配置路径
+
+`skill_experiments/configs/puzzle.json` 使用上述稳定十二实例数据、仓库的 `results/`
+输出位置和服务器已有 tokenizer。相对路径均由配置文件所在目录解析。
+生成参数、提示词目录、六种条件和实例列表保持原设置。
+配置更新不会启动实验，也不会修改历史部署使用的冻结配置。
+以后启动新实验必须选一个尚不存在的输出目录；CPU 预检使用 `prepare`，
+只有显式执行 `run` 才发送模型请求。

@@ -28,6 +28,10 @@ class PuzzleInstance:
             rules[glyph] = validate_rule((value['clicked_update'], value['stencil'],
                 sum(x << i for i, x in enumerate(table)), value['boundary']))
         self.config, self.layout, self.rules = config, tuple(layout), rules
+        # Both datasets publicly call the first puzzle P01; retain an explicit
+        # author-side configuration identity without changing public messages.
+        self.configuration_id = ('legacy_P01' if config.get('version') ==
+                                 'legacy_p01_state_prediction_v1' else config['id'])
 
     @classmethod
     def load(cls, instance, config_dir=CONFIGS):

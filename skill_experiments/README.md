@@ -1,5 +1,32 @@
 # 六组skill实验的共用pipeline
 
+## 新版混合邮件（mail_mixed）与 Trace2Skill
+
+`MixedMailAdapter` 接受每例20条合成记录（10成功、10失败），检查
+`LABEL_CONTRACT.json` 文件哈希和明确的 `label_correct/task_success`。
+false仅排除提交类别，不提供正确类别；Thought/reason不作为已验证政策。
+成功记录走上游Success Memory分析，失败记录走Failure Cause/Memory分析，
+随后共用固定版本的 `CombinedParallelSkillEvolver`。仅适配邮件任务和反馈语义，
+不额外回传原始邮件到MAP/MERGE/verification，不增加规则语义验证器。
+旧 `mail` 成功示范入口保留，两个数据契约不能混用。
+
+新profile为 `email_classification_env/prompts/mail_mixed_english_v4_trace2skill`。
+归纳、测试和共享公开结构提示词与已有v4部署逐字一致。新增分析模板基于固定
+上游，保留原有报告结构；MAP使用Combined模板的邮件领域替换。每份模板来源和
+哈希记录在 `profile_manifest.json`。私有政策和测试答案仅用于given_rules或提交后评分。
+
+服务器配置 `skill_experiments/configs/mail_mixed.json` 引用现有MX01–MX12数据，
+默认只选Trace2Skill，可通过 `--conditions` 选择六组。数据不复制进Git；输出应为
+新目录，填写已获授权服务的endpoints后才能run。分析/验证16K，演化8K，测试4K。
+这是一份新批次配置，不复刻历史逐实例8K/16K续跑。
+
+```bash
+python -B -m skill_experiments prepare --config skill_experiments/configs/mail_mixed.json --out /media/chenzhipeng/cll/email_classification_env/bench_runs/mail_mixed_prepare_NEW
+python -B -m unittest skill_experiments.test_mixed_mail -v
+```
+
+prepare仅执行CPU检查，不发送模型请求。endpoints默认留空，防止接入工作启动推理。
+
 本目录归档现有公共实验流水线。本次同时补齐邮件和 Puzzle 的提示词；配置文件中的数据、tokenizer、输出和模型服务路径是示例，运行前应按实际机器修改。归档和暂存不会启动实验。PR01/BR01 适配器保留原源码，其环境与数据另行提供；部分历史测试依赖作者工作区的冻结夹具，不随本次源码归档复制。
 
 公共 token 计数已独立到 `tokenization.py`，邮件和 Puzzle 不需要导入 PR01 的提示词导出器。Puzzle 的环境源码快照会包含刚整理的公共环境模块和实例配置。实验方式、提示词文本、输出预算和评分逻辑沿用归档源码。
@@ -7,6 +34,8 @@
 本次只提交最新实际引用的两套提示词：邮件 `mail_priority_english_v3_format`（11 个运行模板及 1 个版本清单），Puzzle `english_transition_v3_format`（11 个模板）。旧版本与未引用的备用模板留在本地，不纳入本次暂存；模板正文保持原样。邮件代码默认路径和配置示例均明确指向最新版，源码快照只收录实际引用的模板。
 
 邮件环境、PR01和Puzzle共用实验编排、模型调用记录、上下文预检、skill冻结、失败处理与汇总。环境adapter提供数据和prompt、交互协议、终止条件及评分。后续环境只需实现adapter接口。
+
+PR01 十二实例示例 `configs/pr01_af_twelve.example.json` 已在原有三组上启用 `trace2skill`，指定仓库的固定上游及独立 16K 分析／验证预算。W01–W12 流程依赖环境通过 `workflow_dependency_env` 自身运行器复用同一个 `UpstreamTrace2Skill`，配置见 `workflow_dependency_env/configs/run.example.json`；这样保留该环境逐步执行、反馈、效率和过程评分以及已有审计。两处均使用原版成功／失败分析与 Combined 演化，只适配公开记录和任务词汇，不向演化阶段额外补原始证据。
 
 | 条件ID | 实验 | 每个实例的参考信息 | 额外提取 |
 |---|---|---|---|

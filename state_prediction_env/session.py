@@ -6,7 +6,10 @@ import json
 from pathlib import Path
 from .dataset import PuzzleDataset
 
-DEFAULT_DATA = Path("output/p01_state_prediction_20261104_v1/data")
+# The no-argument compatibility API remains the early P01, never suite P01.
+# Resolve from the package so callers do not depend on their working directory.
+LEGACY_DEFAULT_DATA = Path(__file__).resolve().parents[1] / "data/p01_state_prediction_v1"
+DEFAULT_DATA = LEGACY_DEFAULT_DATA
 
 
 def state_ok(value):

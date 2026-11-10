@@ -19,20 +19,21 @@ POLICY = {"allow_foreign_processes": True, "minimum_free_with_foreign_mib": 4096
 
 
 def phases(config):
-    return ["test"] + (["extraction"] if any(c.startswith("qwen_") for c in config["conditions"]) else [])
+    return ["test"] + (["extraction"] if any(c.startswith("qwen_") or c == "trace2skill" for c in config["conditions"]) else [])
 
 
 def load_config(path):
     path = Path(path).resolve()
     config = read(path)
-    allowed = {"data", "out", "model_path", "endpoints", "settings", "instances", "conditions", "resource_policy"}
+    allowed = {"data", "out", "model_path", "endpoints", "settings", "instances", "conditions", "resource_policy",
+               "upstream", "trace_max_calls"}
     require(not set(config) - allowed, "Unknown configuration keys: " + str(set(config) - allowed))
     for key in ("data", "out", "model_path"):
         require(isinstance(config.get(key), str) and config[key], "Configure an explicit " + key)
         config[key] = str((path.parent / config[key]).resolve())
     settings = Settings(**config.get("settings", {}))
     require(settings.enable_thinking, "This runner requires native Thinking boundaries")
-    require(max(settings.test_tokens, settings.extraction_tokens, settings.individual_tokens) < settings.context_window,
+    require(max(settings.test_tokens, settings.individual_tokens, settings.extraction_cap(["trace2skill"])) < settings.context_window,
             "Output budgets must leave input context space")
     config["settings"] = asdict(settings)
     for name, known in (("instances", available_instances()), ("conditions", CONDITIONS)):
@@ -41,6 +42,11 @@ def load_config(path):
                 "Invalid selected " + name)
         # Always retain the established instance/condition order, even for a subset.
         config[name] = [v for v in known if v in values]
+    if "trace2skill" in config["conditions"] or "upstream" in config:
+        require(isinstance(config.get("upstream"), str) and config["upstream"], "Configure the pinned Trace2Skill upstream path")
+        config["upstream"] = str((path.parent / config["upstream"]).resolve())
+    config.setdefault("trace_max_calls", 200)
+    require(type(config["trace_max_calls"]) is int and config["trace_max_calls"] > 0, "trace_max_calls must be a positive integer")
     policy = config.get("resource_policy", {})
     require(not set(policy) - POLICY.keys(), "Unknown resource policy")
     config["resource_policy"] = {**POLICY, **policy}
@@ -102,6 +108,9 @@ def manifest(config, config_path, data_files):
     package = Path(__file__).resolve().parent
     files = list(package.glob("*.py")) + list((package / "configs").glob("*.json"))
     files += [Path(model.__file__), Path(tokenization.__file__), Path(model.__file__).parent / "__init__.py", Path(config_path)]
+    if "trace2skill" in config["conditions"]:
+        from .trace2skill import runtime_sources
+        files += runtime_sources(config)
     model_root = Path(config["model_path"])
     # Tokenizer assets only; no model weight copies or hashing on every call.
     files += [p for p in model_root.iterdir() if p.is_file() and
@@ -125,11 +134,16 @@ def real_counter(model_path):
 
 def token_checks(adapter, config, counter):
     settings, report = config["settings"], {}
+    trace_settings = Settings(**settings)
     def record(kind, messages, budget):
         count = counter(messages)
         require(type(count) is int and count > 0 and count + budget <= settings["context_window"], "Context overflow: " + kind)
         report.setdefault(kind, []).append(count)
     for iid in config["instances"]:
+        if "trace2skill" in config["conditions"]:
+            for row in adapter.training(iid):
+                record("trace2skill_analysis", adapter.analysis_messages(row),
+                       trace_settings.trace_budget("analysis/" + adapter.training_id(row)))
         if "qwen_one" in config["conditions"]:
             record("whole_induction", adapter.induction_messages(iid), settings["extraction_tokens"])
         if "qwen_twenty" in config["conditions"]:

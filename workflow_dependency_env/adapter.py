@@ -14,6 +14,7 @@ class SuiteAdapter:
     name = 'w01_twelve_instance_suite'
     prompt_profile = 'positive_AND_single_use_success_and_optimal_v1'
     record_mode = 'combined'
+    trace_prompt_dir = Path(__file__).resolve().parent / 'prompts/trace2skill_v1'
 
     def __init__(self, data=None):
         if data is None:
@@ -36,13 +37,35 @@ class SuiteAdapter:
     def training_id(row): return row['id']
 
     @staticmethod
-    def success(row): return row['terminal']['task_success']
+    def success(row):
+        value = row['terminal']['task_success']
+        if type(value) is not bool:
+            raise ValueError('Training task_success must be an explicit boolean')
+        return value
 
     def render(self, rows):
         return json.dumps({'shared': read(self.data / 'public/TRAINING_SHARED.json'), 'trajectories': rows},
                           ensure_ascii=False, separators=(',', ':'))
 
     def experiences(self, instance): return self.render(self.training(instance))
+
+    def prompt_sources(self):
+        return sorted(self.trace_prompt_dir.iterdir())
+
+    def trace_text(self, name):
+        return (self.trace_prompt_dir / name).read_text(encoding='utf-8')
+
+    def analysis_messages(self, row):
+        mode = 'success' if self.success(row) else 'error'
+        return [{'role': 'system', 'content': self.trace_text(mode + '_analysis_system.txt')},
+                {'role': 'user', 'content': self.trace_text(mode + '_analysis_user.txt').replace(
+                    '{agent_log}', self.render([row]))}]
+
+    def seed(self):
+        return self.trace_text('initial_SKILL.md')
+
+    def evolution_system(self, stage):
+        return self.trace_text(stage + '_system.txt')
 
     def induction_messages(self, instance, trace_id=None):
         rows = self.training(instance)

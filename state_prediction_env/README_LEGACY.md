@@ -1,4 +1,9 @@
-# P01 单步状态预测环境
+# 早期 P01（legacy_P01）历史说明
+
+本文及 `build*.py`、`mechanism.py` 针对早期单实例 P01。当前 P01–P12 repaired v4
+使用主 `README.md` 和 `data/puzzle12_repaired_v4`；两者的 P01 布局和目标不同。
+旧命令在服务器使用 `--data /home/chenzhipeng/cll/bench/data/p01_state_prediction_v1`。
+以下保留历史实验记录，不是当前十二实例套件的构建或运行指南。
 
 Python标准库实现。固定20条合成学习经验，测试改为12道独立下一状态预测题。
 每题给当前棋盘与指定按钮，只允许一次完整棋盘提交。公开接口不加载答案或转移规则。

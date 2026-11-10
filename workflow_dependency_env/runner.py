@@ -1,14 +1,15 @@
-"""Reusable four-condition driver; no model service or dataset is hardcoded."""
+"""Reusable workflow driver; no model service or dataset is hardcoded."""
 from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
-from skill_experiments.model import ContextLimit, IncompleteSkill, save, split_response
+from skill_experiments.model import ContextLimit, IncompleteSkill, Settings, save, split_response
 from .core import TOOLS, goal_description
 from .instances import load_mechanism
 
-CONDITIONS = ("none", "given_rules", "qwen_one", "qwen_twenty")
+CONDITIONS = ("none", "given_rules", "qwen_one", "qwen_twenty", "trace2skill")
 
 
 def read(path):
@@ -59,11 +60,12 @@ def metrics(rows):
 
 
 class Runner:
-    def __init__(self, adapter, model, out, config):
+    def __init__(self, adapter, model, out, config, *, trace_extractor=None):
         self.adapter, self.model, self.out, self.config = adapter, model, Path(out), config
         self.results, self.stage, self.case_rows = {}, {}, []
         self.planned = {iid: len(adapter.questions(iid)) for iid in config["instances"]}
         self.total = sum(self.planned.values()) * len(config["conditions"])
+        self.trace_extractor = trace_extractor
 
     def progress(self, **extra):
         self.stage.update(extra)
@@ -96,6 +98,22 @@ class Runner:
         save(self.out / "AGGREGATE.json", aggregate)
 
     def extract(self, instance, condition, folder):
+        if condition == "trace2skill":
+            # The original combined evolver owns scheduling and user messages.
+            # Route its calls through the same progress/first-response ledger.
+            from .trace2skill import build_extractor
+            extractor = self.trace_extractor or build_extractor(self.config)
+            bridge = SimpleNamespace(settings=self.model.settings, calls=self.model.calls, generate=self.generate)
+            try:
+                context = extractor.extract(self.adapter, instance, folder / "trace2skill", bridge)
+            except (IncompleteSkill, ContextLimit) as exc:
+                save(folder / "EXTRACTION_FAILED.json", {"reason": str(exc), "partial_set_not_used": True,
+                     "first_responses_preserved": True, "no_retry": True})
+                return None
+            save(folder / "SKILL.md", context)
+            save(folder / "SKILL_INDEX.json", {"sha256": text_sha(context),
+                 "source": "trace2skill/SKILL_BUNDLE.json", "all_reference_files_included_verbatim": True})
+            return context
         ids = [None] if condition == "qwen_one" else [r["id"] for r in self.adapter.training(instance)]
         parts, failures = [], []
         for ident in ids:
@@ -188,6 +206,7 @@ class Runner:
 def audit_run(adapter, out, config):
     """Replay archived responses and exact contexts without calling any service."""
     out, checked = Path(out), 0
+    settings = Settings(**config["settings"])
     ledger = read(out / "CALL_LEDGER.json")
     require(len({r["folder"] for r in ledger}) == len(ledger), "Duplicate call ledger entries")
     calls = {}
@@ -198,9 +217,12 @@ def audit_run(adapter, out, config):
         require(state["status"] == "response_saved" and state["attempt"] == 1, "Incomplete/retried response")
         require(state["metadata"] == {k: v for k, v in row.items() if k != "folder"}, "Call metadata differs")
         require(row["condition"] in config["conditions"] and row["instance"] in config["instances"], "Unexpected call selection")
-        require((row["phase"], row["endpoint"]) in (("induction", "extraction"), ("test", "test")), "Unexpected call phase")
-        cap = config["settings"]["test_tokens"] if row["endpoint"] == "test" else config["settings"][
-            "extraction_tokens" if row["trace"] == "all20" else "individual_tokens"]
+        trace = row["condition"] == "trace2skill" and row["endpoint"] == "extraction"
+        valid_trace = trace and (row["phase"].startswith("analysis/") or row["phase"] in ("map", "merge", "translation", "verification"))
+        require(valid_trace or (row["phase"], row["endpoint"]) in (("induction", "extraction"), ("test", "test")), "Unexpected call phase")
+        require(not trace or valid_trace, "Unexpected Trace2Skill phase")
+        cap = (settings.test_tokens if row["endpoint"] == "test" else settings.trace_budget(row["phase"]) if trace else
+               settings.extraction_tokens if row["trace"] == "all20" else settings.individual_tokens)
         require(request["max_tokens"] == cap and request["chat_template_kwargs"]["enable_thinking"] is True, "Generation settings changed")
         for name in ("model", "temperature", "top_p", "top_k"):
             require(request[name] == config["settings"][name], "Request setting differs: " + name)
@@ -231,6 +253,10 @@ def audit_run(adapter, out, config):
         for instance in config["instances"]:
             base = out / "conditions" / condition / "instances" / instance
             status = results[instance][condition]["status"]
+            if condition == "trace2skill":
+                from .trace2skill import audit_extraction
+                audit_extraction(adapter, instance, base, [v for v in calls.values() if v[0]["condition"] == condition
+                                 and v[0]["instance"] == instance and v[0]["endpoint"] == "extraction"], status, config)
             induction = [v for v in calls.values() if v[0]["condition"] == condition and v[0]["instance"] == instance and v[0]["phase"] == "induction"]
             traces = ["all20"] if condition == "qwen_one" else [r["id"] for r in adapter.training(instance)] if condition == "qwen_twenty" else []
             require([v[0]["trace"] for v in induction] == traces, "Missing, repeated or reordered induction calls")
@@ -238,7 +264,7 @@ def audit_run(adapter, out, config):
             if failed:
                 require(status == "skipped_extraction_failed" and [f["trace"] for f in read(base / "EXTRACTION_FAILED.json")["failed_traces"]] == failed,
                         "Incomplete skill was used or its failure was not preserved")
-            else:
+            elif condition != "trace2skill":
                 require(status != "skipped_extraction_failed", "Complete extraction was incorrectly marked failed")
             if status.startswith("skipped_"):
                 require(status in ("skipped_extraction_failed", "skipped_context_limit"), "Unknown skip status")

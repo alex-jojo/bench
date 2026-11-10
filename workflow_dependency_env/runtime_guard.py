@@ -7,7 +7,7 @@ import subprocess
 import time
 import urllib.request
 
-from skill_experiments.model import save
+from skill_experiments.model import Settings, save
 from .runner import require, sha
 
 
@@ -16,9 +16,7 @@ def snapshot(config, phase, pin=None):
     url = endpoint["base_url"].rstrip("/").removesuffix("/v1") + "/health"
     with urllib.request.urlopen(url, timeout=10) as response:
         health = json.load(response)
-    cap = settings["test_tokens"] if phase == "test" else max(
-        [settings["extraction_tokens"] if c == "qwen_one" else settings["individual_tokens"]
-         for c in config["conditions"] if c.startswith("qwen_")])
+    cap = settings["test_tokens"] if phase == "test" else Settings(**settings).extraction_cap(config["conditions"])
     require(health["status"] == "ready" and health["physical_gpu_index"] == endpoint["gpu_index"]
             and health.get("physical_gpu_uuid", health.get("cuda_visible_devices")) == endpoint["gpu_uuid"]
             and Path(health["model_path"]).resolve() == Path(config["model_path"])

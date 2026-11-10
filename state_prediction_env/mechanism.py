@@ -1,4 +1,9 @@
-"""Author-side deterministic transition; never include this file in prompts."""
+"""Legacy early-P01 compatibility only; never include this module in prompts.
+
+GLYPHS, TRUTH, advance and diagnostics refer to legacy_P01, not suite P01.
+For P01-P12 use PuzzleInstance.from_data(data, instance=...) so the selected
+dataset supplies the rules and its public layout is checked against them.
+"""
 from __future__ import annotations
 
 from .core import BUTTONS, advance as advance_rule, valid_state
