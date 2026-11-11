@@ -1,0 +1,42 @@
+# Qwen20 skill 单次归纳
+
+`qwen_merge20` 对每个实例读取 20 份经过校验的逐轨迹 skill final，按来源 ID
+排序，完整发送给 Qwen3-4B 一次。合并请求只包含这些原文、实例 ID 和
+`qwen_merge20_prompt.txt`。原始回答、thinking、最终正文和请求均保存在调用目录。
+完整的首次最终正文冻结为 `SKILL.md`，供该实例原来的测试题共用。
+邮件、Puzzle、PR01 走共享评测入口，Workflow 走原有的多步评测入口和过程评分。
+
+## 运行
+
+在服务器的 bench 目录使用已有 cll Python。默认测试每个环境的首实例。
+
+```bash
+cd /home/chenzhipeng/cll/bench
+PY=/home/chenzhipeng/anaconda3/envs/cll/bin/python
+
+"$PY" -u -B -m skill_experiments.qwen_merge20 mail_mixed
+"$PY" -u -B -m skill_experiments.qwen_merge20 puzzle
+"$PY" -u -B -m skill_experiments.qwen_merge20 pr01_suite
+"$PY" -u -B -m skill_experiments.qwen_merge20 workflow_dependency
+```
+
+也可用一个命令串行运行四个首实例。
+
+```bash
+"$PY" -u -B -m skill_experiments.qwen_merge20 all
+```
+
+`--all-ready` 选择离线准备清单中状态为 `ready` 的实例。终端会列出清单中未就绪
+和旧机制实例。加 `--check-only` 可检查源文件哈希、上下文预算、测试数据和
+GPU8 服务健康状态，模型调用数为零。
+
+命令在前台显示当前实例、合并调用、题号、测试步骤和结果。每次等待模型时每 15 秒
+刷新一次等待时长。每次启动都在 `bench/results` 对应的媒体盘目录创建独立结果目录。
+`progress.json` 记录实例进度，`RESULTS.json` 记录结果，各实例目录包含
+`SOURCE_SKILLS.json`、`SKILL.md`、`CALL_LEDGER.json` 和逐题产物。
+长时间运行时，可在服务器的 tmux 中输入同一条命令。
+
+模型使用现有 GPU8 本地服务 `127.0.0.1:18008`。上下文 32,768，
+合并生成预算 16,384，测试生成预算 4,096。thinking 开启，temperature 0.6，
+top_p 0.95，top_k 20。合并输出不完整或初始评测上下文超限时，保留调用并记录
+该实例为跳过。网络或运行时失败时保留现场并停止当前批次。

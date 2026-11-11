@@ -1,0 +1,268 @@
+"""Merge twenty frozen per-trajectory skills with one Qwen call, then evaluate."""
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict
+import hashlib
+import json
+from pathlib import Path
+import tempfile
+from threading import Event, Thread
+from time import monotonic
+
+from .adapters import create_adapter, read
+from .model import ContextLimit, HttpTransport, IncompleteSkill, Settings, save
+from .pipeline import Pipeline
+from .tokenization import input_tokens
+
+
+CONDITION = "qwen_merge20"
+MEDIA = Path("/media/chenzhipeng/cll/email_classification_env")
+RESULTS = MEDIA / "bench_runs"
+PYRAMID = MEDIA / "skill_pyramid"
+FIRST_FOUR = PYRAMID / "first_four_gpu6_20261110_v1"
+ALL_READY = PYRAMID / "offline_four_20261110_v1"
+MODEL_PATH = Path("/media/public/models/huggingface/Qwen/Qwen3-4B")
+PROMPT = Path(__file__).with_name("qwen_merge20_prompt.txt")
+ENVIRONMENTS = {
+    "mail_mixed": "MX01",
+    "puzzle": "P01",
+    "pr01_suite": "PR01",
+    "workflow_dependency": "W01",
+}
+GPU8 = {
+    "base_url": "http://127.0.0.1:18008/v1",
+    "gpu_index": 8,
+    "gpu_uuid": "GPU-b45a1a4c-64fd-77fd-92ad-69ad42649dd8",
+}
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def digest(body):
+    return hashlib.sha256(body).hexdigest()
+
+
+def select_groups(prepared, environment):
+    receipt = read(prepared / "PREPARED.json")
+    if receipt["schema"] != "offline_skill_pyramid_prepared_v1":
+        raise ValueError("Unsupported frozen skill receipt")
+    environments = ENVIRONMENTS if environment == "all" else (environment,)
+    groups = []
+    for name in environments:
+        matches = [group for group in receipt["groups"] if group["environment"] == name]
+        ready = [group for group in matches if group["status"] == "ready"]
+        skipped = [group["instance"] for group in matches if group["status"] != "ready"]
+        if skipped:
+            log(f"[SOURCE] {name} excluded by receipt: {', '.join(skipped)}")
+        if not ready:
+            raise ValueError(f"No ready frozen skill set for {name}")
+        groups.extend(sorted(ready, key=lambda group: group["instance"]))
+    return groups, receipt["prepared_hashes"]
+
+
+def merge_input(prepared, hashes, group, system):
+    env, instance = group["environment"], group["instance"]
+    key = f"{env}/{instance}"
+    if group["key"] != key or group["group_path"] != f"groups/{key}" or group["skill_count"] != 20:
+        raise ValueError(f"Invalid frozen source group: {key}")
+    originals = prepared / group["group_path"] / "originals"
+    prefix = "R" if env in {"pr01_suite", "workflow_dependency"} else "H"
+    names = [f"{prefix}{n:02}.md" for n in range(1, 21)]
+    if sorted(path.name for path in originals.glob("*.md")) != names:
+        raise ValueError(f"Expected exactly twenty original skills: {key}")
+
+    sections, sources = [], []
+    for name in names:
+        path = originals / name
+        body = path.read_bytes()
+        sha = digest(body)
+        relative = path.relative_to(prepared).as_posix()
+        if sha != hashes.get(relative) or not body.strip():
+            raise ValueError(f"Frozen skill is empty or differs from its receipt: {path}")
+        sections.append(f"## Source {path.stem}\n\n{body.decode('utf-8')}")
+        sources.append({"id": path.stem, "path": str(path), "sha256": sha})
+    messages = [
+        {"role": "system", "content": system},
+        {"role": "user", "content": f"Instance: {key}\n\n" + "\n\n".join(sections)},
+    ]
+    return messages, sources
+
+
+def evaluation_adapter(group):
+    env, instance = group["environment"], group["instance"]
+    if instance == ENVIRONMENTS[env]:
+        data = FIRST_FOUR / "data" / env
+        prompts = FIRST_FOUR / "prompts" / env
+    else:
+        run = Path(group["source_run"])
+        data = run / "provenance/data"
+        if env == "workflow_dependency":
+            data = Path(read(run / "CONFIG.json")["data_storage"])
+        else:
+            prompts = Path(read(run / "manifest.json")["environment_prompt_dir"])
+
+    if env == "workflow_dependency":
+        from workflow_dependency_env.adapter import SuiteAdapter
+
+        return SuiteAdapter(data)
+    return create_adapter(env, data, prompts)
+
+
+class TerminalTransport:
+    def __init__(self, http, key):
+        self.http, self.key = http, key
+        self.cases = {}
+
+    def __call__(self, payload, metadata):
+        case = metadata.get("case")
+        label = f"{self.key} {metadata['phase']}"
+        if case:
+            label += f" {self.cases[case]}/{len(self.cases)} {case} step={metadata['step']}"
+        started = monotonic()
+        finished = Event()
+
+        def heartbeat():
+            while not finished.wait(15):
+                log(f"[WAIT] {label} {monotonic() - started:.0f}s")
+
+        log(f"[CALL] {label}")
+        thread = Thread(target=heartbeat, daemon=True)
+        thread.start()
+        try:
+            response = self.http(payload, metadata)
+        finally:
+            finished.set()
+            thread.join()
+        log(f"[RESPONSE] {label} {monotonic() - started:.1f}s")
+        return response
+
+
+def run_instance(group, folder, messages, sources, settings, counter, http):
+    env, instance = group["environment"], group["instance"]
+    adapter = evaluation_adapter(group)
+    transport = TerminalTransport(http, group["key"])
+    evaluator = Pipeline(adapter, folder, settings, counter, transport,
+                         instances=(instance,), actual=True, endpoints=http.endpoints)
+    model = evaluator.model
+    save(folder / "SOURCE_SKILLS.json", {"source_run": group["source_run"], "skills": sources})
+    try:
+        generated = model.generate(messages, settings.extraction_tokens, {
+            "endpoint": "extraction", "condition": CONDITION, "instance": instance, "phase": "merge",
+        })
+        try:
+            skill = generated.skill()
+        except IncompleteSkill as exc:
+            return {"status": "skipped_incomplete_merge", "reason": str(exc)}
+        save(folder / "SKILL.md", skill)
+        save(folder / "FROZEN.json", {"sha256": digest(skill.encode("utf-8")), "merge_model_calls": 1})
+        log(f"[SKILL] {folder / 'SKILL.md'}")
+
+        questions = adapter.questions(instance)
+        transport.cases = {question["id"]: n for n, question in enumerate(questions, 1)}
+        try:
+            for question in questions:
+                model.preflight(adapter.session(instance, question).messages("skill", skill),
+                                settings.test_tokens)
+        except ContextLimit as exc:
+            return {"status": "skipped_context_limit", "reason": str(exc), "planned": len(questions)}
+
+        if env == "workflow_dependency":
+            from workflow_dependency_env.runner import Runner
+
+            workflow = Runner(adapter, model, folder, {
+                "instances": (instance,), "conditions": (CONDITION,),
+            })
+            metrics = workflow.evaluate(instance, CONDITION, folder, "skill", skill)
+            workflow.results[instance] = {CONDITION: metrics}
+            workflow.aggregate()
+        else:
+            metrics = evaluator.evaluate(instance, CONDITION, folder, "skill", skill)
+        if (folder / "SKILL.md").read_bytes() != skill.encode("utf-8"):
+            raise RuntimeError("Frozen skill changed during evaluation")
+        return metrics
+    finally:
+        save(folder / "CALL_LEDGER.json", model.calls)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("environment", choices=("all", *ENVIRONMENTS))
+    parser.add_argument("--all-ready", action="store_true",
+                        help="use all ready instances in the frozen source receipt")
+    parser.add_argument("--check-only", action="store_true",
+                        help="check source hashes, token budgets, evaluation inputs and service health")
+    args = parser.parse_args()
+
+    prepared = (ALL_READY if args.all_ready else FIRST_FOUR) / "prepared"
+    groups, hashes = select_groups(prepared, args.environment)
+    settings = Settings(timeout=7200)
+    endpoints = {phase: GPU8 for phase in ("extraction", "test")}
+    http = HttpTransport(endpoints, settings)
+    log("[PREFLIGHT] Checking GPU8 service and loading the local Qwen tokenizer")
+    http.check(endpoints, {"extraction": settings.extraction_tokens, "test": settings.test_tokens})
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, local_files_only=True, trust_remote_code=False)
+
+    def counter(messages):
+        return input_tokens(tokenizer, messages)
+
+    system = PROMPT.read_text(encoding="utf-8")
+    requests = []
+    for group in groups:
+        messages, sources = merge_input(prepared, hashes, group, system)
+        tokens = counter(messages)
+        if tokens + settings.extraction_tokens > settings.context_window:
+            raise ContextLimit(f"{group['key']}: {tokens}+{settings.extraction_tokens}>{settings.context_window}")
+        log(f"[SOURCE] {group['key']} 20 skills, {tokens} merge input tokens")
+        requests.append((group, messages, sources))
+        if args.check_only:
+            instance = group["instance"]
+            adapter = evaluation_adapter(group)
+            questions = adapter.questions(instance)
+            for question in questions:
+                test_tokens = counter(adapter.session(instance, question).messages("none", ""))
+                if test_tokens + settings.test_tokens > settings.context_window:
+                    raise ContextLimit(f"{group['key']}/{question['id']}: initial test input exceeds context")
+            log(f"[CHECK] {group['key']} {len(questions)} test cases")
+    if args.check_only:
+        log(f"[CHECK COMPLETE] {len(requests)} instances; zero model calls")
+        return
+
+    root = Path(tempfile.mkdtemp(prefix=f"{CONDITION}_{args.environment}_", dir=RESULTS))
+    log(f"[OUTPUT] {root}")
+    save(root / "RUN_MANIFEST.json", {
+        "condition": CONDITION,
+        "settings": asdict(settings),
+        "endpoint": GPU8,
+        "prepared": str(prepared),
+        "groups": [group["key"] for group in groups],
+    })
+    results = {}
+    for number, (group, messages, sources) in enumerate(requests, 1):
+        key = group["key"]
+        folder = root / key
+        log(f"[INSTANCE] {number}/{len(requests)} {key}")
+        save(root / "progress.json", {"status": "running", "current": key,
+                                      "complete": len(results), "total": len(requests)})
+        try:
+            result = run_instance(group, folder, messages, sources, settings, counter, http)
+        except (Exception, KeyboardInterrupt) as exc:
+            save(root / "progress.json", {"status": "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed",
+                                           "current": key, "error": str(exc)})
+            raise
+        results[key] = result
+        save(folder / "RESULT.json", result)
+        save(root / "RESULTS.json", results)
+        log(f"[RESULT] {key} {json.dumps(result, ensure_ascii=False)}")
+    complete = sum(result["status"] == "complete" for result in results.values())
+    status = "complete" if complete == len(results) else "complete_with_skips"
+    save(root / "progress.json", {"status": status, "complete": complete, "total": len(results)})
+    log(f"[{status.upper()}] {complete}/{len(results)} instances | {root / 'RESULTS.json'}")
+
+
+if __name__ == "__main__":
+    main()
