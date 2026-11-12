@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from email_classification_env import MailDataset
+
 from .model import json_object
 
 
@@ -190,7 +192,7 @@ class MailAdapter:
         return True
 
     def questions(self, instance):
-        return jsonl(self.root(instance) / "test30/public/questions.jsonl")
+        return jsonl(MailDataset(self.root(instance)).public_path)
 
     def induction_messages(self, instance, trace_id=None):
         rows = self.training(instance)
@@ -237,7 +239,8 @@ class MailAdapter:
         return sorted(sources)
 
     def runtime_sources(self):
-        return []  # The one-step environment implementation lives in this adapter module.
+        from email_classification_env import dataset, io_utils
+        return [Path(dataset.__file__), Path(io_utils.__file__)]
 
 
 class MailEpisode:
@@ -283,8 +286,7 @@ class MailEpisode:
         # Gold is first read after the independent model attempt is over.
         if not self.done:
             raise RuntimeError("cannot grade an unfinished episode")
-        answers = read(self.adapter.root(self.instance) / "test30/author/answer_key.json")["answers"]
-        gold = next(row["correct_label"] for row in answers if row["id"] == self.question["id"])
+        gold = MailDataset(self.adapter.root(self.instance)).expected()[self.question["id"]]
         correct = bool(self.prediction and self.prediction["priority"] == gold)
         return {"success": correct, "prediction": self.prediction, "expected": gold,
                 "termination_reason": "submitted" if self.prediction else "invalid_or_missing_submission"}

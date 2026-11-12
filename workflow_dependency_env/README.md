@@ -53,9 +53,9 @@ python -B -m unittest discover -s workflow_dependency_env/tests -v
 外部数据目录需要 `public/INDEX.json`、`public/TRAINING_SHARED.json`、`public/instances/Wxx/{TRAINING20.jsonl,TRAINING_CONTRACT.json}`、`evaluation/Wxx/QUESTIONS_12.json` 及 `private/Wxx/{MECHANISM.json,TEST_TASKS.json}`。每实例训练记录为 20 条（10 成功、10 失败）；可选 `ANSWER_KEY.json` 仅用于结果分类统计，不进入提示或决定动作。预检会逐实例核对当前机制，旧 W12 数据会被拒绝。题目和实例数量从实际选中数据计算。
 
 ```bash
-python -B -m workflow_dependency_env preflight --config /path/to/run.json --receipt /path/to/preflight.json
-python -B -m workflow_dependency_env run --config /path/to/run.json --receipt /path/to/preflight.json
-python -B -m workflow_dependency_env audit --out /path/to/new-run-output
+python -B -m workflow_dependency_env preflight --config run.json --receipt preflight.json
+python -B -m workflow_dependency_env run --config run.json --receipt preflight.json
+python -B -m workflow_dependency_env audit --out results/workflow_new_run
 ```
 
 `preflight` 只读取数据、tokenizer、服务健康状态和 GPU 状态，生成校验凭据，不发送生成请求。`run` 必须显式执行，要求匹配且未变更的凭据；输出目录必须全新。每次请求前再次校验源码、数据、tokenizer 和服务身份，并检查完整当前上下文与输出预算。

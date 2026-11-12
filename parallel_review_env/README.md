@@ -99,7 +99,7 @@ Use the native-ID dataset with this source version. The adapter rejects datasets
 without its `IDENTIFIERS.json` format marker; older long-ID datasets and frozen
 experiment installations remain separate. The marker describes the data format
 and contains no identifier mappings. A migrated dataset is stored on the server
-at `/media/chenzhipeng/cll/email_classification_env/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data`.
+at `storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data`.
 
 ## Shared pipeline
 
@@ -110,9 +110,9 @@ three most recent comparison conditions. Copy it to a local configuration and
 set external data, tokenizer, output, and endpoint locations before running.
 
 ```bash
-python -B -m skill_experiments prepare --config /path/to/local-config.json
-python -B -m skill_experiments run --config /path/to/local-config.json
-python -B -m skill_experiments audit --config /path/to/local-config.json
+python -B -m skill_experiments prepare --config local-config.json
+python -B -m skill_experiments run --config local-config.json
+python -B -m skill_experiments audit --config local-config.json
 ```
 
 `prepare` performs CPU preparation without model inference. `run` sends model

@@ -15,13 +15,14 @@ false仅排除提交类别，不提供正确类别；Thought/reason不作为已�
 上游，保留原有报告结构；MAP使用Combined模板的邮件领域替换。每份模板来源和
 哈希记录在 `profile_manifest.json`。私有政策和测试答案仅用于given_rules或提交后评分。
 
-服务器配置 `skill_experiments/configs/mail_mixed.json` 引用现有MX01–MX12数据，
+服务器配置 `skill_experiments/configs/mail_mixed.json` 使用 MX01–MX12 的 144 题精简版，
+每个实例从原来的 30 题选出 12 题，训练仍使用原来的 20 条记录。
 默认只选Trace2Skill，可通过 `--conditions` 选择六组。数据不复制进Git；输出应为
 新目录，填写已获授权服务的endpoints后才能run。分析/验证16K，演化8K，测试4K。
 这是一份新批次配置，不复刻历史逐实例8K/16K续跑。
 
 ```bash
-python -B -m skill_experiments prepare --config skill_experiments/configs/mail_mixed.json --out /media/chenzhipeng/cll/email_classification_env/bench_runs/mail_mixed_prepare_NEW
+python -B -m skill_experiments prepare --config skill_experiments/configs/mail_mixed.json --out results/mail_mixed_prepare_NEW
 python -B -m unittest skill_experiments.test_mixed_mail -v
 ```
 
@@ -108,9 +109,9 @@ python -B -m skill_experiments prepare --config skill_experiments/configs/puzzle
 示例配置默认端点为空，因此不能意外启动实际推理。可以对提取和测试指定不同服务；pipeline不会启动、停止或替换服务，也不会自动占用新GPU。它验证服务ready、物理GPU及UUID、上下文/输出上限，并校验每次响应的runtime。GPU使用应在调用run前按当前实验的授权和可用性安排。
 
 ```bash
-python -B -m skill_experiments run --config /absolute/config.json
-python -B -m skill_experiments run --config /absolute/config.json --instances M01 M02 --conditions direct qwen_one
-python -B -m skill_experiments audit --config /absolute/config.json
+python -B -m skill_experiments run --config local-config.json
+python -B -m skill_experiments run --config local-config.json --instances M01 M02 --conditions direct qwen_one
+python -B -m skill_experiments audit --config local-config.json
 ```
 
 prepare和run都要求全新的out目录；prepare目录不能直接作为run目录。run会在自己的新目录再次准备。这个版本不自动续跑、不导入历史分数，也不重新发送已开始但状态不确定的请求。

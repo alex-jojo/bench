@@ -230,7 +230,7 @@ def main():
         return
     bench = Path(__file__).resolve().parents[1]
     data = (bench / 'data/boolean12_v2').resolve()
-    assert root.parent == Path('/media/chenzhipeng/cll/email_classification_env/bench_runs')
+    assert root.parent == (bench / 'results').resolve()
     assert not root.exists(), 'Use a fresh result directory'
     shared.check_sources(data)
     health = shared.checked_extraction_health(shared.BASE_URL, 8192)

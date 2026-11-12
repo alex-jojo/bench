@@ -18,7 +18,8 @@ from .session import PredictionSession, read_questions
 
 GPU_INDEX = 1
 GPU_UUID = "GPU-0a3e49a3-5130-66cd-7ba8-d10acd9d7521"
-MODEL = "/media/chenzhipeng/cll/email_classification_env/models/Qwen3-4B"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+MODEL = str(REPO_ROOT / "storage/models/Qwen3-4B")
 NO_RULES_NOTICE = "本次没有提供隐藏转移规则、skill或历史示例；请根据本题公开信息给出预测。"
 SYSTEM = (
     "你要预测棋盘单次操作后的完整状态。按题目要求只提交一个JSON对象。"
@@ -473,7 +474,7 @@ def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=Path("data/p01_state_prediction_v1"))
+    parser.add_argument("--data", type=Path, default=REPO_ROOT / "data/p01_state_prediction_v1")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--model-path", default=MODEL)
     parser.add_argument("--dry-run", action="store_true")

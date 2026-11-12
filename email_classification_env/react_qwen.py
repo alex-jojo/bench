@@ -106,7 +106,7 @@ def run(args, complete=completion):
         "requested_model": args.model, "base_url": args.base_url, "policy_mode": args.policy_mode,
         "skill_provided": bool(args.skill), "enable_thinking": False, "temperature": 0,
         "max_output_tokens": args.max_tokens, "max_agent_steps": args.max_steps,
-        "physical_gpu_index_for_model_service": 8,
+        "physical_gpu_index_for_model_service": int(os.environ.get("BENCH_GPU_INDEX", "8")),
         "context_sha256": hashlib.sha256(context.encode("utf-8")).hexdigest(),
     }
     env = EmailEnvironment(args.data, args.out, args.max_calls, args.limit, args.feedback, metadata)

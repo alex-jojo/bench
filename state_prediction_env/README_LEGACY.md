@@ -2,7 +2,7 @@
 
 本文及 `build*.py`、`mechanism.py` 针对早期单实例 P01。当前 P01–P12 repaired v4
 使用主 `README.md` 和 `data/puzzle12_repaired_v4`；两者的 P01 布局和目标不同。
-旧命令在服务器使用 `--data /home/chenzhipeng/cll/bench/data/p01_state_prediction_v1`。
+旧命令在服务器使用 `--data ./data/p01_state_prediction_v1`。
 以下保留历史实验记录，不是当前十二实例套件的构建或运行指南。
 
 Python标准库实现。固定20条合成学习经验，测试改为12道独立下一状态预测题。
@@ -51,8 +51,8 @@ MAP 等系统提示词移除了表格专用对象和例子，补丁格式与合�
 生成的整个 skill 目录逐字放入测试上下文。
 
 ```bash
-cd /home/chenzhipeng/cll/bench
-PY=/home/chenzhipeng/anaconda3/envs/cll/bin/python
+# 从仓库根目录执行
+PY=python
 "$PY" -m state_prediction_env.run_trace2skill_upstream extract --gpu 8 \
   --out results/p01_trace2skill_upstream_extract_v1
 "$PY" -m state_prediction_env.run_trace2skill_upstream test --gpu 8 \
@@ -64,14 +64,14 @@ PY=/home/chenzhipeng/anaconda3/envs/cll/bin/python
 下面的旧入口使用此前的 P01 专用提示词，供已有运行与历史结果使用。
 
 服务器入口为 `python -m state_prediction_env.run_trace2skill`。在
-`/home/chenzhipeng/cll/bench` 执行，使用已有的 `cll` Python 环境和固定版本的
+`.` 执行，使用已有的 `cll` Python 环境和固定版本的
 `Trace2Skill` 检出。默认走 GPU 8 的既有服务，提取和作答均为 4K。
 需要 8K 提取时，显式指定 `--gpu 2`，会复用其既有服务，作答仍为 4K。
 开始前选择空闲的服务。以下命令用 GPU 2 演示，输出目录必须为新目录。
 
 ```bash
-cd /home/chenzhipeng/cll/bench
-PY=/home/chenzhipeng/anaconda3/envs/cll/bin/python
+# 从仓库根目录执行
+PY=python
 
 "$PY" -m state_prediction_env.run_trace2skill extract --gpu 2 --scope all \
   --out results/p01_trace2skill_all_extract_v1

@@ -11,7 +11,7 @@ from pathlib import Path
 from bench import ROOT, classify, read_json, write_json
 from build_data import render, extract_rendered_features
 
-STORAGE = Path('/media/chenzhipeng/cll/email_classification_env')
+STORAGE = (ROOT.parent / 'storage').resolve()
 STUDY = STORAGE / 'single_mail_study_20261101'
 TEACHING = STORAGE / 'teaching_sets/m01_monotone20_v1/experiences.json'
 INSTRUCTION = '''# 单邮件优先级分类
@@ -105,7 +105,7 @@ def summarize(rows):
 
 
 def run_teacher():
-    assert ROOT.resolve().is_relative_to(Path('/home/chenzhipeng/cll'))
+    assert ROOT.resolve().is_relative_to(Path(__file__).resolve().parents[1])
     assert not STUDY.exists(), 'Preserve the existing study; choose a fresh directory'
     model = health()
     teaching = read_json(TEACHING)

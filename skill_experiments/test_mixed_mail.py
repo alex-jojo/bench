@@ -106,6 +106,22 @@ class MixedMailChecks(unittest.TestCase):
         episode = self.adapter.session('MX01', question)
         self.assertNotIn('label_correct', episode.step('', usable=False)['observation'])
 
+    def test_core_split_is_used_for_questions_and_grading(self):
+        from email_classification_env import MailDataset, instance_names
+
+        root = self.root / 'instances/MX01'
+        (root / 'test30').rename(root / 'test12')
+        self.assertEqual(instance_names(self.root), ['MX01', 'MX02'])
+        questions = self.adapter.questions('MX01')
+        self.assertEqual(MailDataset(self.root, instance='MX01').messages(),
+                         [row['initial_observation']['email'] for row in questions])
+        question = questions[0]
+        episode = self.adapter.session('MX01', question)
+        event = episode.step(json.dumps({'thought': 'OFFLINE_ONLY', 'action': {
+            'name': 'submit_priority', 'arguments': {'email_id': question['id'], 'priority': 'P1'}}}))
+        self.assertTrue(event['observation']['label_correct'])
+        self.assertEqual(episode.grade()['expected'], 'P1')
+
     def test_profile_freezes_both_analysis_branches_without_evidence_injection(self):
         names = {p.name for p in self.adapter.prompt_sources()}
         for name in ['success_analysis_system.txt','error_analysis_system.txt','error_analysis_user.txt',

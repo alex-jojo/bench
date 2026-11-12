@@ -17,12 +17,12 @@ from .tokenization import input_tokens
 
 
 CONDITION = "qwen_merge20"
-MEDIA = Path("/media/chenzhipeng/cll/email_classification_env")
+MEDIA = (Path(__file__).resolve().parents[1] / "storage").resolve()
 RESULTS = MEDIA / "bench_runs"
 PYRAMID = MEDIA / "skill_pyramid"
 FIRST_FOUR = PYRAMID / "first_four_gpu6_20261110_v1"
 ALL_READY = PYRAMID / "offline_four_20261110_v1"
-MODEL_PATH = Path("/media/public/models/huggingface/Qwen/Qwen3-4B")
+MODEL_PATH = MEDIA / "models/Qwen3-4B"
 PROMPT = Path(__file__).with_name("qwen_merge20_prompt.txt")
 ENVIRONMENTS = {
     "mail_mixed": "MX01",
@@ -49,6 +49,8 @@ def select_groups(prepared, environment):
     receipt = read(prepared / "PREPARED.json")
     if receipt["schema"] != "offline_skill_pyramid_prepared_v1":
         raise ValueError("Unsupported frozen skill receipt")
+    for group in receipt["groups"]:
+        group["source_run"] = str((prepared / group["source_run"]).resolve())
     environments = ENVIRONMENTS if environment == "all" else (environment,)
     groups = []
     for name in environments:
@@ -194,14 +196,17 @@ def main():
                         help="use all ready instances in the frozen source receipt")
     parser.add_argument("--check-only", action="store_true",
                         help="check source hashes, token budgets, evaluation inputs and service health")
+    parser.add_argument("--endpoint-config", type=Path,
+                        help="JSON with base_url, gpu_index and gpu_uuid for the shared local service")
     args = parser.parse_args()
 
     prepared = (ALL_READY if args.all_ready else FIRST_FOUR) / "prepared"
     groups, hashes = select_groups(prepared, args.environment)
     settings = Settings(timeout=7200)
-    endpoints = {phase: GPU8 for phase in ("extraction", "test")}
+    endpoint = read(args.endpoint_config) if args.endpoint_config else GPU8
+    endpoints = {phase: endpoint for phase in ("extraction", "test")}
     http = HttpTransport(endpoints, settings)
-    log("[PREFLIGHT] Checking GPU8 service and loading the local Qwen tokenizer")
+    log("[PREFLIGHT] Checking model service and loading the local Qwen tokenizer")
     http.check(endpoints, {"extraction": settings.extraction_tokens, "test": settings.test_tokens})
     from transformers import AutoTokenizer
 
@@ -237,7 +242,7 @@ def main():
     save(root / "RUN_MANIFEST.json", {
         "condition": CONDITION,
         "settings": asdict(settings),
-        "endpoint": GPU8,
+        "endpoint": endpoint,
         "prepared": str(prepared),
         "groups": [group["key"] for group in groups],
     })

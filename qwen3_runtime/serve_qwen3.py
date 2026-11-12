@@ -9,13 +9,16 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-WORKSPACE = Path("/home/chenzhipeng/cll")
-GPU_UUID = "GPU-b45a1a4c-64fd-77fd-92ad-69ad42649dd8"
-MODEL_PATH = Path("/media/chenzhipeng/cll/email_classification_env/models/Qwen3-4B")
+if __package__:
+    from .gpu_device import select_gpu
+else:
+    from gpu_device import select_gpu
+
+WORKSPACE = Path(__file__).resolve().parents[1]
+GPU_INDEX, GPU_UUID = select_gpu({"GPU-b45a1a4c-64fd-77fd-92ad-69ad42649dd8": 8})
+MODEL_PATH = WORKSPACE / "storage/models/Qwen3-4B"
 if not Path.cwd().resolve().is_relative_to(WORKSPACE):
-    raise SystemExit("Working directory must be inside cll")
-if os.environ.get("CUDA_VISIBLE_DEVICES") != GPU_UUID:
-    raise SystemExit("This server must only see physical GPU 8 by its UUID")
+    raise SystemExit("Run the service from the bench checkout")
 import torch
 import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -39,7 +42,7 @@ def main():
         attn_implementation="sdpa", local_files_only=True, trust_remote_code=False).eval()
     lock = threading.Lock()
     state = {"status": "ready", "model": "Qwen3-4B", "model_path": str(MODEL_PATH),
-             "physical_gpu_index": 8, "cuda_visible_devices": GPU_UUID, "process_cuda_device": 0,
+             "physical_gpu_index": GPU_INDEX, "cuda_visible_devices": GPU_UUID, "process_cuda_device": 0,
              "gpu_name": torch.cuda.get_device_name(0), "dtype": str(dtype),
              "enable_thinking_default": False, "max_model_len": args.max_model_len,
              "torch_version": torch.__version__, "transformers_version": transformers.__version__,
@@ -116,7 +119,7 @@ def main():
                                  "finish_reason": finish_reason}],
                     "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": len(token_ids),
                               "total_tokens": prompt_tokens + len(token_ids)},
-                    "local_runtime": {"physical_gpu_index": 8, "enable_thinking": thinking,
+                    "local_runtime": {"physical_gpu_index": GPU_INDEX, "enable_thinking": thinking,
                                       "elapsed_seconds": round(time.perf_counter() - started, 3)},
                 }
                 self.send_json(200, response)

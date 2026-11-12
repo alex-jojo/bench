@@ -131,7 +131,7 @@ def main():
     parser.add_argument('--check-only', action='store_true')
     args = parser.parse_args()
     dataset, root = args.data.resolve(), args.out.resolve()
-    assert root.is_relative_to(Path('/media/chenzhipeng/cll/email_classification_env').resolve())
+    assert root.is_relative_to((Path(__file__).resolve().parents[1] / 'storage').resolve())
     shared.check_sources(dataset)
     health = shared.checked_health()
     from transformers import AutoTokenizer

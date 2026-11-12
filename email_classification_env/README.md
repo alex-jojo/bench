@@ -36,7 +36,7 @@ python -m email_classification_env --data data/boolean12_v2 --instance M02 --cas
 已有单邮件目录也使用同一入口：
 
 ```bash
-python -m email_classification_env --data /path/to/single_email serve
+python -m email_classification_env --data data/single_email serve
 ```
 
 Python 接口同样统一：
@@ -44,7 +44,7 @@ Python 接口同样统一：
 ```python
 from email_classification_env import OneStepEmailEnvironment
 
-single = OneStepEmailEnvironment('/path/to/single_email')
+single = OneStepEmailEnvironment('data/single_email')
 instance = OneStepEmailEnvironment('data/boolean12_v2', instance='M02', case='T01')
 observation = instance.observation()
 ```
@@ -56,9 +56,14 @@ observation = instance.observation()
 兼容两种已有格式：
 
 - 单邮件／旧批量数据：`public/mailbox.json` 与 `designer/answer_key.json`。
+- MX01–MX12 精简版使用 `instances/MXxx/test12/public/questions.jsonl` 与 `test12/author/answer_key.json`。
 - 实例套件：`instances/Mxx/test30/public/questions.jsonl` 与 `test30/author/answer_key.json`；政策在该实例的 `author/policy.json`。
 
-也可将 `--data` 直接指向 `instances/Mxx` 或其 `test30` 子目录。`show`、实例发现和公开邮件读取不访问作者答案。会话在后端读取标签用于离线评分，标签不会进入初始 Observation 或默认提交反馈。不能把整个源码与作者文件目录当作隔离后的模型输入。
+也可将 `--data` 直接指向实例目录或其 `test12`、`test30` 子目录。`show`、实例发现和公开邮件读取不访问作者答案。会话在后端读取标签用于离线评分，标签不会进入初始 Observation 或默认提交反馈。不能把整个源码与作者文件目录当作隔离后的模型输入。
+
+当前混合邮件数据位于服务器 `storage/mail_mixed_core12_v1`。
+每实例 12 题，四个优先级各至少 2 题。保留原邮件和题号。筛选优先覆盖规则实际被检查时的各组布尔赋值和多个规则同时成立时的判级顺序，其次覆盖单变量翻转导致的判级变化。
+`author/CORE_SELECTION.json` 记录选题和覆盖明细。`python -m email_classification_env.build_mixed_mail_core12 --source SOURCE --out NEW_DIRECTORY` 可从原 MX 套件复现，构建时需要 SciPy。
 
 当前公共政策解释器保留原有 `rules[].any_of`＋`default` 的有序 DNF 格式，没有改写任何实例政策、截止时间定义或优先级方向。新的混合布尔政策设计尚未自动接入本环境。
 

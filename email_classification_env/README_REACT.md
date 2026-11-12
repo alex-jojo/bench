@@ -21,13 +21,13 @@ Thought是模型实际生成的简短决策说明，不是人工补写。Qwen原
 
 使用Anaconda的cll环境，手动激活：
 
-    cd /home/chenzhipeng/cll
-    source /home/chenzhipeng/anaconda3/etc/profile.d/conda.sh
+    # 从仓库根目录执行
+    source "$(conda info --base)/etc/profile.d/conda.sh"
     conda activate cll
 
-启动脚本已固定使用此环境，无需先手动激活。
+包装脚本支持 `BENCH_PYTHON`，也可使用已激活环境中的 Python。
 
-    cd /home/chenzhipeng/cll/email_classification_env
+    cd email_classification_env
     ./run_react.sh --policy-mode given --limit 3 --out runs/qwen3_react_given_3_20261031
 
 given明确提供政策，是接口/执行试跑。hidden不提供政策，可作为无skill基线：
@@ -36,7 +36,7 @@ given明确提供政策，是接口/执行试跑。hidden不提供政策，可�
 
 如果给出从经验提炼的skill：
 
-    ./run_react.sh --policy-mode hidden --skill /home/chenzhipeng/cll/your_skill.md --out runs/qwen3_react_skill_20_20261031
+    ./run_react.sh --policy-mode hidden --skill ../your_skill.md --out runs/qwen3_react_skill_20_20261031
 
 默认不提供逐封正确性反馈。需要在线反馈时显式使用 --feedback label_after_submit，并作为独立条件报告。
 每次使用新的输出目录。完整批次为20封；--limit仅用于小规模检查。
@@ -54,20 +54,20 @@ given明确提供政策，是接口/执行试跑。hidden不提供政策，可�
 
 ## 模型与运行时
 
-项目代码位于 /home/chenzhipeng/cll。
-数据、结果、缓存和运行日志位于 /media/chenzhipeng/cll/email_classification_env。
+项目代码位于 仓库根目录。
+数据、结果、缓存和运行日志位于 storage。
 代码目录的data、runs、日志目录通过软链接指向大容量盘。
-模型入口为 /media/chenzhipeng/cll/email_classification_env/models/Qwen3-4B，软链接只读复用 /media/public/models/huggingface/Qwen/Qwen3-4B。
+模型入口为 storage/models/Qwen3-4B，软链接只读复用 本机只读权重目录。
 GPU固定为索引8，UUID GPU-b45a1a4c-64fd-77fd-92ad-69ad42649dd8。
-Anaconda环境为 /home/chenzhipeng/anaconda3/envs/cll，复用服务器已存在的环境。
-模型服务代码位于 /home/chenzhipeng/cll/qwen3_runtime。
+Anaconda环境为 cll，复用服务器已存在的环境。
+模型服务代码位于 qwen3_runtime。
 这是轻量Transformers串行推理服务，适合第一轮单Agent实验，不声称等同vLLM吞吐或完整OpenAI API实现。
 
 官方模型说明与thinking开关：https://huggingface.co/Qwen/Qwen3-4B
 
 ## 实跑风格参考（2026-10-31）
 
-服务器数据目录：/media/chenzhipeng/cll/email_classification_env/style_study_20261031。
+服务器数据目录：storage/style_study_20261031。
 
 新增四个独立5封任务，正确数分别为3/5、3/5、4/5、1/5；另外的20封长批次提交18封后触及当前16K上下文预算。共116次真实工具动作、38次分类提交，覆盖同一组20封不同邮件，全部没有格式错误。
 

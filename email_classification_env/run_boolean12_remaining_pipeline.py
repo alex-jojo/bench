@@ -22,7 +22,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
-SUPPORT = HERE / 'boolean12_pipeline_support_20261102_v1'
+SUPPORT = Path(os.environ.get('BENCH_BOOLEAN12_SUPPORT', HERE / 'boolean12_pipeline_support_20261102_v1')).resolve()
 sys.path.insert(0, str(SUPPORT))
 from bench import classify, read_json, score
 from one_step_mail import OneStepEmailEnvironment, build_prompt, run

@@ -19,8 +19,8 @@
 单独抽取：
 
 ```bash
-cd /home/chenzhipeng/cll/bench
-/home/chenzhipeng/anaconda3/envs/cll/bin/python email_classification_env/run_mail_success_skill.py extract \
+# 从仓库根目录执行
+python email_classification_env/run_mail_success_skill.py extract \
   --traces <本实例20条轨迹.jsonl> --verified-labels <训练标签.json> \
   --out <全新目录>
 ```

@@ -14,8 +14,8 @@ from pathlib import Path
 from bench import ROOT, classify, read_json, write_json
 from react_qwen import parse_decision
 
-CODE_ROOT = Path('/home/chenzhipeng/cll')
-STORAGE = Path('/media/chenzhipeng/cll/email_classification_env')
+CODE_ROOT = Path(__file__).resolve().parents[1]
+STORAGE = (ROOT.parent / 'storage').resolve()
 SUITE = STORAGE / 'style_study_20261031'
 FULL = STORAGE / 'runs/qwen3_react_style_full20_20261031'
 

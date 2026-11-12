@@ -8,11 +8,11 @@
 
 ## 运行
 
-在服务器的 bench 目录使用已有 cll Python。默认测试每个环境的首实例。
+在服务器的 bench 目录使用已有 cll Python。默认测试每个环境的首实例。其他服务器可传入 `--endpoint-config endpoint.json`；文件包含同一服务的 `base_url`、`gpu_index` 和 `gpu_uuid`。
 
 ```bash
-cd /home/chenzhipeng/cll/bench
-PY=/home/chenzhipeng/anaconda3/envs/cll/bin/python
+# 从仓库根目录执行
+PY=python
 
 "$PY" -u -B -m skill_experiments.qwen_merge20 mail_mixed
 "$PY" -u -B -m skill_experiments.qwen_merge20 puzzle
@@ -28,7 +28,7 @@ PY=/home/chenzhipeng/anaconda3/envs/cll/bin/python
 
 `--all-ready` 选择离线准备清单中状态为 `ready` 的实例。终端会列出清单中未就绪
 和旧机制实例。加 `--check-only` 可检查源文件哈希、上下文预算、测试数据和
-GPU8 服务健康状态，模型调用数为零。
+所选服务的健康状态，模型调用数为零。
 
 命令在前台显示当前实例、合并调用、题号、测试步骤和结果。每次等待模型时每 15 秒
 刷新一次等待时长。每次启动都在 `bench/results` 对应的媒体盘目录创建独立结果目录。

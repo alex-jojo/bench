@@ -81,7 +81,7 @@ def run(args):
         'episode_mode': 'one_step_full_email', 'context_reset': True, 'policy_mode': args.policy_mode,
         'skill_extraction_performed': False, 'skill_provided': False, 'requested_model': args.model,
         'base_url': args.base_url, 'enable_thinking': enable_thinking, 'temperature': temperature,
-        'max_model_calls': 1, 'max_output_tokens': args.max_tokens, 'physical_gpu_index_for_model_service': 8,
+        'max_model_calls': 1, 'max_output_tokens': args.max_tokens, 'physical_gpu_index_for_model_service': int(os.environ.get('BENCH_GPU_INDEX', '8')),
         'context_sha256': hashlib.sha256(context.encode()).hexdigest(),
         'fact_instruction_sha256': hashlib.sha256(fact_instruction.encode()).hexdigest()}
     if top_p is not None:

@@ -66,7 +66,7 @@ def run(args):
         'episode_mode': 'single_email', 'context_reset': True, 'policy_mode': args.policy_mode,
         'skill_provided': bool(args.skill), 'requested_model': args.model, 'base_url': args.base_url,
         'enable_thinking': False, 'temperature': 0, 'max_output_tokens': args.max_tokens,
-        'physical_gpu_index_for_model_service': 8,
+        'physical_gpu_index_for_model_service': int(os.environ.get('BENCH_GPU_INDEX', '8')),
         'context_sha256': hashlib.sha256(context.encode()).hexdigest()}
     env = SingleEmailEnvironment(args.data, args.out, args.max_calls, metadata)
     (args.out / 'initial_prompt.md').write_text(system, encoding='utf-8')

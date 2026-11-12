@@ -56,8 +56,9 @@ def main():
     names = [*RUNTIME_FILES, Path(__file__).name]
     for name in names:
         (provenance / 'code' / name).write_bytes((Path(__file__).parent / name).read_bytes())
-    server_source = Path('/home/chenzhipeng/cll/qwen3_runtime/serve_qwen3.py')
+    server_source = Path(__file__).resolve().parents[1] / 'qwen3_runtime/serve_qwen3.py'
     (provenance / 'code/serve_qwen3.py').write_bytes(server_source.read_bytes())
+    (provenance / 'code/gpu_device.py').write_bytes(server_source.with_name('gpu_device.py').read_bytes())
     config = {'enable_thinking': True, 'temperature': 0.6, 'top_p': 0.95,
               'effective_top_k': 20, 'top_k_fixed_by_backend': True,
               'max_output_tokens': 4096, 'api_timeout_seconds': 600,

@@ -6,13 +6,13 @@
 
 当前默认每个任务只有一封邮件、一个step。初始Observation直接提供发件人、主题、正文等完整信息，模型只调用一次submit_priority提交分类，随后结束。每个任务重新创建进程、环境和对话，最多调用一次模型，输出错误也不增加下一轮。
 
-代码位于 /home/chenzhipeng/cll/email_classification_env；当前一步版数据与结果位于 /media/chenzhipeng/cll/email_classification_env/one_step_mail_study_20261101。
+代码位于 email_classification_env；当前一步版数据与结果位于 storage/one_step_mail_study_20261101。
 使用已有Anaconda cll环境和物理GPU 8上的Qwen3-4B服务。temperature=0，原生thinking关闭。
 
 ## 文件
 
 - one_step_mail.py：当前默认的一步分类环境及一次模型调用执行器。
-- run_one_step_mail.sh：自动激活Anaconda cll并设置项目缓存路径的服务器入口。
+- run_one_step_mail.sh：使用所选 Python 和实验盘缓存的入口。
 - run_one_step_mail_study.py：使用与前版相同的H01—H20邮件，执行20个独立一步任务，只做分类和标签核验。
 - test_one_step_mail.py：完整初始输入、直接提交、终止和单次预算检查。
 - single_mail_react.py、run_single_mail_study.py：旧的读取后提交两步版，保留用于复现实验。

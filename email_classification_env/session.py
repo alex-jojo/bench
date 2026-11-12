@@ -20,7 +20,7 @@ else:
 
 class EmailEnvironment:
     def __init__(self, data, run_dir=None, max_calls=80, limit=None, feedback="record_only", metadata=None,
-                 *, instance=None, case=None, split="test30"):
+                 *, instance=None, case=None, split=None):
         if type(max_calls) is not int or max_calls < 1:
             raise ValueError("max_calls must be a positive integer")
         if feedback not in ("record_only", "label_after_submit"):
@@ -141,7 +141,7 @@ class EmailEnvironment:
 
 
 class OneStepEmailEnvironment(EmailEnvironment):
-    def __init__(self, data, run_dir=None, metadata=None, *, instance=None, case=None, split="test30"):
+    def __init__(self, data, run_dir=None, metadata=None, *, instance=None, case=None, split=None):
         if len(MailDataset(data, instance=instance, split=split).messages(case)) != 1:
             raise ValueError('One-step classification requires exactly one email')
         super().__init__(data, run_dir, max_calls=1, feedback='record_only', metadata=metadata,

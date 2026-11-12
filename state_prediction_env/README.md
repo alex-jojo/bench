@@ -3,8 +3,8 @@
 早期单实例 P01 与 P01–P12 套件共用参数化转移、数据读取、单次提交和整盘评分。环境核心只依赖 Python 3.10+ 标准库，不调用模型。实例的布局、规则和学习目标保存在配置中，不为每个实例复制一套代码。
 
 当前推荐数据是 P01–P12 repaired v4，服务器稳定入口为
-`/home/chenzhipeng/cll/bench/data/puzzle12_repaired_v4`。
-该入口链接到 `/media/chenzhipeng/cll/email_classification_env/state_prediction/puzzle12_repaired_v4`，
+`./data/puzzle12_repaired_v4`。
+该入口链接到 `storage/state_prediction/puzzle12_repaired_v4`，
 其中 96 个数据文件逐字节复制自已核验的冻结版本，不依赖某次实验安装目录。
 
 ## 公共代码

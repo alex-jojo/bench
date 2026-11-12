@@ -95,7 +95,7 @@ class MixedMailAdapter(MailAdapter):
 
     def runtime_sources(self):
         from . import adapters
-        return [Path(__file__), Path(adapters.__file__)]
+        return [*super().runtime_sources(), Path(__file__), Path(adapters.__file__)]
 
 
 class MixedMailEpisode(MailEpisode):

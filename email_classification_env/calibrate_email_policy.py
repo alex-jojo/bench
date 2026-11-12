@@ -16,7 +16,7 @@ from pathlib import Path
 from bench import ROOT, classify, read_json, write_json
 from build_data import CLAUSES, ROLES, render
 
-STORAGE = Path('/media/chenzhipeng/cll/email_classification_env')
+STORAGE = (ROOT.parent / 'storage').resolve()
 STUDY = STORAGE / 'policy_calibration_20261101'
 TEACHING = STORAGE / 'teaching_sets/m01_monotone20_v1/experiences.json'
 PROFILES = ['sentences', 'fields']
@@ -139,7 +139,7 @@ def score(rows):
 
 
 def run():
-    assert ROOT.resolve().is_relative_to(Path('/home/chenzhipeng/cll'))
+    assert ROOT.resolve().is_relative_to(Path(__file__).resolve().parents[1])
     assert not STUDY.exists()
     with urllib.request.urlopen('http://127.0.0.1:18008/health', timeout=5) as response:
         state = json.loads(response.read())
