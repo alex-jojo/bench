@@ -96,8 +96,6 @@ class UpstreamTrace2Skill:
             text = adapter.evolution_system(stage)
             setattr(evolver, "_" + stage + "_system_prompt", text)
             save(folder / "prompts" / (stage + "_system.txt"), text)
-        # Scheduling and user-message construction remain pinned upstream. The
-        # shared boundary only preserves file bodies for structural verification.
         try:
             result = evolver.run(records, input_mode="records")
         except SkillPatchError as exc:

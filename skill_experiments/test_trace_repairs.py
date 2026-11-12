@@ -82,6 +82,69 @@ class ReferenceRepairChecks(unittest.TestCase):
                       ParallelSkillEvolver._build_verification_user_message)
         self.assertFalse(hasattr(wrapper, '_with_evidence'))
 
+    def apply_translation(self, map_patches, final_edits):
+        state = self.evolver.read_skill_state()
+        self.evolver._enforce_create_pairing(map_patches, state)
+        edits = self.evolver._sanitize_translated_edits(state, final_edits)
+        final = self.Patch(reasoning='merged', edits=edits, changelog_entries=[])
+        files, _, _ = self.evolver.run_apply_phase_programmatic(state, final)
+        self.evolver._evolver.apply_edits(files)
+        return self.evolver._evolver.validate_skill()[0]
+
+    def test_translation_restores_dropped_create_without_verification_call(self):
+        candidate = self.pair('references/proof.txt', 'references/proof.txt')
+        self.assertTrue(self.apply_translation([candidate], candidate.edits[:1]))
+        self.evolver.run_verification_phase(max_rounds=1)
+        self.assertEqual(self.client.calls, 0)
+        self.assertEqual((self.skill / 'references/proof.txt').read_bytes(), b'# Exact original evidence\n')
+        repairs = self.evolver.reference_audit[-1]['local_repairs']
+        self.assertEqual(repairs, [{'action': 'restore_create', 'target': 'references/proof.txt',
+                                    'source': 'map_patches/patch_0001.json'}])
+
+    def test_intermediate_merge_body_is_considered_even_if_final_merge_drops_it(self):
+        path = 'references/merge.md'
+        candidate = self.pair(path, path)
+        state = self.evolver.read_skill_state()
+        self.evolver._enforce_create_pairing([], state)
+        from skill_evolver.parallel_evolving_agent import ParallelSkillEvolver
+        with patch.object(ParallelSkillEvolver, '_run_single_merge', return_value=[candidate]):
+            self.evolver._run_single_merge(state, [], 1, 1)
+        restored = self.evolver._sanitize_translated_edits(state, candidate.edits[:1])
+        self.assertEqual(restored[-1].content, candidate.edits[-1].content)
+        conflict = self.pair(path, path)
+        conflict.edits[-1].content = '# Conflicting intermediate body'
+        with patch.object(ParallelSkillEvolver, '_run_single_merge', return_value=[conflict]):
+            self.evolver._run_single_merge(state, [], 1, 2)
+        self.assertEqual(self.evolver._sanitize_translated_edits(state, candidate.edits[:1]), candidate.edits[:1])
+
+    def test_declines_conflicting_sources_and_explicit_deletion(self):
+        first = self.pair('references/proof.md', 'references/proof.md')
+        second = self.pair('references/proof.md', 'references/proof.md')
+        second.edits[-1].content = '# Another version'
+        self.assertFalse(self.apply_translation([first, second], first.edits[:1]))
+        delete = self.Edit(file='references/proof.md', op='delete_file')
+        self.assertFalse(self.apply_translation([first], [delete]))
+        self.assertFalse((self.skill / 'references/proof.md').exists())
+
+    def test_plain_mentions_and_named_references_use_real_markdown(self):
+        a, b = 'references/a.md', 'references/b.md'
+        root = self.Edit(file='SKILL.md', op='append_to_section', target_section='## Rules',
+                         content='Use **this**: ' + a + '.\n\n## References\n\n### b.md')
+        first, second = self.pair(a, a), self.pair(b, b)
+        self.assertTrue(self.apply_translation([first, second], [root, first.edits[1], second.edits[1]]))
+        text = (self.skill / 'SKILL.md').read_text()
+        self.assertIn('[' + a + '](' + a + ')', text)
+        self.assertIn('### [b.md](' + b + ')', text)
+
+    def test_literals_and_ambiguous_basenames_are_left_for_verification(self):
+        a, b = 'references/proof.md', 'other/proof.md'
+        root = self.Edit(file='SKILL.md', op='append_to_section', target_section='## Rules',
+                         content=f'## References\n\n### proof.md\n\n`{a}`\n\n~~~\n{a}\n~~~'
+                                 f'\n\nA longer path: other/{a}')
+        first, second = self.pair(a, a), self.pair(b, b)
+        self.assertFalse(self.apply_translation([first, second], [root, first.edits[1], second.edits[1]]))
+        self.assertEqual(self.evolver.reference_audit[-1]['local_repairs'], [])
+
     def test_standard_pair_and_canonical_dot_path(self):
         self.assertTrue(self.stage(self.pair('./references/x.md', './references/x.md#proof'))[0])
 

@@ -1,17 +1,19 @@
 """Shared Markdown-link resolution for staged Trace2Skill directories.
 
-Never infer a target from its basename or discard a model's file body. A draft
-may need verification; only a fully validated directory can become a skill.
+Recover explicit local references from the current instance's patches. Leave
+unresolved references in the draft for the original validation and verification.
 """
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import replace
 import posixpath
-from urllib.parse import unquote, urlsplit
+import re
+from urllib.parse import quote, unquote, urlsplit
 
 from markdown_it import MarkdownIt
 
-POLICY = "preserve-patches-resolve-local-links-v2"
+POLICY = "repair-unambiguous-local-references-v3"
 _MARKDOWN = MarkdownIt("commonmark")
 
 
@@ -77,6 +79,96 @@ def reference_issues(state, required_paired=()):
             issues.append({"source": path, "target": path,
                            "reason": "new Markdown file has no paired incoming link"})
     return issues
+
+
+def _link_mention(text, target, allow_reference_name):
+    """Link a literal prose path, or a named entry in the References section."""
+    header = re.match(r"\A---[ \t]*\r?\n.*?\r?\n---[ \t]*(?:\r?\n|$)", text, re.S)
+    start = header.end() if header else 0
+    lines = text[start:].splitlines(keepends=True)
+    section_level = 0
+    name = posixpath.basename(target)
+    path = re.compile(r"(?<![^\s(])(?:\./)?" + re.escape(target) +
+                      r"(?=$|[\s,;:!?)]|\.(?:\s|$))")
+    entry = re.compile(r"^" + re.escape(name) + r"(?=\s*(?:$|:))")
+    tokens = _MARKDOWN.parse("".join(lines))
+    href = quote(target, safe="/")
+    expected_links = Counter(links(text))
+    expected_links[href] += 1
+    for index, token in enumerate(tokens):
+        if token.type == "heading_open":
+            level = int(token.tag[1:])
+            if level <= section_level:
+                section_level = 0
+            if tokens[index + 1].content.strip().casefold() == "references":
+                section_level = level
+        if token.type != "inline" or not token.map:
+            continue
+        visible_text = [child.content for child in token.children or () if child.type == "text"]
+        for idx in range(*token.map):
+            line = lines[idx]
+            spans = [match.span() for match in path.finditer(line)]
+            if allow_reference_name and section_level:
+                # A short name here identifies a file explicitly created under references/.
+                visible = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+)?", "", line)
+                if entry.match(visible):
+                    offset = len(line) - len(visible)
+                    spans.append((offset, offset + len(name)))
+            for left, right in spans:
+                label = line[left:right]
+                if not any(label in chunk for chunk in visible_text):
+                    continue
+                escaped = re.sub(r"([\\\[\]\x60*_])", r"\\\1", label)
+                line_with_link = line[:left] + f"[{escaped}]({href})" + line[right:]
+                proposal = text[:start] + "".join(lines[:idx] + [line_with_link] + lines[idx + 1:])
+                # The occurrence must become a real link without disturbing existing markup.
+                if Counter(links(proposal)) == expected_links:
+                    return proposal
+    return text
+
+
+def repair_references(draft, initial_files, translated_edits, create_history):
+    """Resolve only local reference issues with an unambiguous source in this run."""
+    state = dict(draft)
+    repairs = []
+    bodies = {}
+    for source in sorted(create_history):
+        for path, body in create_history[source]:
+            bodies.setdefault(path, {}).setdefault(body, source)
+    created = {edit.file for edit in translated_edits if edit.op == "create"}
+    deleted = {edit.file for edit in translated_edits if edit.op == "delete_file"}
+    while True:
+        issues = reference_issues(state, state.keys() - initial_files)
+        changed = False
+        for issue in issues:
+            target = issue.get("target", "")
+            if issue["reason"] != "missing local target" or target in state or target in deleted:
+                continue
+            sources = bodies.get(target, {})
+            if len(sources) != 1 or target in initial_files:
+                continue
+            if any(p.startswith(target + "/") or target.startswith(p + "/") for p in state):
+                continue
+            body, origin = next(iter(sources.items()))
+            if body.strip():
+                state[target] = body
+                changed = True
+                repairs.append({"action": "restore_create", "target": target, "source": origin})
+        if not changed:
+            break
+
+    for issue in issues:
+        if issue["reason"] != "new Markdown file has no paired incoming link" or "SKILL.md" not in state:
+            continue
+        target = issue["target"]
+        name = posixpath.basename(target)
+        listed = (target in created and posixpath.dirname(target) == "references"
+                  and sum(posixpath.basename(p) == name for p in state) == 1)
+        text = _link_mention(state["SKILL.md"], target, listed)
+        if text != state["SKILL.md"]:
+            state["SKILL.md"] = text
+            repairs.append({"action": "link_mention", "source": "SKILL.md", "target": target})
+    return state, repairs
 
 
 def normalize_edits(edits, supported, aliases):
