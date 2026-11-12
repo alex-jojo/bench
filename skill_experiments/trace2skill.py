@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 
 from .model import IncompleteSkill, hashes, save
-from .analysis_reports import POLICY, parse_analysis_report
+from .analysis_reports import GROUPED_SUCCESS_POLICY, POLICY, parse_analysis_report
 
 
 class UpstreamTrace2Skill:
@@ -57,9 +57,10 @@ class UpstreamTrace2Skill:
 
         self_max_calls = self.max_calls
         bridge = Bridge()
+        grouped_success = getattr(adapter, "allow_grouped_success_reports", False)
         save(folder / "ANALYSIS_PARSER_POLICY.json", {"policy": POLICY,
             "scope": "All shared-pipeline environments; grouped error-analysis compatibility",
-            "success_reports": "Unchanged upstream success parser",
+            "success_reports": GROUPED_SUCCESS_POLICY if grouped_success else "Unchanged upstream success parser",
             "raw_outputs_retained": True})
         errors, successes = [], []
         for row in adapter.training(instance):
@@ -68,7 +69,7 @@ class UpstreamTrace2Skill:
                 text = bridge.chat(adapter.analysis_messages(row))
             save(folder / "analysis" / (ident + ".md"), text)
             parser = parse_success_items if successful else parse_error_items
-            parsed = parse_analysis_report(text, successful, parser)
+            parsed = parse_analysis_report(text, successful, parser, allow_grouped_success=grouped_success)
             items = parsed.items
             save(folder / "analysis" / (ident + ".parse.json"), parsed.audit)
             if parsed.normalized_text is not None:

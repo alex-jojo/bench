@@ -8,6 +8,7 @@ from .adapters import jsonl, read, reference_block
 
 class BusinessAdapter:
     name = "br01"
+    allow_grouped_success_reports = True
     prompt_profile = "english_dependency_v1_pipeline"
     record_mode = "combined"
 

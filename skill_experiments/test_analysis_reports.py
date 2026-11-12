@@ -32,6 +32,40 @@ class AnalysisReportChecks(unittest.TestCase):
         self.assertTrue(result.audit["raw_output_unchanged"])
         self.assertIsNone(result.normalized_text)
 
+
+    def test_br01_inline_success_titles_round_trip(self):
+        raw = ("# Observed Workflow Evidence\nStep 1: acquire the record.\n---\n"
+               "# Success Memory Items\n## Title: First  \n## Description  \nObserved D1.\n"
+               "## Content\nObserved C1.\nSecond line.\n---\n\n"
+               "## Title: Second\n## Description\nObserved D2.\n## Content\nObserved C2.")
+        parser = self.upstream.parse_success_items
+        self.assertEqual(parse_analysis_report(raw, True, parser).items, [])
+        for text in (raw, raw.replace("\n", "\r\n")):
+            result = parse_analysis_report(text, True, parser, allow_grouped_success=True)
+            self.assertEqual(result.audit["mode"], "grouped_success_compatible")
+            self.assertEqual(result.items, parser(result.normalized_text))
+            self.assertEqual([(r["number"], r["title"], r["description"], r["content"]) for r in result.items], [
+                (1, "First", "Observed D1.", "Observed C1.\nSecond line."),
+                (2, "Second", "Observed D2.", "Observed C2."),
+            ])
+
+    def test_br01_success_fallback_preserves_numbered_and_rejects_partial_reports(self):
+        parser = self.upstream.parse_success_items
+        valid = "# Success Memory Item 1\n" + block()
+        result = parse_analysis_report(valid, True, parser, allow_grouped_success=True)
+        self.assertEqual(result.items, parser(valid))
+        self.assertIsNone(result.normalized_text)
+
+        group = "# Success Memory Items\n## Title: Example\n## Description\nD\n## Content\nC"
+        variants = (group + "\n## Title: unfinished", group.replace("## Description", "## Other"),
+                    group.replace("\nD\n", "\n\n"), group + "\n" + group,
+                    group.replace("Example\n", "Example\nextra title text\n"))
+        for text in variants:
+            with self.subTest(text=text):
+                result = parse_analysis_report(text, True, parser, allow_grouped_success=True)
+                self.assertEqual(result.items, [])
+                self.assertIsNone(result.normalized_text)
+
     def test_numbered_items_are_returned_exactly_as_upstream(self):
         text = "# Failure Memory Item 7\n\n" + block()
         result = self.parse(text)
