@@ -1,6 +1,7 @@
 """OFFLINE_ONLY fixtures shared by tests; never benchmark data or model results."""
 import contextlib
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -68,24 +69,29 @@ def jsonl(path, rows):
     save(path, "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
 
 
-def mail_fixture(root, instances=("M01",), questions=3):
+def mail_fixture(root, instances=("MX01",), questions=3):
     root = Path(root)
     for instance in instances:
         folder = root / "instances" / instance
         def observation(ident):
-            return {"task": "OFFLINE_ONLY classify this synthetic email.", "email_count": 1, "feedback_mode": "record_only",
+            return {"task": "OFFLINE_ONLY classify this synthetic email.", "email_count": 1, "feedback_mode": "classification_correctness_only_v1",
                     "terminal": False, "email": {"id": ident, "subject": "OFFLINE_ONLY fixture", "body": "Synthetic unit-test input."}}
         rows = []
         for n in range(1, 21):
             ident = f"H{n:02d}"
-            rows.append({"id": ident, "source": "synthetic_designer_authored", "synthetic": True, "is_real_model_rollout": False,
+            rows.append({"id": ident, "source": "synthetic_author_action_with_correctness_only_offline_replay",
+                         "model_calls": 0, "contains_native_thinking": False, "task_success": n % 2 == 1, "synthetic": True, "is_real_model_rollout": False,
                          "fixture": "OFFLINE_ONLY", "initial_observation": observation(ident),
-                         "steps": [{"action": {"name": "submit_priority", "arguments": {"email_id": ident, "priority": "P1",
-                                    "reason": "OFFLINE_ONLY label"}}, "observation": {"recorded": True, "terminal": True}}]})
+                         "steps": [{"action": {"name": "submit_priority", "arguments": {"email_id": ident, "priority": "P1" if n % 2 else "P2",
+                                    "reason": "OFFLINE_ONLY label"}}, "observation": {"recorded": True, "terminal": True,
+                                    "email_id": ident, "label_correct": n % 2 == 1, "task_success": n % 2 == 1}}]})
         jsonl(folder / "training20/trajectories.jsonl", rows)
+        save(folder / "training20/LABEL_CONTRACT.json", {"schema": "mixed_correctness_only_synthetic_v1",
+             "trajectory_sha256": hashlib.sha256((folder / "training20/trajectories.jsonl").read_bytes()).hexdigest(),
+             "successes": 10, "failures": 10, "public_feedback_version": "classification_correctness_only_v1"})
         ids = [f"T{n:02d}" for n in range(1, questions + 1)]
-        jsonl(folder / "test30/public/questions.jsonl", [{"id": ident, "initial_observation": observation(ident)} for ident in ids])
-        save(folder / "test30/author/answer_key.json", {"answers": [{"id": ident, "correct_label": "P1"} for ident in ids]})
+        jsonl(folder / "test12/public/questions.jsonl", [{"id": ident, "initial_observation": observation(ident)} for ident in ids])
+        save(folder / "test12/author/answer_key.json", {"answers": [{"id": ident, "correct_label": "P1"} for ident in ids]})
         save(folder / "author/policy.md", "OFFLINE_ONLY fixture: assign P1 to each synthetic fixture email.\n")
     return root
 
@@ -179,7 +185,7 @@ def puzzle_fixture(root, instances=("P01", "P07")):
 def reference_text(adapter, metadata):
     """Author-only mock transport: these references never enter induction inputs."""
     instance, ident = metadata["instance"], metadata["case"]
-    if adapter.name == "mail":
+    if adapter.name in ("mail_mixed", "mail_mixed_minimal"):
         return json.dumps({"thought": "OFFLINE_ONLY", "action": {"name": "submit_priority", "arguments": {
             "email_id": ident, "priority": "P1", "reason": "OFFLINE_ONLY fixture"}}})
     if adapter.name == "puzzle":

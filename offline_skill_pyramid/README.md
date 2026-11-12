@@ -1,5 +1,7 @@
 # 已有 Qwen20 skill 的离线整合
 
+当前邮件的构建与逐题评测使用 `python -B -m offline_skill_pyramid.mail`。`check` 校验 MX01–MX12 的 144 道题和种子，`run` 对每题调用原生 `skill_create`。命令和种子来源见[邮件环境](../email_classification_env/README.md)。下面的通用桥接命令供单独导入和构建使用。
+
 四类环境共用一份桥接代码：mail_mixed（MX01–MX12）、puzzle（P01–P12）、
 pr01_suite（PR01–PR12）、workflow_dependency（W01–W12）。每个环境、每个实例
 独立整合自己的20份 skill，不合并不同组织或机制，不重新从轨迹提取 skill。

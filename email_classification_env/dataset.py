@@ -66,14 +66,16 @@ class MailDataset:
         else:
             raise ValueError('no public mailbox or questions: ' + str(root))
 
+    def questions(self):
+        return [json.loads(line) for line in self.public_path.read_text(
+            encoding="utf-8-sig").splitlines() if line.strip()]
+
     def messages(self, case=None):
         if self.format == 'mailbox':
             rows = read_json(self.public_path)['messages']
         else:
-            questions = [json.loads(line) for line in self.public_path.read_text(
-                encoding='utf-8-sig').splitlines() if line.strip()]
             rows = []
-            for question in questions:
+            for question in self.questions():
                 email = question['initial_observation']['email']
                 if question['id'] != email['id']:
                     raise ValueError('question and email IDs differ')

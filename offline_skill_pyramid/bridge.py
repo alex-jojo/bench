@@ -27,9 +27,9 @@ def make_config(api, native_root, source, output, max_rounds):
 
 class NativeModel:
     """No SDK retries; every dispatch goes through the existing RecordedModel."""
-    def __init__(self, recorded, metadata, check_inputs, max_calls):
+    def __init__(self, recorded, metadata, check_inputs, max_calls, *, phase=None):
         self.recorded, self.metadata, self.check_inputs = recorded, metadata, check_inputs
-        self.max_calls, self.error = max_calls, None
+        self.max_calls, self.error, self.phase = max_calls, None, phase
         self.model_name, self.last_error = recorded.settings.model, None
 
     def generate(self, prompt, system_prompt=None):
@@ -43,8 +43,9 @@ class NativeModel:
             self.check_inputs()
             require(len(self.recorded.calls) < self.max_calls, "Consolidation call limit reached")
             label = "relation_analyzer" if messages and "RELATION ANALYZER SYSTEM PROMPT" in messages[0]["content"] else "relation_builder_or_repair"
+            phase = self.phase(messages) if self.phase else "offline_consolidation/" + label
             result = self.recorded.generate(messages, self.recorded.settings.extraction_tokens,
-                {"endpoint": "extraction", **self.metadata, "phase": "offline_consolidation/" + label})
+                {"endpoint": "extraction", **self.metadata, "phase": phase})
             final = result.skill()
             write(self.recorded.root / "CALL_LEDGER.json", self.recorded.calls)
             return final
@@ -54,7 +55,7 @@ class NativeModel:
             raise
 
 
-def export_context(pyramid, out):
+def export_context(pyramid, out, *, per_question=False):
     paths = sorted(Path(pyramid).glob("L*/**/SKILL.md"))
     require(bool(paths), "Native pyramid contains no materialized skills")
     context = "\n\n".join("# Skill file: " + p.relative_to(pyramid).as_posix() + "\n" +
@@ -62,12 +63,12 @@ def export_context(pyramid, out):
     write(out / "CONTEXT.txt", context)
     write(out / "FROZEN.json", {"pyramid_hashes": tree(pyramid), "context_sha256": sha(out / "CONTEXT.txt"),
         "files": [p.relative_to(pyramid).as_posix() for p in paths],
-        "test_usage": "Pass this complete context to the existing environment session's skill input; no retrieval, skill_create or self_evolution at test time",
+        "test_usage": "Frozen source for native per-question skill_create" if per_question else "Pass this complete context to the existing environment session's skill input; no retrieval, skill_create or self_evolution at test time",
         "context_truncation": False})
     return context
 
 
-def consolidate_group(api, native_root, prepared, group, output, model, max_rounds=3):
+def consolidate_group(api, native_root, prepared, group, output, model, max_rounds=3, *, per_question=False):
     source = Path(prepared) / group["group_path"] / "collection"
     output.mkdir(parents=True, exist_ok=False)
     config = make_config(api, native_root, source, output, max_rounds)
@@ -77,7 +78,7 @@ def consolidate_group(api, native_root, prepared, group, output, model, max_roun
     write(output / "NATIVE_RESULT.json", result)
     if model.error is not None:
         raise RuntimeError("Native builder preserved a dispatch failure; this is not a completed pyramid") from model.error
-    export_context(output / "pyramid", output)
+    export_context(output / "pyramid", output, per_question=per_question)
     return result
 
 

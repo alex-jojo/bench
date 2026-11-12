@@ -75,7 +75,7 @@ class PipelineChecks(unittest.TestCase):
 
     def test_incomplete_individual_skill_skips_tests_without_partial_fallback(self):
         pipeline, posted = self.pipeline("mail", "incomplete", ["qwen_twenty", "direct"], fail_last_skill=True)
-        results = pipeline.run()["M01"]
+        results = pipeline.run()["MX01"]
         self.assertEqual(results["qwen_twenty"]["status"], "extraction_failed")
         self.assertEqual(results["qwen_twenty"]["skipped_tests"], 2)
         self.assertEqual(results["direct"]["correct"], 2)
@@ -112,17 +112,17 @@ class PipelineChecks(unittest.TestCase):
     def test_record_modes_and_public_input_gates_are_environment_specific(self):
         pr, mail = create_adapter("pr01_suite", self.pr01), MailAdapter(self.mail)
         self.assertEqual(pr.record_mode, "combined")
-        self.assertEqual(mail.record_mode, "success")
+        self.assertEqual(mail.record_mode, "combined")
         self.assertEqual(sum(pr.success(row) for row in pr.training("PR01")), 10)
-        self.assertEqual(sum(mail.success(row) for row in mail.training("M01")), 20)
+        self.assertEqual(sum(mail.success(row) for row in mail.training("MX01")), 10)
         self.assertNotIn("required_checks", json.dumps(pr.induction_messages("PR01")))
-        self.assertNotIn("correct_label", json.dumps(mail.induction_messages("M01")))
+        self.assertNotIn("correct_label", json.dumps(mail.induction_messages("MX01")))
 
     def test_all_twelve_mail_instances_have_explicit_supported_label_provenance(self):
-        mail = MailAdapter(mail_fixture(self.base / "mail_twelve", instances=[f"M{i:02d}" for i in range(1, 13)]))
+        mail = MailAdapter(mail_fixture(self.base / "mail_twelve", instances=[f"MX{i:02d}" for i in range(1, 13)]))
         self.assertEqual(len(mail.instances()), 12)
         for instance in mail.instances():
-            self.assertEqual(sum(mail.success(row) for row in mail.training(instance)), 20)
+            self.assertEqual(sum(mail.success(row) for row in mail.training(instance)), 10)
         with self.assertRaises(ValueError):
             mail.success({"source": "actual_model_rollout", "synthetic": False, "is_real_model_rollout": True})
 

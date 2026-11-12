@@ -8,7 +8,7 @@ false仅排除提交类别，不提供正确类别；Thought/reason不作为已�
 成功记录走上游Success Memory分析，失败记录走Failure Cause/Memory分析，
 随后共用固定版本的 `CombinedParallelSkillEvolver`。仅适配邮件任务和反馈语义，
 不额外回传原始邮件到MAP/MERGE/verification，不增加规则语义验证器。
-旧 `mail` 成功示范入口保留，两个数据契约不能混用。
+`mail` 和 `mail_mixed` 指向同一套 MX 环境。
 
 新profile为 `email_classification_env/prompts/mail_mixed_english_v4_trace2skill`。
 归纳、测试和共享公开结构提示词与已有v4部署逐字一致。新增分析模板基于固定
@@ -17,7 +17,7 @@ false仅排除提交类别，不提供正确类别；Thought/reason不作为已�
 
 服务器配置 `skill_experiments/configs/mail_mixed.json` 使用 MX01–MX12 的 144 题精简版，
 每个实例从原来的 30 题选出 12 题，训练仍使用原来的 20 条记录。
-默认只选Trace2Skill，可通过 `--conditions` 选择六组。数据不复制进Git；输出应为
+默认启用六组，可通过 `--conditions` 选择子集。数据不复制进Git；输出应为
 新目录，填写已获授权服务的endpoints后才能run。分析/验证16K，演化8K，测试4K。
 这是一份新批次配置，不复刻历史逐实例8K/16K续跑。
 
@@ -32,7 +32,7 @@ prepare仅执行CPU检查，不发送模型请求。endpoints默认留空，防�
 
 公共 token 计数已独立到 `tokenization.py`，邮件和 Puzzle 不需要导入 PR01 的提示词导出器。Puzzle 的环境源码快照会包含刚整理的公共环境模块和实例配置。实验方式、提示词文本、输出预算和评分逻辑沿用归档源码。
 
-本次只提交最新实际引用的两套提示词：邮件 `mail_priority_english_v3_format`（11 个运行模板及 1 个版本清单），Puzzle `english_transition_v3_format`（11 个模板）。旧版本与未引用的备用模板留在本地，不纳入本次暂存；模板正文保持原样。邮件代码默认路径和配置示例均明确指向最新版，源码快照只收录实际引用的模板。
+邮件使用 `mail_mixed_english_v4_trace2skill`，Puzzle 使用 `english_transition_v3_format`。邮件精简 direct 的原始任务提示词单独保存，使用 `--minimal-direct` 选择。Qwen Merge20 和 SkillPyramid 的入口见[邮件环境](../email_classification_env/README.md)。
 
 邮件环境、PR01和Puzzle共用实验编排、模型调用记录、上下文预检、skill冻结、失败处理与汇总。环境adapter提供数据和prompt、交互协议、终止条件及评分。后续环境只需实现adapter接口。
 
@@ -66,22 +66,20 @@ configs/         邮件与PR01配置示例
 
 所有环境（Mail、PR01、Puzzle、BR01及未来adapter）默认经过共享解析入口，策略版本为 `shared_analysis_error_grouped_v1`，无需adapter单独启用。成功报告保持上游原解析结果；失败报告的标准编号格式保持原结果，复数分组标题下完整、有序的字段（含 `## Title: value`）可按条目提取。缺字段、重复字段、混合编号/分组格式、嵌套代码示例或无法分清归属时整份报告仍失败。每份原始分析 `.md` 保持模型原文，另存 `.parse.json`；兼容解析时另存 `.normalized.md`，记录原文/规范结构哈希及字段保留检查。策略文件在分析开始前保存，所以提取失败也有版本记录。这不修正模型归纳的规则。
 
-邮件默认使用 `mail_priority_english_v3_format`，Puzzle 使用 `english_transition_v3_format`。旧版提示词保存在原工作区和冻结部署中，不随本次提交收录。PR01 的可选配置及历史实验仍保留各自语义；旧服务器冻结部署与历史实验不会随当前源码修改切换。
-
 环境差异有明确接口，不放进公共循环：
 
 | 接口 | 邮件 | PR01 |
 |---|---|---|
-| 当前配置的实例/测试 | 12实例，每个30题 | 1实例，12题 |
-| 训练 | 每实例20条正确标签记录 | 20条，12成功/8失败 |
+| 当前配置的实例/测试 | 12实例，每个12题 | 1实例，12题 |
+| 训练 | 每实例10次正确、10次错误的合成提交 | 20条，12成功/8失败 |
 | 单题交互 | 完整邮件，一轮提交 | 材料核验与报告，最多12次调用 |
 | 模型动作格式 | thought + action/name/arguments | tool + arguments |
-| 测试反馈 | record_only确认，不显示正确标签 | 不显示reward、适用数量、适用集合或终局正确性 |
+| 测试反馈 | 提交后仅显示分类是否正确 | 不显示reward、适用数量、适用集合或终局正确性 |
 | 主成绩 | P0–P3分类是否正确 | 现有评分器的完整任务成功 |
 | 过程诊断 | 无 | 必要核验完成率，另报满过程分题数 |
-| Trace2Skill | SuccessParallelSkillEvolver | CombinedParallelSkillEvolver |
+| Trace2Skill | CombinedParallelSkillEvolver | CombinedParallelSkillEvolver |
 
-邮件的正确标签来自已批准的gold-labeled训练数据契约，不能从record_only确认推出。PR01材料缺陷与适用性独立，重复0分不代表不适用。原数据与旧实验语义保持不变。
+邮件错误记录只排除所提交的类别。PR01 材料缺陷与适用性独立。
 
 ## 使用
 
@@ -95,7 +93,7 @@ python -B -m skill_experiments prepare --config skill_experiments/configs/puzzle
 
 使用实际Qwen3-4B tokenizer计算输入长度。每一项固定输入和输出预算之和必须符合配置中的上下文上限，任何超限都在发送前停止。真正生成skill后、Trace2Skill演化请求和多轮执行历史仍逐次重新检查，绝不裁剪或偷偷总结。
 
-运行前复制配置，填写服务器上的绝对data/tokenizer/upstream/out路径，并显式配置现有服务。例如：
+运行前复制配置，按配置文件位置填写 data/tokenizer/upstream/out 路径，并显式配置现有服务。例如：
 
 ```json
 {
@@ -110,7 +108,7 @@ python -B -m skill_experiments prepare --config skill_experiments/configs/puzzle
 
 ```bash
 python -B -m skill_experiments run --config local-config.json
-python -B -m skill_experiments run --config local-config.json --instances M01 M02 --conditions direct qwen_one
+python -B -m skill_experiments run --config local-config.json --instances MX01 MX02 --conditions direct qwen_one
 python -B -m skill_experiments audit --config local-config.json
 ```
 

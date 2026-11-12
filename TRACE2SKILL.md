@@ -16,11 +16,7 @@ git submodule status
 
 ## 当前邮件 Trace2Skill
 
-入口为 `email_classification_env/run_mail_success_skill.py`，实现位于 `email_classification_env/mail_trace2skill_upstream.py`。轨迹分析仅做最小邮件适配；MAP、MERGE、TRANSLATION、VERIFICATION 的提示词及消息构造继承固定版本上游。
-
-当前实现允许上游生成引用文件，冻结完整 skill 目录，并将生成文本原文装入一次分类调用的上下文。它不再使用早期中文 JSON 分析、scope/evidence 校验和单文件演化约束。
-
-旧适配保存在 `email_classification_env/boolean12_pipeline_support_20261102_v1/`，仅供历史兼容和离线审计；不要把旧恢复流程与当前抽取方法混用。详见 [当前邮件适配](email_classification_env/README_TRACE2SKILL.md) 和 [源码整理说明](email_classification_env/REPOSITORY_GUIDE.md)。
+邮件通过 `skill_experiments` 的 `trace2skill` 条件调用固定版本的 Combined 演化器。每实例 10 条成功轨迹交给成功分析，10 条失败轨迹交给错误分析；分类环节评测该实例的 12 道 core12 题。模型生成的引用文件随 skill 目录一起冻结。见[邮件运行说明](email_classification_env/README.md)。
 
 ## 依赖与运行边界
 

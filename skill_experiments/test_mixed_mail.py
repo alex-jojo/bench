@@ -106,11 +106,27 @@ class MixedMailChecks(unittest.TestCase):
         episode = self.adapter.session('MX01', question)
         self.assertNotIn('label_correct', episode.step('', usable=False)['observation'])
 
+    def test_merge20_ignores_the_seed_runs_test_set(self):
+        from .qwen_merge20 import evaluation_adapter
+        from offline_skill_pyramid.mail import INSTANCES
+        current = mail_fixture(Path(self.temp.name) / "current", instances=INSTANCES, questions=12)
+        obsolete = {"environment": "mail_mixed", "instance": "MX01", "source_run": str(self.root / "archived_run")}
+        config = {"environment": "mail_mixed", "data": str(current)}
+        with patch("skill_experiments.qwen_merge20.load_config", return_value=config):
+            for iid in ("MX01", "MX12"):
+                adapter = evaluation_adapter({**obsolete, "instance": iid})
+                self.assertEqual(adapter.data, current)
+                self.assertEqual(len(adapter.questions(iid)), 12)
+        with self.assertRaisesRegex(ValueError, "test12"):
+            root = current / "instances/MX01"
+            (root / "test12").rename(root / "test30")
+            create_adapter("mail", current)
+
     def test_core_split_is_used_for_questions_and_grading(self):
         from email_classification_env import MailDataset, instance_names
 
         root = self.root / 'instances/MX01'
-        (root / 'test30').rename(root / 'test12')
+        self.assertTrue((root / 'test12/public/questions.jsonl').is_file())
         self.assertEqual(instance_names(self.root), ['MX01', 'MX02'])
         questions = self.adapter.questions('MX01')
         self.assertEqual(MailDataset(self.root, instance='MX01').messages(),

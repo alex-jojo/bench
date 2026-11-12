@@ -77,7 +77,7 @@ class ActualUpstreamChecks(unittest.TestCase):
             if "reference_context kind=\"skill\"" in request["messages"][0]["content"]:
                 self.assertIn("Deterministic integration fixture", request["messages"][0]["content"])
 
-    def test_mail_success_only_upstream_pipeline(self):
+    def test_mixed_mail_upstream_pipeline(self):
         self.check_environment("mail")
 
     def test_pr01_mixed_upstream_pipeline(self):

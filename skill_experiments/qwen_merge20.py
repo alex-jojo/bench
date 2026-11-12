@@ -10,6 +10,8 @@ import tempfile
 from threading import Event, Thread
 from time import monotonic
 
+from offline_skill_pyramid.mail import CONFIG as MAIL_CONFIG, PREPARED as MAIL_PREPARED, current_adapter, mail_groups
+from .__main__ import load_config
 from .adapters import create_adapter, read
 from .model import ContextLimit, HttpTransport, IncompleteSkill, Settings, save
 from .pipeline import Pipeline
@@ -95,6 +97,9 @@ def merge_input(prepared, hashes, group, system):
 
 def evaluation_adapter(group):
     env, instance = group["environment"], group["instance"]
+    if env == "mail_mixed":
+        config = load_config(MAIL_CONFIG)
+        return create_adapter(env, config["data"], config.get("prompt_dir"))
     if instance == ENVIRONMENTS[env]:
         data = FIRST_FOUR / "data" / env
         prompts = FIRST_FOUR / "prompts" / env
@@ -150,6 +155,9 @@ def run_instance(group, folder, messages, sources, settings, counter, http):
                          instances=(instance,), actual=True, endpoints=http.endpoints)
     model = evaluator.model
     save(folder / "SOURCE_SKILLS.json", {"source_run": group["source_run"], "skills": sources})
+    if env == "mail_mixed":
+        save(folder / "EVALUATION_INPUT.json", {"data": str(adapter.data), "split": "test12",
+            "questions_sha256": digest((adapter.root(instance) / "test12/public/questions.jsonl").read_bytes())})
     try:
         generated = model.generate(messages, settings.extraction_tokens, {
             "endpoint": "extraction", "condition": CONDITION, "instance": instance, "phase": "merge",
@@ -196,18 +204,32 @@ def main():
                         help="use all ready instances in the frozen source receipt")
     parser.add_argument("--check-only", action="store_true",
                         help="check source hashes, token budgets, evaluation inputs and service health")
+    parser.add_argument("--offline-check", action="store_true",
+                        help="verify sources and tokenizer budgets without contacting the service")
+    parser.add_argument("--mail-prepared", type=Path, default=MAIL_PREPARED,
+                        help="verified core12 training skill collection for all twelve MX instances")
     parser.add_argument("--endpoint-config", type=Path,
                         help="JSON with base_url, gpu_index and gpu_uuid for the shared local service")
     args = parser.parse_args()
 
     prepared = (ALL_READY if args.all_ready else FIRST_FOUR) / "prepared"
-    groups, hashes = select_groups(prepared, args.environment)
+    inputs = []
+    for env in (ENVIRONMENTS if args.environment == "all" else (args.environment,)):
+        if env == "mail_mixed":
+            root = args.mail_prepared.resolve()
+            groups, hashes = mail_groups(current_adapter(load_config(MAIL_CONFIG)), root)
+        else:
+            root = prepared
+            groups, hashes = select_groups(root, env)
+        inputs.extend((group, root, hashes) for group in groups)
+    checking = args.check_only or args.offline_check
     settings = Settings(timeout=7200)
     endpoint = read(args.endpoint_config) if args.endpoint_config else GPU8
     endpoints = {phase: endpoint for phase in ("extraction", "test")}
     http = HttpTransport(endpoints, settings)
-    log("[PREFLIGHT] Checking model service and loading the local Qwen tokenizer")
-    http.check(endpoints, {"extraction": settings.extraction_tokens, "test": settings.test_tokens})
+    log("[PREFLIGHT] Loading the local Qwen tokenizer")
+    if not args.offline_check:
+        http.check(endpoints, {"extraction": settings.extraction_tokens, "test": settings.test_tokens})
     from transformers import AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, local_files_only=True, trust_remote_code=False)
@@ -217,14 +239,14 @@ def main():
 
     system = PROMPT.read_text(encoding="utf-8")
     requests = []
-    for group in groups:
-        messages, sources = merge_input(prepared, hashes, group, system)
+    for group, root, hashes in inputs:
+        messages, sources = merge_input(root, hashes, group, system)
         tokens = counter(messages)
         if tokens + settings.extraction_tokens > settings.context_window:
             raise ContextLimit(f"{group['key']}: {tokens}+{settings.extraction_tokens}>{settings.context_window}")
         log(f"[SOURCE] {group['key']} 20 skills, {tokens} merge input tokens")
         requests.append((group, messages, sources))
-        if args.check_only:
+        if checking:
             instance = group["instance"]
             adapter = evaluation_adapter(group)
             questions = adapter.questions(instance)
@@ -233,7 +255,7 @@ def main():
                 if test_tokens + settings.test_tokens > settings.context_window:
                     raise ContextLimit(f"{group['key']}/{question['id']}: initial test input exceeds context")
             log(f"[CHECK] {group['key']} {len(questions)} test cases")
-    if args.check_only:
+    if checking:
         log(f"[CHECK COMPLETE] {len(requests)} instances; zero model calls")
         return
 
@@ -243,8 +265,8 @@ def main():
         "condition": CONDITION,
         "settings": asdict(settings),
         "endpoint": endpoint,
-        "prepared": str(prepared),
-        "groups": [group["key"] for group in groups],
+        "prepared_by_environment": {group["environment"]: str(root) for group, root, _ in inputs},
+        "groups": [group["key"] for group, _, _ in inputs],
     })
     results = {}
     for number, (group, messages, sources) in enumerate(requests, 1):

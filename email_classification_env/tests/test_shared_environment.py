@@ -3,7 +3,6 @@ import itertools
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -167,16 +166,21 @@ class SharedMailTests(unittest.TestCase):
         result = subprocess.run([sys.executable, '-B', '-c', code], cwd=Path(__file__).resolve().parents[2], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_legacy_snapshot_includes_all_extracted_dependencies(self):
-        from email_classification_env.io_utils import RUNTIME_FILES
-        source = Path(__file__).resolve().parents[1]
-        target = self.base / 'source_snapshot'
-        target.mkdir()
-        for name in RUNTIME_FILES:
-            shutil.copyfile(source / name, target / name)
-        code = 'from one_step_mail import OneStepEmailEnvironment; from bench import classify, score; print("ok")'
-        result = subprocess.run([sys.executable, '-B', '-c', code], cwd=target, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
+    def test_core_episode_preserves_public_observation_and_correctness_feedback(self):
+        root = self.suite / "instances/M01/test12"
+        initial = {"task": "Classify once", "email": self.mail, "email_count": 1,
+                   "feedback_mode": "classification_correctness_only_v1", "terminal": False}
+        (root / "public").mkdir(parents=True)
+        (root / "public/questions.jsonl").write_text(json.dumps({"id": "T01", "initial_observation": initial}))
+        write_json(root / "author/answer_key.json", {"answers": [{"id": "T01", "correct_label": "P1"}]})
+        for priority in ("P0", "P1"):
+            env = OneStepEmailEnvironment(self.suite, instance="M01", case="T01")
+            self.assertEqual(env.observation(), initial)
+            result = env.call("submit_priority", {"email_id": "T01", "priority": priority})
+            self.assertEqual(result["label_correct"], priority == "P1")
+            self.assertEqual(result["task_success"], result["label_correct"])
+            self.assertTrue(result["terminal"])
+            self.assertFalse({"correct_label", "reference_priority"} & result.keys())
 
 
 if __name__ == '__main__':

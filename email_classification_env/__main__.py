@@ -13,9 +13,9 @@ from .session import OneStepEmailEnvironment
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--data', type=Path, required=True)
+    parser.add_argument('--data', type=Path, default=Path(__file__).resolve().parents[1] / 'storage/mail_mixed_core12_v1')
     parser.add_argument('--instance', help='Required when --data is an instance suite')
-    parser.add_argument('--case', help='One email ID, for example T01')
+    parser.add_argument('--case', help='One email ID, for example Q01')
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('instances', help='List available instance IDs')
     sub.add_parser('show', help='Read public email inputs')

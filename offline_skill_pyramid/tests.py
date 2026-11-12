@@ -1,9 +1,11 @@
 """CPU controls using synthetic files and the real pinned native builder."""
+import errno
 import json
 import os
 from pathlib import Path
 import socket
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -25,13 +27,21 @@ class OfflineTests(unittest.TestCase):
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=os.environ.get("OFFLINE_PYRAMID_TEST_TMPDIR"))
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.net = patch.object(socket, "create_connection", side_effect=AssertionError("NO NETWORK IN CPU CONTROLS"))
         self.net.start()
 
     def tearDown(self):
         self.net.stop()
-        self.temp.cleanup()
+        # NFS can report ENOTEMPTY just after unlinking a native creation output.
+        for attempt in range(5):
+            try:
+                self.temp.cleanup()
+                break
+            except OSError as error:
+                if error.errno != errno.ENOTEMPTY or attempt == 4:
+                    raise
+                time.sleep(0.2 * (attempt + 1))
 
     def source(self, env="mail_mixed", iid=None):
         prefix, trace, folder = ENVIRONMENTS[env]
@@ -185,6 +195,44 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(frozen["pyramid_hashes"], tree(output / "pyramid"))
         context = (output / "CONTEXT.txt").read_text()
         for p in frozen["files"]: self.assertIn(p, context)
+
+    def test_current_mail_native_creation_and_grading_for_both_seed_sources(self):
+        from skill_experiments.adapters import MailAdapter
+        from skill_experiments.pipeline_test_support import mail_fixture
+        from skill_experiments.model import Settings
+        from .mail import evaluate_group
+        adapter = MailAdapter(mail_fixture(self.root / "data", questions=2))
+        prepared = self.root / "prepared"
+        group, = prepare(self.plan([self.source()]), prepared)["groups"]
+        class Transport:
+            endpoints = {}
+            def __call__(self, payload, md):
+                phase = md["phase"]
+                if phase == "test":
+                    text = json.dumps({"thought": "OFFLINE_ONLY", "action": {"name": "submit_priority",
+                        "arguments": {"email_id": md["case"], "priority": "P1"}}})
+                elif phase.startswith("seed/"):
+                    text = ("NAME: offline-lesson\nDESCRIPTION: OFFLINE_ONLY\nCONTENT:\n"
+                            "## Caution\nCheck the observed evidence.\n## Cause\nUnverified assumption.\nEND")
+                elif phase.endswith("relation_analyzer"):
+                    text = "ASSIGNMENT: NONE\nREASON: OFFLINE_ONLY\nEND"
+                elif phase.endswith("FRAMEWORK_CONSTRUCTION"):
+                    text = "STAGE: FRAMEWORK_CONSTRUCTION\nNAME: mail-fixture\nHIGH_LEVEL_LOGIC: Check the email.\nEND"
+                else:
+                    text = "NAME: mail-fixture\nDESCRIPTION: OFFLINE_ONLY\nCONTENT:\n# Mail fixture\nCheck the current email.\nEND"
+                return raw_response(text)
+        for source in (prepared, None):
+            out = self.root / ("qwen20" if source else "optimizer")
+            metrics = evaluate_group(self.api, self.native, adapter, source, group, out, Settings(),
+                                     lambda _: 100, Transport(), actual=False)
+            self.assertEqual((metrics["total"], metrics["correct"], metrics["test_model_calls"]), (2, 2, 2))
+            calls = read(out / "CALL_LEDGER.json")
+            for ident in ("T01", "T02"):
+                self.assertEqual([c["phase"] for c in calls if c.get("case") == ident],
+                                 ["create/FRAMEWORK_CONSTRUCTION", "create/DETAIL_INSTANTIATION", "test"])
+                self.assertNotIn("correct_label", str(read(out / "cases" / ident / "CREATION_INPUT.json")))
+            if source is None:
+                self.assertEqual(sum(read(p)["success"] for p in (out / "seeds/inputs").glob("*.json")), 10)
 
     def test_incomplete_and_oversize_never_dispatch_again(self):
         model = self.model(self.root / "incomplete", final="incomplete")

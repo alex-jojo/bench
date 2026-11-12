@@ -154,9 +154,10 @@ class Pipeline:
              "bytes": len(skill.encode("utf-8")), "manual_edits": False})
         return skill
 
-    def evaluate(self, instance, condition, folder, kind, context):
+    def evaluate(self, instance, condition, folder, kind, context, *, question_context=None):
         questions = self.adapter.questions(instance)
-        save(folder / "CONTEXT.txt", context)
+        if question_context is None:
+            save(folder / "CONTEXT.txt", context)
         context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
         if (folder / "SKILL.md").is_file():
             if hashlib.sha256((folder / "SKILL.md").read_bytes()).hexdigest() != context_hash:
@@ -164,12 +165,18 @@ class Pipeline:
         results = []
         for question in questions:
             ident = question["id"]
+            context_path = folder / "CONTEXT.txt"
+            if question_context is not None:
+                context = question_context(question)
+                context_path = folder / "cases" / ident / "TASK_SKILL.md"
+                save(context_path, context)
+                context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
             session = self.adapter.session(instance, question)
             messages = session.messages(kind, context)
             steps = []
             self.progress(condition=condition, instance=instance, phase="test", current_case=ident)
             for index in range(1, session.max_calls + 1):
-                if hashlib.sha256((folder / "CONTEXT.txt").read_bytes()).hexdigest() != context_hash:
+                if hashlib.sha256(context_path.read_bytes()).hexdigest() != context_hash:
                     raise RuntimeError("reference context changed during evaluation")
                 result = self.model.generate(messages, self.settings.test_tokens,
                     {"endpoint": "test", "instance": instance, "condition": condition, "phase": "test", "case": ident, "step": index})

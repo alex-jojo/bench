@@ -29,18 +29,25 @@ def load_config(path):
     return config
 
 
-def main():
+def main(argv=None, *, default_config=None, default_conditions=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "run", "audit"))
-    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--config", type=Path, default=default_config, required=default_config is None)
+    parser.add_argument("--minimal-direct", action="store_true", help="mail direct control with the task-only prompt")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--conditions", nargs="+", choices=tuple(CONDITIONS))
     parser.add_argument("--instances", nargs="+")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     config = load_config(args.config)
     if args.out:
         config["out"] = str(args.out.resolve())
-    conditions = args.conditions or config.get("conditions") or list(CONDITIONS)
+    conditions = args.conditions or default_conditions or config.get("conditions") or list(CONDITIONS)
+    if args.minimal_direct:
+        if config["environment"] not in ("mail", "mail_mixed") or (args.conditions and args.conditions != ["direct"]):
+            parser.error("--minimal-direct requires a mail config and the direct condition")
+        config["environment"], conditions = "mail_mixed_minimal", ["direct"]
+        if not args.out:
+            config["out"] += "_minimal"
     instances = args.instances or config.get("instances")
     settings = Settings(**config.get("settings", {}))
     counter = token_counter(config["tokenizer"])

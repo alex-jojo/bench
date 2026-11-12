@@ -23,7 +23,7 @@ class EmailEnvironment:
                  *, instance=None, case=None, split=None):
         if type(max_calls) is not int or max_calls < 1:
             raise ValueError("max_calls must be a positive integer")
-        if feedback not in ("record_only", "label_after_submit"):
+        if feedback not in ("record_only", "label_after_submit", "classification_correctness_only_v1"):
             raise ValueError("invalid feedback mode")
         dataset = MailDataset(data, instance=instance, split=split)
         self.data = dataset.root
@@ -142,12 +142,22 @@ class EmailEnvironment:
 
 class OneStepEmailEnvironment(EmailEnvironment):
     def __init__(self, data, run_dir=None, metadata=None, *, instance=None, case=None, split=None):
-        if len(MailDataset(data, instance=instance, split=split).messages(case)) != 1:
+        dataset = MailDataset(data, instance=instance, split=split)
+        messages = dataset.messages(case)
+        if len(messages) != 1:
             raise ValueError('One-step classification requires exactly one email')
-        super().__init__(data, run_dir, max_calls=1, feedback='record_only', metadata=metadata,
+        self.public_initial = None
+        if dataset.format == "questions":
+            initial = next(q["initial_observation"] for q in dataset.questions() if q["id"] == messages[0]["id"])
+            if initial.get("feedback_mode") == "classification_correctness_only_v1":
+                self.public_initial = initial
+        mode = self.public_initial["feedback_mode"] if self.public_initial else "record_only"
+        super().__init__(data, run_dir, max_calls=1, feedback=mode, metadata=metadata,
                          instance=instance, case=case, split=split)
 
     def observation(self):
+        if self.public_initial is not None:
+            return {**copy.deepcopy(self.public_initial), "terminal": self.closed}
         return {'task': '根据下面完整邮件提交一次P0/P1/P2/P3分类，提交后任务结束。',
                 'email': copy.deepcopy(next(iter(self.messages.values()))),
                 'email_count': 1, 'feedback_mode': self.feedback, 'terminal': self.closed}
@@ -158,4 +168,7 @@ class OneStepEmailEnvironment(EmailEnvironment):
         result = super()._execute(name, args)
         self.closed, self.end_reason = True, 'submitted'
         result['terminal'] = True
+        if self.public_initial is not None:
+            correct = self.expected[args['email_id']] == args['priority']
+            result.update(label_correct=correct, task_success=correct)
         return result
