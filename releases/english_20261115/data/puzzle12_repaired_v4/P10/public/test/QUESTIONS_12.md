@@ -1,0 +1,111 @@
+# P10: 12 next-state prediction questions
+
+Buttons with the same glyph share an unknown update rule.
+Given the complete current board and a specified button, predict the complete board after clicking that button once.
+All cell changes belong to that one operation. Changed cells are not clicked again.
+This question asks for one next state. It provides no goal board or exploration interface.
+Read the nine cells in A B C D E F G H I order, left to right and top to bottom.
+Submit exactly one JSON object, for example {"next_state":"000000000"}.
+An optional string reason is allowed. Each question has one independent submission.
+
+```text
+A[g3]  B[g1]  C[g3]
+D[g1]  E[g2]  F[g2]
+G[g2]  H[g1]  I[g3]
+```
+
+## T01: click C
+
+```text
+1 1 1
+0 0 1
+0 1 1
+```
+
+## T02: click C
+
+```text
+1 0 0
+1 0 1
+0 0 1
+```
+
+## T03: click I
+
+```text
+1 0 0
+1 0 1
+0 0 0
+```
+
+## T04: click E
+
+```text
+0 0 0
+1 1 0
+1 1 0
+```
+
+## T05: click G
+
+```text
+0 0 0
+1 1 0
+0 1 1
+```
+
+## T06: click I
+
+```text
+0 0 0
+0 1 1
+0 1 1
+```
+
+## T07: click I
+
+```text
+0 0 1
+1 1 0
+1 1 0
+```
+
+## T08: click G
+
+```text
+0 1 0
+0 1 1
+0 1 1
+```
+
+## T09: click F
+
+```text
+1 0 1
+0 1 1
+0 0 1
+```
+
+## T10: click B
+
+```text
+0 1 1
+1 0 0
+1 1 0
+```
+
+## T11: click E
+
+```text
+1 1 1
+1 1 0
+1 0 0
+```
+
+## T12: click D
+
+```text
+1 0 1
+0 1 1
+1 1 0
+```

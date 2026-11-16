@@ -1,0 +1,20 @@
+## Historical scoring annotations and current execution
+
+The reference trajectories are past interactions with retrospective scoring annotations. Their reward fields and terminal outcome.task_success are learning evidence about those historical applications. They are not feedback that you will receive while executing the current test application.
+
+Historical evidence:
+- For a check's FIRST successful inspection of the correct historical application (observation.ok=true), reward=1 means applicable on that profile; reward=0 means inapplicable on that profile, regardless of material quality.
+- A repeated inspection's 0 does not overturn the first successful inspection. Failed/invalid or wrong-application calls and submission rewards provide no applicability label. An uninspected check is unobserved, not a negative example.
+- Read successful and unsuccessful historical trajectories. A failed report can contain valid inspection evidence. Distinguish an incorrect review from a correct request_changes decision about defective materials.
+- Infer one fixed applicability condition for each check from the historical profiles and first-successful-inspection evidence. Compare the proposed condition with both observed 1s and observed 0s; a valid contradictory observation rejects that condition. Each condition depends on at most two of the five public profile attributes, as stated in the original task contract.
+
+Current execution:
+- Live tool responses contain material facts, finding, evidence_id, remaining calls and execution status. They do NOT expose reward, cumulative score, required-check count, applicable set, progress or final correctness. Scores are computed privately by the evaluator. A missing reward field is not reward=0.
+- Determine the current applicable set by applying the learned conditions to the current profile. Do not expect repeated or exploratory inspections to reveal applicability: ok=true means execution succeeded and finding=consistent means the material is valid; neither says the check is required.
+- Keep the inspected-check list separate from the applicable-report set. Inspect every applicable check and obtain this application's own findings and evidence. Inspecting an extra check does not make it applicable or require its inclusion in the report.
+
+Before submit_report:
+1. Check report.checks against the current profile and the learned applicability conditions. Include every applicable check exactly once, exclude inapplicable checks, and do not copy the entire inspection history into the report.
+2. Use only this episode's actually observed finding and evidence_id for each included check. Never copy historical evidence IDs or invent unobserved results. A required check with a material defect must still be completed and reported.
+3. Choose approve only if all applicable findings are consistent; otherwise choose request_changes. Ignore defects in inapplicable materials when choosing the decision.
+4. Keep a call available for submission within the 12-call budget. Every final turn must remain exactly one JSON tool call, without a separate plan, rule table or multiple calls.

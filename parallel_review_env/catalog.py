@@ -2,12 +2,12 @@
 from copy import deepcopy
 
 CHECKS = {
-    "A": "主体信息一致性：核对申请主体与资质材料中的主体名称。",
-    "B": "收款账户归属：核对账户所有者与申请主体的实体编号。",
-    "C": "直接结算材料：检查材料编号、签发验证记录和申请日有效性。",
-    "D": "平台代付授权：核对授权主体和授权签名的验证记录。",
-    "E": "数据处理条款：检查用途限制、访问控制、删除条款是否齐全。",
-    "F": "现场人员资质：核对人员所属主体及资质有效性。",
+    "A": "Entity identity: compare the applicant's name with the name on the credential.",
+    "B": "Account ownership: compare the account owner's entity ID with the applicant's.",
+    "C": "Direct settlement documents: check the document number, issuer verification record and validity on the application date.",
+    "D": "Platform payment authorization: check the authorizing entity and the signature verification record.",
+    "E": "Data processing terms: check that purpose limitations, access controls and deletion terms are all present.",
+    "F": "Onsite staff credentials: verify the staff member's employer and the validity of the credential.",
 }
 
 FAILURE_CODES = {
@@ -20,9 +20,9 @@ FAILURE_CODES = {
 }
 
 REQUEST = (
-    "请根据本公司的审核规范，完成当前供应商申请的全部适用核验，提交逐项发现、证据编号和审核结论。"
-    "即使已发现材料问题，也需要完成其他适用核验。报告只列适用项；全部适用项合格时 decision 为 approve，"
-    "否则为 request_changes。公司的适用政策不在当前题目中提供，应使用此前获得的经验或 skill。"
+    "Under the company's review policy, complete all applicable checks for this supplier application and submit the finding and evidence ID for each, together with the decision. "
+    "Complete the other applicable checks even if a material defect has already been found. Include only applicable checks in the report. Set decision to approve if all applicable materials pass, "
+    "and to request_changes otherwise. The company's applicability policy is not provided in this task. Use any experience or skill obtained earlier."
 )
 
 
@@ -41,9 +41,9 @@ def tool_schema():
         {
             "name": "inspect",
             "description": (
-                "针对当前申请执行一项只读核验，返回事实、finding 和 evidence_id。"
-                "所有检查均可直接执行，顺序不限，重复检查返回相同结果。"
-                "工具结果只描述材料，不说明该项是否适用。" + " ".join(f"{k}：{v}" for k, v in CHECKS.items())
+                "Run a read-only check on the current application and return the material facts, finding and evidence_id. "
+                "The checks are independent and available in any order. Repeating a check returns the same result. "
+                "The result describes the material. It does not identify whether the check applies. " + " ".join(f"{k}: {v}" for k, v in CHECKS.items())
             ),
             "parameters": {
                 "type": "object",
@@ -58,8 +58,8 @@ def tool_schema():
         {
             "name": "submit_report",
             "description": (
-                "提交完整审核报告。checks 表示你认定适用的核验集合，每项仅列一次，顺序不限。"
-                "发现与证据应来自本次实际 inspect。调用即结束，包括错误报告或错误参数。"
+                "Submit a complete review report. List every check you consider applicable in checks, once each in any order. "
+                "Use findings and evidence from inspect calls in this episode. Submission ends the episode, including when the report or arguments are invalid."
             ),
             "parameters": {
                 "type": "object",

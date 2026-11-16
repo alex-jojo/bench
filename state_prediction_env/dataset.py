@@ -1,5 +1,6 @@
 """Public puzzle inputs and explicitly separate author-side files."""
 from __future__ import annotations
+import hashlib
 import json
 from pathlib import Path
 
@@ -45,10 +46,19 @@ class PuzzleDataset:
         return read_json(self.root / 'public/layout.json')
 
     def instruction(self):
-        return (self.root / 'public/test/instruction.md').read_text(encoding='utf-8')
+        raw = (self.root / 'public/test/instruction.md').read_bytes()
+        if hashlib.sha256(raw).hexdigest() == '096dbfe565c8e9cfa7db10bbba541b53e42e5da193ff4b041f9a6b2f79be6c83':
+            from .legacy_english import INSTRUCTION
+            return INSTRUCTION
+        return raw.decode('utf-8')
 
     def training(self):
-        return read_json(self.root / 'public/training/learner_pack.json')
+        raw = (self.root / 'public/training/learner_pack.json').read_bytes()
+        pack = json.loads(raw)
+        if hashlib.sha256(raw).hexdigest() == '2eafdeea28e6b2a282e615766c284e4d306bacc80255f31767b38cfe6b8013b8':
+            from .legacy_english import PROTOCOL
+            pack["public_protocol"] = PROTOCOL
+        return pack
 
     def answers(self):
         """Author-side grading only; sessions and prompts never call this."""

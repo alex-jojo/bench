@@ -9,6 +9,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
+from .english_mail import RULE_FAMILY, english, english_jsonl, english_training
 from .io_utils import read_json, write_json
 from .policy import LABELS, classify
 
@@ -17,25 +18,25 @@ SOURCE_VERSION = "simple_bool_v4_mixed20_unique_newtest30_v1"
 VERSION = "simple_bool_v4_mixed20_coretest12_v1"
 FACTORS = "abcdef"
 BODY_FACTS = {
-    "a": ("技术排查确认，内部处理服务目前运行正常。",
-          "技术排查确认，内部处理服务的进程发生了故障，目前尚未恢复。"),
-    "b": ("客户侧确认，这项业务仍在正常办理，没有受到影响。",
-          "客户侧确认，这项业务目前受阻，暂时无法继续办理。"),
-    "c": ("针对本次待办事项，已经验证有一套可用的替代处理办法。",
-          "针对本次待办事项，目前没有可用的替代处理办法。"),
-    "d": ("本次事项尚未约定交付日期或完成截止时间。",
-          "双方已经明确约定在11月10日09:00前完成本次事项的交付。"),
-    "f": ("请按日常安排跟进，收到后回复确认即可。",
-          "这件事很急，请立即处理并尽快回复。"),
+    "a": ("Our technical team has confirmed that the internal processing service is running normally.",
+          "Our technical team has confirmed that the internal processing service has failed and has not yet recovered."),
+    "b": ("The customer has confirmed that their work is proceeding normally and is unaffected.",
+          "The customer has confirmed that their work is blocked and cannot proceed for now."),
+    "c": ("We have verified that a workaround is available for this request.",
+          "There is currently no workaround available for this request."),
+    "d": ("We have not agreed on a delivery date or completion deadline for this request.",
+          "Both parties have agreed that delivery must be completed by 09:00 on November 10."),
+    "f": ("Please follow up on the usual schedule and acknowledge receipt.",
+          "This is urgent. Please act immediately and reply as soon as possible."),
 }
 
 
 def features(row):
-    mail = row["initial_observation"]["email"]
+    mail = english(row["initial_observation"]["email"])
     if row["id"] != mail["id"]:
         raise ValueError("question and email IDs differ")
     lines = mail["body"].splitlines()
-    state = {"e": {"项目专员": 0, "首席运营官": 1}[mail["from"]["role"]]}
+    state = {"e": {"Project Specialist": 0, "Chief Operating Officer": 1}[mail["from"]["role"]]}
     for factor, (off, on) in BODY_FACTS.items():
         if lines.count(off) + lines.count(on) != 1:
             raise ValueError(f"{row['id']} has ambiguous source wording for {factor}")
@@ -157,11 +158,15 @@ def build_instance(source, target):
 
     shutil.copytree(source / "author", target / "author")
     write_json(target / "author/policy.json", policy)
+    training_path = source / "training20/trajectories.jsonl"
+    translated, contract = english_training(training_path)
     shutil.copytree(source / "training20", target / "training20")
+    (target / "training20/trajectories.jsonl").write_bytes(translated)
+    write_json(target / "training20/LABEL_CONTRACT.json", contract)
     compact_test = target / "test12"
     public = compact_test / "public/questions.jsonl"
     public.parent.mkdir(parents=True)
-    public.write_bytes(b"".join(raw_questions[i] for i in picked))
+    public.write_bytes(english_jsonl(questions[i] for i in picked))
     write_json(compact_test / "author/answer_key.json", {**key, "answers": [answers[i] for i in selected_ids]})
     return {
         "selected_ids": selected_ids,
@@ -186,9 +191,9 @@ def build(source, out):
         audit = {}
         for name in instances:
             audit[name] = build_instance(source / "instances" / name, staged / "instances" / name)
-        shutil.copyfile(source / "RULE_FAMILY_CONSTRAINT.md", staged / "RULE_FAMILY_CONSTRAINT.md")
+        (staged / "RULE_FAMILY_CONSTRAINT.md").write_bytes(RULE_FAMILY.encode("utf-8"))
         write_json(staged / "SUITE.json", {
-            **suite, "version": VERSION, "test_version": "core_disjoint12",
+            **suite, "language": "en", "version": VERSION, "test_version": "core_disjoint12",
             "source_version": SOURCE_VERSION, "test_count_per_instance": 12, "test_count": 144,
         })
         write_json(staged / "author/CORE_SELECTION.json", {

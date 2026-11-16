@@ -178,6 +178,13 @@ class RecordedModel:
         self.before_generate = None
 
     def preflight(self, messages, budget):
+        for message in messages:
+            if message["role"] in {"system", "user", "tool"}:
+                content = message["content"]
+                # Also inspect JSON strings serialized with ensure_ascii=True.
+                decoded = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), content)
+                if re.search(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0002FA1F]", decoded):
+                    raise ValueError("English-edition input contains untranslated text in " + message["role"])
         count = self.counter(messages)
         if type(count) is not int or count < 1:
             raise ValueError("a real positive input token count is required")

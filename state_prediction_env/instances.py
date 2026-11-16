@@ -53,7 +53,8 @@ class PuzzleInstance:
             rules = json.loads((dataset.root / 'private/true_rules.json').read_text(encoding='utf-8'))
             expected = {'g1': '翻转自身，其余不变。', 'g2': '翻转自身；若自身操作前为1，再翻转右邻。',
                         'g3': '翻转自身；若自身操作前为1，再翻转左邻。'}
-            if rules['rules'] != expected:
+            from .mechanism import LEGACY_ENGLISH_RULES
+            if rules['rules'] not in (expected, LEGACY_ENGLISH_RULES):
                 raise ValueError('legacy prose rules are not the frozen P01 rules')
             config = legacy
         model = cls(config)

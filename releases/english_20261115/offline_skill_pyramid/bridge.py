@@ -1,0 +1,181 @@
+"""Use native build_pyramid, injecting only a recorded model transport."""
+from __future__ import annotations
+
+from dataclasses import asdict
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+from .core import read, require, sha, tree, upstream, verify_prepared, write
+
+
+def make_config(api, native_root, source, output, max_rounds):
+    import yaml
+    payload = yaml.safe_load((Path(native_root) / "config.example.yaml").read_text(encoding="utf-8"))
+    payload["model"] = {"vendor": "recorded-local", "name": "Qwen3-4B", "base_url": "", "api_key": ""}
+    payload["embedding"] = {"name": "", "base_url": "", "api_key": ""}
+    payload["paths"]["skill_collection_root"] = str(source)
+    payload["paths"]["generated_collection_root"] = str(output / "pyramid")
+    payload["consolidation"].update(similarity_backend="bm25", parallel_workers=1, pair_parallel_workers=1,
+                                    max_rounds=max_rounds, embedding_cache_enabled=False,
+                                    embedding_cache_path=str(output / "cache/embedding.db"))
+    payload["pyramid"]["cluster_backend"] = "bm25"
+    path = output / "native_config.yaml"
+    write(path, yaml.safe_dump(payload, allow_unicode=True, sort_keys=False))
+    return api.load_config(path)
+
+
+class NativeModel:
+    """No SDK retries; every dispatch goes through the existing RecordedModel."""
+    def __init__(self, recorded, metadata, check_inputs, max_calls, *, phase=None):
+        self.recorded, self.metadata, self.check_inputs = recorded, metadata, check_inputs
+        self.max_calls, self.error, self.phase = max_calls, None, phase
+        self.model_name, self.last_error = recorded.settings.model, None
+
+    def generate(self, prompt, system_prompt=None):
+        messages = ([{"role": "system", "content": system_prompt}] if system_prompt else [])
+        return self.generate_messages(messages + [{"role": "user", "content": prompt}])
+
+    def generate_messages(self, messages):
+        if self.error is not None:
+            raise RuntimeError("A previous dispatch failed; further dispatch is disabled") from self.error
+        try:
+            self.check_inputs()
+            require(len(self.recorded.calls) < self.max_calls, "Consolidation call limit reached")
+            label = "relation_analyzer" if messages and "RELATION ANALYZER SYSTEM PROMPT" in messages[0]["content"] else "relation_builder_or_repair"
+            phase = self.phase(messages) if self.phase else "offline_consolidation/" + label
+            result = self.recorded.generate(messages, self.recorded.settings.extraction_tokens,
+                {"endpoint": "extraction", **self.metadata, "phase": phase})
+            final = result.skill()
+            write(self.recorded.root / "CALL_LEDGER.json", self.recorded.calls)
+            return final
+        except Exception as error:
+            self.error, self.last_error = error, str(error)
+            write(self.recorded.root / "CALL_LEDGER.json", self.recorded.calls)
+            raise
+
+
+def export_context(pyramid, out, *, per_question=False):
+    paths = sorted(Path(pyramid).glob("L*/**/SKILL.md"))
+    require(bool(paths), "Native pyramid contains no materialized skills")
+    context = "\n\n".join("# Skill file: " + p.relative_to(pyramid).as_posix() + "\n" +
+                           p.read_bytes().decode("utf-8") for p in paths)
+    write(out / "CONTEXT.txt", context)
+    write(out / "FROZEN.json", {"pyramid_hashes": tree(pyramid), "context_sha256": sha(out / "CONTEXT.txt"),
+        "files": [p.relative_to(pyramid).as_posix() for p in paths],
+        "test_usage": "Frozen source for native per-question skill_create" if per_question else "Pass this complete context to the existing environment session's skill input; no retrieval, skill_create or self_evolution at test time",
+        "context_truncation": False})
+    return context
+
+
+def consolidate_group(api, native_root, prepared, group, output, model, max_rounds=3, *, per_question=False):
+    source = Path(prepared) / group["group_path"] / "collection"
+    output.mkdir(parents=True, exist_ok=False)
+    config = make_config(api, native_root, source, output, max_rounds)
+    with patch.object(api, "_build_prompt_model", return_value=model):
+        result = api.build_pyramid(source, output / "pyramid", config=config, overwrite=False,
+                                   similarity_backend="bm25", max_rounds=max_rounds)
+    write(output / "NATIVE_RESULT.json", result)
+    if model.error is not None:
+        raise RuntimeError("Native builder preserved a dispatch failure; this is not a completed pyramid") from model.error
+    export_context(output / "pyramid", output, per_question=per_question)
+    return result
+
+
+def select_groups(receipt, keys=None, include_legacy=False):
+    known = {g["key"]: g for g in receipt["groups"]}
+    if keys:
+        require(len(keys) == len(set(keys)) and set(keys) <= known.keys(), "Unknown or repeated group key")
+        selected = [known[k] for k in keys]
+        require(all(g["status"] == "ready" or include_legacy and g["status"] == "ready_legacy" for g in selected),
+                "Selected group is unavailable or uses a legacy mechanism")
+        return selected
+    return [g for g in known.values() if g["status"] == "ready" or include_legacy and g["status"] == "ready_legacy"]
+
+
+def preflight(prepared, tokenizer_path, receipt_path):
+    """Count exact initial Analyzer inputs; later generated inputs are dynamic."""
+    prepared = Path(prepared).resolve()
+    receipt = verify_prepared(prepared)
+    api = upstream(receipt["upstream"])
+    from transformers import AutoTokenizer
+    from skill_experiments.tokenization import input_tokens
+    from skill_pyramid.module.repository import SkillCollectionRepository
+    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, local_files_only=True, trust_remote_code=False)
+    rows = []
+    for group in receipt["groups"]:
+        if group["status"] not in ("ready", "ready_legacy"):
+            continue
+        skills = SkillCollectionRepository(prepared / group["group_path"] / "collection").load_skills()
+        class Capture:
+            def generate(self, prompt, system_prompt=None):
+                messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}]
+                tokens = input_tokens(tokenizer, messages)
+                rows.append({"key": group["key"], "status": group["status"], "input_tokens": tokens,
+                             "output_budget": 16384, "context_window": 32768, "fits": tokens + 16384 <= 32768,
+                             "skill_count": len(json.loads(prompt)["candidate"]["skills"])})
+                return ""
+        groups = api._build_relation_groups(skills=skills, model=Capture(), embedding_client=None,
+                                          backend="bm25", max_neighbors=5, similarity_threshold=.82)
+        for candidates in groups:
+            api._analyze_group_decision(model=Capture(), group=candidates)
+    result = {"schema": "offline_skill_pyramid_initial_preflight_v1", "rows": rows, "new_model_calls": 0,
+              "passed": all(r["fits"] for r in rows),
+              "scope": "Exact initial native BM25 groups and Analyzer prompts only; Builder/repair and later-round requests checked dynamically. Native content limits are unchanged."}
+    require(not Path(receipt_path).exists(), "Do not overwrite a preflight receipt")
+    write(receipt_path, result)
+    return result
+
+
+def run(prepared, out, runtime, keys=None, include_legacy=False):
+    prepared, out = Path(prepared).resolve(), Path(out).resolve()
+    runtime_path = Path(runtime).resolve()
+    receipt, runtime = verify_prepared(prepared), read(runtime_path)
+    selected = select_groups(receipt, keys, include_legacy)
+    require(bool(selected), "No complete, compatible twenty-skill sets selected")
+    require(not out.exists(), "Actual consolidation requires a fresh output directory")
+    from urllib.parse import urlsplit
+    from skill_experiments.model import HttpTransport, RecordedModel, Settings
+    from skill_experiments.tokenization import input_tokens
+    from transformers import AutoTokenizer
+    settings = Settings(**runtime.get("settings", {}))
+    endpoints = runtime.get("endpoints", {})
+    endpoint = endpoints.get("extraction", {})
+    require(urlsplit(endpoint.get("base_url", "")).hostname in ("127.0.0.1", "localhost"),
+            "Explicitly configure the existing local extraction endpoint; no remote fallback")
+    transport = HttpTransport(endpoints, settings)
+    health = transport.check(["extraction"], {"extraction": settings.extraction_tokens})
+    api = upstream(receipt["upstream"])
+    frozen_upstream = tree(Path(receipt["upstream"]) / "skill_pyramid")
+    tokenizer = AutoTokenizer.from_pretrained((runtime_path.parent / runtime["tokenizer"]).resolve(), local_files_only=True, trust_remote_code=False)
+    def check_inputs():
+        verify_prepared(prepared)
+        require(tree(Path(receipt["upstream"]) / "skill_pyramid") == frozen_upstream, "Upstream source changed")
+    out.mkdir(parents=True, exist_ok=False)
+    write(out / "RUN_MANIFEST.json", {"method": "offline_existing_qwen20_native_build_pyramid_v1",
+        "prepared": str(prepared), "prepared_receipt_sha256": sha(prepared / "PREPARED.json"),
+        "upstream_commit": receipt["upstream_commit"], "selected": selected, "generation": asdict(settings),
+        "health": health, "runtime_config": str(runtime_path), "runtime_sha256": sha(runtime_path),
+        "new_trajectory_extraction": False, "environment_interactions": 0,
+        "test_time_skill_create": False, "cross_instance_integration": False})
+    states = []
+    try:
+        for group in selected:
+            destination = out / "groups" / group["key"]
+            recorded = RecordedModel(destination, settings, lambda messages: input_tokens(tokenizer, messages),
+                                     transport, actual=True, endpoints=endpoints)
+            bridge = NativeModel(recorded, {"environment": group["environment"], "instance": group["instance"],
+                                           "condition": "skill_pyramid_offline"}, check_inputs,
+                                 runtime.get("max_calls_per_instance", 200))
+            consolidate_group(api, receipt["upstream"], prepared, group, destination, bridge,
+                              runtime.get("max_rounds", 3))
+            states.append({"key": group["key"], "status": "complete", "model_calls": len(recorded.calls)})
+            write(out / "PROGRESS.json", states)
+        check_inputs()
+        write(out / "COMPLETE.json", {"status": "complete", "groups": states, "environment_interactions": 0,
+                                      "new_model_calls": sum(s["model_calls"] for s in states)})
+    except BaseException as error:
+        write(out / "FATAL.json", {"error": type(error).__name__ + ": " + str(error),
+                                   "completed_groups": states, "no_automatic_retry": True})
+        raise
+    return states

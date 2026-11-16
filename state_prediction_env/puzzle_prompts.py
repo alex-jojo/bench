@@ -100,7 +100,8 @@ def rule_context(data, *, instance=None):
         "g2": "翻转自身；若自身操作前为1，再翻转右邻。",
         "g3": "翻转自身；若自身操作前为1，再翻转左邻。",
     }
-    if rules["rules"] != expected:
+    from .mechanism import LEGACY_ENGLISH_RULES
+    if rules["rules"] not in (expected, LEGACY_ENGLISH_RULES):
         raise ValueError("the English given-rules translation requires the frozen P01 mechanism")
     return """The complete transition rules are provided.
 Flipping means 0 becomes 1 and 1 becomes 0.

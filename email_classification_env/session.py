@@ -51,7 +51,7 @@ class EmailEnvironment:
             self.record("environment_start", self.observation())
 
     def observation(self):
-        return {"task": "将当前批次邮件分类为P0/P1/P2/P3，完成后调用finish。",
+        return {"task": "Classify each email in the current batch as P0, P1, P2, or P3, then call finish.",
                 "email_count": len(self.messages), "submitted_count": len(self.predictions),
                 "remaining_calls": self.max_calls - self.calls, "feedback_mode": self.feedback, "terminal": self.closed}
 
@@ -126,16 +126,16 @@ class EmailEnvironment:
         if self.run_dir:
             write_json(self.run_dir / "predictions.json", payload)
             write_json(self.run_dir / "report.json", report)
-            lines = ["# 实际交互记录", "", "调用来源见manifest；这里只转写实际收到的调用，不预设模型身份。", ""]
+            lines = ["# Interaction log", "", "The manifest identifies the caller. Entries below record the calls received.", ""]
             fence = chr(96) * 3
             for raw in (self.run_dir / "trace.jsonl").read_text(encoding="utf-8").splitlines():
                 event = json.loads(raw)
                 if event["event"] == "tool_call":
                     p = event["payload"]
-                    lines += [f"## 调用 {p['index']}：{p['tool']}", "", fence + "json",
+                    lines += [f"## Call {p['index']}: {p['tool']}", "", fence + "json",
                               json.dumps(p, ensure_ascii=False, indent=2), fence, ""]
                 elif event["event"] == "assistant_message":
-                    lines += ["## Agent输出", "", fence + "text", event["payload"]["content"], fence, ""]
+                    lines += ["## Agent output", "", fence + "text", event["payload"]["content"], fence, ""]
             (self.run_dir / "trace.md").write_text("\n".join(lines), encoding="utf-8")
         return report
 
@@ -158,7 +158,7 @@ class OneStepEmailEnvironment(EmailEnvironment):
     def observation(self):
         if self.public_initial is not None:
             return {**copy.deepcopy(self.public_initial), "terminal": self.closed}
-        return {'task': '根据下面完整邮件提交一次P0/P1/P2/P3分类，提交后任务结束。',
+        return {'task': 'Classify the complete email below as P0, P1, P2, or P3. Submit once to end the task.',
                 'email': copy.deepcopy(next(iter(self.messages.values()))),
                 'email_count': 1, 'feedback_mode': self.feedback, 'terminal': self.closed}
 

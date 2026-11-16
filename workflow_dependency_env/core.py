@@ -4,6 +4,7 @@ This backend implements the approved twelve-instance AND family. It has no
 network or model dependency. Backend configuration and task fixtures are private.
 """
 from copy import deepcopy
+from .english import skill_text
 from collections import deque
 import hashlib
 import json
@@ -265,7 +266,7 @@ class Episode:
         if kind == 'none':
             if context: raise ValueError('No-context condition must be empty')
         elif kind in ('experiences', 'skill', 'rules') and context.strip():
-            body['reference_context'] = {'kind': kind, 'content': context}
+            body['reference_context'] = {'kind': kind, 'content': skill_text(context) if kind == 'skill' else context}
         else:
             raise ValueError('Invalid reference condition')
         return [{'role': 'system', 'content': SYSTEM},

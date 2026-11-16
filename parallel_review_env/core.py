@@ -44,7 +44,20 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
+def _has_legacy_checks(case):
+    application = case.get("application") if isinstance(case, dict) else None
+    handles = application.get("material_handles") if isinstance(application, dict) else None
+    return isinstance(handles, dict) and ("X" in handles or "Y" in handles)
+
+
 def validate_case(case):
+    if _has_legacy_checks(case):
+        from pr01_xy_english.runtime.parallel_review_env.core import validate_case as validate_legacy_case
+        return validate_legacy_case(case)
+    return _validate_native_case(case)
+
+
+def _validate_native_case(case):
     """Reject malformed backend configuration before opening an episode."""
     _keys(case, ("application", "materials"), "case")
     app = case["application"]
@@ -105,8 +118,16 @@ class Session:
     No trajectory is generated, saved, or exported by this class.
     """
 
+    def __new__(cls, case, *args, training=False, budget=BUDGET, **kwargs):
+        # Historical eight-check cases use content-addressed evidence IDs. The
+        # six-check suite retains its native short IDs and per-organization policy.
+        if cls is Session and _has_legacy_checks(case):
+            from pr01_xy_english.runtime.parallel_review_env.core import Session as LegacySession
+            return LegacySession(case, training=training, budget=budget)
+        return super().__new__(cls)
+
     def __init__(self, case, *, training=False, budget=BUDGET):
-        validate_case(case)
+        _validate_native_case(case)
         if type(training) is not bool:
             raise ValueError("training must be bool")
         if type(budget) is not int or budget < 1:
@@ -141,18 +162,18 @@ class Session:
             "tools": tool_schema(),
             "tool_call_budget": self.budget,
             "protocol": (
-                "每次输入一个 JSON 对象，含 tool 和 arguments。每次调用占用一次预算，非法调用也计数。"
-                "inspect 为只读核验，各项可直接执行、顺序不限。submit_report 调用即结束。"
-                "用完第六次调用仍未提交则预算耗尽；第六次提交可以正常完成。"
+                "Return one JSON object with tool and arguments per turn. Each call uses one unit of budget, including invalid calls. "
+                "inspect is read-only. All checks are directly available in any order. Calling submit_report ends the episode. "
+                "If you have not submitted by call 6, the budget expires. You may submit on call 6."
             ),
         }
         if self.budget != BUDGET:
-            message["protocol"] = message["protocol"].replace("第六次", f"第{self.budget}次")
+            message["protocol"] = message["protocol"].replace("call 6", f"call {self.budget}")
         if self.training:
             message["feedback_contract"] = {
                 "unit_reward": 1,
                 "max_points": len(self._required()),
-                "rule": "针对当前申请，首次成功完成一项适用核验得1分；重复、不适用和执行失败得0分。发现材料问题也可得1分。提交不增加过程分。",
+                "rule": "The first successful inspection of an applicable check for this application earns one point, including when it finds a material defect. Repeated, inapplicable or unsuccessful checks earn zero. Submission adds no process points.",
             }
         return message
 

@@ -24,10 +24,12 @@ python -B -m offline_skill_pyramid.mail check --seeds optimizer
 
 Qwen Merge20 将每个实例的 20 份 Qwen 单轨迹 skill 一次归纳成一份，再用于该实例的 12 道测试题。SkillPyramid 默认使用相同的 20 份种子建立原生金字塔，对每道题调用原生 `skill_create` 两阶段生成该题的 skill，最后执行一次分类。`--seeds optimizer` 可从当前 20 条训练轨迹调用原生 SkillOptimizer，按记录的真实对错分别生成成功技能或失败经验，再走相同的构建和评测流程。原有 `run_mail_skill_pyramid.py` 入口默认选择 optimizer。每个实例单独构建，测试期间金字塔冻结。
 
-已核验的 Qwen 种子在 `storage/skill_pyramid/mail_core12_v1/prepared`。可迁移该目录，或在新服务器上从完整的 `qwen_twenty` 运行生成到新的目录。导入会逐实例核对训练轨迹 SHA-256、原始模型响应、20 份首次完整输出及冻结记录。测试邮件始终取自当前 `test12`。
+英文邮件套件保留原题号、原始六项布尔事实、评分与反馈。模型读取英文题面、英文训练历史及英文合同。默认的 Qwen20、BGE 和 Merge20 种子存放在 `storage/skill_pyramid/mail_core12_english_v1/prepared`。其中 28 份技能的中文引文有英文译本，其余 212 份正文逐字节保留。`ENGLISH_EDITION.json` 记录原始与派生摘要。原始响应和旧版冻结种子保存在历史运行目录和 `storage/skill_pyramid/mail_core12_v1/prepared`。
+
+如需以英文训练文本重新运行 Qwen20 并导入全新的原生模型输出，请在一轮完整的英文 Qwen20 实验结束后使用新目录。导入会核对训练字节、原始响应与冻结记录。
 
 ```bash
-python -B -m offline_skill_pyramid.mail prepare-seeds --source-run results/mail_simple12_split16k_gpu3_20261109_v1
+python -B -m offline_skill_pyramid.mail prepare-seeds --source-run results/ENGLISH_QWEN20_RUN --prepared storage/skill_pyramid/mail_qwen20_new/prepared
 ```
 
 运行真实评测时，复制同目录的 `mail_mixed.json` 到本机配置，填写 `endpoints.test` 和 `endpoints.extraction` 的 `base_url`、`gpu_index`、`gpu_uuid`。共享实验和金字塔接受 `--config`。Qwen Merge20 接受 `--endpoint-config`，文件为单个端点的三个字段。使用新的结果目录。

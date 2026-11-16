@@ -94,3 +94,10 @@ SHORTCUTS = (
     "set_neighbor_one", "set_neighbor_zero", "g1_clear_down",
     "g1_clear_right_when_both_one", "wrap_horizontal_edges",
 )
+
+
+LEGACY_ENGLISH_RULES = {
+    "g1": "Flip the clicked cell and leave all other cells unchanged.",
+    "g2": "Flip the clicked cell. If it was 1 before the click, also flip its right neighbor.",
+    "g3": "Flip the clicked cell. If it was 1 before the click, also flip its left neighbor."
+}

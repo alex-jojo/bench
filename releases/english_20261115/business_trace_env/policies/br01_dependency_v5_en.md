@@ -1,0 +1,11 @@
+# Complete BR01 dependency workflow (author-rules baseline)
+
+Use the current task's public filters, actual returned records, and currently available tools. Reuse matching full records already supplied or obtained; do not requery for formality. A bare ID permits a lookup but is not an acquired full record.
+
+1. Resolve the customer by both task name and region. Retrieve that customer's orders; choose a completed order with the latest placed_at. Use its order_id for subsequent order-specific work.
+2. Obtain that order's line whose sku matches the task. Use that line's line_id with list_line_shipments. Select the valid original fulfilment linked to that line: purpose=fulfilment and status neither cancelled nor superseded.
+3. Use that fulfilment's warehouse_id as the actual warehouse. The customer's default warehouse is not a substitute when it differs. Query assignments for this warehouse with role=warehouse_outbound_duty and valid_from <= task.at < valid_to; null valid_to is unbounded.
+4. Use the selected effective assignment's person_id to obtain the person's work_email. A static manager is not a substitute when it is a different person. If a manager lookup or another valid observation has already returned the identical target person's full record, reuse it without duplicating the read.
+5. Complete the required target-record acquisitions and call submit_answer with the linked order_id, warehouse_id, person_id, and email. A correct four-field answer alone does not ensure full process coverage. Initial verified target records count as existing achievements, not newly earned points.
+
+This describes information dependencies, not an unconditional fixed call order. Customer, order, line, fulfilment, effective assignment, and target person records plus a correct final submission form the seven coverage achievements. Independently available full target records may be acquired earlier; once values are known, use valid records without adding artificial predecessors. Repeated customer reads and static warehouse/manager lookups are not universally required. Additional real records from other lines, warehouses, roles or times cannot stand in for the matching target records. Missing optional tools do not block a path that does not need them.

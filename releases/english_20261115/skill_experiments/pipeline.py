@@ -1,0 +1,320 @@
+"""The same six-condition lifecycle for one-step and multi-step environments."""
+from __future__ import annotations
+
+from dataclasses import asdict
+import hashlib
+import json
+from pathlib import Path
+import shutil
+
+from .adapters import create_adapter
+from .model import ContextLimit, IncompleteSkill, RecordedModel, Settings, hashes, save
+
+CONDITIONS = {"direct": "无上下文", "given_rules": "给规则", "direct20": "给20条轨迹",
+              "qwen_one": "Qwen写一条", "qwen_twenty": "Qwen写20条", "trace2skill": "Trace2Skill"}
+
+
+def concatenate(skills):
+    if len(skills) != 20 or any(not text.strip() for _, text in skills):
+        raise IncompleteSkill("twenty complete independent skills are required")
+    return "\n\n".join(f"<trajectory_skill id=\"{ident}\">\n{text}\n</trajectory_skill>" for ident, text in skills)
+
+
+class Pipeline:
+    def __init__(self, adapter, out, settings, counter, transport, *, conditions=None, instances=None,
+                 actual=False, endpoints=None, trace_extractor=None):
+        self.adapter, self.out, self.settings = adapter, Path(out), settings
+        self.conditions = tuple(CONDITIONS if conditions is None else conditions)
+        if not self.conditions or len(set(self.conditions)) != len(self.conditions) or any(c not in CONDITIONS for c in self.conditions):
+            raise ValueError("select distinct supported experimental conditions")
+        self.instances = tuple(adapter.instances() if instances is None else instances)
+        if not self.instances or len(set(self.instances)) != len(self.instances) or any(i not in adapter.instances() for i in self.instances):
+            raise ValueError("select distinct known environment instances")
+        self.model = RecordedModel(self.out, settings, counter, transport, actual=actual, endpoints=endpoints)
+        self.trace_extractor = trace_extractor
+        self.results = {}
+        self.owns_output = False
+
+    def context(self, instance, condition):
+        if condition == "direct":
+            return "none", ""
+        if condition == "given_rules":
+            return "rules", self.adapter.complete_rules(instance)
+        if condition == "direct20":
+            return "experiences", self.adapter.experiences(instance)
+        raise ValueError("a learned skill must be frozen before this condition")
+
+    def prepare(self):
+        self.out.mkdir(parents=True, exist_ok=False)
+        self.owns_output = True
+        # Run from a frozen data snapshot. Author-only backend files stay outside
+        # model messages, and private keys are first read only by rules/grade APIs.
+        shutil.copytree(self.adapter.data, self.out / "provenance/data", ignore=shutil.ignore_patterns("__pycache__"))
+        self.adapter = create_adapter(self.adapter.name, self.out / "provenance/data", getattr(self.adapter, "prompt_dir", None))
+        sources = list(self.adapter.prompt_sources())
+        for path in sources:
+            target = self.out / "provenance/prompts" / path.name
+            save(target, path.read_bytes())
+        runtime_sources = list(self.adapter.runtime_sources())
+        for path in runtime_sources:
+            save(self.out / "provenance/environment_code" / path.name, path.read_bytes())
+        shutil.copytree(Path(__file__).resolve().parent, self.out / "provenance/skill_experiments",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        trace_sources = (list(self.trace_extractor.runtime_sources())
+                         if "trace2skill" in self.conditions and hasattr(self.trace_extractor, "runtime_sources") else [])
+        for path in trace_sources:
+            save(self.out / "provenance/trace_adapter_code" / path.name, path.read_bytes())
+        manifest = {"environment": self.adapter.name, "prompt_profile": self.adapter.prompt_profile,
+            "instances": list(self.instances), "conditions": {c: CONDITIONS[c] for c in self.conditions},
+            "settings": asdict(self.settings), "endpoints": self.model.endpoints,
+            "source": "actual_model_api" if self.model.actual else "offline_mock_or_preparation",
+            "environment_prompt_dir": str(getattr(self.adapter, "prompt_dir", "")),
+            "policy_access": "given_rules context only; test gold/backend scoring never inserted into prompts",
+            "per_trace_skills": "twenty independent complete first outputs, concatenated verbatim without summarization",
+            "data_sha256": hashes(self.out / "provenance/data"),
+            "source_sha256": hashes(Path(__file__).resolve().parent),
+            "trace_adapter_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in trace_sources},
+            "prompt_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources},
+            "environment_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in runtime_sources},
+            "model_calls_at_prepare": 0, "automatic_retries": 0}
+        save(self.out / "manifest.json", manifest)
+        def verify_prompt_sources():
+            for path, expected in {**manifest["prompt_sources_sha256"], **manifest["environment_sources_sha256"],
+                                   **manifest["trace_adapter_sources_sha256"]}.items():
+                if hashlib.sha256(Path(path).read_bytes()).hexdigest() != expected:
+                    raise RuntimeError("prompt source changed during the experiment")
+        self.model.before_generate = verify_prompt_sources
+        fixed = []
+        for instance in self.instances:
+            rows = self.adapter.training(instance)
+            if len(rows) != 20:
+                raise ValueError("all selected instances must have twenty training experiences")
+            questions = self.adapter.questions(instance)
+            save(self.out / "instances" / instance / "DATA_COUNTS.json", {
+                "training": len(rows), "questions": len(questions),
+                "success_analysis": sum(self.adapter.success(r) for r in rows),
+                "error_analysis": sum(not self.adapter.success(r) for r in rows),
+                "trace_record_mode": self.adapter.record_mode})
+            for condition in self.conditions:
+                if condition in ("direct", "given_rules", "direct20"):
+                    kind, context = self.context(instance, condition)
+                    save(self.out / "prepared" / instance / condition / "CONTEXT.txt", context)
+                    for q in questions:
+                        messages = self.adapter.session(instance, q).messages(kind, context)
+                        row = self.model.preflight(messages, self.settings.test_tokens)
+                        fixed.append({"instance": instance, "condition": condition, "case": q["id"], **row})
+                        save(self.out / "prepared" / instance / condition / (q["id"] + ".json"), messages)
+                elif condition in ("qwen_one", "qwen_twenty"):
+                    selected = [None] if condition == "qwen_one" else [self.adapter.training_id(r) for r in rows]
+                    budget = self.settings.extraction_tokens if condition == "qwen_one" else self.settings.individual_tokens
+                    for ident in selected:
+                        messages = self.adapter.induction_messages(instance, ident)
+                        row = self.model.preflight(messages, budget)
+                        fixed.append({"instance": instance, "condition": condition, "trace": ident, **row})
+                        save(self.out / "prepared" / instance / condition / ((ident or "all20") + ".json"), messages)
+                else:
+                    for record in rows:
+                        messages = self.adapter.analysis_messages(record)
+                        row = self.model.preflight(messages, self.settings.trace_budget("analysis/" + self.adapter.training_id(record)))
+                        ident = self.adapter.training_id(record)
+                        fixed.append({"instance": instance, "condition": condition, "trace": ident, **row})
+                        save(self.out / "prepared" / instance / condition / (ident + ".json"), messages)
+        save(self.out / "PREFLIGHT.json", {"passed": True, "fixed_requests": fixed, "model_calls": 0,
+             "dynamic_preflight": "Actual generated skills, upstream evolution requests and every multi-turn history are checked before each call."})
+        return fixed
+
+    def extract(self, instance, condition, folder):
+        if condition == "trace2skill":
+            if self.trace_extractor is None:
+                raise ValueError("Trace2Skill requires a pinned upstream extractor")
+            skill = self.trace_extractor.extract(self.adapter, instance, folder / "trace2skill", self.model)
+        elif condition == "qwen_one":
+            result = self.model.generate(self.adapter.induction_messages(instance), self.settings.extraction_tokens,
+                {"endpoint": "extraction", "instance": instance, "condition": condition, "phase": "induction/all20"})
+            skill = result.skill()
+        else:
+            complete, failures = [], []
+            for row in self.adapter.training(instance):
+                ident = self.adapter.training_id(row)
+                result = self.model.generate(self.adapter.induction_messages(instance, ident), self.settings.individual_tokens,
+                    {"endpoint": "extraction", "instance": instance, "condition": condition, "phase": "induction/" + ident})
+                try:
+                    text = result.skill()
+                except IncompleteSkill:
+                    failures.append(ident)
+                else:
+                    save(folder / "individual_skills" / (ident + ".md"), text)
+                    complete.append((ident, text))
+            if failures:
+                save(folder / "INCOMPLETE_SKILLS.json", failures)
+                raise IncompleteSkill("incomplete first skills: " + ", ".join(failures))
+            skill = concatenate(complete)
+        save(folder / "SKILL.md", skill)
+        save(folder / "FROZEN.json", {"sha256": hashlib.sha256(skill.encode("utf-8")).hexdigest(),
+             "bytes": len(skill.encode("utf-8")), "manual_edits": False})
+        return skill
+
+    def evaluate(self, instance, condition, folder, kind, context, *, question_context=None):
+        questions = self.adapter.questions(instance)
+        if question_context is None:
+            save(folder / "CONTEXT.txt", context)
+        context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
+        if (folder / "SKILL.md").is_file():
+            if hashlib.sha256((folder / "SKILL.md").read_bytes()).hexdigest() != context_hash:
+                raise RuntimeError("frozen skill bytes changed")
+        results = []
+        for question in questions:
+            ident = question["id"]
+            context_path = folder / "CONTEXT.txt"
+            if question_context is not None:
+                context = question_context(question)
+                context_path = folder / "cases" / ident / "TASK_SKILL.md"
+                save(context_path, context)
+                context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
+            session = self.adapter.session(instance, question)
+            messages = session.messages(kind, context)
+            steps = []
+            self.progress(condition=condition, instance=instance, phase="test", current_case=ident)
+            for index in range(1, session.max_calls + 1):
+                if hashlib.sha256(context_path.read_bytes()).hexdigest() != context_hash:
+                    raise RuntimeError("reference context changed during evaluation")
+                result = self.model.generate(messages, self.settings.test_tokens,
+                    {"endpoint": "test", "instance": instance, "condition": condition, "phase": "test", "case": ident, "step": index})
+                transition = session.step(result.final, usable=result.closed)
+                steps.append({"step": index, "final": result.final, **transition})
+                save(folder / "cases" / ident / "STEPS.json", steps)
+                # Native reasoning is archived, but never replayed as future history.
+                messages.extend([{"role": "assistant", "content": result.final},
+                                 {"role": "user", "content": "Observation:\n" + json.dumps(transition["observation"], ensure_ascii=False)}])
+                if session.done:
+                    break
+            if not session.done:
+                raise RuntimeError("environment failed to terminate within its declared call budget")
+            grade = session.grade()
+            case_result = {"id": ident, **grade, "model_calls": len(steps),
+                           "format_errors": sum(row["parse_error"] is not None for row in steps)}
+            save(folder / "cases" / ident / "RESULT.json", case_result)
+            results.append(case_result)
+        correct = sum(r["success"] for r in results)
+        metrics = {"status": "complete", "correct": correct, "total": len(results),
+                   "accuracy": correct / len(results), "test_model_calls": sum(r["model_calls"] for r in results),
+                   "format_errors": sum(r["format_errors"] for r in results)}
+        if results and all("process_rate" in row for row in results):
+            metrics["mean_process_rate"] = sum(r["process_rate"] for r in results) / len(results)
+            metrics["full_process_cases"] = sum(r["process_rate"] == 1 for r in results)
+        if results and all("report_partial_score" in row for row in results):
+            metrics["mean_report_partial_score"] = sum(r["report_partial_score"] for r in results) / len(results)
+            metrics["report_score_version"] = results[0]["report_score_version"]
+        if results and all("answer_success" in row for row in results):
+            metrics["answer_correct"] = sum(r["answer_success"] for r in results)
+            metrics["answer_accuracy"] = metrics["answer_correct"] / len(results)
+            metrics["initial_points"] = sum(r["initial_points"] for r in results)
+            metrics["new_process_points"] = sum(r["process_points"] for r in results)
+            metrics["zero_reward_calls"] = sum(r["zero_reward_calls"] for r in results)
+        if results and all("test_group" in row for row in results):
+            metrics["test_groups"] = {}
+            for group in sorted({row["test_group"] for row in results}):
+                selected = [row for row in results if row["test_group"] == group]
+                metrics["test_groups"][group] = {
+                    "correct": sum(row["success"] for row in selected), "total": len(selected),
+                    "answer_correct": sum(row["answer_success"] for row in selected),
+                    "model_calls": sum(row["model_calls"] for row in selected)}
+        if results and all("transition" in row for row in results):
+            metrics["transition_groups"] = {}
+            for group in sorted({row["transition"] for row in results}):
+                selected = [row for row in results if row["transition"] == group]
+                passed = sum(row["success"] for row in selected)
+                metrics["transition_groups"][group] = {"correct": passed, "total": len(selected), "accuracy": passed / len(selected)}
+        save(folder / "METRICS.json", metrics)
+        return metrics
+
+    def progress(self, **extra):
+        save(self.out / "progress.json", {"model_calls": len(self.model.calls), **extra})
+
+    def summary(self):
+        save(self.out / "RESULTS.json", self.results)
+        aggregate = {}
+        for condition in self.conditions:
+            rows = [self.results.get(instance, {}).get(condition, {}) for instance in self.instances]
+            complete = [row for row in rows if row.get("status") == "complete"]
+            total = sum(row["total"] for row in complete)
+            correct = sum(row["correct"] for row in complete)
+            item = {"correct": correct, "tested": total, "accuracy": correct / total if total else None,
+                    "planned": sum(len(self.adapter.questions(i)) for i in self.instances),
+                    "complete_instances": len(complete),
+                    "extraction_failed_instances": sum(row.get("status") == "extraction_failed" for row in rows),
+                    "skipped_tests": sum(row.get("skipped_tests", 0) for row in rows),
+                    "test_model_calls": sum(row.get("test_model_calls", 0) for row in rows),
+                    "extraction_model_calls": sum(row["endpoint"] == "extraction" and row["condition"] == condition for row in self.model.calls)}
+            if complete and all("mean_process_rate" in row for row in complete):
+                item["mean_process_rate"] = sum(row["mean_process_rate"] * row["total"] for row in complete) / total
+                item["full_process_cases"] = sum(row["full_process_cases"] for row in complete)
+            if complete and all("mean_report_partial_score" in row for row in complete):
+                item["mean_report_partial_score"] = sum(row["mean_report_partial_score"] * row["total"] for row in complete) / total
+                item["report_score_version"] = complete[0]["report_score_version"]
+            if complete and all("answer_correct" in row for row in complete):
+                item["answer_correct"] = sum(row["answer_correct"] for row in complete)
+                item["answer_accuracy"] = item["answer_correct"] / total
+                item["new_process_points"] = sum(row["new_process_points"] for row in complete)
+                item["zero_reward_calls"] = sum(row["zero_reward_calls"] for row in complete)
+            aggregate[condition] = item
+        save(self.out / "AGGREGATE.json", aggregate)
+        lines = ["| 环境实例 | " + " | ".join(CONDITIONS[c] for c in self.conditions) + " |",
+                 "|---|" + "---|" * len(self.conditions)]
+        for instance in self.instances:
+            cells = []
+            for c in self.conditions:
+                r = self.results.get(instance, {}).get(c, {})
+                cells.append((f"{r['mean_report_partial_score']:.1%} ({r['correct']}/{r['total']})" if "mean_report_partial_score" in r else
+                              f"{r['correct']}/{r['total']}") if r.get("status") == "complete" else r.get("status", "pending"))
+            lines.append("| " + instance + " | " + " | ".join(cells) + " |")
+        lines.append("| ALL | " + " | ".join((f"{aggregate[c]['mean_report_partial_score']:.1%} ({aggregate[c]['correct']}/{aggregate[c]['tested']})"
+            if "mean_report_partial_score" in aggregate[c] else f"{aggregate[c]['correct']}/{aggregate[c]['tested']}") for c in self.conditions) + " |")
+        if any("mean_report_partial_score" in r for r in aggregate.values()):
+            lines += ["", "Percentage = mean partial report score; parentheses = strict fully correct / tested. Unsubmitted or invalid reports score zero."]
+        lines += ["", "Extraction failures skip that condition/instance's tests and are reported separately; missing/invalid test submissions count as failures.",
+                  "One-step and multi-step environments retain their own parser, feedback, budget and success definition."]
+        save(self.out / "SUMMARY.md", "\n".join(lines) + "\n")
+
+    def run(self, *, prepare_only=False):
+        try:
+            self.prepare()
+            if prepare_only:
+                self.progress(status="prepared_no_inference", actual_model_calls=0)
+                return {"status": "prepared_no_inference", "model_calls": 0}
+            if "trace2skill" in self.conditions and hasattr(self.trace_extractor, "check"):
+                self.trace_extractor.check()
+            for instance in self.instances:
+                self.results[instance] = {}
+                for condition in self.conditions:
+                    folder = self.out / "conditions" / condition / "instances" / instance
+                    self.progress(condition=condition, instance=instance, phase="context")
+                    if condition in ("direct", "given_rules", "direct20"):
+                        kind, context = self.context(instance, condition)
+                    else:
+                        try:
+                            context = self.extract(instance, condition, folder)
+                        except IncompleteSkill as exc:
+                            self.results[instance][condition] = {"status": "extraction_failed", "reason": str(exc),
+                                "skipped_tests": len(self.adapter.questions(instance))}
+                            save(folder / "EXTRACTION_FAILURE.json", self.results[instance][condition])
+                            self.summary()
+                            continue
+                        kind = "skill"
+                    self.results[instance][condition] = self.evaluate(instance, condition, folder, kind, context)
+                    self.summary()
+            self.progress(status="complete")
+            save(self.out / "CALL_LEDGER.json", self.model.calls)
+            from .audit import audit_run
+            audit_run(self.out, self.model.counter)
+            save(self.out / "COMPLETE.json", {"completed": True, "model_calls": len(self.model.calls),
+                "actual_model_calls": len(self.model.calls) if self.model.actual else 0, "automatic_retries": 0})
+            return self.results
+        except BaseException as exc:
+            if self.owns_output:
+                save(self.out / "FATAL.json", {"error": type(exc).__name__ + ": " + str(exc),
+                     "model_calls": len(self.model.calls), "automatic_retries": 0})
+            raise
+        finally:
+            if self.owns_output:
+                save(self.out / "CALL_LEDGER.json", self.model.calls)

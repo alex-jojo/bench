@@ -1,0 +1,113 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "inspect",
+      "description": "Run a read-only check on the current application and return the material facts, finding and evidence_id. The checks are independent and available in any order. Repeating a check returns the same result. The result describes the material. It does not identify whether the check applies. A: Entity identity: compare the applicant's name with the name on the credential. B: Account ownership: compare the account owner's entity ID with the applicant's. C: Direct settlement documents: check the document number, issuer verification record and validity on the application date. D: Platform payment authorization: check the authorizing entity and the signature verification record. E: Data processing terms: check that purpose limitations, access controls and deletion terms are all present. F: Onsite staff credentials: verify the staff member's employer and the validity of the credential.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "check_id": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ]
+          }
+        },
+        "required": [
+          "application_id",
+          "check_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "submit_report",
+      "description": "Submit a complete review report. List every check you consider applicable in checks, once each in any order. Use findings and evidence from inspect calls in this episode. Submission ends the episode, including when the report or arguments are invalid.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "report": {
+            "type": "object",
+            "properties": {
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "check_id": {
+                      "type": "string",
+                      "enum": [
+                        "A",
+                        "B",
+                        "C",
+                        "D",
+                        "E",
+                        "F"
+                      ]
+                    },
+                    "finding": {
+                      "type": "string",
+                      "enum": [
+                        "consistent",
+                        "subject_identity_mismatch",
+                        "account_owner_mismatch",
+                        "direct_settlement_material_invalid",
+                        "platform_authorization_invalid",
+                        "data_terms_missing",
+                        "onsite_qualification_invalid"
+                      ]
+                    },
+                    "evidence_id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "check_id",
+                    "finding",
+                    "evidence_id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "approve",
+                  "request_changes"
+                ]
+              }
+            },
+            "required": [
+              "checks",
+              "decision"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "application_id",
+          "report"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]
