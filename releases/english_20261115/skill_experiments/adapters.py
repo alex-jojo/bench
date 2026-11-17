@@ -145,8 +145,8 @@ class MailAdapter:
             raise ValueError("Mixed-mail baselines require the MX correctness-feedback prompt profile")
         self.prompt_profile = profile + "_shared_pipeline"
         suite = self.data / "SUITE.json"
-        if suite.is_file() and read(suite).get("version") != "simple_bool_v4_mixed20_coretest12_v1":
-            raise ValueError("Mixed-mail baselines require the core12 test suite")
+        if suite.is_file() and read(suite).get("version") not in {"mail_priority_balanced_en_v1", "simple_bool_v4_mixed20_coretest12_v1"}:
+            raise ValueError("Expected a supported 12-case mail suite")
         if any(not (self.root(i) / "test12/public/questions.jsonl").is_file() for i in self.instances()):
             raise ValueError("Expected test12 for each mixed-mail instance")
 

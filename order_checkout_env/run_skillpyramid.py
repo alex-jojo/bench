@@ -25,9 +25,8 @@ from build_native import build, tree_hashes, REVISION
 from english_inputs import english_messages, english_text
 
 NATIVE = (EDITION / "skill_pyramid").resolve()
-TRACES = BENCH / "storage/order_checkout_training_replays_v1/instances"
+TRACES = DATA_DIR / "instances"
 HIDS = [f"H{i:02d}" for i in range(1, 21)]
-QIDS = [f"Q{i:02d}" for i in range(1, 13)]
 IDS = list_instances()
 SETTINGS = Settings(extraction_tokens=16384, individual_tokens=16384, timeout=7200)
 
@@ -44,6 +43,11 @@ def inputs(episode):
         "initial_observation": json.dumps(obs["order"], ensure_ascii=False),
         "action_space": json.dumps({"name": "submit", "arguments": {"label": obs["options"]}}, ensure_ascii=False),
     }
+
+
+def question_ids(iid):
+    path = DATA_DIR / "instances" / iid / "public/test12.jsonl"
+    return [json.loads(line)["id"] for line in path.read_bytes().splitlines()]
 
 
 def with_skill(episode, skill):
@@ -65,7 +69,7 @@ def check():
         if [r["id"] for r in rows] != HIDS or sum(r["task_success"] for r in rows) != 10:
             raise ValueError(f"Invalid training histories for {iid}")
         histories[iid] = sha(path)
-        for q in QIDS:
+        for q in question_ids(iid):
             ep = OrderEnvironment(iid, q)
             if set(ep.observation()) != {"task", "order", "options"}:
                 raise ValueError(f"Unexpected public fields for {iid}/{q}")
@@ -132,7 +136,7 @@ def process_store(api, args, transport, count, iid, source, report):
     receipt = build(iid, seed, folder, build_model, NATIVE)
     pyramid = Path(receipt["pyramid_dir"])
     config = api.load_config(folder / "build/config.yaml")
-    for qid in QIDS:
+    for qid in question_ids(iid):
         report("evaluating", instance=iid, case=qid)
         case = folder / "cases" / qid
         ep = OrderEnvironment(iid, qid, "direct")

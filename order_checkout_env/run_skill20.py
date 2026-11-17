@@ -15,7 +15,7 @@ from skill_experiments.qwen_merge20 import PROMPT as MERGE_PROMPT, merge_input
 from skill_experiments.tokenization import input_tokens
 
 BASE = Path(__file__).resolve().parents[1]
-REPLAYS = BASE / "storage/order_checkout_training_replays_v1/instances"
+REPLAYS = DATA_DIR / "instances"
 SETTINGS = Settings(timeout=7200)
 SINGLE_SCOPE = "This call contains exactly one training trajectory. Write only the partial skill supported by that trajectory. An observed combination and its correctness feedback do not establish which individual fact was decisive. Cite the trajectory ID. Do not refer to other trajectories."
 INDUCTION = """Learn a reusable checkout-promotion skill from the supplied training trajectory for one store.

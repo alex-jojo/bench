@@ -10,7 +10,7 @@ from .legacy import as_english
 from .public_structure import PUBLIC_STRUCTURE
 
 
-DATA_DIR = Path(__file__).resolve().parent / "data_english_v2"
+DATA_DIR = Path(__file__).resolve().parent / "data"
 LABELS = ("Double points", "CNY 20 off", "Free shipping", "No promotion")
 CONDITIONS = ("direct", "direct20", "given_rules")
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

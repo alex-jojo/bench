@@ -124,7 +124,7 @@ def main():
     parser.add_argument("--source", type=Path, help="Baseline run root containing skills, pyramid, and/or trace2skill")
     parser.add_argument("--trace2skill-root", type=Path, action="append", default=[], help="Per-shard Trace2Skill output; repeat for additional shards")
     parser.add_argument("--skill-file", type=Path, help="Use an explicit skill for one store, or one case for SkillPyramid")
-    parser.add_argument("--traces", type=Path, default=ROOT / "storage/order_checkout_training_replays_v1")
+    parser.add_argument("--traces", type=Path, default=DATA_DIR)
     parser.add_argument("--out", type=Path, help="New output directory")
     parser.add_argument("--gpu", type=int)
     parser.add_argument("--url", help="Override the default local Qwen endpoint")

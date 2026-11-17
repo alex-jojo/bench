@@ -19,7 +19,7 @@ from skill_experiments.trace2skill import UpstreamTrace2Skill
 
 ROOT = Path(__file__).absolute().parents[1]
 PROFILE = Path(__file__).absolute().with_name("checkout_trace2skill_profile.json")
-TRACES = ROOT / "storage/order_checkout_training_replays_v1/instances"
+TRACES = DATA_DIR / "instances"
 UPSTREAM = ROOT / "Trace2Skill"
 
 

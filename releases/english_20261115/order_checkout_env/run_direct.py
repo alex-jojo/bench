@@ -52,7 +52,7 @@ def main(out, endpoints):
         key = ms[1]["content"]
         if key not in counts:
             counts[key] = input_tokens(tok, ms)
-    assert len(counts) == 45
+    assert len(counts) == json.loads((DATA_DIR / "suite.json").read_bytes())["distinct_test_inputs"]
     transports = []
     for ep in endpoints:
         t = HttpTransport({"test":ep}, SETTINGS)
@@ -61,7 +61,7 @@ def main(out, endpoints):
         transports.append(t)
     save(out / "manifest.json", {"condition":"direct", "started_at":now(), "pid":os.getpid(), "system":SYSTEM,
          "settings":asdict(SETTINGS), "dataset_sha256":hashes(DATA_DIR), "endpoints":endpoints,
-         "service_health":[t.health for t in transports], "requests":144, "unique_visible_orders":45,
+         "service_health":[t.health for t in transports], "requests":144, "unique_visible_orders":len(counts),
          "grading":"Exact option text in final answer; incomplete or invalid final is wrong."})
     save(out / "summary.json",summary("running"))
 

@@ -13,7 +13,7 @@ from .session import OneStepEmailEnvironment
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--data', type=Path, default=Path(__file__).resolve().parents[1] / 'storage/mail_mixed_core12_v1')
+    parser.add_argument('--data', type=Path, default=Path(__file__).resolve().parents[1] / 'storage/balanced_mail_order_en_v1/mail')
     parser.add_argument('--instance', help='Required when --data is an instance suite')
     parser.add_argument('--case', help='One email ID, for example Q01')
     sub = parser.add_subparsers(dest='command', required=True)

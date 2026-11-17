@@ -6,7 +6,7 @@ import unittest
 from order_checkout_env import OrderEnvironment, classify_order, list_instances, order_bits
 
 
-DATA = Path(__file__).resolve().parents[1] / "data_english_v2"
+DATA = Path(__file__).resolve().parents[1] / "data"
 LABELS = ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
 STORES = [f"OD{i:02}" for i in range(1, 13)]
 
@@ -70,9 +70,9 @@ class CheckoutTests(unittest.TestCase):
                 self.assertEqual(conflicts, {(0, 1), (0, 2), (1, 2)})
                 flips = {int(x, 2) ^ int(y, 2) for x in seen for y in seen if seen[x] != seen[y]}
                 self.assertGreaterEqual(len(flips & {1, 2, 4, 8, 16, 32}), 2)
-        self.assertEqual(len(across_stores), 45)
-        self.assertTrue(all(len(counts) >= 2 for counts in across_stores.values()))
-        self.assertEqual(sum(max(counts.values()) for counts in across_stores.values()), 57)
+        self.assertEqual(len(across_stores), 36)
+        self.assertTrue(all(counts == dict.fromkeys(LABELS, 1) for counts in across_stores.values()))
+        self.assertEqual(sum(max(counts.values()) for counts in across_stores.values()), 36)
 
     def test_isolated_model_inputs_and_grading(self):
         factors = load_json(DATA / "suite.json")["factors"]
