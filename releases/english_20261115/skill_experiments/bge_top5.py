@@ -1,4 +1,4 @@
-"""Select five frozen training skills per public question using local BGE-M3."""
+"""Select five frozen training skills per public question using Qwen3-Embedding-0.6B by default."""
 from __future__ import annotations
 
 import argparse
@@ -10,6 +10,7 @@ from pathlib import Path
 from .__main__ import load_config
 from .adapters import create_adapter, read
 from .model import save
+from .qwen_embedding import WEIGHTS, INSTRUCTION, POOLING, QwenEncoder
 from .qwen_merge20 import ENGLISH_SEEDS, merge_input
 from workflow_dependency_env.runner import joined_skills
 
@@ -86,6 +87,9 @@ class DenseEncoder:
         self.model = AutoModel.from_pretrained(weights, local_files_only=True, add_pooling_layer=False).eval()
         self.cache = {}
 
+    def encode_queries(self, texts):
+        return self.encode(texts)
+
     def encode(self, texts):
         import torch
         missing = list(dict.fromkeys(t for t in texts if t not in self.cache))
@@ -128,7 +132,7 @@ def retrieve_group(env, adapter, group, prepared, hashes, encoder, match, out):
     queries, keys = retrieval_inputs(env, adapter, iid, questions, sources, match)
     ids = sorted(keys)
     texts = [text for ident in ids for text in keys[ident]]
-    similarities = encoder.encode(queries) @ encoder.encode(texts).T
+    similarities = encoder.encode_queries(queries) @ encoder.encode(texts).T
     blocks = similarities.split([len(keys[ident]) for ident in ids], dim=1)
     maxima = [block.max(dim=1) for block in blocks]
     folder = out / env / iid
@@ -150,7 +154,8 @@ def retrieve_group(env, adapter, group, prepared, hashes, encoder, match, out):
 
 
 def retrieve(args):
-    encoder = DenseEncoder(args.model, args.threads)
+    legacy = args.model.resolve() == BGE.resolve()
+    encoder = (DenseEncoder if legacy else QwenEncoder)(args.model, args.threads)
     args.out.mkdir(parents=True, exist_ok=False)
     all_rows = []
     for env, prepared in PREPARED.items():
@@ -167,7 +172,8 @@ def retrieve(args):
                                            encoder, args.match, args.out))
             print(f"Retrieved {group['key']} ({len(all_rows)} questions)", flush=True)
     save(args.out / "retrieval.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in all_rows))
-    save(args.out / "RETRIEVAL.json", {"method": "BGE-M3 dense, CLS, L2 normalized, cosine",
+    save(args.out / "RETRIEVAL.json", {"method": "BGE-M3 dense, CLS, L2 normalized, cosine" if legacy else f"Qwen3-Embedding-0.6B, {POOLING}",
+         "query_instruction": None if legacy else INSTRUCTION,
          "match": args.match, "k": 5, "model_path": str(args.model.resolve()), "questions": len(all_rows),
          "instances": sum(len({r["instance"] for r in all_rows if r["environment"] == e}) for e in PREPARED),
          "tie_break": "ascending training ID", "context_order": "ascending training ID",
@@ -179,7 +185,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="Fresh output directory")
     parser.add_argument("--match", choices=("skill", "situation"), default="skill",
                         help="Rank frozen skill texts (default), or the public training situations that produced them")
-    parser.add_argument("--model", type=Path, default=BGE)
+    parser.add_argument("--model", type=Path, default=WEIGHTS)
     parser.add_argument("--threads", type=int, default=6)
     args = parser.parse_args()
     retrieve(args)
