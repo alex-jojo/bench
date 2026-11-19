@@ -9,7 +9,7 @@ from .model import IncompleteSkill, save
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
-PROTOCOL = "synthetic_binary_feedback_v2"
+PROTOCOL = "synthetic_binary_feedback_v3"
 
 
 def digest(data):
@@ -53,13 +53,18 @@ def prepare(adapter, instance, folder):
 
 def load_skill(folder, adapter, instance, *, require_actual=False):
     receipt = json.loads((folder / "FROZEN.json").read_bytes())
+    run = json.loads((folder / "run.json").read_bytes())
+    protocol = run.get("protocol")
+    known_protocol = protocol in {"synthetic_binary_feedback_v2", PROTOCOL}
+    if protocol is None:
+        known_protocol = run.get("synthetic_summary_prompt") == "synthetic_correctness_only_v1"
     raw = (folder / "SKILL.md").read_bytes()
     evidence = {name: digest(value) for name, value in inputs(adapter, instance).items()}
     archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
     if require_actual and receipt.get("source") != "actual_model_api":
         raise ValueError("A live evaluation requires a skill built from recorded model responses")
     if (receipt.get("instance") != instance or receipt.get("revision") != REVISION
-            or receipt.get("protocol") != PROTOCOL
+            or receipt.get("protocol") != protocol or not known_protocol
             or receipt.get("input_sha256") != evidence or archived != evidence or receipt.get("sha256") != digest(raw)
             or (folder / "official/combined/proposed_skill.md").read_bytes() != raw
             or not raw.strip()):

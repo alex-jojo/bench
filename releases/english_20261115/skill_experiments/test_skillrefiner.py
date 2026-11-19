@@ -40,7 +40,7 @@ class RefinerTest(unittest.TestCase):
                     "Use the gas pump to fill the vehicle's nearly empty tank.",
                 ]
                 theme = themes[counts[outcome] - 1]
-                answer = {"summary": theme, "observations": [theme]}
+                answer = {"summary": theme, "observations": [{"case_fact": theme}]}
             elif "auditing a proposed skill edit" in prompt:
                 self.assertEqual(prompt.count('"correct": true'), 10)
                 self.assertEqual(prompt.count('"correct": false'), 10)
@@ -90,6 +90,11 @@ class RefinerTest(unittest.TestCase):
             self.assertEqual(metrics["MX01"]["skillrefiner"]["status"], "complete")
             self.assertEqual(json.loads((run.out / "AUDIT.json").read_bytes())["cases_replayed"], 6)
             folder = run.out / "conditions/skillrefiner/instances/MX01/refinement"
+            summaries = list((folder / "official/summaries").rglob("summary.json"))
+            self.assertEqual(len(summaries), 20)
+            for path in summaries:
+                item = json.loads(path.read_bytes())
+                self.assertEqual(json.loads(item["observations"][0])["case_fact"], item["summary"])
             self.assertEqual(load_skill(folder, adapter, "MX01"), "# Frozen offline fixture\n")
             (folder / "SKILL.md").write_text("modified", encoding="utf-8")
             with self.assertRaises(ValueError):

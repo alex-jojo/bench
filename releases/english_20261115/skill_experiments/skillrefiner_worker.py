@@ -24,12 +24,16 @@ def history_prompt(trace_content, polarity=None, skill_name=None):
     outcome = {"positive": "correct", "negative": "incorrect"}[polarity]
     return (
         f"Summarize a synthetic benchmark history. The recorded submission was {outcome}.\n"
-        "List the visible case facts, the submitted option and the observed verdict. "
+        "Extract the details a classifier could see before it submitted an option. "
+        "Quote short phrases from the case body or list specific values from its input fields. "
+        "Preserve meaningful absences, explicit conditions and the submitted option with its verdict. "
         "A success confirms that option for this case. A failure excludes only that option. "
         "There is no reference answer on failure. Treat the thought and reason as unverified. "
         "Avoid inferring causality, alternate labels or general rules from a single record.\n"
         f"--- TRACE START ---\n{trace_content}\n--- TRACE END ---\n"
-        'Return one JSON object with a short "summary" and a list of factual "observations".'
+        'Return a JSON object with two fields. In "summary", write one sentence naming the actual '
+        'case facts, submitted option and verdict. In "observations", return an array of plain '
+        "strings quoting or describing concrete input facts. Case IDs and the verdict alone do not describe the case."
     )
 
 
@@ -136,6 +140,21 @@ def main(folder):
     model = BenchmarkLLM(config["model"], public_evidence(folder / "inputs/traces.jsonl"))
     pipeline._build_llm = lambda _: model
     summaries._build_prompt = history_prompt
+    parse_summary = summaries._parse_summary_response
+
+    def parse_public_summary(text):
+        parsed = parse_summary(text)
+        items = parsed.get("observations")
+        if isinstance(items, list):
+            # Upstream silently filters non-string observations before embedding.
+            # Retain structured observations verbatim in meaning, including negative values.
+            parsed["observations"] = [
+                json.dumps(item, ensure_ascii=False, sort_keys=True) if isinstance(item, (dict, list)) else item
+                for item in items
+            ]
+        return parsed
+
+    summaries._parse_summary_response = parse_public_summary
     cluster_prompts._positive_cluster_prompt = proposal_prompt(True)
     cluster_prompts._negative_cluster_prompt = proposal_prompt(False)
     pipeline.PolarityClusterRefiner = EvidenceRefiner
