@@ -46,8 +46,10 @@ class RefinerTest(unittest.TestCase):
                 self.assertEqual(prompt.count('"correct": false'), 10)
                 self.assertNotIn("answer_key", prompt)
                 answer = {"supported": True if truncate_proposal else "false", "reason": "Fixture verdict."}
-            elif '"proposed_content"' in prompt:
-                answer = {"proposed_content": "# Frozen offline fixture\n", "confidence": 1}
+            elif meta["phase"] == "skillrefiner/merge":
+                self.assertEqual(payload["messages"][0]["role"], "system")
+                self.assertIn("full revised SKILL.md", payload["messages"][1]["content"])
+                return response("# Frozen offline fixture\n", payload["max_tokens"])
             else:
                 if truncate_proposal and not counts.get("truncated"):
                     counts["truncated"] = True

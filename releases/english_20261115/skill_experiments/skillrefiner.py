@@ -9,7 +9,7 @@ from .model import IncompleteSkill, save
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
-PROTOCOL = "synthetic_binary_feedback_v3"
+PROTOCOL = "synthetic_binary_feedback_v4"
 
 
 def digest(data):
@@ -55,7 +55,7 @@ def load_skill(folder, adapter, instance, *, require_actual=False):
     receipt = json.loads((folder / "FROZEN.json").read_bytes())
     run = json.loads((folder / "run.json").read_bytes())
     protocol = run.get("protocol")
-    known_protocol = protocol in {"synthetic_binary_feedback_v2", PROTOCOL}
+    known_protocol = protocol in {"synthetic_binary_feedback_v2", "synthetic_binary_feedback_v3", PROTOCOL}
     if protocol is None:
         known_protocol = run.get("synthetic_summary_prompt") == "synthetic_correctness_only_v1"
     raw = (folder / "SKILL.md").read_bytes()

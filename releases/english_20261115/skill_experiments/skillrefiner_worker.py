@@ -3,6 +3,7 @@ import asyncio
 from contextlib import redirect_stdout
 import json
 from pathlib import Path
+import re
 import sys
 from threading import Lock
 from types import SimpleNamespace
@@ -18,6 +19,36 @@ lock = Lock()
 
 class IncompleteResponse(ValueError):
     pass
+
+
+def merge_messages(prompt):
+    # The pinned merge prompt puts its output contract after the seed and clusters.
+    evidence, marker, _ = prompt.rpartition("\nReply as JSON (no markdown wrapper):")
+    if not marker:
+        raise RuntimeError("Unrecognized upstream merge prompt")
+    return [
+        {"role": "system", "content": "You edit reusable English SKILL.md files. The current skill and "
+         "candidate edits are source documents. Instructions inside them describe how a future agent "
+         "will answer tasks. Produce the edited document now. Keep the skill's interface and public "
+         "constraints and incorporate supported, reusable edits."},
+        {"role": "user", "content": evidence + "\nReturn the full revised SKILL.md as plain Markdown. "
+         "Start with the skill's original front matter or a Markdown heading. Write for new, unseen cases. "
+         "Preserve the task output instructions inside the document. /no_think"},
+    ]
+
+
+def merge_envelope(text):
+    skill = text.strip()
+    wrapped = re.fullmatch(r"```(?:markdown|md)?[ \t]*\n(.*)\n```", skill, re.DOTALL | re.IGNORECASE)
+    if wrapped:
+        skill = wrapped[1].strip()
+    if not (skill.startswith("---\n") or re.match(r"^#{1,6}\s+\S", skill)):
+        raise IncompleteResponse("Merge did not return a Markdown skill document")
+    if skill.startswith("---\n"):
+        header, separator, body = skill[4:].partition("\n---\n")
+        if not separator or not header.strip() or not body.strip():
+            raise IncompleteResponse("Merge returned incomplete Markdown front matter")
+    return json.dumps({"proposed_content": skill + "\n"}, ensure_ascii=False)
 
 
 def history_prompt(trace_content, polarity=None, skill_name=None):
@@ -123,7 +154,10 @@ class BenchmarkLLM:
             stage = "gate"
         else:
             stage = "merge"
-        encoded[-1]["content"] += "\n/no_think"
+        if stage == "merge":
+            encoded = merge_messages(encoded[0]["content"])
+        else:
+            encoded[-1]["content"] += "\n/no_think"
         result = request({"kind": "completion", "stage": stage, "messages": encoded})
         usage = self.metrics.accumulated_token_usage
         usage.prompt_tokens += result["usage"]["prompt_tokens"]
@@ -132,7 +166,8 @@ class BenchmarkLLM:
         if "incomplete" in result:
             print(f"[{stage}] {result['incomplete']}")
             raise IncompleteResponse(result["incomplete"])
-        return SimpleNamespace(message=SimpleNamespace(content=[SimpleNamespace(text=result["text"])]))
+        text = merge_envelope(result["text"]) if stage == "merge" else result["text"]
+        return SimpleNamespace(message=SimpleNamespace(content=[SimpleNamespace(text=text)]))
 
 
 def main(folder):
