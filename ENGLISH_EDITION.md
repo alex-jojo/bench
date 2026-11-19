@@ -1,6 +1,6 @@
 # English benchmark datasets
 
-The [root environment index](README.md) lists the nine maintained tasks. Run commands from the root of this checkout.
+The [root environment index](README.md) lists the ten maintained tasks. Run commands from the root of this checkout.
 
 | Dataset | Primary entry point |
 | --- | --- |
@@ -11,6 +11,7 @@ The [root environment index](README.md) lists the nine maintained tasks. Run com
 | Workflow | `workflow_dependency_env/` and the matched `workshop_suite12_gpu6_20261109_v1/data` |
 | Checkout | `order_checkout_env/` |
 | Code review | `code_review_routing_pilot/data12_mixed/` |
+| Hotel booking | [English test questions](hotel_booking_env/public/en/Questions.md) and [scoring instructions](hotel_booking_env/README.md) |
 | Gift-box packing | `gift_box_env/data/` |
 | Meeting rooms | `meeting_room_env/data/` |
 

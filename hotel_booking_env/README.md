@@ -1,0 +1,21 @@
+# Hotel booking
+
+Read a business trip itinerary and choose the contract hotel required by the current company's travel policy. All four hotels are available and within budget. Each company uses three rules in priority order. The first matching rule selects the hotel. A default hotel applies if all three rules fail.
+
+The English test set has 12 companies (HT01–HT12) and 12 independent cases per company, for 144 decisions. Each of the 36 distinct itineraries appears under four companies, with a different correct hotel at each company. Case IDs are local to each company. This edition contains test cases only.
+
+## Run one case
+
+From the repository root, print the system and user messages for a case. To score a model response, pass its raw JSON on standard input.
+
+```sh
+python -B -m hotel_booking_env messages HT01 Q01
+echo '{"hotel":"Songting Hotel"}' | python -B -m hotel_booking_env score HT01 Q01
+```
+
+The response must contain a single `hotel` field with an exact option name. The grader reports `valid` for a well-formed choice and `task_success` for a correct choice.
+
+## Data
+
+- [English question booklet](public/en/Questions.md), [system prompt](public/en/system.txt) and [per-company JSONL files](public/en/). The user message contains only `task`, `trip` and `options`.
+- [Answer key](author/answer_key.jsonl), [company policies](author/policy_design.json), [worked answers](author/Answers.md) and [coverage checks](author/checks.json). These files are for grading and analysis. Match answers by company and case ID.

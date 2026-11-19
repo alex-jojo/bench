@@ -1,6 +1,6 @@
 # Bench
 
-Run all nine English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
+Run all ten English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
 
 | Environment | Instances | Task |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Run all nine English benchmarks from the repository root with Python 3.10 or lat
 | [Workflow dependencies](workflow_dependency_env/README.md) | W01–W12 | Process a workpiece in a valid order and submit it for acceptance. |
 | [Checkout promotions](order_checkout_env/README.md) | OD01–OD12 | Select the promotion that applies to a store order. |
 | [Code review routing](code_review_routing_pilot/README.md) | CO01–CO12 | Route a single changed file to its owning team. |
+| [Hotel booking](hotel_booking_env/README.md) | HT01–HT12 | Read a business trip itinerary and choose one of four hotels under the company's travel policy. |
 | [Gift-box packing](gift_box_env/README.md) | GB01–GB12 | Pack and seal a box according to the shop's order policy. |
 | [Meeting-room setup](meeting_room_env/README.md) | MR01–MR12 | Set the equipment for a booking and confirm the room is ready. |
 
@@ -23,6 +24,7 @@ git submodule update --init -- Trace2Skill skill_pyramid
 python -B -m email_classification_env instances
 python -B -m order_checkout_env show --instance OD01 --case Q01 --condition direct
 python -B code_review_routing_pilot/episode.py prompt CO01 Q01 --condition direct
+python -B -m hotel_booking_env messages HT01 Q01
 python -B -m gift_box_env --instance GB01 show Q01
 python -B -m meeting_room_env --instance MR01 messages Q01
 ```
