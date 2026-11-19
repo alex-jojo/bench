@@ -9,7 +9,7 @@ from .model import IncompleteSkill, save
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
-PROTOCOL = "synthetic_binary_feedback_v4"
+PROTOCOL = "upstream_skillrefiner_v1"
 
 
 def digest(data):
@@ -51,13 +51,16 @@ def prepare(adapter, instance, folder):
     return {name: digest(value) for name, value in data.items()}
 
 
-def load_skill(folder, adapter, instance, *, require_actual=False):
+def load_skill(folder, adapter, instance, *, require_actual=False, expected_protocol=None):
     receipt = json.loads((folder / "FROZEN.json").read_bytes())
     run = json.loads((folder / "run.json").read_bytes())
     protocol = run.get("protocol")
-    known_protocol = protocol in {"synthetic_binary_feedback_v2", "synthetic_binary_feedback_v3", PROTOCOL}
+    known_protocol = protocol in {"synthetic_binary_feedback_v2", "synthetic_binary_feedback_v3",
+                                  "synthetic_binary_feedback_v4", PROTOCOL}
     if protocol is None:
         known_protocol = run.get("synthetic_summary_prompt") == "synthetic_correctness_only_v1"
+    if expected_protocol is not None and protocol != expected_protocol:
+        raise ValueError(f"Expected SkillRefiner protocol {expected_protocol}, found {protocol!r}")
     raw = (folder / "SKILL.md").read_bytes()
     evidence = {name: digest(value) for name, value in inputs(adapter, instance).items()}
     archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
@@ -127,13 +130,10 @@ class SkillRefiner:
                     elif request["kind"] == "completion":
                         generation = model.generate(request["messages"], model.settings.extraction_tokens,
                             {"endpoint": "extraction", "instance": instance, "condition": "skillrefiner",
-                             "phase": "skillrefiner/" + request["stage"]})
-                        reply = {"usage": generation.raw["usage"]}
-                        try:
-                            reply["text"] = generation.skill()
-                        except IncompleteSkill as exc:
-                            # The upstream stage owns the decision to skip a single response.
-                            reply["incomplete"] = str(exc)
+                             "phase": "skillrefiner/completion"})
+                        # Upstream owns parsing, including its handling of malformed and truncated text.
+                        reply = {"usage": generation.raw["usage"],
+                                 "text": generation.raw["choices"][0]["message"]["content"]}
                     else:
                         raise ValueError("Unexpected SkillRefiner worker request")
                     child.stdin.write(json.dumps(reply, ensure_ascii=False) + "\n")

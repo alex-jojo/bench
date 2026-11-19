@@ -78,7 +78,8 @@ def audit_run(root, counter):
                 elif condition == "skillrefiner":
                     from .skillrefiner import load_skill
                     assert context == load_skill(folder / "refinement", adapter, instance,
-                                                 require_actual=manifest["source"] == "actual_model_api")
+                                                 require_actual=manifest["source"] == "actual_model_api",
+                                                 expected_protocol=manifest.get("skillrefiner_protocol"))
                 elif condition == "qwen_twenty":
                     skills = [(adapter.training_id(row), (folder / "individual_skills" / (adapter.training_id(row) + ".md")).read_bytes().decode("utf-8")) for row in adapter.training(instance)]
                     assert context == concatenate(skills)

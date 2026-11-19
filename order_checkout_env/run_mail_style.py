@@ -25,11 +25,12 @@ def question_ids(store):
 def reference(args, episode, store, case):
     if args.condition in ("seed_only", "skillrefiner"):
         from .run_trace2skill import CheckoutEvidence, PROFILE
-        from skill_experiments.skillrefiner import load_skill
+        from skill_experiments.skillrefiner import PROTOCOL as refiner_protocol, load_skill
         adapter = CheckoutEvidence(PROFILE, DATA_DIR / "instances")
         if args.condition == "seed_only":
             return "skill", adapter.seed()
-        return "skill", load_skill(args.source / "instances" / store, adapter, store, require_actual=not args.show)
+        return "skill", load_skill(args.source / "instances" / store, adapter, store,
+                                  require_actual=not args.show, expected_protocol=refiner_protocol)
     if args.condition == "direct":
         return "none", None
     if args.condition == "given_rules":

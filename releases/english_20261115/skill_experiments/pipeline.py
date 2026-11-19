@@ -84,6 +84,8 @@ class Pipeline:
             "prompt_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources},
             "environment_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in runtime_sources},
             "model_calls_at_prepare": 0, "automatic_retries": 0}
+        if "skillrefiner" in self.conditions:
+            manifest["skillrefiner_protocol"] = skillrefiner.PROTOCOL
         save(self.out / "manifest.json", manifest)
         def verify_prompt_sources():
             for path, expected in {**manifest["prompt_sources_sha256"], **manifest["environment_sources_sha256"],

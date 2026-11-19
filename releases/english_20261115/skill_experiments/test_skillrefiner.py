@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import subprocess
 from types import SimpleNamespace
 import tempfile
 import unittest
@@ -22,10 +23,9 @@ class RefinerTest(unittest.TestCase):
                 answer = {"thought": "Offline fixture.", "action": {"name": "submit_priority",
                           "arguments": {"email_id": meta["case"], "priority": "P1"}}}
             elif "--- TRACE START ---" in prompt:
-                self.assertIn("synthetic benchmark history", prompt)
-                self.assertNotIn("invoked the", prompt)
+                self.assertIn("invoked", prompt)
                 self.assertIn("initial_observation", prompt)
-                outcome = "incorrect" if "submission was incorrect." in prompt else "correct"
+                outcome = "incorrect" if "FAILED its downstream evaluation" in prompt else "correct"
                 counts[outcome] += 1
                 themes = [
                     "Measure the height and canopy spread of the oak.",
@@ -40,16 +40,15 @@ class RefinerTest(unittest.TestCase):
                     "Use the gas pump to fill the vehicle's nearly empty tank.",
                 ]
                 theme = themes[counts[outcome] - 1]
-                answer = {"summary": theme, "observations": [{"case_fact": theme}]}
+                answer = {"summary": theme, "observations": [theme, {"case_fact": theme}]}
             elif "auditing a proposed skill edit" in prompt:
-                self.assertEqual(prompt.count('"correct": true'), 10)
-                self.assertEqual(prompt.count('"correct": false'), 10)
+                self.assertIn("the failing traces this was inferred from", prompt)
                 self.assertNotIn("answer_key", prompt)
-                answer = {"supported": True if truncate_proposal else "false", "reason": "Fixture verdict."}
-            elif meta["phase"] == "skillrefiner/merge":
-                self.assertEqual(payload["messages"][0]["role"], "system")
-                self.assertIn("full revised SKILL.md", payload["messages"][1]["content"])
-                return response("# Frozen offline fixture\n", payload["max_tokens"])
+                answer = {"supported": "false" if truncate_proposal else False, "reason": "Fixture verdict."}
+            elif '"proposed_content"' in prompt:
+                self.assertEqual(len(payload["messages"]), 1)
+                self.assertEqual(payload["messages"][0]["role"], "user")
+                answer = {"proposed_content": "# Frozen offline fixture\n", "confidence": 1}
             else:
                 if truncate_proposal and not counts.get("truncated"):
                     counts["truncated"] = True
@@ -96,7 +95,15 @@ class RefinerTest(unittest.TestCase):
             self.assertEqual(len(summaries), 20)
             for path in summaries:
                 item = json.loads(path.read_bytes())
-                self.assertEqual(json.loads(item["observations"][0])["case_fact"], item["summary"])
+                self.assertEqual(item["observations"], [item["summary"]])
+            runtime = SkillRefiner().runtime
+            env = dict(os.environ, PYTHONPATH=os.pathsep.join(
+                str(p) for p in (runtime["upstream"], runtime.get("packages")) if p),
+                NUMBA_CACHE_DIR=str(Path(runtime["cache_dir"]) / "numba"), NUMBA_NUM_THREADS="1",
+                OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", LITELLM_LOCAL_MODEL_COST_MAP="True")
+            helper = Path(__file__).resolve().with_name("_test_skillrefiner_reference.py")
+            subprocess.run([runtime["python"], "-B", helper, run.out, folder, root / "reference"],
+                           env=env, check=True)
             self.assertEqual(load_skill(folder, adapter, "MX01"), "# Frozen offline fixture\n")
             (folder / "SKILL.md").write_text("modified", encoding="utf-8")
             with self.assertRaises(ValueError):
@@ -116,7 +123,7 @@ class RefinerTest(unittest.TestCase):
             skill = SkillRefiner().extract(adapter, "OD01", root / "instances/OD01", model)
             self.assertEqual(counts, {"correct": 10, "incorrect": 10})
             dropped, = (root / "instances/OD01/official").rglob("rejected_cluster_proposals.json")
-            self.assertIn("expected a JSON boolean verdict", dropped.read_text())
+            self.assertIn("Fixture verdict.", dropped.read_text())
             args = SimpleNamespace(store="OD01", case=None, condition="skillrefiner", source=root, show=True)
             seen = set()
             for _, case, episode, messages in cases(args):
