@@ -24,10 +24,9 @@ Parser and real-evolver integration checks use the repository's `Trace2Skill`
 checkout, or an explicit `TRACE2SKILL_TEST_SOURCE` directory. They enforce the
 same clean pinned revision as the actual runner and do not replace its Git check.
 When the checkout is absent these checks are explicitly skipped; unit tests
-continue to run. With the pinned checkout, the normal suite including mixed
-mail runs 30 checks: 27 pass and the three historical regressions below are
-skipped unless configured. Adding `skill_experiments.test_trace_repairs` runs
-the twelve engineering-repair checks as well (42 total, 39 pass, three skip).
+continue to run. Run `skill_experiments.test_trace_repairs` to include the release's Puzzle fixtures
+and the repair integration checks. The default dataset is `data/puzzle12_repaired_v4`.
+Set `TRACE2SKILL_REPAIR_DATA` to replay the integration test on a different snapshot.
 
 Optional historical regressions accept external paths:
 

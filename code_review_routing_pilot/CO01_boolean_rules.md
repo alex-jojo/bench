@@ -1,72 +1,71 @@
-# CO01 的布尔表示
+# CO01 Boolean rules
 
-取自 12 仓库候选题包 `data12/CO01`。每题只改动一个文件，提交一个团队。六位向量按 `abcdef` 排列。
+The paired suite in `data12/CO01` routes a single changed file to one team. Vectors use `abcdef` order.
 
-| 变量 | 1 | 0 |
+| Fact | 1 | 0 |
 |---|---|---|
-| a | 支付模块 `payments/` | 订单模块 `orders/` |
-| b | 测试 `tests/` | 实现 `src/` |
-| c | 自动生成 `generated/` | 手写 `custom/` |
-| d | 接口版本 `v2/` | 接口版本 `v1/` |
-| e | 数据模型 `models/` | 编解码器 `codecs/` |
+| a | Payments module `payments/` | Orders module `orders/` |
+| b | Test `tests/` | Implementation `src/` |
+| c | Generated `generated/` | Handwritten `custom/` |
+| d | API version `v2/` | API version `v1/` |
+| e | Data models `models/` | Codecs `codecs/` |
 | f | Python `.py` | TypeScript `.ts` |
 
-## 三条规则
+## Three rules
 
-`q₁ = a ∧ f`，`q₂ = b ∧ d`，`q₃ = c ∧ e`。依次检查，命中即停。
+Evaluate `q₁ = a ∧ f`, `q₂ = b ∧ d` and `q₃ = c ∧ e` in order. Stop at the first match.
 
-1. 支付模块的 Python 文件归支付组。
-2. v2 的测试文件归质量组。
-3. 自动生成的数据模型归 SDK 工具组。
-4. 三条均未命中时归核心维护组。
+1. Python payment files go to Payments.
+2. V2 tests go to Quality.
+3. Generated models go to SDK Tooling.
+4. Core owns the remaining files.
 
-## 20 条训练历史
+## Twenty training submissions
 
-历史中可见文件路径、当时提交的团队和对错。下表把路径转换为六位向量。剩余候选数是作者侧的核验统计。错误反馈只排除当时提交的那个团队。
+Each record gives the path, submitted team and correctness. The table encodes paths as six bits. Candidate counts come from the author audit. Negative feedback excludes just that team for the path.
 
-| 历史 | `abcdef` | 提交的团队 | 环境反馈 | 剩余候选数 |
+| History | `abcdef` | Submitted team | Feedback | Surviving candidates |
 |---|---|---|---|---:|
-| H01 | `101110` | 核心维护组 | 错 | 38,880 |
-| H02 | `100110` | 核心维护组 | 对 | 3,096 |
-| H03 | `100011` | 核心维护组 | 错 | 1,602 |
-| H04 | `010100` | 核心维护组 | 错 | 876 |
-| H05 | `111000` | 核心维护组 | 对 | 72 |
-| H06 | `001010` | SDK 工具组 | 对 | 12 |
-| H07 | `101011` | 支付组 | 对 | 3 |
-| H08 | `011110` | 质量组 | 对 | 2 |
-| H09 | `110111` | 支付组 | 对 | 1 |
-| H10 | `001000` | 核心维护组 | 对 | 1 |
-| H11 | `000101` | SDK 工具组 | 错 | 1 |
-| H12 | `110000` | 核心维护组 | 对 | 1 |
-| H13 | `010110` | SDK 工具组 | 错 | 1 |
-| H14 | `101000` | 支付组 | 错 | 1 |
-| H15 | `011111` | 质量组 | 对 | 1 |
-| H16 | `000000` | 核心维护组 | 对 | 1 |
-| H17 | `011000` | 支付组 | 错 | 1 |
-| H18 | `100010` | 质量组 | 错 | 1 |
-| H19 | `001110` | 支付组 | 错 | 1 |
-| H20 | `010101` | 核心维护组 | 错 | 1 |
+| H01 | `101110` | Core | Incorrect | 38,880 |
+| H02 | `100110` | Core | Correct | 3,096 |
+| H03 | `100011` | Core | Incorrect | 1,602 |
+| H04 | `010100` | Core | Incorrect | 876 |
+| H05 | `111000` | Core | Correct | 72 |
+| H06 | `001010` | SDK Tooling | Correct | 12 |
+| H07 | `101011` | Payments | Correct | 3 |
+| H08 | `011110` | Quality | Correct | 2 |
+| H09 | `110111` | Payments | Correct | 1 |
+| H10 | `001000` | Core | Correct | 1 |
+| H11 | `000101` | SDK Tooling | Incorrect | 1 |
+| H12 | `110000` | Core | Correct | 1 |
+| H13 | `010110` | SDK Tooling | Incorrect | 1 |
+| H14 | `101000` | Payments | Incorrect | 1 |
+| H15 | `011111` | Quality | Correct | 1 |
+| H16 | `000000` | Core | Correct | 1 |
+| H17 | `011000` | Payments | Incorrect | 1 |
+| H18 | `100010` | Quality | Incorrect | 1 |
+| H19 | `001110` | Payments | Incorrect | 1 |
+| H20 | `010101` | Core | Incorrect | 1 |
 
-在本规则族的 51,840 套候选中，H08 后还剩 2 套，H09 后只剩 CO01 的规则。H01–H20 共 10 对、10 错。
+Of 51,840 candidate policies, two survive H08 and only CO01's policy survives H09. Ten of the twenty submissions are correct.
 
-## 12 道测试题
+## Twelve test cases
 
-三位向量按 `q₁q₂q₃` 排列。出现多个 1 时，最左边的 1 决定归属。
+The three-bit vector is ordered `q₁q₂q₃`. The leftmost 1 determines ownership.
 
-| 测试 | `abcdef` | `q₁q₂q₃` | 正确归属 |
+| Test | `abcdef` | `q₁q₂q₃` | Owner |
 |---|---|---|---|
-| Q01 | `111111` | `111` | 支付组 |
-| Q02 | `011001` | `000` | 核心维护组 |
-| Q03 | `101010` | `001` | SDK 工具组 |
-| Q04 | `011100` | `010` | 质量组 |
-| Q05 | `111001` | `100` | 支付组 |
-| Q06 | `010011` | `000` | 核心维护组 |
-| Q07 | `101100` | `000` | 核心维护组 |
-| Q08 | `111110` | `011` | 质量组 |
-| Q09 | `111010` | `001` | SDK 工具组 |
-| Q10 | `011010` | `001` | SDK 工具组 |
-| Q11 | `101001` | `100` | 支付组 |
-| Q12 | `110100` | `010` | 质量组 |
+| Q01 | `111111` | `111` | Payments |
+| Q02 | `011001` | `000` | Core |
+| Q03 | `101010` | `001` | SDK Tooling |
+| Q04 | `011100` | `010` | Quality |
+| Q05 | `111001` | `100` | Payments |
+| Q06 | `010011` | `000` | Core |
+| Q07 | `101100` | `000` | Core |
+| Q08 | `111110` | `011` | Quality |
+| Q09 | `111010` | `001` | SDK Tooling |
+| Q10 | `011010` | `001` | SDK Tooling |
+| Q11 | `101001` | `100` | Payments |
+| Q12 | `110100` | `010` | Quality |
 
-Q01、Q08、Q09 构成两次单变量翻转。Q01 至 Q08 只改变语言 `f`，从 Python 换成 TypeScript，支付规则失效。Q08 至 Q09 只改变接口版本 `d`，从 v2 换成 v1，质量规则也失效。三道题的归属依次为支付组、质量组、SDK 工具组。
-
+Q01 to Q08 changes only the language (`f`) from Python to TypeScript, disabling the Payments rule. Q08 to Q09 changes only the interface (`d`) from v2 to v1, disabling the Quality rule. The owners are Payments, Quality and SDK Tooling respectively.

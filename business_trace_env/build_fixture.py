@@ -99,13 +99,13 @@ def main():
     for ident, label in [("R01", "wrong_answer"), ("R10", "budget_exhausted")]:
         trace = next(t for t in traces if t["id"] == ident)
         save(args.out, "examples/" + label + ".json", trace["steps"])
-    md = ["# BR01：等权原型的作者预览", "", "程序参考/人工策略回放，模型调用0；不是Qwen真实轨迹。", "", "## 当前训练任务", "", task["request"], "", "## 一个含干扰的完整成功", "", "| 步 | 工具 | 新增分 | 累计分 |", "|---|---|---:|---:|"]
+    md = ["# BR01 equal-weight prototype preview", "", "Author reference and scripted replays. Zero model calls.", "", "## Current training task", "", task["request"], "", "## Complete success with a redundant query", "", "| Step | Tool | Points added | Total |", "|---|---|---:|---:|"]
     for e in examples["noisy_success"]:
         md.append(f"| {e['step']} | {e['action']['tool']} | {e['reward']} | {e['cumulative_reward']}/11 |")
-    md += ["", "静态经理查询后，邮箱查询继续使用有效排班得到的person_id。", "", "## 二十条尝试", "", "| 尝试 | 调用数 | 分数 | 成功 | 结束原因 |", "|---|---:|---:|---|---|"]
+    md += ["", "After the manager lookup, the email query uses the person_id from the active shift.", "", "## Twenty attempts", "", "| Attempt | Calls | Score | Success | Termination |", "|---|---:|---:|---|---|"]
     for r in sorted(outcomes, key=lambda r: r["id"]):
         md.append(f"| {r['id']} | {r['calls']} | {r['points']}/11 | {r['task_success']} | {r['termination_reason']} |")
-    md += ["", "## 数据边界", "", "public/training为提取器学习包，public/test为冻结后测试题；examples、private、本文件和参考程序只供作者检查。不得整目录交给模型。", "", "本版沿用历史业务快照和动作计划，按新语义重新计算奖励。旧X中首次提供有效信息的支路改标informative_optional；零分且删除后仍成功的支路才保留X标签。", "", "训练32次、测试14次调用预算沿用设计稿，尚未进行模型试验。"]
+    md += ["", "## Data visibility", "", "Use public/training for induction and public/test for held-out execution. Examples, private files, this guide and the reference program are author materials.", "", "Historical worlds and action plans are rescored. Optional branches that first reveal useful information are labeled informative_optional. X denotes removable zero-point branches.", "", "The design allows 32 training calls and 14 test calls. These are program checks."]
     (args.out / "PREVIEW.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     provenance = {"code_references": [{"project": "SkillEvolBench", "revision": "9e3daa339987c3cfa624121e1be442593a53d43c", "borrowed": "mock Python tools, resettable state and structured TRACE pattern; no upstream code copied"},
                                     {"project": "SkillLearnBench", "revision": "726e1f79b96b0cb3d729d0e55a1c847e0b5353ae", "borrowed": "enterprise entity/data organization as design reference; no upstream data copied"}],

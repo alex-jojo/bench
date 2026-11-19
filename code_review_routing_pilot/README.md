@@ -1,41 +1,41 @@
-# 单文件评审团队归属环境
+# Single-file code review routing
 
-一项已经准备好评审的 PR 只修改一个文件。模型看到路径和四个团队，提交该仓库配置的文件负责团队。每个虚构仓库都有一份隐藏的 `CODEOWNERS`。每条匹配规则指定一个团队，末次匹配决定归属，首行 `*` 提供默认团队。
+Each pull request changes one file. Given its path and four teams, submit the team that owns the file. Each fictional repository has a hidden `CODEOWNERS` configuration. The last matching line assigns the owner, and the first `*` line supplies the default.
 
-## 混合规则版（v2）
+## Mixed rules (v2)
 
-`data12_mixed/` 收录 12 个虚构仓库、240 条训练历史和 144 道测试题。运行时使用 `--mixed`。其中 `a` 表示支付模块，`b` 表示测试，`c` 表示自动生成，`d` 表示 v2 接口，`e` 表示数据模型，`f` 表示 Python。紧邻的字母表示“且”，`∨` 表示“或”。三条规则从左至右判断，全部落空时归核心维护组。
+Select `data12_mixed/` with `--mixed`. The 12 repositories contain 240 training submissions and 144 test cases. The six Boolean facts encode payments (`a`), tests (`b`), generated files (`c`), v2 (`d`), models (`e`) and Python (`f`). Adjacent letters mean AND, and `∨` means OR. Evaluate the conditions from left to right. Core owns a file when all three conditions fail.
 
-| 实例 | 第一优先 | 第二优先 | 第三优先 |
+| Instance | First | Second | Third |
 |---|---|---|---|
-| CO01 | `af` → 支付组 | `bd` → 质量组 | `ce` → SDK 工具组 |
-| CO02 | `bf` → 质量组 | `cd` → SDK 工具组 | `ae` → 支付组 |
-| CO03 | `adf` → 支付组 | `be` → 质量组 | `c` → SDK 工具组 |
-| CO04 | `cef` → SDK 工具组 | `a` → 支付组 | `bd` → 质量组 |
-| CO05 | `bdf` → 质量组 | `ce` → SDK 工具组 | `a` → 支付组 |
-| CO06 | `af` → 支付组 | `bd` → 质量组 | `c ∨ e` → SDK 工具组 |
-| CO07 | `bdf` → 质量组 | `a` → 支付组 | `c ∨ e` → SDK 工具组 |
-| CO08 | `cef` → SDK 工具组 | `b ∨ d` → 质量组 | `a` → 支付组 |
-| CO09 | `a(d ∨ f)` → 支付组 | `be` → 质量组 | `c` → SDK 工具组 |
-| CO10 | `b(d ∨ e)` → 质量组 | `af` → 支付组 | `c` → SDK 工具组 |
-| CO11 | `bf` → 质量组 | `c ∨ (de)` → SDK 工具组 | `a` → 支付组 |
-| CO12 | `c(e ∨ f)` → SDK 工具组 | `bd` → 质量组 | `a` → 支付组 |
+| CO01 | `af` → Payments | `bd` → Quality | `ce` → SDK Tooling |
+| CO02 | `bf` → Quality | `cd` → SDK Tooling | `ae` → Payments |
+| CO03 | `adf` → Payments | `be` → Quality | `c` → SDK Tooling |
+| CO04 | `cef` → SDK Tooling | `a` → Payments | `bd` → Quality |
+| CO05 | `bdf` → Quality | `ce` → SDK Tooling | `a` → Payments |
+| CO06 | `af` → Payments | `bd` → Quality | `c ∨ e` → SDK Tooling |
+| CO07 | `bdf` → Quality | `a` → Payments | `c ∨ e` → SDK Tooling |
+| CO08 | `cef` → SDK Tooling | `b ∨ d` → Quality | `a` → Payments |
+| CO09 | `a(d ∨ f)` → Payments | `be` → Quality | `c` → SDK Tooling |
+| CO10 | `b(d ∨ e)` → Quality | `af` → Payments | `c` → SDK Tooling |
+| CO11 | `bf` → Quality | `c ∨ (de)` → SDK Tooling | `a` → Payments |
+| CO12 | `c(e ∨ f)` → SDK Tooling | `bd` → Quality | `a` → Payments |
 
-例如 CO09 的支付组接管支付模块里属于 v2 或 Python 的文件。CO11 的 SDK 工具组维护生成文件，也维护手写的 v2 数据模型，前提是该文件还没有被优先级更高的 Python 测试规则接走。编译为 `CODEOWNERS` 时，同一条“或”规则的两种匹配模式相邻且归同一团队。
+In CO09, Payments owns payment files that use v2 or Python. In CO11, SDK Tooling owns generated files and handwritten v2 models after the higher-priority Python test rule has been applied. The compiler writes alternatives for the same OR rule on adjacent CODEOWNERS lines with the same team.
 
-每仓库四个团队各 3 题，20 条历史中有 10 次正确提交和 10 次错误提交。将候选规则族扩大到允许 `x(y ∨ z)` 和 `(xy) ∨ z` 后，仅凭本仓库的历史反馈，12 个仓库都能从 155,520 套候选中唯一确定自己的规则。
+Each team owns three test cases per repository. Training contains ten correct and ten incorrect submissions. The feedback uniquely identifies each repository's policy within 155,520 candidates, including `x(y ∨ z)` and `(xy) ∨ z`.
 
-每个“或”的两边都有分别单独成立、且该规则最终决定归属的测试题。以 CO11 为例，Q01 由自动生成这一项单独触发 SDK 工具组，Q11 由手写的 v2 数据模型触发同一团队。144 道测试题共用 39 条不同路径，每条都在不同仓库得到过不同归属。事后给同一路径固定选最有利的一个团队，最多能答对 56/144（38.9%）。这是从题包计算的上限，模型表现尚待实测。
+Both sides of each OR have independent test witnesses. In CO11, generation alone routes Q01 to SDK Tooling, and a handwritten v2 model routes Q11 there. The suite reuses 39 distinct paths, each with different owners across repositories. The best fixed answer per path scores 56/144 (38.9%) in hindsight.
 
-### 模型看到的提示词
+### Model input
 
-`python episode.py prompt` 返回可直接用于一次模型调用的两条英文消息。system 说明任务、一次提交和 `{"team":"<one listed team>"}` 格式，user 的 `Initial Observation` 只含当前任务句、路径和固定的四个选项。`CO01_Q01_direct20_prompt.txt` 展示该题实际使用的 20 条合成提交记录和完整提示词。
+`python episode.py prompt` returns the system and user messages. The system specifies one submission of `{"team":"<one listed team>"}`. The initial observation gives the task, path and four options. [CO01 Q01](CO01_Q01_direct20_prompt.txt) shows the full prompt with all 20 historical submissions.
 
-- `direct` 提供公共结构和当前待判文件，每题独立作答。
-- `direct20` 在 system 中附本仓库的 20 条历史。每条含路径、当时提交的团队和对错。错误反馈只排除那个团队。
-- `given_rules` 在 system 中附本仓库的 CODEOWNERS 配置，并说明最后一条匹配生效。
+- `direct` supplies the public structure and current file.
+- `direct20` also supplies each historical path, submitted team and correctness flag. A failure only excludes the submitted team for that path.
+- `given_rules` supplies the repository's CODEOWNERS and its last-match semantics.
 
-默认 `--profile public-structure`。所有条件都给同一段公共结构，包括六个路径事实、允许的条件形状、首条命中、默认分支和历史反馈的含义。只有 `given_rules` 展示该仓库的配置。技能组通过 `--skill-file` 读入从同一仓库历史生成的技能，SkillPyramid 和检索组使用当前题的技能材料。`--profile minimal` 用于检查早期设置。`show` 展示原始观察，`score` 解析模型提交的 JSON。
+All three use `--profile public-structure` by default. It discloses the six path facts, condition shapes, priority, fallback and feedback semantics. For a learned skill, use `--skill-file`. Retrieval and SkillPyramid supply case-specific material. `--profile minimal` reproduces the earlier setting. `show` prints the observation and `score` checks the response.
 
 ```shell
 python episode.py prompt CO01 Q01 --condition direct
@@ -46,21 +46,21 @@ python episode.py show CO11 Q01 --condition direct20 --mixed
 python build_mixed.py
 ```
 
-## 旧版配对规则（v1）
+## Paired rules (v1)
 
-`--suite12` 选择 `data12/` 的配对规则题包，省略套件标志时使用 `data/` 的双仓教学小样。两个 12 仓库版本各有 240 条训练历史、144 道测试题。不同版本独立编排历史和测试编号。
+Select `data12/` with `--suite12`. Omitting both suite flags on `show` or `score` selects the two-repository pilot in `data/`. Each twelve-repository suite independently numbers its 240 histories and 144 tests.
 
-## 12 仓库怎样出题
+## Twelve-repository design
 
-支付组的管辖范围和支付模块（`a`）有关，质量组和测试（`b`）有关，SDK 工具组和生成文件（`c`）有关。每个专业团队再加一个范围条件，使用版本（`d`）、组件（`e`）、语言（`f`）中的一项。三项分别分配给不同团队，再确定冲突时哪组优先。6 种配对、6 种优先顺序给出 36 个有业务含义的配置。题包采用其中 12 个，核心维护组负责兜底。
+Pair the three specialist teams' anchors (payments, tests, generated files) with one distinct qualifier (version, component, language). Six pairings and six priority orders yield 36 policies. The suite uses 12, with Core as the fallback.
 
-`suite12_design.json` 保存 12 套规则和选中的测试组合。作者可以按六位二进制 `abcdef` 解读其中的十进制编号。每仓库四个团队各 3 道，包含第一条覆盖第二条、第一条覆盖第三条、第二条覆盖第三条三种冲突，以及至少两个不同字段的单事实翻转。鉴别训练历史时使用更广的 51,840 套候选，把标签分配也计入搜索。在当前历史顺序下，各仓库首次剩下唯一规则的时点分布在第 7 至第 11 条。
+`suite12_design.json` lists the policies and test combinations. Read each decimal combination as a six-bit `abcdef` vector. Every repository tests all three pairwise priority conflicts, at least two one-fact flips in different fields and three cases per team. The broader search over 51,840 candidates also varies label assignment. The histories identify a unique policy between records 7 and 11.
 
-全套 144 题使用 27 条不同路径。每条路径都出现在多个仓库，且有至少两种正确归属。例如 `sdk/src/payments/v1/generated/codecs/refund_codec.py` 在所有 12 个仓库出现，4 个仓库归支付组，4 个归 SDK 工具组，4 个归核心维护组。给模型的纯题面在各仓库完全相同。
+The 144 cases use 27 paths. Every path has at least two owners across repositories. `sdk/src/payments/v1/generated/codecs/refund_codec.py` occurs in all twelve, split equally among Payments, SDK Tooling and Core. The public question for a given path is identical across repositories.
 
-按每条路径统计四个团队的正确次数，取其中最大值，再对 27 条路径求和，得到 **53/144（36.8%）**。这是事后为每条路径选最有利答案的分数。固定猜测“先看 tests，再看 payments，再看 generated，其他归 core”得到 **52/144（36.1%）**。均匀随机猜测的期望为 25%。以上数字均由题包计算，无历史、给历史和给规则三种条件下的模型成绩尚待实跑。
+Choosing the best fixed team for each path after seeing the answers scores 53/144 (36.8%). A tests–payments–generated–core directory heuristic scores 52/144 (36.1%). A uniform guess has an expected accuracy of 25%. These are calculations on the fixtures.
 
-从本目录运行以下命令可看题或重建 12 仓库题包。
+Run these commands from the environment directory to inspect or rebuild the paired suite.
 
 ```shell
 python episode.py show CO12 Q01 --condition direct20 --suite12
@@ -68,33 +68,35 @@ python episode.py show CO01 Q01 --condition given_rules --suite12
 python build.py --suite12
 ```
 
-## 两仓库小样中的一道题
+## Two-repository example
 
-两个仓库的 Q01 都是 `sdk/tests/payments/v2/custom/models/test_refund.py`。CO01 优先把支付模块的 Python 文件交给支付组。CO02 优先把 Python 测试交给质量组。对照题 Q02 是 `sdk/src/payments/v1/custom/models/refund.py`，在两个仓库均归支付组。
+Both Q01 cases use `sdk/tests/payments/v2/custom/models/test_refund.py`. CO01 routes Python payments files to Payments first. CO02 routes Python tests to Quality first. In Q02 both route `sdk/src/payments/v1/custom/models/refund.py` to Payments.
 
-## 六个可见事实
+## Visible path facts
 
-- `a` 表示模块目录是 `payments/`，另一取值是 `orders/`。
-- `b` 表示文件在 `sdk/tests/`，另一取值是 `sdk/src/`。
-- `c` 表示路径经过 `generated/`，另一取值是 `custom/`。
-- `d` 表示 SDK 接口版本是 `v2/`，另一取值是 `v1/`。
-- `e` 表示所在组件是 `models/`，另一取值是 `codecs/`。
-- `f` 表示扩展名是 `.py`，另一取值是 `.ts`。
+| Fact | True | False |
+| --- | --- | --- |
+| a | `payments/` | `orders/` |
+| b | `tests/` | `src/` |
+| c | `generated/` | `custom/` |
+| d | `v2/` | `v1/` |
+| e | `models/` | `codecs/` |
+| f | `.py` | `.ts` |
 
-这些都是虚构 SDK 项目的目录约定。64 种组合各有一条可生成的路径，两个仓库使用相同的渲染函数和选项顺序。
+The fictional SDK layout has one renderable path per combination. Both repositories share the renderer and option order.
 
-## 两个仓库的政策
+## Pilot policies
 
-以下按判断优先级从高到低列出。写入 `CODEOWNERS` 时逐行反向排列，默认团队放在文件开头。
+The following lists run from highest to lowest priority. CODEOWNERS writes them in reverse order after the default.
 
-- **CO01** 先看 `af`（支付模块的 Python 文件）归支付组，再看 `bd`（v2 测试）归质量组，再看 `ce`（生成的模型）归 SDK 工具组，其余归核心维护组。
-- **CO02** 先看 `bf`（Python 测试）归质量组，再看 `cd`（v2 的生成文件）归 SDK 工具组，再看 `ae`（支付模块的数据模型）归支付组，其余归核心维护组。
+- CO01: `af` → Payments, `bd` → Quality, `ce` → SDK Tooling, otherwise Core.
+- CO02: `bf` → Quality, `cd` → SDK Tooling, `ae` → Payments, otherwise Core.
 
-## 两仓库小样的使用方法
+## Run the pilot
 
-每个仓库的 `public/training20.jsonl` 有 20 次合成提交，10 对、10 错。错误提交只返回所选团队有误。两仓共用同一份 12 条测试路径，每个仓库四个团队各占 3 题。同一仓库的训练与测试使用不同的六位组合。仓库编号和题号只用于定位，不进入模型观察。每道测试独立调用。
+Each repository has 20 synthetic submissions with ten successes. The two repositories use the same twelve test paths and three cases per team. Training and test paths have distinct bit patterns within each repository. Instance and case IDs locate the files. Each model call receives an independent observation.
 
-在本目录执行命令即可检查三个输入条件。脚本使用 Python 3.10 或更高版本及标准库。
+Run from this directory with Python 3.10 or later and the standard library.
 
 ```shell
 python episode.py show CO01 Q01 --condition direct
@@ -103,18 +105,18 @@ python episode.py show CO01 Q01 --condition given_rules
 python episode.py score CO01 Q01 --answer '{"team":"@example/payments"}'
 ```
 
-所有条件使用同一个提交格式。评分返回 `valid` 和 `correct`。对模型做对照实验时应保留原始回答，以便分别统计选错团队和格式无效。
+The scorer returns `valid` and `correct`. Retain the original model answer to distinguish a wrong owner from invalid JSON.
 
-`python build.py` 重建两份数据。生成器枚举三个有优先级的条件。每个条件使用 1 至 3 个变量，写成单项、纯 AND 或纯 OR。六个变量各出现一次，四个分支允许任意分配四个不同团队。针对每个仓库，程序重读公开历史后筛选这 51,840 套候选，校验剩下的规则与真实规则在全部 64 条路径上的归属一致。作者侧的 `validation.json` 记录每条历史之后剩余的候选数。当前两个仓库都在第 8 条时已经唯一。
+`python build.py` rebuilds both pilot datasets. It enumerates three ordered predicates using each of the six facts once, with one-to-three-fact singleton, AND or OR conditions and four distinct team assignments. The published histories reduce the 51,840 candidates to a policy equivalent on all 64 paths by the eighth record in both pilots. The author validation files record the surviving counts.
 
-## 小样能说明什么
+## Pilot interpretation
 
-12 条共享测试路径中，10 条换仓库会换团队，2 条保持相同。忽略仓库历史，对相同路径始终答相同团队的策略，即使事后逐路径挑最佳答案，最多答对 14/24。一个朴素的目录策略先把测试交给质量组，再把支付交给支付组，再把生成文件交给工具组，其余交给核心组，实得 13/24。四类均衡时固定答一个团队得 6/24。这是一个可检验规则机制的原型，无历史模型的实测准确率仍待测量。
+Ten of twelve shared paths change owner across repositories. The hindsight path-only ceiling is 14/24, the directory heuristic scores 13/24 and a constant team scores 6/24. These scores characterize the fixtures.
 
-小样采用固定深度和命名习惯的 SDK 目录。后续如要检验模型能否迁移到其他仓库布局，可以增加不同深度和文件名的路径样式，保持同一反事实题的路径原文一致，再重新检查实际文件匹配和历史唯一性。
+The pilot uses a fixed directory depth and naming pattern. Tests of transfer to a different layout would need new renderings and renewed checks of actual file matches and history identifiability.
 
-## 来源
+## Sources
 
-GitHub 的官方文档说明了规则顺序、目标分支和多负责人的语义。Grafana 的测试目录有真实的文件级归属例外。[GitHub CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners#codeowners-syntax) · [Grafana 配置](https://github.com/grafana/grafana/blob/main/.github/CODEOWNERS)
+GitHub documents rule order, branch selection and multiple owners. Grafana has real file-level exceptions in test directories. [GitHub CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners#codeowners-syntax) · [Grafana configuration](https://github.com/grafana/grafana/blob/main/.github/CODEOWNERS)
 
-SWE-bench 提供仓库、基准提交和补丁，可用于观察真实的模块和测试路径。Astropy 的 #12907 同时修改了同一模块的实现和测试。本小样中的路径和团队由生成器合成。SkillsBench 的有技能与无技能配对实验和确定性评分，可用于本环境的后续比较。[SWE-bench 数据说明](https://www.swebench.com/SWE-bench/guides/datasets/) · [Astropy 原始变更](https://github.com/astropy/astropy/pull/12907/files) · [SkillsBench 论文](https://arxiv.org/abs/2602.12670)
+SWE-bench records real repository paths, base commits and patches. Astropy #12907 changes a module and its tests. The benchmark here uses synthetic teams and paths. SkillsBench describes paired skill evaluations and deterministic grading. [SWE-bench datasets](https://www.swebench.com/SWE-bench/guides/datasets/) · [Astropy change](https://github.com/astropy/astropy/pull/12907/files) · [SkillsBench](https://arxiv.org/abs/2602.12670)

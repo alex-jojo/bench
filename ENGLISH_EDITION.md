@@ -1,0 +1,32 @@
+# English benchmark datasets
+
+The [root environment index](README.md) lists the nine maintained tasks. Run commands from the root of this checkout.
+
+| Dataset | Primary entry point |
+| --- | --- |
+| Email | `skill_experiments/configs/mail_mixed.json` |
+| Board transitions | `skill_experiments/configs/puzzle.json` |
+| Supplier review | `skill_experiments/configs/pr01_af_twelve.example.json` |
+| Business lookup | `skill_experiments/configs/br01.json` |
+| Workflow | `workflow_dependency_env/` and the matched `workshop_suite12_gpu6_20261109_v1/data` |
+| Checkout | `order_checkout_env/` |
+| Code review | `code_review_routing_pilot/data12_mixed/` |
+| Gift-box packing | `gift_box_env/data/` |
+| Meeting rooms | `meeting_room_env/data/` |
+
+## Additional English datasets
+
+The single-organization supplier benchmark uses `skill_experiments/configs/pr01.json`. The eight-check X/Y experiment has its own `pr01_xy_english/config.json` and runtime. The business lookup variants are in `data/br01_clean12_en` and `data/br01_binding12_en`. The three early P01 datasets retain their original names under `data/`.
+
+The versioned Workflow dataset uses the original W12 mechanism. Its matching driver lives in `workshop_suite12_gpu6_20261109_v1/runtime`. The revised W12 definition and its tests live in `workflow_dependency_env/`. Pair the dataset with its matching backend.
+
+## Frozen skills and verification
+
+For native SkillPyramid runs, use `skillpyramid_prompt_split_20261114_161919/run.py` with a fresh output directory. The runner checks the public input snapshot and seed hashes before inference. To replay the published baselines, supply the server's `storage/skill_pyramid/mail_core12_english_v1/` and `storage/skill_pyramid/english_seeds_v1/` at those paths. Then run:
+
+```sh
+python -B skillpyramid_prompt_split_20261114_161919/check_creation.py
+python -B verification/verify_release.py --out results/english-with-seeds.json
+```
+
+Use `--fixtures-only` to check the distributed tasks without the external mail skills. Model runs also require local weights and endpoint settings. For native GPU runs, use the physical index for `--gpu` and the corresponding UUID for `CUDA_VISIBLE_DEVICES`. Historical model outputs and per-file archive manifests remain in experiment storage. The Git tag `english-20261115` identifies the original publication.
