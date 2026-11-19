@@ -20,7 +20,7 @@ from .trace2skill import UpstreamTrace2Skill
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = ROOT / 'Trace2Skill'
 DATA = Path(os.environ.get('TRACE2SKILL_REPAIR_DATA', str(
-    ROOT / 'results/puzzle_trace_formatfix_144_gpu2_20261107_v1/provenance/data')))
+    ROOT / 'data/puzzle12_repaired_v4')))
 SEED = '---\nname: fixture\ndescription: Offline fixture\n---\n## Rules\n'
 
 
