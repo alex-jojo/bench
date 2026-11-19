@@ -19,12 +19,11 @@ from skill_experiments.model import ContextLimit, HttpTransport, IncompleteSkill
 from offline_skill_pyramid.core import sha, upstream, wrap
 
 BENCH = Path(__file__).resolve().parents[1]
-EDITION = BENCH / "current"
-sys.path.insert(0, str(EDITION / "skillpyramid_prompt_split_20261114_161919"))
+sys.path.insert(0, str(BENCH / "skillpyramid_prompt_split_20261114_161919"))
 from build_native import build, tree_hashes, REVISION
 from english_inputs import english_messages, english_text
 
-NATIVE = (EDITION / "skill_pyramid").resolve()
+NATIVE = (BENCH / "skill_pyramid").resolve()
 TRACES = DATA_DIR / "instances"
 HIDS = [f"H{i:02d}" for i in range(1, 21)]
 IDS = list_instances()
@@ -185,7 +184,7 @@ def run(args):
         "stages":["a","b","c","d"],"retrieval":"bm25","top_k":5,"per_case_creation_calls":2,
         "seeds":str(args.seeds),"inputs_sha256":histories,"public_data":str(DATA_DIR),"health":health,
         "settings":asdict(SETTINGS),"pid":os.getpid()})
-    count = token_counter(EDITION/"storage/models/Qwen3-4B")
+    count = token_counter(BENCH/"storage/models/Qwen3-4B")
     pending = set(IDS)
     errors = {}
     def report(phase, **fields):

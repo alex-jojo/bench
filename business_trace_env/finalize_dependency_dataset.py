@@ -61,17 +61,30 @@ def main():
         "model_calls": 0, "program_results_not_model_scores": True}
     write(data / "private/EVIDENCE_CERTIFICATE.json", cert)
     answers = json.loads((data / "private/answers.json").read_text(encoding="utf-8"))
-    lines = ["# 作者答案与程序参考执行", "", "私有材料，不进入Training input。全部为程序/环境核验，没有模型成绩。", "",
-        "| 测试 | 初始成果数 | 新增成果数 | 最少完整流程调用 | 答案 |", "|---|---:|---:|---:|---|"]
+    lines = ["# Author answers and reference execution", "", "These private results come from program and environment checks.", "",
+        "| Test | Initial achievements | New achievements | Minimum calls for completion | Answer |", "|---|---:|---:|---:|---|"]
     for row in report["test_executions"]:
         g = answers[row["id"]]
         fields = {k: g[k] for k in ("order_id", "warehouse_id", "person_id", "email")}
         lines.append(f"| {row['id']} | {row['initial_points']} | {row['new_points']} | {row['calls']} | {json.dumps(fields, ensure_ascii=False)} |")
-    lines += ["", "## 实际训练结果", "", "| 轨迹 | 调用 | 分数 | 答案正确 | 完整通过 | 终止 |", "|---|---:|---:|---|---|---|"]
+    lines += ["", "## Training outcomes", "", "| Trace | Calls | Score | Answer correct | Complete success | Termination |", "|---|---:|---:|---|---|---|"]
     for r in report["actual_training_replays"]:
         lines.append(f"| {r['id']} | {r['calls']} | {r['points']}/7 | {r['task_success']} | {r['full_success']} | {r['termination_reason']} |")
     write(data / "private/ANSWERS_REVIEW.md", "\n".join(lines) + "\n")
-    write(data / "README.md", "# BR01 v5：依赖流程训练20与测试12\n\n四个训练快照，二十条实际合成工具回放；十五条完整成功、四条错误提交、一条三十二次调用耗尽。十二道新记录测试，六个独立后台世界及其受控配对上下文。\n\n训练重点为真实引用依赖、参数绑定、冗余/虚假前置及结果复用。公共局部规则不提供动作顺序。训练与测试实体 ID 隔离。\n\n学习只读 public/training/LEARNER_PACK.json，或其原始等价视图。测试只给冻结 skill、当前任务和工具。private/ 和本 README 为作者材料，不应整目录交给学习器。\n\nprivate/EVIDENCE_CERTIFICATE.json 是限定候选范围的证据证书；私有 RECOVERED_WORKFLOW.json 只由公开训练恢复并先冻结，再通过十二题实际工具执行。该十二题全过是程序检查，不是模型结果。\n\n服务器显式使用：python -m business_trace_env.serve --data data/br01_dependency_v5 --training --case TR00 --feedback；测试将参数改为 --case WF01，不使用 --training/--feedback。\n\n初始有效成果计入已有完成，不算新增奖励；附加错误链不计目标成果。WF11/WF12 明确不提供可选工具。旧 v1–v4 数据保持不变。\n")
+    write(data / "README.md", """# BR01 v5 dependency workflows
+
+Four training worlds supply twenty scripted replays. Fifteen complete the task, four submit an incorrect answer and one exhausts its 32 calls. Twelve tests use six independent worlds with paired contexts.
+
+The suite tests reference dependencies, parameter binding, redundant prerequisites and reuse of results. Public filters describe local operations. Training and test entities have disjoint IDs.
+
+For learning, select `public/training/LEARNER_PACK.json` or one equivalent raw view. For testing, supply the frozen skill, current task and tools. Keep private data and this author guide outside model context.
+
+`private/EVIDENCE_CERTIFICATE.json` documents the declared candidate family. `private/RECOVERED_WORKFLOW.json` was frozen using public training and then executed on all twelve tests. Its twelve successes are program checks.
+
+Run `python -m business_trace_env.serve --data data/br01_dependency_v5 --training --case TR00 --feedback` from the repository root. For test use `--case WF01` and omit training feedback.
+
+Initial verified achievements count toward completion. Rewards accrue to new target achievements. Unrelated chains earn no target credit. WF11 and WF12 omit optional tools.
+""")
     archive_reports = {}
     selections = {
         "TRAINING_PUBLIC.zip": lambda r: str(r).startswith("public/training/") or str(r) in ("public/tools.json", "public/COMMON_RULES.md"),

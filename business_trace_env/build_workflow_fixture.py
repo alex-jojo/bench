@@ -160,10 +160,10 @@ def main():
     save(out, "PROVENANCE.json", {"source_version": "BR01_v3", "model_calls": 0,
         "source_sha256": {name: hashlib.sha256((source / name).read_bytes()).hexdigest()
                           for name in ("manifest.json", "private/worlds.json", "public/training/trajectories.jsonl")}})
-    preview = ["# BR01 v4 流程冲突", "", "人工策略的环境回放，模型调用 0。",
-        "", "A–G 各 1 分。答案成功与完整流程分别记录，完整流程需要四字段全对且取得 7/7 分。",
-        "过程分会区分单任务内的缺失动作。跨任务的候选相容性表按最终答案计算。",
-        "", "| 轨迹 | 策略 | 步数 | 答案正确 | 完整流程 | 分数 |",
+    preview = ["# BR01 v4 workflow conflicts", "", "Scripted environment replays with zero model calls.",
+        "", "A–G earn one point each. Complete success requires all four answer fields and seven points. Answer success is also recorded separately.",
+        "Process points identify missing milestones. Cross-task candidate compatibility uses final answers.",
+        "", "| Trace | Policy | Steps | Correct answer | Complete workflow | Score |",
         "|---|---|---:|---|---|---:|"]
     for t in traces:
         f = t["final"]

@@ -1,20 +1,20 @@
-# Qwen3-4B 本地运行环境
+# Local Qwen3-4B runtime
 
-从仓库根目录运行。将本地权重放在 `storage/models/Qwen3-4B`，可链接到只读模型目录。缓存及临时文件位于 `storage/cache` 和 `storage/tmp`。解释器可由 `BENCH_PYTHON` 指定，依赖版本见同目录 `requirements.txt`。
+Run from the repository root. Place weights at `storage/models/Qwen3-4B` or link a read-only model directory there. Caches and temporary files live under `storage/cache` and `storage/tmp`. Set `BENCH_PYTHON` to select the interpreter. Dependencies are pinned in `requirements.txt`.
 
 ```bash
 export BENCH_PYTHON="$(command -v python)"
 ./qwen3_runtime/setup_runtime.sh
 ```
 
-原服务器默认使用现有的 GPU 8 配置。其他机器使用 `nvidia-smi` 确认目标物理索引后设置 `BENCH_GPU_INDEX`。以下示例选择 GPU 0；在已运行服务的机器上复用相应端点。
+The original server used physical GPU 8. Check `nvidia-smi` and set `BENCH_GPU_INDEX` for your host. The example uses GPU 0. Reuse an existing endpoint when one is running.
 
 ```bash
 export BENCH_GPU_INDEX=0
 ./qwen3_runtime/start_server.sh
 ```
 
-对于需要 32K 上下文的共享实验，使用支持 16K 输出的服务入口，并填写相符的端口、物理 GPU 和 UUID。为每次启动选择新的状态文件。
+For 32K-context experiments use a service with 16K output capacity and configure the matching port, physical GPU and UUID. Use a fresh state file for each startup.
 
 ```bash
 mkdir -p storage/runtime
@@ -22,13 +22,12 @@ python state_prediction_env/serve_gpu8.py --port 18008 --max-model-len 32768 \
   --max-output-tokens 16384 --state-file storage/runtime/service-new.json
 ```
 
-服务地址是 `http://127.0.0.1:18008/v1`，健康检查是 `/health`。
-ReAct 实际试跑命令：
+The example serves `http://127.0.0.1:18008/v1` with a `/health` endpoint. A sample ReAct run follows.
 
 ```bash
 ./email_classification_env/run_react.sh --policy-mode given --limit 3 --out results/qwen3_react_given_3_manual
 ```
 
-每次输出目录需使用新名称。`given` 会明确提供政策，适合检查模型和工具能否正常交互；不能把此条件的分数当成规则归纳能力。
+Use a fresh output directory. The `given` condition supplies the policy and measures model/tool execution with those rules available.
 
-ReAct 的执行循环由 `react_qwen.py` 实现：Qwen 生成简短决策说明与工具动作，程序执行工具，把实际 Observation 返回 Qwen，直到完成或用尽预算。无需额外训练 ReAct 模型。
+In `react_qwen.py`, Qwen proposes the next action and the environment returns the observed result. The loop stops at completion or budget exhaustion. It requires no additional ReAct model training.

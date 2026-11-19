@@ -1,1 +1,360 @@
-../current/skill_experiments/adapters.py
+"""Environment-owned data, prompts, interaction semantics and scoring."""
+from __future__ import annotations
+
+from collections import Counter
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+
+from email_classification_env import MailDataset
+
+from .model import json_object
+
+
+def read(path):
+    return json.loads(Path(path).read_bytes())
+
+
+def jsonl(path):
+    return [json.loads(line) for line in Path(path).read_bytes().splitlines() if line.strip()]
+
+
+def reference_block(kind, context):
+    if kind == "none":
+        if context:
+            raise ValueError("no-context condition must be empty")
+        return "\nNo organization rules, training experiences or learned skill are supplied.\n"
+    if kind not in ("rules", "experiences", "skill") or not context.strip():
+        raise ValueError("nonempty isolated reference context required")
+    return f"\n<reference_context kind=\"{kind}\">\n{context}\n</reference_context>\n"
+
+
+class PR01Adapter:
+    name = "pr01"
+    prompt_profile = "pr01_english_applicability_v2_format_pipeline"
+    record_mode = "combined"
+
+    def __init__(self, data, prompt_dir=None):
+        from parallel_review_env import review_prompts
+        self.data, self.prompts = Path(data), review_prompts
+        self.prompt_dir = Path(prompt_dir) if prompt_dir is not None else self.prompts.PROMPTS
+        self.prompt_profile = self.prompt_dir.name + "_pipeline"
+
+    def instances(self):
+        return ["PR01"]
+
+    def training(self, instance):
+        return self.prompts.public_episodes(self.data)
+
+    def training_id(self, row):
+        return row["id"]
+
+    def success(self, row):
+        return row["outcome"]["task_success"]
+
+    def questions(self, instance):
+        return jsonl(self.data / "public/test/questions.jsonl")
+
+    def induction_messages(self, instance, trace_id=None):
+        return self.prompts.induction_messages(self.data, trace_id)
+
+    def analysis_messages(self, row):
+        return self.prompts.analysis_messages(row, self.prompt_dir)
+
+    def seed(self):
+        return self.prompts.SEED
+
+    def evolution_system(self, stage):
+        return self.prompts.evolution_system(stage, self.prompt_dir)
+
+    def experiences(self, instance):
+        return self.prompts.render_log(self.training(instance))
+
+    def complete_rules(self, instance):
+        # This author-side branch is called only for the explicit given-rules condition.
+        from parallel_review_env.run_qwen import POLICY
+        return POLICY.split("\n", 1)[1]
+
+    def session(self, instance, question):
+        return PR01Episode(self, question)
+
+    def prompt_sources(self):
+        return [Path(self.prompts.__file__), *self.prompt_dir.glob("*.txt")]
+
+    def runtime_sources(self):
+        from parallel_review_env import core, catalog
+        return [Path(core.__file__), Path(catalog.__file__)]
+
+
+class PR01Episode:
+    max_calls = 12
+
+    def __init__(self, adapter, question):
+        from parallel_review_env.core import Session
+        self.adapter, self.question = adapter, question
+        # Backend case is private and never rendered into model messages.
+        self.env = Session(read(adapter.data / "private/cases" / (question["id"] + ".json")), budget=self.max_calls)
+        self.done = False
+
+    def messages(self, kind, context):
+        p = self.adapter.prompts
+        initial = deepcopy(self.question["initial"])
+        # Neutral instruction is identical across all six conditions; prevents the old
+        # contradictory 'policy not provided' sentence in the given-policy condition.
+        initial["request"] = ("Complete all applicable checks for the current supplier application using any supplied reference context. "
+            "Submit findings and evidence from this episode. If any applicable material is inconsistent use request_changes; otherwise approve.")
+        system = p.TEST_SYSTEM.replace("The complete applicability policy is not supplied.",
+                                      "Use any policy, experience or skill supplied in the reference context.")
+        return [{"role": "system", "content": system + reference_block(kind, context)},
+                {"role": "user", "content": json.dumps({"initial_observation": initial,
+                    "tools": read(getattr(self, "data_root", self.adapter.data) / "public/tools.json")}, ensure_ascii=False, separators=(",", ":"))}]
+
+    def step(self, final, usable=True):
+        error, call = None, None
+        try:
+            if not usable:
+                raise ValueError("incomplete model output")
+            call = json_object(final)
+            if set(call) != {"tool", "arguments"} or not isinstance(call["tool"], str) or not isinstance(call["arguments"], dict):
+                raise ValueError("expected exactly tool:string and arguments:object")
+        except (ValueError, TypeError) as exc:
+            error = str(exc)
+        event = self.env.format_error() if error else self.env.step(call["tool"], call["arguments"])
+        self.done = self.env.done
+        return {"call": call if not error else None, "parse_error": error, "observation": event}
+
+    def grade(self):
+        result = self.env.evaluation()
+        return {"success": result["task_success"], "process_points": result["points"],
+                "max_process_points": result["max_points"], "process_rate": result["points"] / result["max_points"],
+                "termination_reason": result["termination_reason"], "environment_result": result}
+
+
+class MailAdapter:
+    name = "mail_mixed"
+    record_mode = "combined"
+    feedback_version = "classification_correctness_only_v1"
+
+    def __init__(self, data, prompt_dir=None):
+        self.data = Path(data)
+        self.prompt_dir = Path(prompt_dir) if prompt_dir else (
+            Path(__file__).resolve().parents[1] / "email_classification_env/prompts/mail_mixed_english_v4_trace2skill")
+        profile = read(self.prompt_dir / "profile_manifest.json")["profile"]
+        if profile != "mail_mixed_english_v4_trace2skill":
+            raise ValueError("Mixed-mail baselines require the MX correctness-feedback prompt profile")
+        self.prompt_profile = profile + "_shared_pipeline"
+        suite = self.data / "SUITE.json"
+        if suite.is_file() and read(suite).get("version") not in {"mail_priority_balanced_en_v1", "simple_bool_v4_mixed20_coretest12_v1"}:
+            raise ValueError("Expected a supported 12-case mail suite")
+        if any(not (self.root(i) / "test12/public/questions.jsonl").is_file() for i in self.instances()):
+            raise ValueError("Expected test12 for each mixed-mail instance")
+
+    def text(self, name):
+        return (self.prompt_dir / name).read_text(encoding="utf-8")
+
+    def instances(self):
+        return sorted(p.name for p in (self.data / "instances").iterdir() if p.is_dir()) if (self.data / "instances").is_dir() else [self.data.name]
+
+    def root(self, instance):
+        return self.data / "instances" / instance if (self.data / "instances").is_dir() else self.data
+
+    def training_id(self, row):
+        return row["id"]
+
+    def questions(self, instance):
+        questions = jsonl(self.root(instance) / "test12/public/questions.jsonl")
+        if (self.data / "SUITE.json").is_file() and len({q["id"] for q in questions}) != 12:
+            raise ValueError("Expected twelve distinct core12 questions per instance")
+        if (len(questions) != len({q["id"] for q in questions})
+                or any(q["initial_observation"].get("feedback_mode") != self.feedback_version
+                       or q["id"] != q["initial_observation"]["email"]["id"] for q in questions)):
+            raise ValueError("Invalid mixed-mail test IDs or feedback mode")
+        return questions
+
+    def seed(self):
+        return self.text("initial_SKILL.md")
+
+    def evolution_system(self, stage):
+        return self.text(stage + "_system.txt")
+
+    def complete_rules(self, instance):
+        return (self.root(instance) / "author/policy.md").read_text(encoding="utf-8")
+
+    def training(self, instance):
+        path = self.root(instance) / "training20/trajectories.jsonl"
+        rows = jsonl(path)
+        contract = read(path.with_name("LABEL_CONTRACT.json"))
+        if (contract.get("schema") != "mixed_correctness_only_synthetic_v1"
+                or contract.get("trajectory_sha256") != hashlib.sha256(path.read_bytes()).hexdigest()
+                or contract.get("public_feedback_version") != self.feedback_version
+                or contract.get("successes") != 10 or contract.get("failures") != 10):
+            raise ValueError("Mixed mail label contract is missing or mismatched")
+        if len(rows) != 20 or len({r["id"] for r in rows}) != 20:
+            raise ValueError("Expected twenty distinct mixed mail training records")
+        if Counter(self.success(r) for r in rows) != {True: 10, False: 10}:
+            raise ValueError("Expected ten successful and ten failed mail submissions")
+        return rows
+
+    def success(self, row):
+        if (row.get("source") != "synthetic_author_action_with_correctness_only_offline_replay"
+                or row.get("synthetic") is not True or row.get("is_real_model_rollout") is not False
+                or type(row.get("model_calls")) is not int or row["model_calls"] != 0
+                or row.get("contains_native_thinking") is not False
+                or type(row.get("task_success")) is not bool):
+            raise ValueError("Expected explicit synthetic mixed-mail provenance and outcome")
+        steps = row.get("steps", [])
+        if len(steps) != 1:
+            raise ValueError("Mixed mail requires exactly one recorded submission")
+        step = steps[0]
+        action, observation = step["action"], step["observation"]
+        args = action["arguments"]
+        initial = row["initial_observation"]
+        if (action.get("name") != "submit_priority" or args.get("email_id") != row["id"]
+                or args.get("priority") not in ("P0", "P1", "P2", "P3")
+                or initial.get("feedback_mode") != self.feedback_version
+                or initial.get("email_count") != 1 or initial["email"].get("id") != row["id"]
+                or observation.get("recorded") is not True or observation.get("terminal") is not True
+                or observation.get("email_id") != row["id"]
+                or type(observation.get("label_correct")) is not bool
+                or type(observation.get("task_success")) is not bool
+                or observation["label_correct"] != row["task_success"]
+                or observation["task_success"] != row["task_success"]
+                or {"reference_priority", "correct_label"} & observation.keys()):
+            raise ValueError("Mixed mail record must expose consistent correctness-only feedback")
+        return row["task_success"]
+
+    def induction_messages(self, instance, trace_id=None):
+        rows = self.training(instance)
+        if trace_id is not None:
+            rows = [r for r in rows if r["id"] == trace_id]
+            if len(rows) != 1:
+                raise ValueError("Unknown mixed mail training record")
+        scope = "qwen_single_trace_scope.txt" if trace_id else "qwen_all20_scope.txt"
+        return [{"role": "system", "content": self.text("qwen_induction_system.txt") + "\n" + self.text(scope)},
+                {"role": "user", "content": "Synthetic training trajectories with explicit correctness feedback (JSONL), preserved as recorded:\n" +
+                 "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)}]
+
+    def experiences(self, instance):
+        return ("These are synthetic training trajectories with both correct and incorrect submissions. "
+                "Use label_correct/task_success: true confirms the submitted priority, false excludes it without revealing the correct class. "
+                "A recorded acknowledgement alone does not certify correctness.\n" +
+                "\n".join(json.dumps(row, ensure_ascii=False) for row in self.training(instance)))
+
+    def analysis_messages(self, row):
+        label = "success" if self.success(row) else "error"
+        return [{"role": "system", "content": self.text(label + "_analysis_system.txt")},
+                {"role": "user", "content": self.text(label + "_analysis_user.txt").replace(
+                    "{agent_log}", json.dumps(row, ensure_ascii=False))}]
+
+    def session(self, instance, question):
+        return MailEpisode(self, instance, question)
+
+    def prompt_sources(self):
+        names = ("initial_SKILL.md", "qwen_induction_system.txt", "qwen_all20_scope.txt",
+                 "qwen_single_trace_scope.txt", "success_analysis_system.txt", "success_analysis_user.txt",
+                 "map_system.txt", "merge_system.txt", "translation_system.txt", "verification_system.txt",
+                 "test_system_direct.txt", "error_analysis_system.txt", "error_analysis_user.txt",
+                 "shared_public_semantics.txt")
+        sources = [self.prompt_dir / name for name in names]
+        manifest = self.prompt_dir / "profile_manifest.json"
+        if manifest.is_file():
+            sources.append(manifest)
+        return sorted(sources)
+
+    def runtime_sources(self):
+        from email_classification_env import dataset, io_utils
+        return [Path(dataset.__file__), Path(io_utils.__file__), Path(__file__)]
+
+
+class MinimalDirectMailAdapter(MailAdapter):
+    """Historical task-only control on the same MX episodes and scoring."""
+    name = "mail_mixed_minimal"
+
+    def __init__(self, data, prompt_dir=None):
+        super().__init__(data, prompt_dir)
+        self.prompt_profile += "_minimal_direct"
+
+    def text(self, name):
+        if name == "test_system_direct.txt":
+            name = "test_system_direct_minimal.txt"
+        return super().text(name)
+
+    def prompt_sources(self):
+        return [p for p in super().prompt_sources() if p.name != "test_system_direct.txt"] + [
+            self.prompt_dir / "test_system_direct_minimal.txt"]
+
+
+class MailEpisode:
+    max_calls = 1
+
+    def __init__(self, adapter, instance, question):
+        self.adapter, self.instance, self.question = adapter, instance, question
+        self.prediction = None
+        self.done = False
+
+    def messages(self, kind, context):
+        # Remove only the no-reference sentence. Newer profiles place the exact
+        # JSON contract after it; splitting here would silently discard it.
+        base = self.adapter.text("test_system_direct.txt").replace(
+            "\nNo organization policy, learned skill, or historical examples are provided.", "", 1)
+        return [{"role": "system", "content": base + reference_block(kind, context)},
+                {"role": "user", "content": "Initial Observation:\n" + json.dumps(self.question["initial_observation"], ensure_ascii=False)}]
+
+    def step(self, final, usable=True):
+        error, action = None, None
+        try:
+            if not usable:
+                raise ValueError("incomplete model output")
+            decision = json_object(final)
+            if set(decision) != {"thought", "action"} or not isinstance(decision["thought"], str) or not 1 <= len(decision["thought"]) <= 600:
+                raise ValueError("expected thought:string and action")
+            action = decision["action"]
+            if not isinstance(action, dict) or set(action) != {"name", "arguments"} or action["name"] != "submit_priority":
+                raise ValueError("only submit_priority is available")
+            args = action["arguments"]
+            if (not isinstance(args, dict) or not {"email_id", "priority"} <= set(args) or set(args) - {"email_id", "priority", "reason"}
+                    or args["email_id"] != self.question["id"] or args["priority"] not in ("P0", "P1", "P2", "P3")
+                    or not isinstance(args.get("reason", ""), str)):
+                raise ValueError("invalid submission arguments")
+            self.prediction = deepcopy(args)
+        except (ValueError, TypeError, KeyError) as exc:
+            error = str(exc)
+        self.done = True
+        event = {"recorded": True, "email_id": self.question["id"], "terminal": True} if not error else {"error": error, "terminal": True}
+        if not error:
+            correct = self.grade()["success"]
+            event.update(label_correct=correct, task_success=correct)
+        return {"call": action if not error else None, "parse_error": error, "observation": event}
+
+    def grade(self):
+        # Gold is first read after the independent model attempt is over.
+        if not self.done:
+            raise RuntimeError("cannot grade an unfinished episode")
+        gold = MailDataset(self.adapter.root(self.instance) / "test12").expected()[self.question["id"]]
+        correct = bool(self.prediction and self.prediction["priority"] == gold)
+        return {"success": correct, "prediction": self.prediction, "expected": gold,
+                "termination_reason": "submitted" if self.prediction else "invalid_or_missing_submission"}
+
+
+def create_adapter(environment, data, prompt_dir=None):
+    if environment == "pr01_legacy_eight":
+        from .pr01_legacy_eight import EightCheckAdapter
+        return EightCheckAdapter(data, prompt_dir)
+    if environment == "mail_mixed_minimal":
+        return MinimalDirectMailAdapter(data, prompt_dir)
+    if environment in ("mail", "mail_mixed"):
+        return MailAdapter(data, prompt_dir)
+    if environment == "pr01_suite":
+        from .pr01_suite_adapter import PR01SuiteAdapter
+        return PR01SuiteAdapter(data, prompt_dir)
+    if environment == "br01":
+        from .business_adapter import BusinessAdapter
+        return BusinessAdapter(data, prompt_dir)
+    if environment == "puzzle":
+        from .puzzle_adapter import PuzzleAdapter
+        return PuzzleAdapter(data, prompt_dir)
+    classes = {"pr01": PR01Adapter}
+    if environment not in classes:
+        raise ValueError("unknown environment adapter")
+    return classes[environment](data, prompt_dir)

@@ -295,7 +295,7 @@ def run(args, complete=completion, health_reader=service_health, token_counter=N
         write(args.out / "react_steps.json", rows)
         write(args.out / "conversation.json", messages)
         write(args.out / "environment_events_author.json", session.events)
-        lines = ["# Qwen业务追溯执行记录", "", "source=" + manifest["source"], ""]
+        lines = ["# Qwen business lookup trace", "", "source=" + manifest["source"], ""]
         for row in rows:
             lines += [f"## Step {row['step']}", "", "```json", json.dumps(row, ensure_ascii=False, indent=2), "```", ""]
         (args.out / "TRACE.md").write_text("\n".join(lines), encoding="utf-8")
