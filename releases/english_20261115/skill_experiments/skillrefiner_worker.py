@@ -1,0 +1,162 @@
+"""Python 3.13 subprocess for the pinned upstream algorithm. Stdout carries requests."""
+import asyncio
+from contextlib import redirect_stdout
+import json
+from pathlib import Path
+import sys
+from threading import Lock
+from types import SimpleNamespace
+
+from openhands.sdk.llm.message import Message, TextContent
+from skill_refiner import pipeline
+from skill_refiner.propose import clustered
+from skill_refiner.propose import polarity as cluster_prompts
+from skill_refiner.summarize import llm as summaries
+
+lock = Lock()
+
+
+class IncompleteResponse(ValueError):
+    pass
+
+
+def history_prompt(trace_content, polarity=None, skill_name=None):
+    outcome = {"positive": "correct", "negative": "incorrect"}[polarity]
+    return (
+        f"Summarize a synthetic benchmark history. The recorded submission was {outcome}.\n"
+        "List the visible case facts, the submitted option and the observed verdict. "
+        "A success confirms that option for this case. A failure excludes only that option. "
+        "There is no reference answer on failure. Treat the thought and reason as unverified. "
+        "Avoid inferring causality, alternate labels or general rules from a single record.\n"
+        f"--- TRACE START ---\n{trace_content}\n--- TRACE END ---\n"
+        'Return one JSON object with a short "summary" and a list of factual "observations".'
+    )
+
+
+def public_evidence(path):
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        trace = json.loads(line)
+        fields = {}
+        for span in trace["spans"]:
+            fields.update(json.loads(span["output_text"]))
+        rows.append(json.dumps({"id": trace["trace_id"], "observation": fields["initial_observation"],
+                                "action": fields["submission"]["action"],
+                                "correct": fields["environment_feedback"]["label_correct"]}, ensure_ascii=False))
+    return "\n".join(rows)
+
+
+def proposal_prompt(positive):
+    def build(skill_content, cluster_id, n, summaries_block):
+        field = "reinforce" if positive else "soften"
+        outcome = "accepted" if positive else "rejected"
+        return (
+            f"Propose one edit from cluster {cluster_id} of {n} {outcome} one-step submissions.\n"
+            f"Current skill:\n{skill_content}\nCluster summaries:\n{summaries_block}\n"
+            "Scope the edit to the observed evidence. A wrong submission only excludes its submitted option. "
+            "Propose a specific replacement label only when there is an observed accepted example supporting it. "
+            "Use an empty suggested_edit if the cluster provides no defensible change. "
+            f'Return one JSON object with "theme", "{field}" (a list), and "suggested_edit" (a string).'
+        )
+    return build
+
+
+class EvidenceRefiner(cluster_prompts.PolarityClusterRefiner):
+    async def propose(self, *args, **kwargs):
+        proposal = await super().propose(*args, **kwargs)
+        if proposal and proposal.suggested_edit.strip():
+            return proposal
+        return None
+
+    async def _is_supported(self, cluster_id, proposal, summaries_block, ctx):
+        prompt = (
+            f"You are auditing a proposed skill edit for cluster {cluster_id}.\n"
+            f"Theme: {proposal.theme}\nBehaviors: {json.dumps(proposal.soften)}\nEdit: {proposal.suggested_edit}\n"
+            f"Cluster summaries:\n{summaries_block}\nAll public training submissions for this instance:\n"
+            f"{ctx.llm.evidence}\n"
+            "Check every matching case for counterexamples. A wrong label only excludes the submitted "
+            "label for that case. Reject any contradicted rule or unsupported replacement label. "
+            'Return one JSON object with "supported" (a JSON boolean) and "reason" citing case IDs.'
+        )
+        try:
+            response = await ctx.llm.acompletion([Message(role="user", content=[TextContent(text=prompt)])])
+            verdict = json.loads(clustered._extract_json(response.message.content[0].text))
+            if not isinstance(verdict, dict) or type(verdict.get("supported")) is not bool:
+                raise ValueError("expected a JSON boolean verdict")
+            supported, reason = verdict["supported"], str(verdict.get("reason", ""))
+        except (ValueError, TypeError) as exc:
+            supported, reason = False, f"Unusable verifier response: {exc}"
+        print(f"[verify] cluster {cluster_id}: {'kept' if supported else 'dropped'} - {reason}")
+        if not supported:
+            self.rejected.append(dict(cluster_id=cluster_id, theme=proposal.theme, soften=list(proposal.soften),
+                                      suggested_edit=proposal.suggested_edit, n_traces=proposal.n_traces,
+                                      cluster_size=proposal.cluster_size, verdict="dropped", reason=reason))
+        return supported
+
+
+def request(payload):
+    with lock:
+        print(json.dumps(payload, ensure_ascii=False), file=sys.__stdout__, flush=True)
+        return json.loads(input())
+
+
+class BenchmarkLLM:
+    def __init__(self, model, evidence):
+        self.model = model
+        self.evidence = evidence
+        self.base_url = "benchmark-recorded-model"
+        usage = SimpleNamespace(prompt_tokens=0, completion_tokens=0)
+        self.metrics = SimpleNamespace(accumulated_cost=0, accumulated_token_usage=usage, costs=[])
+
+    async def acompletion(self, messages):
+        encoded = [{"role": m.role, "content": "".join(block.text for block in m.content)} for m in messages]
+        stage = encoded[0]["content"].split("\n", 1)[0]
+        if stage.startswith("Summarize a synthetic"):
+            stage = "summary"
+        elif stage.startswith("Propose one edit"):
+            stage = "proposal"
+        elif stage.startswith("You are auditing"):
+            stage = "gate"
+        else:
+            stage = "merge"
+        encoded[-1]["content"] += "\n/no_think"
+        result = request({"kind": "completion", "stage": stage, "messages": encoded})
+        usage = self.metrics.accumulated_token_usage
+        usage.prompt_tokens += result["usage"]["prompt_tokens"]
+        usage.completion_tokens += result["usage"]["completion_tokens"]
+        self.metrics.costs.append(0)
+        if "incomplete" in result:
+            print(f"[{stage}] {result['incomplete']}")
+            raise IncompleteResponse(result["incomplete"])
+        return SimpleNamespace(message=SimpleNamespace(content=[SimpleNamespace(text=result["text"])]))
+
+
+def main(folder):
+    config = json.loads((folder / "run.json").read_bytes())
+    model = BenchmarkLLM(config["model"], public_evidence(folder / "inputs/traces.jsonl"))
+    pipeline._build_llm = lambda _: model
+    summaries._build_prompt = history_prompt
+    cluster_prompts._positive_cluster_prompt = proposal_prompt(True)
+    cluster_prompts._negative_cluster_prompt = proposal_prompt(False)
+    pipeline.PolarityClusterRefiner = EvidenceRefiner
+    clustered._DEFAULT_CACHE_DIR = folder / "embedding_cache"
+    if config["embedding_base_url"] == "benchmark-local":
+        if config["embedding_model"] != "Qwen/Qwen3-Embedding-0.6B":
+            raise ValueError("The local encoder serves Qwen/Qwen3-Embedding-0.6B")
+        client = SimpleNamespace(model=config["embedding_model"], base_url="benchmark-local",
+                                 embed_one=lambda text: request({"kind": "embedding", "text": text}))
+        clustered.ClusteredTraceDrivenRefiner._build_embedding_client = lambda self: client
+    args = pipeline.RefineConfig(skill_file=folder / "inputs/seed_skill.md", skill_name=config["instance"],
+        raw_jsonl=folder / "inputs/traces.jsonl", binary_rewards=folder / "inputs/binary_rewards.json",
+        output_dir=folder / "official", model=config["model"], embedding_model=config["embedding_model"],
+        embedding_base_url=config["embedding_base_url"])
+    result = asyncio.run(pipeline.refine(args))
+    if result is not None:
+        return 0
+    # The pinned upstream writes usage after an attempted merge, including a failed one.
+    return 4 if (folder / "official/usage.json").is_file() else 3
+
+
+if __name__ == "__main__":
+    with redirect_stdout(sys.stderr):
+        sys.exit(main(Path(sys.argv[1])))

@@ -8,7 +8,8 @@ from pathlib import Path
 from .environment import DATA_DIR, OrderEnvironment, list_instances
 from .mail_style import PROTOCOL, checkout_messages, score_submission
 
-METHODS = ("direct", "given_rules", "direct20", "qwen_twenty", "qwen_merge20", "skillpyramid", "trace2skill")
+METHODS = ("direct", "given_rules", "direct20", "qwen_twenty", "qwen_merge20", "skillpyramid",
+           "trace2skill", "seed_only", "skillrefiner")
 ROOT = Path(__file__).absolute().parents[1]
 
 
@@ -22,6 +23,13 @@ def question_ids(store):
 
 
 def reference(args, episode, store, case):
+    if args.condition in ("seed_only", "skillrefiner"):
+        from .run_trace2skill import CheckoutEvidence, PROFILE
+        from skill_experiments.skillrefiner import load_skill
+        adapter = CheckoutEvidence(PROFILE, DATA_DIR / "instances")
+        if args.condition == "seed_only":
+            return "skill", adapter.seed()
+        return "skill", load_skill(args.source / "instances" / store, adapter, store, require_actual=not args.show)
     if args.condition == "direct":
         return "none", None
     if args.condition == "given_rules":
@@ -136,7 +144,9 @@ def main():
     if args.skill_file and (args.condition in ("direct", "given_rules", "direct20") or not args.store or
                             (args.condition == "skillpyramid" and not args.case)):
         parser.error("--skill-file requires a skill method and one store, plus one case for skillpyramid")
-    if args.condition in METHODS[3:] and not (args.source or args.skill_file or args.trace2skill_root):
+    if args.skill_file and args.condition in ("seed_only", "skillrefiner"):
+        parser.error("This condition requires its original seed or a verified refinement directory")
+    if args.condition in METHODS[3:] and args.condition != "seed_only" and not (args.source or args.skill_file or args.trace2skill_root):
         parser.error("Specify the location of frozen skills with --source, --skill-file, or --trace2skill-root")
     if args.show:
         if not (args.store and args.case):

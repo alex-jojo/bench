@@ -73,7 +73,13 @@ def audit_run(root, counter):
                 kind = "skill"
                 assert context.encode("utf-8") == (folder / "SKILL.md").read_bytes()
                 assert hashlib.sha256(context.encode()).hexdigest() == read(folder / "FROZEN.json")["sha256"]
-                if condition == "qwen_twenty":
+                if condition == "seed_only":
+                    assert context == adapter.seed()
+                elif condition == "skillrefiner":
+                    from .skillrefiner import load_skill
+                    assert context == load_skill(folder / "refinement", adapter, instance,
+                                                 require_actual=manifest["source"] == "actual_model_api")
+                elif condition == "qwen_twenty":
                     skills = [(adapter.training_id(row), (folder / "individual_skills" / (adapter.training_id(row) + ".md")).read_bytes().decode("utf-8")) for row in adapter.training(instance)]
                     assert context == concatenate(skills)
                     for ident, text in skills:

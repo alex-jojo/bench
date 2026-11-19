@@ -9,9 +9,13 @@ import shutil
 
 from .adapters import create_adapter
 from .model import ContextLimit, IncompleteSkill, RecordedModel, Settings, hashes, save
+from . import skillrefiner
 
 CONDITIONS = {"direct": "无上下文", "given_rules": "给规则", "direct20": "给20条轨迹",
               "qwen_one": "Qwen写一条", "qwen_twenty": "Qwen写20条", "trace2skill": "Trace2Skill"}
+
+
+SUPPORTED = {**CONDITIONS, "skillrefiner": "SkillRefiner", "seed_only": "Public seed only"}
 
 
 def concatenate(skills):
@@ -25,8 +29,11 @@ class Pipeline:
                  actual=False, endpoints=None, trace_extractor=None):
         self.adapter, self.out, self.settings = adapter, Path(out), settings
         self.conditions = tuple(CONDITIONS if conditions is None else conditions)
-        if not self.conditions or len(set(self.conditions)) != len(self.conditions) or any(c not in CONDITIONS for c in self.conditions):
+        if not self.conditions or len(set(self.conditions)) != len(self.conditions) or any(c not in SUPPORTED for c in self.conditions):
             raise ValueError("select distinct supported experimental conditions")
+        if {"seed_only", "skillrefiner"}.intersection(self.conditions) and adapter.name not in ("mail", "mail_mixed"):
+            raise ValueError("The shared SkillRefiner protocol currently supports mixed mail")
+        self.refiner = None
         self.instances = tuple(adapter.instances() if instances is None else instances)
         if not self.instances or len(set(self.instances)) != len(self.instances) or any(i not in adapter.instances() for i in self.instances):
             raise ValueError("select distinct known environment instances")
@@ -65,7 +72,7 @@ class Pipeline:
         for path in trace_sources:
             save(self.out / "provenance/trace_adapter_code" / path.name, path.read_bytes())
         manifest = {"environment": self.adapter.name, "prompt_profile": self.adapter.prompt_profile,
-            "instances": list(self.instances), "conditions": {c: CONDITIONS[c] for c in self.conditions},
+            "instances": list(self.instances), "conditions": {c: SUPPORTED[c] for c in self.conditions},
             "settings": asdict(self.settings), "endpoints": self.model.endpoints,
             "source": "actual_model_api" if self.model.actual else "offline_mock_or_preparation",
             "environment_prompt_dir": str(getattr(self.adapter, "prompt_dir", "")),
@@ -96,8 +103,10 @@ class Pipeline:
                 "error_analysis": sum(not self.adapter.success(r) for r in rows),
                 "trace_record_mode": self.adapter.record_mode})
             for condition in self.conditions:
-                if condition in ("direct", "given_rules", "direct20"):
-                    kind, context = self.context(instance, condition)
+                if condition == "skillrefiner":
+                    skillrefiner.prepare(self.adapter, instance, self.out / "prepared" / instance / condition)
+                elif condition in ("direct", "given_rules", "direct20", "seed_only"):
+                    kind, context = ("skill", self.adapter.seed()) if condition == "seed_only" else self.context(instance, condition)
                     save(self.out / "prepared" / instance / condition / "CONTEXT.txt", context)
                     for q in questions:
                         messages = self.adapter.session(instance, q).messages(kind, context)
@@ -124,7 +133,13 @@ class Pipeline:
         return fixed
 
     def extract(self, instance, condition, folder):
-        if condition == "trace2skill":
+        if condition == "skillrefiner":
+            if self.refiner is None:
+                self.refiner = skillrefiner.SkillRefiner()
+            skill = self.refiner.extract(self.adapter, instance, folder / "refinement", self.model)
+        elif condition == "seed_only":
+            skill = self.adapter.seed()
+        elif condition == "trace2skill":
             if self.trace_extractor is None:
                 raise ValueError("Trace2Skill requires a pinned upstream extractor")
             skill = self.trace_extractor.extract(self.adapter, instance, folder / "trace2skill", self.model)
@@ -259,7 +274,7 @@ class Pipeline:
                 item["zero_reward_calls"] = sum(row["zero_reward_calls"] for row in complete)
             aggregate[condition] = item
         save(self.out / "AGGREGATE.json", aggregate)
-        lines = ["| 环境实例 | " + " | ".join(CONDITIONS[c] for c in self.conditions) + " |",
+        lines = ["| 环境实例 | " + " | ".join(SUPPORTED[c] for c in self.conditions) + " |",
                  "|---|" + "---|" * len(self.conditions)]
         for instance in self.instances:
             cells = []

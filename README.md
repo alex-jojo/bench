@@ -1,5 +1,7 @@
 # bench
 
+[Offline SkillRefiner for mail and checkout](SKILLREFINER.md) includes setup, evaluation commands and scoring conventions.
+
 六个英文基准的代码、题库和评分入口在 [current](releases/english_20261115/ENGLISH_EDITION.md)。从仓库根目录可直接运行下面两个环境：
 
 - [订单优惠](order_checkout_env/README.md)：12 家商店，144 道测试订单。根目录版本含公共结构提示和新增的基线入口。
