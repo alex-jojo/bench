@@ -1,5 +1,7 @@
 # bench
 
+[Offline SkillRefiner for mail and checkout](SKILLREFINER.md) includes setup, evaluation commands and scoring conventions.
+
 [Meeting-room setup benchmark](meeting_room_env/README.md) includes 12 venues, 240 training replays and 144 held-out episodes.
 
 六个英文基准的代码、题库和评分入口在 [current](releases/english_20261115/ENGLISH_EDITION.md)。从仓库根目录可直接运行以下环境：

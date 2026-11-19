@@ -1,0 +1,158 @@
+"""Run the pinned offline SkillRefiner on one instance using benchmark-owned model calls."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+from .model import IncompleteSkill, save
+
+REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
+LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
+PROTOCOL = "upstream_skillrefiner_v1"
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def inputs(adapter, instance):
+    traces, rewards = [], {}
+    for record in adapter.training(instance):
+        trace_id = f"{instance}/{adapter.training_id(record)}"
+        if trace_id in rewards or record["synthetic"] is not True or record["is_real_model_rollout"] is not False:
+            raise ValueError(f"Invalid synthetic training record {trace_id}")
+        step, = record["steps"]
+        reward = adapter.success(record)
+        if type(reward) is not bool or step["observation"]["label_correct"] is not reward:
+            raise ValueError(f"Inconsistent binary feedback in {trace_id}")
+        rewards[trace_id] = reward
+        events = [
+            ("initial_observation", record["initial_observation"]),
+            ("submission", {key: step[key] for key in ("thought", "action") if key in step}),
+            ("environment_feedback", {"label_correct": reward, "task_success": reward}),
+        ]
+        # The official serializer retains only output_text from a raw span.
+        spans = [{"span_id": str(index), "name": name,
+                  "output_text": json.dumps({name: value}, ensure_ascii=False)}
+                 for index, (name, value) in enumerate(events, 1)]
+        traces.append(json.dumps({"trace_id": trace_id, "spans": spans}, ensure_ascii=False))
+    if len(rewards) != 20 or sum(rewards.values()) != 10:
+        raise ValueError("Expected twenty histories with ten successes for this instance")
+    return {"seed_skill.md": adapter.seed().encode(),
+            "traces.jsonl": ("\n".join(traces) + "\n").encode(),
+            "binary_rewards.json": (json.dumps(rewards) + "\n").encode()}
+
+
+def prepare(adapter, instance, folder):
+    data = inputs(adapter, instance)
+    for name, value in data.items():
+        save(folder / "inputs" / name, value)
+    return {name: digest(value) for name, value in data.items()}
+
+
+def load_skill(folder, adapter, instance, *, require_actual=False, expected_protocol=None):
+    receipt = json.loads((folder / "FROZEN.json").read_bytes())
+    run = json.loads((folder / "run.json").read_bytes())
+    protocol = run.get("protocol")
+    known_protocol = protocol in {"synthetic_binary_feedback_v2", "synthetic_binary_feedback_v3",
+                                  "synthetic_binary_feedback_v4", PROTOCOL}
+    if protocol is None:
+        known_protocol = run.get("synthetic_summary_prompt") == "synthetic_correctness_only_v1"
+    if expected_protocol is not None and protocol != expected_protocol:
+        raise ValueError(f"Expected SkillRefiner protocol {expected_protocol}, found {protocol!r}")
+    raw = (folder / "SKILL.md").read_bytes()
+    evidence = {name: digest(value) for name, value in inputs(adapter, instance).items()}
+    archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
+    if require_actual and receipt.get("source") != "actual_model_api":
+        raise ValueError("A live evaluation requires a skill built from recorded model responses")
+    if (receipt.get("instance") != instance or receipt.get("revision") != REVISION
+            or receipt.get("protocol") != protocol or not known_protocol
+            or receipt.get("input_sha256") != evidence or archived != evidence or receipt.get("sha256") != digest(raw)
+            or (folder / "official/combined/proposed_skill.md").read_bytes() != raw
+            or not raw.strip()):
+        raise ValueError(f"SkillRefiner skill or its training provenance differs for {instance}")
+    return raw.decode()
+
+
+class SkillRefiner:
+    def __init__(self, config=None):
+        if config is None:
+            default = next((root / ".skillrefiner-runtime/runtime.local.json" for root in Path(__file__).resolve().parents
+                            if (root / ".skillrefiner-runtime/runtime.local.json").is_file()), None)
+            config = os.environ.get("BENCH_SKILLREFINER_RUNTIME") or default
+        if not config:
+            raise ValueError("Set BENCH_SKILLREFINER_RUNTIME to the runtime configuration JSON")
+        self.runtime = json.loads(Path(config).read_bytes())
+        self.upstream = Path(self.runtime["upstream"]).resolve()
+        self.encoder = None
+
+    def check(self):
+        head = subprocess.check_output(["git", "-C", self.upstream, "rev-parse", "HEAD"], text=True).strip()
+        dirty = subprocess.check_output(["git", "-C", self.upstream, "status", "--porcelain"], text=True)
+        if head != REVISION or dirty.strip():
+            raise ValueError("SkillRefiner requires a clean checkout at " + REVISION)
+        if not Path(self.runtime["python"]).is_file():
+            raise ValueError("SkillRefiner Python interpreter is missing")
+
+    def extract(self, adapter, instance, folder, model):
+        self.check()
+        folder = folder.resolve()
+        folder.mkdir(parents=True, exist_ok=False)
+        evidence = prepare(adapter, instance, folder)
+        config = {key: self.runtime[key] for key in ("python", "upstream", "cache_dir", "embedding_model", "embedding_base_url")}
+        if self.runtime.get("packages"):
+            config["packages"] = self.runtime["packages"]
+        config.update(instance=instance, model=model.settings.model, revision=REVISION, input_sha256=evidence,
+                      protocol=PROTOCOL)
+        save(folder / "run.json", config)
+        cache = Path(config["cache_dir"])
+        cache.mkdir(parents=True, exist_ok=True)
+        env = dict(os.environ, PYTHONNOUSERSITE="1", NUMBA_CACHE_DIR=str(cache / "numba"),
+                   XDG_CACHE_HOME=str(cache), MPLCONFIGDIR=str(cache / "matplotlib"),
+                   LITELLM_LOCAL_MODEL_COST_MAP="True", NUMBA_NUM_THREADS="1",
+                   OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+        env["PYTHONPATH"] = os.pathsep.join(str(p) for p in (self.upstream, config.get("packages")) if p)
+        command = [config["python"], "-B", "-u", str(Path(__file__).resolve().with_name("skillrefiner_worker.py")), str(folder)]
+        with (folder / "worker.log").open("w", encoding="utf-8") as log, subprocess.Popen(
+                command, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
+                text=True, encoding="utf-8") as child:
+            try:
+                for line in child.stdout:
+                    request = json.loads(line)
+                    if request["kind"] == "embedding":
+                        if config["embedding_model"] != LOCAL_EMBEDDING:
+                            raise ValueError("Unexpected request for a benchmark-local embedding")
+                        if self.encoder is None:
+                            from .qwen_embedding import QwenEncoder
+                            self.encoder = QwenEncoder()
+                        reply = self.encoder.encode([request["text"]])[0].tolist()
+                    elif request["kind"] == "completion":
+                        generation = model.generate(request["messages"], model.settings.extraction_tokens,
+                            {"endpoint": "extraction", "instance": instance, "condition": "skillrefiner",
+                             "phase": "skillrefiner/completion"})
+                        # Upstream owns parsing, including its handling of malformed and truncated text.
+                        reply = {"usage": generation.raw["usage"],
+                                 "text": generation.raw["choices"][0]["message"]["content"]}
+                    else:
+                        raise ValueError("Unexpected SkillRefiner worker request")
+                    child.stdin.write(json.dumps(reply, ensure_ascii=False) + "\n")
+                    child.stdin.flush()
+                status = child.wait()
+            finally:
+                if child.poll() is None:
+                    child.kill()
+        if status == 3:
+            raise IncompleteSkill(f"No surviving cluster proposal for {instance}. See {folder}/worker.log")
+        if status == 4:
+            raise IncompleteSkill(f"Merge returned no usable skill for {instance}. See {folder}/worker.log")
+        if status:
+            raise RuntimeError(f"SkillRefiner worker exited {status}. See {folder}/worker.log")
+        raw = (folder / "official/combined/proposed_skill.md").read_bytes()
+        if not raw.strip():
+            raise IncompleteSkill(f"Empty SkillRefiner proposal for {instance}")
+        save(folder / "SKILL.md", raw)
+        save(folder / "FROZEN.json", {"instance": instance, "revision": REVISION, "protocol": PROTOCOL, "sha256": digest(raw),
+                                      "source": "actual_model_api" if model.actual else "offline_mock",
+                                      "input_sha256": evidence, "embedding_model": config["embedding_model"]})
+        return raw.decode()

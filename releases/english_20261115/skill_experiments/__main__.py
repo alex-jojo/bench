@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .adapters import create_adapter
 from .model import HttpTransport, Settings, save
-from .pipeline import CONDITIONS, Pipeline
+from .pipeline import CONDITIONS, SUPPORTED, Pipeline
 from .trace2skill import UpstreamTrace2Skill
 
 
@@ -35,7 +35,7 @@ def main(argv=None, *, default_config=None, default_conditions=None):
     parser.add_argument("--config", type=Path, default=default_config, required=default_config is None)
     parser.add_argument("--minimal-direct", action="store_true", help="mail direct control with the task-only prompt")
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--conditions", nargs="+", choices=tuple(CONDITIONS))
+    parser.add_argument("--conditions", nargs="+", choices=tuple(SUPPORTED))
     parser.add_argument("--instances", nargs="+")
     args = parser.parse_args(argv)
     config = load_config(args.config)
@@ -59,7 +59,7 @@ def main(argv=None, *, default_config=None, default_conditions=None):
     endpoints = config.get("endpoints", {})
     transport = HttpTransport(endpoints, settings)
     if args.mode == "run":
-        phases = ["test"] + (["extraction"] if any(c in conditions for c in ("qwen_one", "qwen_twenty", "trace2skill")) else [])
+        phases = ["test"] + (["extraction"] if any(c in conditions for c in ("qwen_one", "qwen_twenty", "trace2skill", "skillrefiner")) else [])
         outputs = {"test": settings.test_tokens,
                    "extraction": settings.extraction_cap(conditions)}
         health = transport.check(phases, outputs)
@@ -73,6 +73,9 @@ def main(argv=None, *, default_config=None, default_conditions=None):
     if args.mode == "run":
         save(Path(config["out"]) / "SERVICE_HEALTH.json", health)
     print(json.dumps(result, ensure_ascii=False))
+    if args.mode == "run" and "skillrefiner" in conditions and any(
+            row["skillrefiner"]["status"] != "complete" for row in result.values()):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

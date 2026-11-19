@@ -1,0 +1,47 @@
+# Offline SkillRefiner for mail and checkout
+
+Each instance has 20 synthetic historical submissions with binary feedback and 12 separate test cases. The `skillrefiner` condition freezes a skill for each instance and reuses it for all 12 cases. `seed_only` evaluates the same initial public skill.
+
+## Runtime
+
+Clone [OpenHands/SkillRefiner](https://github.com/OpenHands/SkillRefiner) at `5d595de4eca6451cece5251327cf23fb8c1de5be` and install its locked dependencies for Python 3.13. The benchmark uses its own Python interpreter to grade answers, record requests and supply the local embedding model. Set `BENCH_SKILLREFINER_RUNTIME` to a JSON file such as the following.
+
+```json
+{
+  "upstream": "/path/to/clean/SkillRefiner",
+  "python": "/path/to/worker/bin/python3.13",
+  "packages": "/path/to/locked/packages",
+  "cache_dir": "/path/to/writable/cache",
+  "embedding_base_url": "benchmark-local",
+  "embedding_model": "Qwen/Qwen3-Embedding-0.6B"
+}
+```
+
+Omit `packages` if the worker environment already contains the locked dependencies. The local encoder runs on CPU. An OpenAI-compatible embeddings endpoint and its model name can be supplied in place of the local encoder. Upstream uses a 4B embedding model by default.
+
+## Run
+
+Run these commands from the repository root. Configure the existing benchmark tokenizer, endpoint URLs and physical GPU identities in a site-specific copy of the mail configuration. Use absolute paths in a relocated configuration.
+
+```sh
+python -B -m skill_experiments prepare --config skill_experiments/configs/mail_mixed.json --conditions skillrefiner --out results/mail_sr_prepare
+python -B -m skill_experiments run --config /path/to/mail.local.json --conditions skillrefiner --out results/mail_sr
+python -B -m skill_experiments audit --config /path/to/mail.local.json --out results/mail_sr
+python -B -m order_checkout_env.run_skillrefiner prepare --instances OD01 --out results/order_sr_prepare
+python -B -m order_checkout_env.run_skillrefiner build --instances OD01 --gpu 4 --out results/order_sr
+python -B -m order_checkout_env.run_mail_style --store OD01 --condition skillrefiner --source results/order_sr --gpu 4 --out results/order_sr_test
+```
+
+Use distinct output directories for each independent shard. For mail, `--instances MX01` selects a shard. Without a selector the default mail suite covers MX01 through MX12. For the installed-worker and scorer regression tests, run `BENCH_TEST_SKILLREFINER=1 python -B -m unittest skill_experiments.test_skillrefiner`.
+
+## Interpretation
+
+The `upstream_skillrefiner_v1` condition invokes the pinned upstream `skill_refiner.pipeline.refine` with its default stages. It receives the original public seed, separate positive and negative rewards, and trace spans containing the observed case, submission and binary feedback. The benchmark forwards the upstream messages to the configured generator and returns the provider's assistant content, including a length-limited response. Upstream handles summary parsing, clustering, proposals, the negative evidence gate, and JSON merge parsing. The final frozen skill is byte-identical to upstream's `official/combined/proposed_skill.md`.
+
+Model choices and token limits are benchmark settings. For the balanced English mail run these are Qwen3-4B with thinking enabled, Qwen3-Embedding-0.6B on CPU, an 8192-token refinement cap, and a 4096-token test cap. The per-instance inputs consist of synthetic demonstrations with binary correctness feedback. The native summarizer uses the upstream prompt for historical agent traces.
+
+When upstream returns no proposed skill, the run records an extraction failure and the number of skipped refined-skill tests. The mail CLI returns status 2 on partial coverage. A separately identified `seed_only` control can evaluate the original seed on those cases. Report refined-skill coverage and the control separately. See `AGGREGATE.json`, `AUDIT.json`, and the per-instance `refinement/FROZEN.json`.
+
+Historical protocols named `synthetic_binary_feedback_v2` through `synthetic_binary_feedback_v4` used benchmark-specific refinement behavior. The 34/144 result at commit `4ba2443` belongs to v4 and includes two independent extraction reruns. Compare protocol identifiers when using archived results.
+
+The opt-in integration test replays the same model responses and cached embedding vectors through a second, direct call to the upstream entry point. It compares every outgoing model message, the summary files, candidate and rejection records, and the final skill bytes.
