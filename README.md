@@ -2,14 +2,16 @@
 
 [Offline SkillRefiner for mail and checkout](SKILLREFINER.md) includes setup, evaluation commands and scoring conventions.
 
-六个英文基准的代码、题库和评分入口在 [current](releases/english_20261115/ENGLISH_EDITION.md)。从仓库根目录可直接运行下面两个环境：
+六个英文基准的代码、题库和评分入口在 [current](releases/english_20261115/ENGLISH_EDITION.md)。从仓库根目录可直接运行以下环境：
 
 - [订单优惠](order_checkout_env/README.md)：12 家商店，144 道测试订单。根目录版本含公共结构提示和新增的基线入口。
 - [代码评审路由](code_review_routing_pilot/README.md)：12 个虚构仓库，混合规则版共 144 道文件归属题。
+- [Gift-box packing](gift_box_env/README.md) covers 12 stores, 240 training replays and 144 held-out orders.
 
 ```bash
 python -B -m order_checkout_env show --instance OD01 --case Q01 --condition direct
 python -B code_review_routing_pilot/episode.py prompt CO01 Q01 --condition direct --mixed
+python -B -m gift_box_env verify-suite
 (cd current && python -B verification/verify_release.py --fixtures-only --out /tmp/bench-fixtures.json)
 ```
 
