@@ -1,27 +1,40 @@
 # English benchmark datasets
 
-The [root environment index](README.md) lists the ten maintained tasks. Run commands from the root of this checkout.
+The [root environment index](README.md) lists the maintained tasks. Run commands from the root of this checkout.
 
-The [Boolean rule classification family](bool/README.md) groups the balanced MX, OD, CO and HT datasets and documents their native prompt and submission formats.
+## Boolean rule classification
+
+The [family guide](bool/README.md) groups the balanced MX, OD, CO and HT datasets and documents their native prompt and submission formats.
 
 | Dataset | Primary entry point |
 | --- | --- |
 | Email | `skill_experiments/configs/mail_mixed.json` |
-| Board transitions | `skill_experiments/configs/puzzle.json` |
-| Supplier review | `skill_experiments/configs/pr01_af_twelve.example.json` |
-| Business lookup | `skill_experiments/configs/br01.json` |
-| Workflow | `workflow_dependency_env/` and the matched `workshop_suite12_gpu6_20261109_v1/data` |
 | Checkout | `order_checkout_env/` |
 | Code review | [Balanced](code_review_routing_pilot/data12_balanced/) and [mixed](code_review_routing_pilot/data12_mixed/) datasets |
 | Hotel booking | [English test questions](hotel_booking_env/public/en/Questions.md) and [scoring instructions](hotel_booking_env/README.md) |
+
+## Dependency environments
+
+| Dataset | Primary entry point | Evaluation data |
+| --- | --- | --- |
+| Workshop processing (W01–W12) | [Workshop guide](workflow_dependency_env/README.md) | [Version-matched workshop dataset](workshop_suite12_gpu6_20261109_v1/data/) |
+| Grouped ledger report preparation (R01–R12) | [Report preparation guide](report_refresh_env/README.md) | [Grouped ledger v10 work orders](report_refresh_env/data/grouped/evaluation/WORK_ORDERS.json) |
+
+The versioned workshop dataset uses the original W12 mechanism and the [matching driver](workshop_suite12_gpu6_20261109_v1/runtime/). The revised W12 definition and its tests live in `workflow_dependency_env/`. Pair the dataset with its matching backend.
+
+## Other environments
+
+| Dataset | Primary entry point |
+| --- | --- |
+| Board transitions | `skill_experiments/configs/puzzle.json` |
+| Supplier review | `skill_experiments/configs/pr01_af_twelve.example.json` |
+| Business lookup | `skill_experiments/configs/br01.json` |
 | Gift-box packing | `gift_box_env/data/` |
 | Meeting rooms | `meeting_room_env/data/` |
 
 ## Additional English datasets
 
 The single-organization supplier benchmark uses `skill_experiments/configs/pr01.json`. The eight-check X/Y experiment has its own `pr01_xy_english/config.json` and runtime. The business lookup variants are in `data/br01_clean12_en` and `data/br01_binding12_en`. The three early P01 datasets retain their original names under `data/`.
-
-The versioned Workflow dataset uses the original W12 mechanism. Its matching driver lives in `workshop_suite12_gpu6_20261109_v1/runtime`. The revised W12 definition and its tests live in `workflow_dependency_env/`. Pair the dataset with its matching backend.
 
 ## Frozen skills and verification
 

@@ -1,6 +1,6 @@
 # Bench
 
-Run all ten English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
+Run all eleven English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
 
 ## [Boolean rule classification (`bool`)](bool/README.md)
 
@@ -13,6 +13,15 @@ Each case gives one complete observation. Six Boolean facts and the instance's o
 | [Code review routing](code_review_routing_pilot/README.md) | CO01–CO12 | Route a single changed file to its owning team. |
 | [Hotel booking](hotel_booking_env/README.md) | HT01–HT12 | Select a contract hotel for a business trip. |
 
+## Dependency environments
+
+Each instance has a fixed dependency graph. The agent must complete the prerequisites for the requested output before submitting it.
+
+| Environment | Instances | Task |
+| --- | --- | --- |
+| [Workshop processing](workflow_dependency_env/README.md) | W01–W12 | Process a workpiece in a valid order and submit it for acceptance. |
+| [Grouped ledger report preparation](report_refresh_env/README.md) | R01–R12 | Process a supplier ledger and publish the requested report. |
+
 ## Other environments
 
 | Environment | Instances | Task |
@@ -20,7 +29,6 @@ Each case gives one complete observation. Six Boolean facts and the instance's o
 | [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
 | [Supplier review](parallel_review_env/README.md) | PR01–PR12 | Inspect applicable evidence and decide whether to approve a supplier. |
 | [Business lookup](business_trace_env/README.md) | BR01 | Follow customer, order, fulfillment and staffing records to find a contact. |
-| [Workflow dependencies](workflow_dependency_env/README.md) | W01–W12 | Process a workpiece in a valid order and submit it for acceptance. |
 | [Gift-box packing](gift_box_env/README.md) | GB01–GB12 | Pack and seal a box according to the shop's order policy. |
 | [Meeting-room setup](meeting_room_env/README.md) | MR01–MR12 | Set the equipment for a booking and confirm the room is ready. |
 
@@ -36,6 +44,7 @@ python -B code_review_routing_pilot/episode.py prompt CO01 Q01 --balanced --cond
 python -B -m hotel_booking_env messages HT01 Q01
 python -B -m gift_box_env --instance GB01 show Q01
 python -B -m meeting_room_env --instance MR01 messages Q01
+python -B -m report_refresh_env show --mode grouped --instance R01 --case T01 --condition given_rules
 ```
 
 ## Verify the shipped tasks
