@@ -1,6 +1,6 @@
 # Bench
 
-Run all eleven English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
+Run all twelve English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
 
 ## [Boolean rule classification (`bool`)](bool/README.md)
 
@@ -12,6 +12,17 @@ Each case gives one complete observation. Six Boolean facts and the instance's o
 | [Checkout promotions](order_checkout_env/README.md) | OD01–OD12 | Select the promotion that applies to a store order. |
 | [Code review routing](code_review_routing_pilot/README.md) | CO01–CO12 | Route a single changed file to its owning team. |
 | [Hotel booking](hotel_booking_env/README.md) | HT01–HT12 | Select a contract hotel for a business trip. |
+
+## [Multi-select rule learning](multi_select/README.md)
+
+Each case gives five profile attributes and a candidate catalog. The model submits all applicable IDs in one JSON response. The score is one for an exact match, in any order.
+
+| Environment | Instances | Select |
+| --- | --- | --- |
+| [Gift-box packing](multi_select/GB/system.txt) | GB01–GB12 | Items that belong in the box |
+| [Supplier review](multi_select/PR/system.txt) | PR01–PR12 | Checks that apply to the supplier |
+| [Meeting-room setup](multi_select/MR/system.txt) | MR01–MR12 | Devices that should be on |
+| [Onboarding letters](multi_select/OL/system.txt) | OL01–OL12 | Sections that belong in the letter |
 
 ## Dependency environments
 
@@ -27,10 +38,7 @@ Each instance has a fixed dependency graph. The agent must complete the prerequi
 | Environment | Instances | Task |
 | --- | --- | --- |
 | [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
-| [Supplier review](parallel_review_env/README.md) | PR01–PR12 | Inspect applicable evidence and decide whether to approve a supplier. |
 | [Business lookup](business_trace_env/README.md) | BR01 | Follow customer, order, fulfillment and staffing records to find a contact. |
-| [Gift-box packing](gift_box_env/README.md) | GB01–GB12 | Pack and seal a box according to the shop's order policy. |
-| [Meeting-room setup](meeting_room_env/README.md) | MR01–MR12 | Set the equipment for a booking and confirm the room is ready. |
 
 ## Run locally
 
@@ -42,8 +50,8 @@ python -B -m email_classification_env instances
 python -B -m order_checkout_env show --instance OD01 --case Q01 --condition direct
 python -B code_review_routing_pilot/episode.py prompt CO01 Q01 --balanced --condition direct
 python -B -m hotel_booking_env messages HT01 Q01
-python -B -m gift_box_env --instance GB01 show Q01
-python -B -m meeting_room_env --instance MR01 messages Q01
+python -B -m multi_select messages GB01 Q01
+python -B -m multi_select messages OL01 Q01 --condition given_rules
 python -B -m report_refresh_env show --mode grouped --instance R01 --case T01 --condition given_rules
 ```
 

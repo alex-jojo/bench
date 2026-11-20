@@ -1,0 +1,106 @@
+"""Single-response rule-learning tasks scored by exact set equality."""
+from pathlib import Path
+
+from gift_box_env.dataset import compact, format_rules, read_json, rows
+from meeting_room_env.core import DEVICES
+from onboarding_letter_env.core import CATALOG
+from parallel_review_env.catalog import CHECKS
+from parallel_review_env.suite import applicability_rules
+from skill_experiments.model import json_object
+
+PACKAGE = Path(__file__).resolve().parent
+ROOT = PACKAGE.parent
+DATA = {
+    "GB": ROOT / "gift_box_env/data",
+    "PR": ROOT / "storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data/instances",
+    "MR": ROOT / "meeting_room_env/data",
+    "OL": ROOT / "onboarding_letter_env/data",
+}
+INSTANCES = tuple(f"{prefix}{n:02d}" for prefix in DATA for n in range(1, 13))
+PROTOCOL = "selected_ids_v1"
+
+
+def instance_dir(instance):
+    if instance not in INSTANCES:
+        raise ValueError(f"Unknown instance: {instance}")
+    return DATA[instance[:2]] / instance
+
+
+def question(instance, case):
+    for row in rows(instance_dir(instance) / "public/test/questions.jsonl"):
+        if row["id"] == case:
+            break
+    else:
+        raise ValueError(f"Unknown case: {instance}/{case}")
+    family = instance[:2]
+    if family == "GB":
+        profile, catalog = row["initial"]["order"], row["initial"]["shelf"]
+    elif family == "PR":
+        profile = row["initial"]["application"]["profile"]
+        catalog = {key: desc.partition(":")[0] for key, desc in CHECKS.items()}
+    elif family == "MR":
+        profile, catalog = row["booking"], DEVICES
+    else:
+        profile = row["flags"]
+        catalog = {key: section["title"] for key, section in CATALOG.items()}
+    return {"instance": instance, "case": case, "profile": profile, "catalog": dict(catalog)}
+
+
+def histories(instance):
+    return rows(instance_dir(instance) / "public/training/trajectories.jsonl")
+
+
+def policy(instance):
+    private = instance_dir(instance) / "private"
+    if instance.startswith("PR"):
+        return applicability_rules(read_json(private / "policy.json"))
+    if instance.startswith("GB"):
+        return format_rules(read_json(private / "policy.json"))
+    return (private / "policy.txt").read_text(encoding="utf-8").strip()
+
+
+def messages(instance, case, condition="direct", *, skill=None):
+    body = compact(question(instance, case))
+    system = (PACKAGE / instance[:2] / "system.txt").read_text(encoding="utf-8").strip()
+    if skill is not None and condition != "skill":
+        raise ValueError("Use condition=skill to supply a learned skill")
+    if condition == "given_rules":
+        body = "Complete policy for this instance\n" + policy(instance) + "\n\nCurrent case\n" + body
+    elif condition in {"skill", "direct20"}:
+        if condition == "direct20":
+            evidence = "\n".join(compact(row) for row in histories(instance))
+        elif skill and skill.strip():
+            evidence = skill
+        else:
+            raise ValueError("Expected a nonempty learned skill")
+        body = ("Reference material from this instance. Use it to determine membership. "
+                "The answer format is defined in the system message.\n<reference>\n"
+                + evidence + "\n</reference>\n\nCurrent case\n" + body)
+    elif condition != "direct":
+        raise ValueError(f"Unknown condition: {condition}")
+    return [{"role": "system", "content": system}, {"role": "user", "content": body}]
+
+
+def required_ids(instance, case):
+    answer = read_json(instance_dir(instance) / "private/answers.json")[case]
+    if instance.startswith("PR"):
+        return {row["check_id"] for row in answer["checks"]}
+    return set(answer)
+
+
+def score(instance, case, response):
+    catalog = question(instance, case)["catalog"]
+    try:
+        if not response.lstrip().startswith("{"):
+            raise ValueError("Expected one JSON object")
+        obj = json_object(response)
+        if set(obj) != {"selected"} or not isinstance(obj["selected"], list):
+            raise ValueError("Expected a single selected array")
+        selected = obj["selected"]
+        if any(not isinstance(key, str) or key not in catalog for key in selected):
+            raise ValueError("Unknown candidate ID")
+        if len(set(selected)) != len(selected):
+            raise ValueError("Duplicate candidate ID")
+    except ValueError as exc:
+        return {"exact": False, "selected": None, "format_error": str(exc)}
+    return {"exact": set(selected) == required_ids(instance, case), "selected": selected, "format_error": None}

@@ -53,7 +53,7 @@ class PolicySession(Session):
         return {**original, **report_score(report, self._required(), self._observed, original["valid_report_schema"])}
 
 
-def complete_rules(policy):
+def applicability_rules(policy):
     validate_policy(policy)
     settlement = {"S1": "Only overseas applications require a settlement check. Overseas/direct requires C; overseas/platform requires D. Domestic applications require neither C nor D.",
         "S2": "Every application requires one settlement check. Direct requires C; platform requires D, in both regions.",
@@ -61,5 +61,9 @@ def complete_rules(policy):
     data = "E is required exactly when data_access=personal." if policy["data"] == "E1" else "E is required exactly when data_access is anonymous or personal."
     onsite = "F is required exactly when onsite_service=true." if policy["onsite"] == "F1" else "F is required exactly when onsite_service=true AND supplier_tier=premium."
     return "\n".join(["The complete applicability policy for this organization follows.", "A and B are always required.",
-        settlement, data, onsite, "Inspect every applicable check, in any order. Report exactly the applicable set with this episode's observed finding and evidence_id for each check.",
+        settlement, data, onsite])
+
+
+def complete_rules(policy):
+    return "\n".join([applicability_rules(policy), "Inspect every applicable check, in any order. Report exactly the applicable set with this episode's observed finding and evidence_id for each check.",
         "Use request_changes if any applicable finding is not consistent; otherwise approve. Inapplicable material defects do not change the decision."])

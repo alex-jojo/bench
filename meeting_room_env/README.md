@@ -1,5 +1,7 @@
 # Meeting-room setup across twelve venues
 
+For the single-response [multi-select benchmark](../multi_select/README.md), run `python -m multi_select messages MR01 Q01` from the repository root. The interactive environment below provides the original trajectories.
+
 The agent prepares one room for one booking. The booking lists five independent flags and the observation lists all switches currently on. Each call sets one switch or confirms readiness. There are twelve calls including confirmation. Device settings persist across turns within an episode. Each test starts a new session.
 
 The two baselines use the same English interface, booking, initial state and per-turn seed. The direct condition receives these inputs alone. The given-rules condition also receives the venue's full policy in its system message. Both system messages end with the single-step protocol evaluated in the MR01 trial. The public history for each venue is available separately for skill induction.

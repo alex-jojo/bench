@@ -1,5 +1,7 @@
 # Gift-box packing across twelve stores
 
+For the single-response [multi-select benchmark](../multi_select/README.md), run `python -m multi_select messages GB01 Q01` from the repository root. The interactive environment below provides the original trajectories.
+
 The suite has 12 fictional gift shops, 240 recorded training episodes and 144 held-out orders. Each shop follows its own fixed policy. For each new order, the agent selects from eight shelf items, packs one unit per call and seals the box within 12 calls. A delivery succeeds when the quantities in the sealed box exactly match that shop's policy for the order.
 
 ## Run an episode

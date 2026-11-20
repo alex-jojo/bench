@@ -13,6 +13,10 @@ The [family guide](bool/README.md) groups the balanced MX, OD, CO and HT dataset
 | Code review | [Balanced](code_review_routing_pilot/data12_balanced/) and [mixed](code_review_routing_pilot/data12_mixed/) datasets |
 | Hotel booking | [English test questions](hotel_booking_env/public/en/Questions.md) and [scoring instructions](hotel_booking_env/README.md) |
 
+## Multi-select rule learning
+
+The [multi-select guide](multi_select/README.md) lists the four datasets, the shared single-response evaluator and paired baseline results for all 576 cases. Each instance provides 20 historical trajectories and 12 held-out profiles.
+
 ## Dependency environments
 
 | Dataset | Primary entry point | Evaluation data |
@@ -27,10 +31,7 @@ The versioned workshop dataset uses the original W12 mechanism and the [matching
 | Dataset | Primary entry point |
 | --- | --- |
 | Board transitions | `skill_experiments/configs/puzzle.json` |
-| Supplier review | `skill_experiments/configs/pr01_af_twelve.example.json` |
 | Business lookup | `skill_experiments/configs/br01.json` |
-| Gift-box packing | `gift_box_env/data/` |
-| Meeting rooms | `meeting_room_env/data/` |
 
 ## Additional English datasets
 
