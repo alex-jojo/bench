@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from .environment import DATA_DIR, OrderEnvironment, list_instances
+from .environment import CONDITIONS, DATA_DIR, OrderEnvironment, list_instances
 from .mail_style import PROTOCOL, checkout_messages, score_submission
 
 METHODS = ("direct", "given_rules", "direct20", "qwen_twenty", "qwen_merge20", "skillpyramid",
@@ -22,6 +22,25 @@ def question_ids(store):
     return [json.loads(line)["id"] for line in records]
 
 
+def baseline_messages(episode, condition, store, traces):
+    observation = episode.observation()
+    public = {key: observation[key] for key in ("task", "order", "options")}
+    if condition == "given_rules":
+        return checkout_messages(public, kind="rules", reference=observation["rules"])
+    if condition == "direct":
+        return checkout_messages(public)
+    if condition != "direct20":
+        raise ValueError(f"Unknown baseline condition: {condition}")
+    folder = traces / "instances" / store / "training20"
+    raw = (folder / "trajectories.jsonl").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != read(folder / "LABEL_CONTRACT.json")["trajectory_sha256"]:
+        raise ValueError(f"Training history checksum mismatch for {store}")
+    records = [json.loads(line) for line in raw.splitlines()]
+    if len(records) != 20 or sum(r["task_success"] for r in records) != 10:
+        raise ValueError(f"Unexpected training history for {store}")
+    return checkout_messages(public, kind="experiences", reference=records)
+
+
 def reference(args, episode, store, case):
     if args.condition in ("seed_only", "skillrefiner"):
         from .run_trace2skill import CheckoutEvidence, PROFILE
@@ -31,19 +50,6 @@ def reference(args, episode, store, case):
             return "skill", adapter.seed()
         return "skill", load_skill(args.source / "instances" / store, adapter, store,
                                   require_actual=not args.show, expected_protocol=refiner_protocol)
-    if args.condition == "direct":
-        return "none", None
-    if args.condition == "given_rules":
-        return "rules", episode.observation()["rules"]
-    if args.condition == "direct20":
-        folder = args.traces / "instances" / store / "training20"
-        raw = (folder / "trajectories.jsonl").read_bytes()
-        if hashlib.sha256(raw).hexdigest() != read(folder / "LABEL_CONTRACT.json")["trajectory_sha256"]:
-            raise ValueError(f"Training history checksum mismatch for {store}")
-        records = [json.loads(line) for line in raw.splitlines()]
-        if len(records) != 20 or sum(r["task_success"] for r in records) != 10:
-            raise ValueError(f"Unexpected training history for {store}")
-        return "experiences", records
     if args.skill_file:
         path = args.skill_file
     elif args.condition == "skillpyramid":
@@ -71,6 +77,9 @@ def cases(args):
         for case in ([args.case] if args.case else question_ids(store)):
             mode = "given_rules" if args.condition == "given_rules" else "direct"
             ep = OrderEnvironment(store, case, mode)
+            if args.condition in CONDITIONS:
+                yield store, case, ep, baseline_messages(ep, args.condition, store, args.traces)
+                continue
             observation = ep.observation()
             public = {key: observation[key] for key in ("task", "order", "options")}
             kind, content = reference(args, ep, store, case)

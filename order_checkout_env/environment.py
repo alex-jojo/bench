@@ -11,6 +11,8 @@ from .public_structure import PUBLIC_STRUCTURE
 
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
+if DATA_DIR.is_file() and DATA_DIR.read_text(encoding="utf-8").strip() == "../storage/balanced_mail_order_en_v1/order":
+    DATA_DIR = Path(__file__).resolve().parents[1] / "storage/balanced_mail_order_en_v1/order"
 LABELS = ("Double points", "CNY 20 off", "Free shipping", "No promotion")
 CONDITIONS = ("direct", "direct20", "given_rules")
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")

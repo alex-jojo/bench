@@ -1,12 +1,11 @@
 from collections import Counter, defaultdict
 import json
-from pathlib import Path
 import unittest
 
 from order_checkout_env import OrderEnvironment, classify_order, list_instances, order_bits
+from order_checkout_env.environment import DATA_DIR as DATA
 
 
-DATA = Path(__file__).resolve().parents[1] / "data"
 LABELS = ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
 STORES = [f"OD{i:02}" for i in range(1, 13)]
 

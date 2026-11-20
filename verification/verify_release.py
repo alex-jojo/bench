@@ -261,8 +261,12 @@ def hotel_booking(audit, args):
     assert len(answers) == len(by_case) == 144
     trip_answers = set()
     audit.details["instances"] = list(hotel.COMPANIES)
-    audit.counts["training"] = 0
+    references = read(hotel.ROOT / "historical_references.json")
     for company in hotel.COMPANIES:
+        history = references[company]["history"]
+        check_ids(history, 20)
+        for record in history:
+            audit.text("training", f"{company}/{record['id']}", record)
         questions = hotel.questions(company)
         assert [q["id"] for q in questions] == list(hotel.CASES)
         assert len({q["trip"] for q in questions}) == len(questions)
@@ -273,6 +277,8 @@ def hotel_booking(audit, args):
             trip_answers.add((q["trip"], expected))
             audit.text("public_question", name, q)
             audit.messages("direct", name, hotel.messages(q))
+            for condition in ("given_rules", "direct20"):
+                audit.messages(condition, name, hotel.messages(q, company, condition))
             for option in q["options"]:
                 result = hotel.score(company, q, json.dumps({"hotel": option}))
                 assert result == {"valid": True, "task_success": option == expected}, name

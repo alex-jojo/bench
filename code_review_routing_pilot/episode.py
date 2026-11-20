@@ -36,10 +36,10 @@ def read_rows(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def load_case(repository, case_id, *, suite12=False, mixed=False):
-    if suite12 and mixed:
-        raise ValueError("Choose either the original 12-repository suite or the mixed suite.")
-    repositories = FULL_REPOSITORIES if suite12 or mixed else REPOSITORIES
+def load_case(repository, case_id, *, suite12=False, mixed=False, balanced=False):
+    if sum((suite12, mixed, balanced)) > 1:
+        raise ValueError("Choose one repository suite.")
+    repositories = FULL_REPOSITORIES if suite12 or mixed or balanced else REPOSITORIES
     if repository not in repositories:
         raise ValueError(f"Unknown repository in the selected suite: {repository}")
     directory = DATA
@@ -47,6 +47,8 @@ def load_case(repository, case_id, *, suite12=False, mixed=False):
         directory = DATA.with_name("data12_mixed")
     elif suite12:
         directory = DATA.with_name("data12")
+    elif balanced:
+        directory = DATA.with_name("data12_balanced")
     root = directory / repository
     for row in read_rows(root / "public" / "test12.jsonl"):
         if row["id"] == case_id:
@@ -54,10 +56,10 @@ def load_case(repository, case_id, *, suite12=False, mixed=False):
     raise ValueError(f"Unknown question: {case_id}")
 
 
-def observation(repository, case_id, condition="direct", *, suite12=False, mixed=False):
+def observation(repository, case_id, condition="direct", *, suite12=False, mixed=False, balanced=False):
     if condition not in CONDITIONS:
         raise ValueError(f"Unknown condition: {condition}")
-    root, case = load_case(repository, case_id, suite12=suite12, mixed=mixed)
+    root, case = load_case(repository, case_id, suite12=suite12, mixed=mixed, balanced=balanced)
     prompt = {key: case[key] for key in ("task", "path", "options")}
     prompt["submission"] = SUBMISSION
     if condition == "direct20":
@@ -65,13 +67,15 @@ def observation(repository, case_id, condition="direct", *, suite12=False, mixed
             {"path": record["path"], "submitted": record["submitted"], "correct": record["feedback"]["correct"]}
             for record in read_rows(root / "public" / "training20.jsonl")
         ]
+    elif condition == "given_rules" and balanced:
+        prompt["rules"] = (root / "author/first_match_rules.txt").read_text(encoding="utf-8").rstrip()
     elif condition == "given_rules":
         prompt["CODEOWNERS"] = (root / "author" / "CODEOWNERS").read_text(encoding="utf-8")
     return prompt
 
 
-def mixed_messages(repository, case_id, condition="direct", *, profile=DEFAULT_PROMPT_PROFILE, skill=None):
-    """Render the two chat messages for one case from data12_mixed."""
+def mixed_messages(repository, case_id, condition="direct", *, profile=DEFAULT_PROMPT_PROFILE, skill=None, balanced=False):
+    """Render the native messages for a mixed or balanced case."""
     if profile not in PROMPT_PROFILES:
         raise ValueError(f"Unknown prompt profile: {profile}")
     is_skill = condition in SKILL_METHODS
@@ -79,7 +83,7 @@ def mixed_messages(repository, case_id, condition="direct", *, profile=DEFAULT_P
         raise ValueError("Supply the learned skill for this repository and method.")
     if not is_skill and skill is not None:
         raise ValueError("A skill reference is only valid in a skill condition.")
-    source = observation(repository, case_id, "direct" if is_skill else condition, mixed=True)
+    source = observation(repository, case_id, "direct" if is_skill else condition, mixed=not balanced, balanced=balanced)
     instructions = [SYSTEM_TASK]
     if profile == "public-structure":
         instructions.append(PUBLIC_STRUCTURE)
@@ -89,6 +93,8 @@ def mixed_messages(repository, case_id, condition="direct", *, profile=DEFAULT_P
         if profile == "minimal":
             guidance += " For each path, correct=true confirms the submitted team. correct=false rules out only that team for that path."
         instructions.extend([guidance, f'<reference_context kind="experiences">\n{history}\n</reference_context>'])
+    elif condition == "given_rules" and balanced:
+        instructions.append(f'<reference_context kind="rules">\n{source["rules"]}\n</reference_context>')
     elif condition == "given_rules":
         rules = source["CODEOWNERS"].rstrip("\n")
         instructions.extend([RULES_GUIDANCE, f'<reference_context kind="rules">\n{rules}\n</reference_context>'])
@@ -122,8 +128,8 @@ def parse_team(answer, options):
     return None
 
 
-def score(repository, case_id, answer, *, suite12=False, mixed=False):
-    root, case = load_case(repository, case_id, suite12=suite12, mixed=mixed)
+def score(repository, case_id, answer, *, suite12=False, mixed=False, balanced=False):
+    root, case = load_case(repository, case_id, suite12=suite12, mixed=mixed, balanced=balanced)
     team = parse_team(answer, case["options"])
     key = json.loads((root / "author" / "answer_key.json").read_text(encoding="utf-8"))
     return {"valid": team is not None, "correct": team is not None and team == key[case_id]}
@@ -139,11 +145,13 @@ def main():
     prompt.add_argument("--condition", choices=CONDITIONS + SKILL_METHODS, default="direct")
     prompt.add_argument("--skill-file", type=Path, help="Learned skill for this repository and method.")
     prompt.add_argument("--profile", choices=PROMPT_PROFILES, default=DEFAULT_PROMPT_PROFILE)
+    prompt.add_argument("--balanced", action="store_true", help="Use the balanced 12-repository suite.")
     grade = commands.add_parser("score", help="Score a raw model response.")
     for command in (show, grade):
         suite = command.add_mutually_exclusive_group()
         suite.add_argument("--suite12", action="store_true", help="Use the original 12-repository suite.")
         suite.add_argument("--mixed", action="store_true", help="Use the mixed-rule 12-repository suite.")
+        suite.add_argument("--balanced", action="store_true", help="Use the balanced 12-repository suite.")
         command.add_argument("repository", choices=FULL_REPOSITORIES)
         command.add_argument("case_id", help="Question ID, e.g. Q01")
     show.add_argument("--condition", choices=CONDITIONS, default="direct")
@@ -152,11 +160,11 @@ def main():
     try:
         if args.command == "prompt":
             skill = args.skill_file.read_text(encoding="utf-8") if args.skill_file else None
-            result = mixed_messages(args.repository, args.case_id, args.condition, profile=args.profile, skill=skill)
+            result = mixed_messages(args.repository, args.case_id, args.condition, profile=args.profile, skill=skill, balanced=args.balanced)
         elif args.command == "show":
-            result = observation(args.repository, args.case_id, args.condition, suite12=args.suite12, mixed=args.mixed)
+            result = observation(args.repository, args.case_id, args.condition, suite12=args.suite12, mixed=args.mixed, balanced=args.balanced)
         else:
-            result = score(args.repository, args.case_id, args.answer, suite12=args.suite12, mixed=args.mixed)
+            result = score(args.repository, args.case_id, args.answer, suite12=args.suite12, mixed=args.mixed, balanced=args.balanced)
     except ValueError as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))
