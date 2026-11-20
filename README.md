@@ -2,14 +2,23 @@
 
 Run all ten English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
 
+## Dependency environments
+
+Each instance has a fixed dependency graph. The agent must complete the prerequisites for the requested output before submitting it.
+
+| Environment | Instances | Task |
+| --- | --- | --- |
+| [Workshop processing](workflow_dependency_env/README.md) | W01–W12 | Process a workpiece in a valid order and submit it for acceptance. |
+| [Grouped ledger report preparation](report_refresh_env/README.md) | R01–R12 | Process a supplier ledger and publish the requested report. |
+
+## Other environments
+
 | Environment | Instances | Task |
 | --- | --- | --- |
 | [Email priority](email_classification_env/README.md) | MX01–MX12 | Classify a complete email under the instance's priority policy. |
 | [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
 | [Supplier review](parallel_review_env/README.md) | PR01–PR12 | Inspect applicable evidence and decide whether to approve a supplier. |
 | [Business lookup](business_trace_env/README.md) | BR01 | Follow customer, order, fulfillment and staffing records to find a contact. |
-| [Workflow dependencies](workflow_dependency_env/README.md) | W01–W12 | Process a workpiece in a valid order and submit it for acceptance. |
-| [Grouped ledger report preparation](report_refresh_env/README.md) | R01–R12 | Process a supplier ledger and publish the requested report under the instance's dependency rules. |
 | [Checkout promotions](order_checkout_env/README.md) | OD01–OD12 | Select the promotion that applies to a store order. |
 | [Code review routing](code_review_routing_pilot/README.md) | CO01–CO12 | Route a single changed file to its owning team. |
 | [Gift-box packing](gift_box_env/README.md) | GB01–GB12 | Pack and seal a box according to the shop's order policy. |
