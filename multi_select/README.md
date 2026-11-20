@@ -1,0 +1,42 @@
+# Multi-select rule learning
+
+Each instance represents one store, organization, venue or company with a fixed policy. For each candidate, the learner must determine whether it always applies, never applies, or applies under a condition on at most two of five profile attributes. A held-out case asks for the complete set of applicable IDs.
+
+| Environment | System prompt | Dataset with training records and test cases | Selection target |
+| --- | --- | --- | --- |
+| Gift-box packing | [GB](GB/system.txt) | [GB01–GB12](../gift_box_env/data/) | Which shelf items belong in the box? |
+| Supplier review | [PR](PR/system.txt) | [PR01–PR12](../storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data/instances/) | Which of the six checks apply? |
+| Meeting-room setup | [MR](MR/system.txt) | [MR01–MR12](../meeting_room_env/data/) | Which devices should be on at the end? |
+| Onboarding letters | [OL](OL/system.txt) | [OL01–OL12](../onboarding_letter_env/data/) | Which sections belong in the letter? |
+
+Each of the 48 instances contains 20 labeled historical trajectories and 12 test cases, giving 960 trajectories and 576 held-out cases. The histories record the original interactive tasks. Each system prompt explains how to interpret their outcomes. At test time the model sees a profile and a catalog and responds once.
+
+## Run a case
+
+From the repository root, use Python 3.10 or later. These commands render the actual model messages, print public training histories as JSONL and grade a final answer.
+
+```sh
+python -m multi_select messages GB01 Q01
+python -m multi_select messages PR01 Q01 --condition given_rules
+python -m multi_select histories MR01
+python -m multi_select messages OL01 Q01 --condition direct20
+python -m multi_select messages OL01 Q01 --condition skill --skill-file learned.md
+python -m multi_select score GB01 Q01 --response '{"selected":["b","a"]}'
+python -m unittest multi_select.test_selection
+```
+
+The direct condition supplies the public case alone. The given-rules condition appends the instance policy to the input. Both use the same system prompt and profile. The direct20 condition supplies the 20 public histories, and the skill condition accepts a learned reference. Author rules and answer keys are stored separately from public inputs.
+
+## Scoring and paired baselines
+
+The `selected_ids_v1` protocol accepts one JSON object with a single `selected` array. IDs are case-sensitive. Their order is unrestricted. Missing, extra, unknown or duplicate IDs earn zero credit, as does an incomplete or malformed final response. For GB01/Q01, both tea (`a`) and cookies (`b`) are required, so the example above earns full credit.
+
+Qwen3-4B was evaluated on the same 576 cases per condition, using a matching per-case sampling seed, thinking enabled, temperature 0.6, top-p 0.95, top-k 20 and a 4,096-token output limit. The table counts exact matches, including invalid and truncated responses in the denominator.
+
+| Environment | Direct | Given rules |
+| --- | ---: | ---: |
+| GB | 1/144 | 144/144 |
+| PR | 0/144 | 142/144 |
+| MR | 2/144 | 144/144 |
+| OL | 0/144 | 144/144 |
+| **All** | **3/576 (0.52%)** | **574/576 (99.65%)** |

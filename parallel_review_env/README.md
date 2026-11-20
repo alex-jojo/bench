@@ -1,5 +1,7 @@
 # PR01: supplier admission through independent checks
 
+For the single-response [multi-select benchmark](../multi_select/README.md), run `python -m multi_select messages PR01 Q01` from the repository root. The interactive environment below provides the original trajectories.
+
 This is the A–F, twelve-organization version of the parallel review environment.
 The environment retains the accepted A–F task, prompts and scoring, with native
 short identifiers throughout. It uses Python 3.10+ and the standard library; model execution uses the
