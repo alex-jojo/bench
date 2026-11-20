@@ -1,0 +1,57 @@
+{
+  "schema": "report-refresh-design-v1",
+  "sources": ["fx", "sales_ledger", "freight_ledger", "returns_ledger", "units_ledger", "plan_ledger"],
+  "base_parents": {
+    "sales": ["sales_ledger"],
+    "freight": ["freight_ledger"],
+    "refunds": ["returns_ledger"],
+    "volume": ["units_ledger"],
+    "net_revenue": ["sales", "refunds"],
+    "cost": ["freight"],
+    "margin": ["net_revenue", "cost"],
+    "variance": ["margin", "plan_ledger"]
+  },
+  "publication_targets": {
+    "trading_pack": ["sales", "freight"],
+    "adjustments_pack": ["refunds", "cost"],
+    "earnings_pack": ["margin"],
+    "planning_pack": ["variance"]
+  },
+  "pairs": [
+    {
+      "instances": ["R01", "R02"],
+      "extra_edges": [["fx", "sales"], ["fx", "freight"]],
+      "additional_publication_targets": {
+        "settlement_pack": ["freight", "net_revenue"],
+        "operating_pack": ["cost", "sales"],
+        "contribution_pack": ["net_revenue", "cost"]
+      },
+      "witness": {"updated_source": "fx", "target": "trading_pack", "work_units": 1}
+    },
+    {
+      "instances": ["R03", "R04"],
+      "extra_edges": [["fx", "refunds"], ["fx", "cost"]],
+      "witness": {"updated_source": "fx", "target": "adjustments_pack", "work_units": 1}
+    },
+    {
+      "instances": ["R05", "R06"],
+      "extra_edges": [["volume", "sales"], ["volume", "freight"]],
+      "witness": {"updated_source": "units_ledger", "target": "trading_pack", "work_units": 2}
+    },
+    {
+      "instances": ["R07", "R08"],
+      "extra_edges": [["refunds", "cost"], ["refunds", "freight"]],
+      "witness": {"updated_source": "returns_ledger", "target": "local:cost", "work_units": 3}
+    },
+    {
+      "instances": ["R09", "R10"],
+      "extra_edges": [["volume", "net_revenue"], ["volume", "cost"]],
+      "witness": {"updated_source": "units_ledger", "target": "earnings_pack", "work_units": 3}
+    },
+    {
+      "instances": ["R11", "R12"],
+      "extra_edges": [["volume", "margin"], ["volume", "variance"]],
+      "witness": {"updated_source": "units_ledger", "target": "planning_pack", "work_units": 3}
+    }
+  ]
+}

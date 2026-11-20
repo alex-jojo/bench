@@ -1,6 +1,17 @@
 # English benchmark datasets
 
-The [root environment index](README.md) lists the nine maintained tasks. Run commands from the root of this checkout.
+The [root environment index](README.md) lists the maintained tasks. Run commands from the root of this checkout.
+
+## Dependency environments
+
+| Dataset | Primary entry point | Evaluation data |
+| --- | --- | --- |
+| Workshop processing (W01–W12) | [Workshop guide](workflow_dependency_env/README.md) | [Version-matched workshop dataset](workshop_suite12_gpu6_20261109_v1/data/) |
+| Grouped ledger report preparation (R01–R12) | [Report preparation guide](report_refresh_env/README.md) | [Grouped ledger v10 work orders](report_refresh_env/data/grouped/evaluation/WORK_ORDERS.json) |
+
+The versioned workshop dataset uses the original W12 mechanism and the [matching driver](workshop_suite12_gpu6_20261109_v1/runtime/). The revised W12 definition and its tests live in `workflow_dependency_env/`. Pair the dataset with its matching backend.
+
+## Other environments
 
 | Dataset | Primary entry point |
 | --- | --- |
@@ -8,7 +19,6 @@ The [root environment index](README.md) lists the nine maintained tasks. Run com
 | Board transitions | `skill_experiments/configs/puzzle.json` |
 | Supplier review | `skill_experiments/configs/pr01_af_twelve.example.json` |
 | Business lookup | `skill_experiments/configs/br01.json` |
-| Workflow | `workflow_dependency_env/` and the matched `workshop_suite12_gpu6_20261109_v1/data` |
 | Checkout | `order_checkout_env/` |
 | Code review | `code_review_routing_pilot/data12_mixed/` |
 | Gift-box packing | `gift_box_env/data/` |
@@ -17,8 +27,6 @@ The [root environment index](README.md) lists the nine maintained tasks. Run com
 ## Additional English datasets
 
 The single-organization supplier benchmark uses `skill_experiments/configs/pr01.json`. The eight-check X/Y experiment has its own `pr01_xy_english/config.json` and runtime. The business lookup variants are in `data/br01_clean12_en` and `data/br01_binding12_en`. The three early P01 datasets retain their original names under `data/`.
-
-The versioned Workflow dataset uses the original W12 mechanism. Its matching driver lives in `workshop_suite12_gpu6_20261109_v1/runtime`. The revised W12 definition and its tests live in `workflow_dependency_env/`. Pair the dataset with its matching backend.
 
 ## Frozen skills and verification
 
