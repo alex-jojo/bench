@@ -1,6 +1,17 @@
 # Bench
 
-Run all ten English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
+Run all eleven English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
+
+## [Boolean rule classification (`bool`)](bool/README.md)
+
+Each case gives one complete observation. Six Boolean facts and the instance's ordered rules determine which of four labels to submit.
+
+| Environment | Instances | Task |
+| --- | --- | --- |
+| [Email priority](email_classification_env/README.md) | MX01–MX12 | Classify a complete email under the instance's priority policy. |
+| [Checkout promotions](order_checkout_env/README.md) | OD01–OD12 | Select the promotion that applies to a store order. |
+| [Code review routing](code_review_routing_pilot/README.md) | CO01–CO12 | Route a single changed file to its owning team. |
+| [Hotel booking](hotel_booking_env/README.md) | HT01–HT12 | Select a contract hotel for a business trip. |
 
 ## Dependency environments
 
@@ -15,12 +26,9 @@ Each instance has a fixed dependency graph. The agent must complete the prerequi
 
 | Environment | Instances | Task |
 | --- | --- | --- |
-| [Email priority](email_classification_env/README.md) | MX01–MX12 | Classify a complete email under the instance's priority policy. |
 | [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
 | [Supplier review](parallel_review_env/README.md) | PR01–PR12 | Inspect applicable evidence and decide whether to approve a supplier. |
 | [Business lookup](business_trace_env/README.md) | BR01 | Follow customer, order, fulfillment and staffing records to find a contact. |
-| [Checkout promotions](order_checkout_env/README.md) | OD01–OD12 | Select the promotion that applies to a store order. |
-| [Code review routing](code_review_routing_pilot/README.md) | CO01–CO12 | Route a single changed file to its owning team. |
 | [Gift-box packing](gift_box_env/README.md) | GB01–GB12 | Pack and seal a box according to the shop's order policy. |
 | [Meeting-room setup](meeting_room_env/README.md) | MR01–MR12 | Set the equipment for a booking and confirm the room is ready. |
 
@@ -32,7 +40,8 @@ Use a checkout with Git symbolic links enabled. On Linux and macOS this is the n
 git submodule update --init -- Trace2Skill skill_pyramid
 python -B -m email_classification_env instances
 python -B -m order_checkout_env show --instance OD01 --case Q01 --condition direct
-python -B code_review_routing_pilot/episode.py prompt CO01 Q01 --condition direct
+python -B code_review_routing_pilot/episode.py prompt CO01 Q01 --balanced --condition direct
+python -B -m hotel_booking_env messages HT01 Q01
 python -B -m gift_box_env --instance GB01 show Q01
 python -B -m meeting_room_env --instance MR01 messages Q01
 python -B -m report_refresh_env show --mode grouped --instance R01 --case T01 --condition given_rules

@@ -1,5 +1,7 @@
 # Single-file code review routing
 
+For the four-team balanced benchmark, run `python -m code_review_routing_pilot.episode prompt CO01 Q01 --balanced --condition given_rules`. This condition supplies the original ordered English rules. Score the single-field team response with the same `--balanced` switch.
+
 Each pull request changes one file. Given its path and four teams, submit the team that owns the file. Each fictional repository has a hidden `CODEOWNERS` configuration. The last matching line assigns the owner, and the first `*` line supplies the default.
 
 ## Mixed rules (v2)

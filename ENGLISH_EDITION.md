@@ -2,6 +2,17 @@
 
 The [root environment index](README.md) lists the maintained tasks. Run commands from the root of this checkout.
 
+## Boolean rule classification
+
+The [family guide](bool/README.md) groups the balanced MX, OD, CO and HT datasets and documents their native prompt and submission formats.
+
+| Dataset | Primary entry point |
+| --- | --- |
+| Email | `skill_experiments/configs/mail_mixed.json` |
+| Checkout | `order_checkout_env/` |
+| Code review | [Balanced](code_review_routing_pilot/data12_balanced/) and [mixed](code_review_routing_pilot/data12_mixed/) datasets |
+| Hotel booking | [English test questions](hotel_booking_env/public/en/Questions.md) and [scoring instructions](hotel_booking_env/README.md) |
+
 ## Dependency environments
 
 | Dataset | Primary entry point | Evaluation data |
@@ -15,12 +26,9 @@ The versioned workshop dataset uses the original W12 mechanism and the [matching
 
 | Dataset | Primary entry point |
 | --- | --- |
-| Email | `skill_experiments/configs/mail_mixed.json` |
 | Board transitions | `skill_experiments/configs/puzzle.json` |
 | Supplier review | `skill_experiments/configs/pr01_af_twelve.example.json` |
 | Business lookup | `skill_experiments/configs/br01.json` |
-| Checkout | `order_checkout_env/` |
-| Code review | `code_review_routing_pilot/data12_mixed/` |
 | Gift-box packing | `gift_box_env/data/` |
 | Meeting rooms | `meeting_room_env/data/` |
 

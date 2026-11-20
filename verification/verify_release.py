@@ -253,9 +253,42 @@ def meeting_room(audit, args):
                 audit.messages(condition, f"{iid}/{q['id']}", core.messages(q, condition, iid))
 
 
+def hotel_booking(audit, args):
+    import hotel_booking_env as hotel
+
+    answers = rows(hotel.ROOT / "author" / "answer_key.jsonl")
+    by_case = {(row["company"], row["id"]): row["hotel_en"] for row in answers}
+    assert len(answers) == len(by_case) == 144
+    trip_answers = set()
+    audit.details["instances"] = list(hotel.COMPANIES)
+    references = read(hotel.ROOT / "historical_references.json")
+    for company in hotel.COMPANIES:
+        history = references[company]["history"]
+        check_ids(history, 20)
+        for record in history:
+            audit.text("training", f"{company}/{record['id']}", record)
+        questions = hotel.questions(company)
+        assert [q["id"] for q in questions] == list(hotel.CASES)
+        assert len({q["trip"] for q in questions}) == len(questions)
+        for q in questions:
+            name = f"{company}/{q['id']}"
+            expected = by_case[company, q["id"]]
+            assert expected in q["options"] and len(q["options"]) == len(set(q["options"])) == 4, name
+            trip_answers.add((q["trip"], expected))
+            audit.text("public_question", name, q)
+            audit.messages("direct", name, hotel.messages(q))
+            for condition in ("given_rules", "direct20"):
+                audit.messages(condition, name, hotel.messages(q, company, condition))
+            for option in q["options"]:
+                result = hotel.score(company, q, json.dumps({"hotel": option}))
+                assert result == {"valid": True, "task_success": option == expected}, name
+    assert len({trip for trip, _ in trip_answers}) == 36
+    assert len(trip_answers) == 144
+
+
 CHECKS = {"mail": configured, "pr": configured, "br": configured, "puzzle": configured,
           "workflow": workflow, "order": order, "code_review": code_review,
-          "gift_box": gift_box, "meeting_room": meeting_room}
+          "gift_box": gift_box, "meeting_room": meeting_room, "hotel_booking": hotel_booking}
 
 
 def main():

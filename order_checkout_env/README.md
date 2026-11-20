@@ -13,6 +13,8 @@ python -m order_checkout_env submit --instance OD01 --case Q01 --label 'Free shi
 python -B -m unittest discover -s order_checkout_env/tests -v
 ```
 
+The balanced evaluation reads the selected option from `action.arguments.label` in the native `submit` action. The `messages` CLI and `python -m order_checkout_env.run_mail_style --show --store OD01 --case Q01 --condition given_rules` both render the historical evaluation messages.
+
 Use a fresh session for each test order, including successive orders from the same store. Pass its messages to the model and submit the exact option text it returns:
 
 ```python
