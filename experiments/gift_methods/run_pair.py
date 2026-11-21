@@ -1,0 +1,240 @@
+"""Run the two native methods against one loopback Qwen server on GPU 1."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor, as_completed
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+from threading import Lock
+import traceback
+from urllib.request import Request, urlopen
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from gift_box_env.core import Box
+from gift_box_env.dataset import compact, execution_messages, induction_messages, questions
+from gift_inputs import GiftInputs, INSTANCES, preflight
+
+
+METHODS = ("trace2skill", "skillpyramid_offline")
+
+
+def save(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2) + "\n"
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def seed_for(label):
+    return int.from_bytes(hashlib.sha256(label.encode()).digest()[:4], "big") % (2**31)
+
+
+def decode(raw):
+    from skill_experiments.model import Generation
+
+    choice, = raw["choices"]
+    thinking, separator, final = choice["text"].partition("</think>")
+    closed = bool(separator) and "</think>" not in final
+    return Generation(raw, final.strip() if closed else "", thinking, closed, choice["finish_reason"])
+
+
+class Qwen:
+    def __init__(self, args, group, label):
+        from skill_experiments.model import Settings
+        from transformers import AutoTokenizer
+
+        self.settings = Settings(extraction_tokens=16384, individual_tokens=16384, test_tokens=4096)
+        self.url = f"http://127.0.0.1:{args.port}/v1/completions"
+        self.tokenizer = AutoTokenizer.from_pretrained(args.weights, local_files_only=True)
+        self.group, self.label = group, label
+        self.lock, self.calls = Lock(), []
+
+    def generate(self, messages, budget, metadata):
+        with self.lock:
+            n = len(self.calls) + 1
+            self.calls.append(metadata)
+        ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+                                                 enable_thinking=True)
+        if len(ids) + budget > self.settings.context_window:
+            raise ValueError(f"Context limit exceeded: {len(ids)} + {budget}")
+        folder = self.group / "calls" / f"{n:05}"
+        seed = metadata.get("paired_seed", seed_for(f"{self.label}/{n}/{metadata['phase']}"))
+        params = dict(model=self.settings.model, max_tokens=budget, seed=seed, temperature=.6,
+                      top_p=.95, top_k=20, stop_token_ids=[151645, 151643], n=1)
+        save(folder / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),
+                                          metadata=metadata))
+        request = Request(self.url, data=json.dumps({**params, "prompt": ids}).encode(),
+                          headers={"Content-Type": "application/json"})
+        with urlopen(request, timeout=self.settings.timeout) as response:
+            raw = json.load(response)
+        save(folder / "response.json", raw)
+        if raw["model"] != self.settings.model or raw["usage"]["prompt_tokens"] != len(ids):
+            raise ValueError("Model identity or input token count differs from request")
+        return decode(raw)
+
+
+class PyramidModel:
+    model_name = "Qwen3-4B"
+
+    def __init__(self, qwen, phase):
+        self.qwen, self.phase = qwen, phase
+        self.last_error = None
+        self.stages = []
+
+    def generate(self, prompt, system_prompt=None):
+        messages = [{"role": "system", "content": system_prompt}] if system_prompt else []
+        if self.phase.startswith("create/"):
+            self.stages.append(json.loads(prompt)["stage"])
+        return self.generate_messages([*messages, {"role": "user", "content": prompt}])
+
+    def generate_messages(self, messages):
+        try:
+            return self.qwen.generate(messages, self.qwen.settings.extraction_tokens,
+                                      {"phase": self.phase}).skill()
+        except Exception as error:
+            self.last_error = str(error)
+            raise
+
+    def raise_if_failed(self):
+        if self.last_error is not None:
+            raise RuntimeError(self.last_error)
+
+
+def pyramid(args, store, group, adapter, model):
+    from build_native import build
+
+    source = group / "seeds"
+    for row in adapter.training(store):
+        rid = row["id"]
+        context = model.generate(induction_messages(args.data / store, rid), model.settings.individual_tokens,
+                                 {"phase": "seed/" + rid}).skill()
+        ident = f"gift-{store.lower()}-{rid.lower()}"
+        heading = next((line.lstrip("# ").strip() for line in context.splitlines() if line.startswith("#")),
+                       f"Gift-packing skill from {rid}")
+        save(source / "L0" / ident / "SKILL.md",
+             f"---\nname: {ident}\ndescription: {json.dumps(heading)}\n---\n" + context)
+    return build(store, source, group, PyramidModel(model, "offline_build"), args.pyramid)
+
+
+def task_skill(group, adapter, question, receipt, model):
+    from skill_pyramid import api
+    from build_native import tree_hashes
+
+    root = Path(receipt["pyramid_dir"])
+    if tree_hashes(root) != receipt["pyramid_files"]:
+        raise RuntimeError("Frozen pyramid changed")
+    folder = group / "cases" / question["id"]
+    inputs = adapter.creation_inputs(question)
+    save(folder / "creation_input.json", inputs)
+    phase = PyramidModel(model, "create/" + question["id"])
+    with patch.object(api, "_build_prompt_model", return_value=phase):
+        result = api.skill_create(**inputs, output_root=folder, pyramid_root=root, retrieval_backend="bm25",
+                                  top_k=5, config=api.load_config(group / "build/config.yaml"), save=False)
+    phase.raise_if_failed()
+    if phase.stages != ["FRAMEWORK_CONSTRUCTION", "DETAIL_INSTANTIATION"] or not result.skill.content.strip():
+        raise ValueError("Incomplete native task-skill creation")
+    save(folder / "creation.json", result.to_dict())
+    return result.skill.content
+
+
+def play(data, store, case, skill, model, folder):
+    messages = execution_messages(data / store, case, "skill", skill)
+    session, history = Box(), []
+    while session.status == "open":
+        seed = seed_for(f"gift/{store}/{case}/{session.calls}")
+        output = model.generate(messages, model.settings.test_tokens,
+                                {"phase": f"play/{case}/{session.calls}", "paired_seed": seed})
+        action = output.final if output.closed and output.finish == "stop" else None
+        event = session.step(action)
+        history.append({"action": action, "event": event, "finish": output.finish})
+        save(folder / "episode.json", history)
+        messages.extend([{"role": "assistant", "content": output.final},
+                         {"role": "user", "content": "Observation\n" + compact(event)}])
+    replay = Box()
+    for step in history:
+        if replay.step(step["action"]) != step["event"]:
+            raise RuntimeError("Recorded action and environment observation differ")
+    return {"case": case, "tested": True, "calls": replay.calls, "items": replay.items, "status": replay.status}
+
+
+def worker(args, store, method):
+    from skill_experiments.trace2skill import UpstreamTrace2Skill
+
+    group = args.output / store / method
+    group.mkdir(parents=True, exist_ok=False)
+    adapter = GiftInputs(args.data)
+    model = Qwen(args, group, store + "/" + method)
+    cases = questions(args.data / store)
+    rows = []
+    try:
+        if method == "trace2skill":
+            learned = UpstreamTrace2Skill(args.trace).extract(adapter, store, group / "extraction", model)
+            save(group / "context.txt", learned)
+        else:
+            receipt = pyramid(args, store, group, adapter, model)
+        for case in cases:
+            folder = group / "cases" / case["id"]
+            try:
+                skill = learned if method == "trace2skill" else task_skill(group, adapter, case, receipt, model)
+                save(folder / "skill.md", skill)
+                result = play(args.data, store, case["id"], skill, model, folder)
+            except Exception:
+                result = {"case": case["id"], "tested": False, "error": traceback.format_exc()}
+            rows.append(result)
+            save(folder / "result.json", result)
+        if method == "skillpyramid_offline":
+            from build_native import tree_hashes
+            if tree_hashes(Path(receipt["pyramid_dir"])) != receipt["pyramid_files"]:
+                raise RuntimeError("Evaluation modified the frozen pyramid")
+    except Exception:
+        error = traceback.format_exc()
+        save(group / "failure.txt", error)
+        rows = [{"case": q["id"], "tested": False, "error": error} for q in cases]
+    save(group / "results.json", rows)
+    return rows
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--trace", required=True, type=Path)
+    parser.add_argument("--pyramid", required=True, type=Path)
+    parser.add_argument("--weights", required=True, type=Path)
+    parser.add_argument("--port", required=True, type=int)
+    parser.add_argument("--workers", type=int, default=24)
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=False)
+    save(args.output / "inputs.json", preflight(args.data))
+    sys.path.insert(0, str(args.pyramid.resolve()))
+    with urlopen(f"http://127.0.0.1:{args.port}/v1/models", timeout=15) as reply:
+        if "Qwen3-4B" not in {r["id"] for r in json.load(reply)["data"]}:
+            raise RuntimeError("Qwen3-4B model is unavailable")
+    results = {m: {} for m in METHODS}
+    with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        jobs = {pool.submit(worker, args, s, m): (s, m) for s in INSTANCES for m in METHODS}
+        for job in as_completed(jobs):
+            store, method = jobs[job]
+            try:
+                results[method][store] = job.result()
+            except Exception:
+                error = traceback.format_exc()
+                results[method][store] = [{"case": q["id"], "tested": False, "error": error}
+                                          for q in questions(args.data / store)]
+            save(args.output / "results.json", results)
+    summary = {}
+    for method, stores in results.items():
+        rows = [r for group in stores.values() for r in group]
+        tested = [r for r in rows if r["tested"]]
+        summary[method] = {"planned": 144, "tested": len(tested), "untested": len(rows) - len(tested)}
+    save(args.output / "summary.json", summary)
+    print(json.dumps(summary), flush=True)
+    return 1 if any(m["tested"] != m["planned"] for m in summary.values()) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -74,6 +74,7 @@ The [dataset notes](ENGLISH_EDITION.md) identify variants, the version-matched W
 
 Mount local Qwen weights at `storage/models/Qwen3-4B/`. Install the dependencies for the chosen method and configure its endpoint URL, physical GPU index and GPU UUID. Relative paths in a configuration resolve against the configuration file. CLI paths resolve against the working directory. Use a fresh output directory for each run. Shell wrappers use `BENCH_PYTHON`, then `.venv/bin/python`, then Python on `PATH`.
 
+- [Four-family evaluation runners and the gift-only native pair](experiments/README.md)
 - [Qwen runtime](qwen3_runtime/ENVIRONMENT.md)
 - [Shared experiments and Trace2Skill](skill_experiments/README.md)
 - [Pinned upstream versions](TRACE2SKILL.md)
