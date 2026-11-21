@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from .model import IncompleteSkill, save
+from .model import IncompleteSkill, save, validate_english
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
@@ -16,22 +16,40 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def mail_events(record, reward):
+    if record["synthetic"] is not True or record["is_real_model_rollout"] is not False:
+        raise ValueError("Expected a synthetic training submission")
+    step, = record["steps"]
+    if step["observation"]["label_correct"] is not reward:
+        raise ValueError("Inconsistent binary feedback")
+    return [
+        ("initial_observation", record["initial_observation"]),
+        ("submission", {key: step[key] for key in ("thought", "action") if key in step}),
+        ("environment_feedback", {"label_correct": reward, "task_success": reward}),
+    ]
+
+
+def history_events(history):
+    trace, = history.pop("trajectories")
+    steps = trace.pop("steps")
+    terminal = {k: trace.pop(k) for k in ("terminal", "outcome", "terminal_reward", "end_action",
+                                          "end_reason", "terminal_observation") if k in trace}
+    return [("task_context", history), ("initial", trace),
+            *(("step", step) for step in steps), ("terminal", terminal)]
+
+
 def inputs(adapter, instance):
     traces, rewards = [], {}
     for record in adapter.training(instance):
         trace_id = f"{instance}/{adapter.training_id(record)}"
-        if trace_id in rewards or record["synthetic"] is not True or record["is_real_model_rollout"] is not False:
-            raise ValueError(f"Invalid synthetic training record {trace_id}")
-        step, = record["steps"]
         reward = adapter.success(record)
-        if type(reward) is not bool or step["observation"]["label_correct"] is not reward:
-            raise ValueError(f"Inconsistent binary feedback in {trace_id}")
+        if trace_id in rewards or type(reward) is not bool:
+            raise ValueError(f"Invalid training ID or reward: {trace_id}")
         rewards[trace_id] = reward
-        events = [
-            ("initial_observation", record["initial_observation"]),
-            ("submission", {key: step[key] for key in ("thought", "action") if key in step}),
-            ("environment_feedback", {"label_correct": reward, "task_success": reward}),
-        ]
+        if hasattr(adapter, "refinement_history"):
+            events = history_events(adapter.refinement_history(instance, record))
+        else:
+            events = mail_events(record, reward)
         # The official serializer retains only output_text from a raw span.
         spans = [{"span_id": str(index), "name": name,
                   "output_text": json.dumps({name: value}, ensure_ascii=False)}
@@ -47,6 +65,7 @@ def inputs(adapter, instance):
 def prepare(adapter, instance, folder):
     data = inputs(adapter, instance)
     for name, value in data.items():
+        validate_english(value.decode("utf-8"), name)
         save(folder / "inputs" / name, value)
     return {name: digest(value) for name, value in data.items()}
 
@@ -130,7 +149,7 @@ class SkillRefiner:
                     elif request["kind"] == "completion":
                         generation = model.generate(request["messages"], model.settings.extraction_tokens,
                             {"endpoint": "extraction", "instance": instance, "condition": "skillrefiner",
-                             "phase": "skillrefiner/completion"})
+                             "phase": "skillrefiner/completion"}, language_messages=())
                         # Upstream owns parsing, including its handling of malformed and truncated text.
                         reply = {"usage": generation.raw["usage"],
                                  "text": generation.raw["choices"][0]["message"]["content"]}

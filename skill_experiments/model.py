@@ -171,20 +171,22 @@ class HttpTransport:
             return response.read()
 
 
+def validate_english(content, source):
+    decoded = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), content)
+    if re.search(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0002FA1F]", decoded):
+        raise ValueError("English-edition input contains untranslated text in " + source)
+
+
 class RecordedModel:
     def __init__(self, root, settings, counter, transport, *, actual=False, endpoints=None):
         self.root, self.settings, self.counter, self.transport = Path(root), settings, counter, transport
         self.actual, self.endpoints, self.calls = actual, endpoints or {}, []
         self.before_generate = None
 
-    def preflight(self, messages, budget):
-        for message in messages:
+    def preflight(self, messages, budget, *, language_messages=None):
+        for message in messages if language_messages is None else language_messages:
             if message["role"] in {"system", "user", "tool"}:
-                content = message["content"]
-                # Also inspect JSON strings serialized with ensure_ascii=True.
-                decoded = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), content)
-                if re.search(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0002FA1F]", decoded):
-                    raise ValueError("English-edition input contains untranslated text in " + message["role"])
+                validate_english(message["content"], message["role"])
         count = self.counter(messages)
         if type(count) is not int or count < 1:
             raise ValueError("a real positive input token count is required")
@@ -192,10 +194,10 @@ class RecordedModel:
             raise ContextLimit(f"context exceeded: {count}+{budget}>{self.settings.context_window}")
         return {"input_tokens": count, "output_budget": budget, "fits": True}
 
-    def generate(self, messages, budget, metadata):
+    def generate(self, messages, budget, metadata, *, language_messages=None):
         if self.before_generate:
             self.before_generate()
-        check = self.preflight(messages, budget)
+        check = self.preflight(messages, budget, language_messages=language_messages)
         folder = self.root / "calls" / f"{len(self.calls) + 1:06}"
         folder.mkdir(parents=True, exist_ok=False)
         payload = {"model": self.settings.model, "messages": messages, "temperature": self.settings.temperature,

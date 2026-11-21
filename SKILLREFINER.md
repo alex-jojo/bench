@@ -45,3 +45,15 @@ When upstream returns no proposed skill, the run records an extraction failure a
 Historical protocols named `synthetic_binary_feedback_v2` through `synthetic_binary_feedback_v4` used benchmark-specific refinement behavior. The 34/144 result at commit `4ba2443` belongs to v4 and includes two independent extraction reruns. Compare protocol identifiers when using archived results.
 
 The opt-in integration test replays the same model responses and cached embedding vectors through a second, direct call to the upstream entry point. It compares every outgoing model message, the summary files, candidate and rejection records, and the final skill bytes.
+
+## Puzzle, workshop and supplier histories
+
+The shared runner converts the twenty public histories of each instance into trace spans and assigns the observed binary reward. Puzzle uses the board history, supplier review uses the application and tool observations, and workshop uses the execution backend paired with the published W01–W12 dataset. Each held-out question starts with a fresh session.
+
+Use the runtime and embedding setup above. Configure the endpoints in the selected config and choose a fresh output directory for each invocation.
+
+```sh
+python -B -m skill_experiments run --config skill_experiments/configs/puzzle.json --instances P01 --conditions seed_only skillrefiner --out results/puzzle-refinement
+python -B -m skill_experiments run --config skill_experiments/configs/workflow_skillrefiner.example.json --instances W01 --conditions seed_only skillrefiner --out results/workshop-refinement
+python -B -m skill_experiments run --config skill_experiments/configs/pr01_af_twelve.example.json --instances PR01 --conditions seed_only skillrefiner --out results/supplier-refinement
+```

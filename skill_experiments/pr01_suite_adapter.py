@@ -1,4 +1,5 @@
 """Twelve PR01 organizations, original prompt interface and isolated policies."""
+import json
 from pathlib import Path
 
 from .adapters import PR01Adapter, PR01Episode, read, jsonl
@@ -26,6 +27,9 @@ class PR01SuiteAdapter(PR01Adapter):
 
     def training(self, instance):
         return self.prompts.public_episodes(self.root(instance))
+
+    def refinement_history(self, instance, record):
+        return json.loads(self.prompts.render_log([record]))
 
     def questions(self, instance):
         return jsonl(self.root(instance) / "public/test/questions.jsonl")

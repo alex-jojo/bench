@@ -2,7 +2,10 @@
 from pathlib import Path
 import hashlib
 import json
-from workshop import Episode
+if __package__:
+    from .workshop import Episode
+else:
+    from workshop import Episode
 
 
 def read(path):

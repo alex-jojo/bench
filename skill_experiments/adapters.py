@@ -338,6 +338,9 @@ class MailEpisode:
 
 
 def create_adapter(environment, data, prompt_dir=None):
+    if environment == "workflow_dependency":
+        from .workflow_suite_adapter import WorkflowAdapter
+        return WorkflowAdapter(data)
     if environment == "pr01_legacy_eight":
         from .pr01_legacy_eight import EightCheckAdapter
         return EightCheckAdapter(data, prompt_dir)
