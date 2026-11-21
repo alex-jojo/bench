@@ -1,0 +1,235 @@
+"""Full-suite evaluation of the four aligned system prompts."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import threading
+import time
+from urllib.error import HTTPError, URLError
+from urllib.request import build_opener, ProxyHandler, Request
+
+HERE = Path(__file__).resolve().parent
+BENCH = HERE.parents[1]
+METHODS = HERE.parent / "gift_methods"
+ROOT = Path(os.environ.get("BENCH_RUN_DIR", BENCH / "results" / HERE.name)).resolve()
+sys.path[:0] = [str(METHODS), str(BENCH), str(BENCH / "skill_pyramid")]
+from skill_experiments.model import Generation, Settings, save
+from skill_experiments.pipeline import concatenate
+from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
+from gift_box_env import core as gift, dataset as gd
+from meeting_room_env import core as room
+from onboarding_letter_env import core as letter
+
+FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
+            "MR": "Meeting-room setup", "OL": "Onboarding letter"}
+NAMES = {f"{prefix}{n:02d}":name for prefix,name in FAMILIES.items() for n in range(1,13)}
+PORTS = {i:18820+(list(FAMILIES).index(i[:2])+int(i[2:])-1)%3 for i in NAMES}
+DATA = {i:BENCH/{"GB":"gift_box_env","MR":"meeting_room_env","OL":"onboarding_letter_env"}[i[:2]]/"data"/i
+        for i in NAMES if not i.startswith("PR")}
+PR = PR01SuiteAdapter(BENCH / "storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data")
+PARTS = re.split(r"^## (.+)$", (HERE / "systems.md").read_text(), flags=re.M)
+SYSTEMS = dict(zip(PARTS[1::2], (part.strip() for part in PARTS[2::2])))
+assert set(NAMES.values()) == set(SYSTEMS)
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+def rows(path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+def stable_seed(label):
+    return int.from_bytes(hashlib.sha256(label.encode()).digest()[:4], "big") % (2**31)
+def block(role, content):
+    return {"role": role, "content": content}
+def compact(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+class Model:
+    def __init__(self, inst, group):
+        from transformers import AutoTokenizer
+        self.inst, self.group = inst, group
+        self.tokenizer = AutoTokenizer.from_pretrained(str(BENCH / "storage/models/Qwen3-4B"), local_files_only=True)
+        self.settings = Settings()
+        self.calls = []
+        self.lock = threading.Lock()
+        self.http = build_opener(ProxyHandler({}))
+        self.port = PORTS[inst]
+
+    def generate(self, messages, budget, metadata):
+        phase = metadata["phase"]
+        seed = metadata.get("paired_seed", stable_seed(self.inst + "/" + phase + "/" + compact(messages)))
+        key = hashlib.sha256(compact([phase, messages, budget, seed]).encode()).hexdigest()
+        dest = self.group / "calls" / key
+        with self.lock:
+            self.calls.append(key)
+        if (dest / "response.json").exists():
+            raw = read(dest / "response.json")
+        else:
+            ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, enable_thinking=True)
+            available = 32768 - len(ids)
+            if available < 1:
+                raise ValueError(f"{phase}: {len(ids)} input tokens exceed context")
+            params = dict(model="Qwen3-4B", max_tokens=min(budget, available), seed=seed,
+                          temperature=.6, top_p=.95, top_k=20, stop_token_ids=[151645,151643], n=1)
+            save(dest / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),
+                                             endpoint=self.port, metadata=metadata))
+            payload = compact({**params, "prompt":ids}).encode()
+            for retry in range(4):
+                try:
+                    request = Request(f"http://127.0.0.1:{self.port}/v1/completions",data=payload,
+                                      headers={"Content-Type":"application/json"})
+                    with self.http.open(request, timeout=1800) as reply:
+                        raw = json.load(reply)
+                    break
+                except (URLError, TimeoutError, ConnectionError) as error:
+                    if isinstance(error, HTTPError) and error.code < 500 and error.code != 429:
+                        raise
+                    if retry == 3: raise
+                    time.sleep(2**retry)
+            if raw["model"] != "Qwen3-4B" or raw["usage"]["prompt_tokens"] != len(ids):
+                raise ValueError("Unexpected model or tokenizer")
+            save(dest / "response.json", raw)
+        choice, = raw["choices"]
+        reasoning, sep, final = choice["text"].partition("</think>")
+        return Generation(raw, final.strip(), reasoning, bool(sep) and "</think>" not in final, choice["finish_reason"])
+
+class Env:
+    record_mode = "combined"
+    allow_grouped_success_reports = True
+    def __init__(self, inst):
+        self.inst = inst
+        self.system = SYSTEMS[NAMES[inst]]
+        self.base = ROOT / "results" / inst
+        if inst.startswith("PR"):
+            self.train = PR.training(inst)
+            self.tests = PR.questions(inst)
+        else:
+            history_path = DATA[inst] / "public/training/trajectories.jsonl"
+            self.train = rows(history_path) if history_path.is_file() else []
+            self.tests = rows(DATA[inst] / "public/test/questions.jsonl")
+        assert len(self.train) in (0,20) and len(self.tests)==12
+
+    def training(self, instance):
+        return self.train
+    def training_id(self, row):
+        return row["id"]
+    def success(self, row):
+        return row.get("outcome", row)["task_success"]
+    def history(self, row):
+        if not self.inst.startswith("OL"): return row
+        # The append-only draft is reconstructed exactly from these calls and feedback.
+        return {**row, "steps":[{**s,"observation":{k:v for k,v in s["observation"].items() if k!="draft"}}
+                                for s in row["steps"]], "final_draft":row["steps"][-1]["observation"]["draft"]}
+    def induction(self, rid=None):
+        if len(self.train)!=20: raise ValueError("Twenty public training trajectories are required")
+        if self.inst.startswith("GB"): return gd.induction_messages(DATA[self.inst], rid)
+        if self.inst.startswith("PR"): return PR.induction_messages(self.inst,rid)
+        records=[self.history(r) for r in self.train if rid is None or r["id"]==rid]
+        return [block("system",self.learning_goal()),
+                block("user","Learn one reusable skill from the following recorded attempts.\n"+
+                      "\n".join(compact(r) for r in records))]
+    def learning_goal(self):
+        return ("Infer a reusable policy from this instance's public records. Use only the records supplied. "
+                "Cite evidence for inclusion, exclusion and unresolved alternatives. A single record only supports "
+                "profile-specific evidence. Return one concise English Markdown skill. The execution protocol is:\n\n"+self.system)
+    def rules(self):
+        if self.inst.startswith("PR"): return PR.complete_rules(self.inst)
+        if self.inst.startswith("GB"): return gd.format_rules(read(DATA[self.inst]/"private/policy.json"))
+        return (DATA[self.inst]/"private/policy.txt").read_text().strip()
+    def start(self,q):
+        i=self.inst
+        if i.startswith("PR"):
+            s=PR.session(i,q)
+            user=s.messages("none","")[1]
+        elif i.startswith("GB"):
+            s=gift.Box()
+            user=gd.execution_messages(DATA[i],q["id"],"direct")[1]
+        elif i.startswith("MR"):
+            s=room.Room(q["initial_on"])
+            user=room.messages(q,"direct",i,single_step=True)[1]
+        else:
+            s=letter.Letter()
+            user=letter.messages(q,"direct",i)[1]
+        return s,user
+    def step(self,session,final,usable):
+        if self.inst.startswith("PR"):
+            event=session.step(final,usable=usable)["observation"]
+            following="Observation:\n"+json.dumps(event,ensure_ascii=False)
+            return event,following,session.done
+        event=session.step(final if usable else None)
+        following="Observation\n"+(compact(event) if self.inst.startswith("GB") else json.dumps(event))
+        return event,following,session.status!="open"
+    def grade(self,s,q):
+        if self.inst.startswith("PR"): return s.grade()
+        key=DATA[self.inst]/"private/answers.json"
+        if self.inst.startswith("OL") and not key.exists():
+            return {"grading":"score_on_author_host","status":s.status,"draft":s.draft}
+        answer=read(key)[q["id"]]
+        return {"GB":gift.grade,"MR":room.grade,"OL":letter.grade}[self.inst[:2]](s,answer)
+
+    def play(self,method,q,context,model):
+        folder=self.base/method/"cases"/q["id"]
+        if (folder/"RESULT.json").exists(): return read(folder/"RESULT.json")
+        session,user=self.start(q)
+        system=self.system
+        if method=="given_rules": system+="\n\n"+context
+        elif context: system+="\n\n<learned_skill>\n"+context+"\n</learned_skill>"
+        messages=[block("system",system),user]
+        log=[]
+        for turn in range(12):
+            output=model.generate(messages,4096,{"phase":f"{method}/test/{q['id']}/{turn}",
+                "paired_seed":stable_seed(f"{self.inst}/{q['id']}/{turn}")})
+            usable=output.closed and output.finish=="stop"
+            event,following,done=self.step(session,output.final,usable)
+            log.append(dict(action=output.final,usable=usable,event=event))
+            save(folder/"episode.json",log)
+            messages.extend([block("assistant",output.final),block("user",following)])
+            if done: break
+        assert done
+        result=self.grade(session,q)
+        replay,_=self.start(q)
+        for row in log:
+            assert self.step(replay,row["action"],row["usable"])[0]==row["event"]
+        assert self.grade(replay,q)==result
+        result.update(case=q["id"],instance=self.inst,method=method,calls=len(log),
+                      exact=result.get("task_success",result.get("success")),
+                      system_sha256=hashlib.sha256(self.system.encode()).hexdigest())
+        save(folder/"RESULT.json",result)
+        print(self.inst,method,q["id"],result["exact"],flush=True)
+        return result
+
+def work(items,func,workers=4):
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures=[pool.submit(func,item) for item in items]
+        return [f.result() for f in futures]
+
+def fixed(inst,mode):
+    env=Env(inst)
+    model=Model(inst,env.base)
+    if mode=="baseline":
+        jobs=[(q,m) for q in env.tests for m in ("direct","given_rules")]
+        work(jobs,lambda job:env.play(job[1],job[0],env.rules() if job[1]=="given_rules" else "",model))
+    elif mode=="qwen":
+        def induce(rid):
+            name=rid or "all20"
+            dest=env.base/"induction"/(name+".md")
+            if dest.exists(): return dest.read_text()
+            value=model.generate(env.induction(rid),16384,{"phase":"induction/"+name}).skill()
+            save(dest,value)
+            return value
+        ids=[r["id"] for r in env.train]
+        skills=work([None,*ids],induce)
+        ctxs={"qwen_one":skills[0],"qwen_twenty":concatenate(list(zip(ids,skills[1:])))}
+        for method,ctx in ctxs.items(): save(env.base/method/"context.md",ctx)
+        work([(q,k) for q in env.tests for k in ctxs], lambda j:env.play(j[1],j[0],ctxs[j[1]],model))
+    else:
+        from native_methods import native
+        native(env,model,mode)
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("instance",choices=NAMES)
+    parser.add_argument("mode",choices=["baseline","qwen","trace2skill","skillpyramid_offline"])
+    args=parser.parse_args()
+    fixed(args.instance,args.mode)

@@ -73,6 +73,9 @@ class PuzzleAdapter:
     def seed(self):
         return self.text("initial_SKILL.md")
 
+    def refinement_history(self, instance, record):
+        return json.loads(puzzle_prompts.render_log(self.pack(instance), record["trace"]))
+
     def evolution_system(self, stage):
         if stage not in self.evolution_stages:
             raise ValueError("unsupported evolution stage")

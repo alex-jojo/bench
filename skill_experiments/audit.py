@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .adapters import create_adapter, read
 from .model import Settings, hashes, split_response, save
-from .pipeline import concatenate
+from .pipeline import concatenate, observation_message
 
 
 def audit_run(root, counter):
@@ -108,9 +108,11 @@ def audit_run(root, counter):
                     event = session.step(final, usable=closed)
                     assert saved == {"step": len(messages) // 2, "final": final, **event}
                     messages.extend([{"role": "assistant", "content": final},
-                                     {"role": "user", "content": "Observation:\n" + json.dumps(event["observation"], ensure_ascii=False)}])
+                                     {"role": "user", "content": observation_message(session, event["observation"])}])
                 assert session.done
                 grade = session.grade()
+                if adapter.name == "workflow_dependency":
+                    grade["success"] = grade["task_success"]
                 saved_result = read(folder / "cases" / question["id"] / "RESULT.json")
                 assert all(saved_result[k] == value for k, value in grade.items())
                 correct += grade["success"]

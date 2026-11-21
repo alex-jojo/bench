@@ -1,0 +1,96 @@
+{
+  "system": "Complete the current software upgrade work order. Each component has one installed release. Use versions from available_releases.\n\nReturn exactly one JSON object per turn. Its only top-level key is \"action\". Inside \"action\", set \"name\" to a listed tool name and \"arguments\" to an object with exactly two keys: \"work_order_id\" and \"changes\". Copy work_order_id from the current task. Use each key once. End your reply at the closing brace and wait for the observation.\n\nFor every component C in required, its final version must equal required[C], even when a higher version is already installed. Keep each pinned component at its installed version. Export must work across the entire dependency chain. Compatibility is fixed across work orders.\n\nChoose among installations that satisfy these conditions. For fewest_changes, minimize the number of components whose versions differ from installed. For highest_pdf_then_fewest_changes, first maximize the PDF version among feasible installations, then minimize that same count. Equally good installations receive equal credit.\n\nEvery proposal starts from the original installed snapshot, including its staged changes. In changes, list every component whose chosen version differs from that snapshot and give its chosen integer version. Include the requested component itself whenever its version changes. Omitted components keep their starting versions. Upgrades and downgrades are allowed.\n\ncheck_upgrade is optional. It tests only whether export works on a temporary copy. submit_upgrade applies the changes you supply and ends the work order. Its receipt acknowledges submission. You may submit directly. Every attempted action consumes one call. When remaining_calls is 1, use submit_upgrade with your best complete proposal.",
+  "available_releases": {
+    "Export": [
+      1,
+      2
+    ],
+    "Font": [
+      1,
+      2
+    ],
+    "Glyph": [
+      2,
+      3
+    ],
+    "Layout": [
+      1,
+      2,
+      3
+    ],
+    "PDF": [
+      1,
+      2,
+      3
+    ],
+    "Runtime": [
+      1,
+      2
+    ],
+    "Text": [
+      1,
+      2,
+      3
+    ]
+  },
+  "call_budget": 3,
+  "submission_tool": "submit_upgrade",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "check_upgrade",
+        "description": "Test export with the proposed changes on a temporary copy.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "work_order_id": {
+              "type": "string",
+              "description": "Copy the work_order_id from this task."
+            },
+            "changes": {
+              "type": "object",
+              "description": "Map component names to integer releases from available_releases.",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "work_order_id",
+            "changes"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_upgrade",
+        "description": "Apply the proposed changes to the starting installation and end the work order.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "work_order_id": {
+              "type": "string",
+              "description": "Copy the work_order_id from this task."
+            },
+            "changes": {
+              "type": "object",
+              "description": "Map component names to integer releases from available_releases.",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "work_order_id",
+            "changes"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

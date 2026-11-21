@@ -26,7 +26,7 @@ def main():
         raise ValueError('An archive alias is still present in bench')
     blocked=[]
     calls=Counter()
-    forbidden=[archive,old_archive,old_locator]
+    forbidden=[archive,old_archive,old_locator,repo/'archives/2026-11-20_br01_business_lookup']
     # New evaluations must not open old model requests to assemble an input.
     old_runs=(repo/'results').resolve()
     absolute_paths={}
@@ -54,7 +54,7 @@ def main():
         except SystemExit as e:
             if e.code not in (0,None):raise
         suite=json.loads(report.read_bytes())['environments']
-    assert not blocked and len(suite)==10 and all(v['passed'] and v['han_violations']==0 for v in suite.values())
+    assert not blocked and len(suite)==11 and all(v['passed'] and v['han_violations']==0 for v in suite.values())
     counts={k:dict(questions=v['counts']['public_question'],training=v['counts']['training']) for k,v in suite.items()}
     result={'entry':str(planned_root),'archive_reads_or_enumerations':len(blocked),'checked_suites':counts,
             'questions':sum(v['questions'] for v in counts.values()),'training':sum(v['training'] for v in counts.values()),

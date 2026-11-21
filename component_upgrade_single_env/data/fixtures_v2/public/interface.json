@@ -1,0 +1,96 @@
+{
+  "system": "Complete the software upgrade work order using the supplied installation, available releases and any supplied reference.\n\nReturn one JSON object with one action per turn:\n{\"action\":{\"name\":\"<listed tool>\",\"arguments\":{}}}\nAn optional string \"thought\" is allowed. Use the selected tool's schema and the work_order_id from the current task. Wait for the observation before choosing another action.\n\nContract:\n- Each component has one installed release. Export works when its direct and transitive release requirements are satisfied. Compatibility is fixed across work orders.\n- Each proposal starts from the installed snapshot, including any staged changes. In changes, list only the components to replace and their integer releases. Omitted components keep their installed releases. Releases can go up or down. The order of entries has no effect. Dependencies are resolved only through the releases you select.\n- Meet every release in required. Each component in pinned must keep its installed release.\n- check_upgrade tests export on a temporary copy and returns its pass or fail result. The check leaves the starting installation in place and reports only feature compatibility.\n- submit_upgrade applies its changes to the starting installation and ends the work order. Include every intended change in the submission, including previously checked changes. The receipt acknowledges submission and hides correctness.\n- Each attempted action consumes one call, including invalid actions and submission. Submit within the remaining budget. Work orders are independent.\n\nEvaluation requires working export, all required releases, all pins and an optimal result for the stated objective. For highest_pdf_then_fewest_changes, first maximize the working PDF release and then minimize the number of components changed from the starting installation. For fewest_changes, minimize that count directly. Equally good manifests receive equal credit.",
+  "available_releases": {
+    "Export": [
+      1,
+      2
+    ],
+    "Font": [
+      1,
+      2
+    ],
+    "Glyph": [
+      2,
+      3
+    ],
+    "Layout": [
+      1,
+      2,
+      3
+    ],
+    "PDF": [
+      1,
+      2,
+      3
+    ],
+    "Runtime": [
+      1,
+      2
+    ],
+    "Text": [
+      1,
+      2,
+      3
+    ]
+  },
+  "call_budget": 3,
+  "submission_tool": "submit_upgrade",
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "check_upgrade",
+        "description": "Test export with the proposed changes on a temporary copy.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "work_order_id": {
+              "type": "string",
+              "description": "Copy the work_order_id from this task."
+            },
+            "changes": {
+              "type": "object",
+              "description": "Map component names to integer releases from available_releases.",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "work_order_id",
+            "changes"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "submit_upgrade",
+        "description": "Apply the proposed changes to the starting installation and end the work order.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "work_order_id": {
+              "type": "string",
+              "description": "Copy the work_order_id from this task."
+            },
+            "changes": {
+              "type": "object",
+              "description": "Map component names to integer releases from available_releases.",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          },
+          "required": [
+            "work_order_id",
+            "changes"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ]
+}

@@ -286,9 +286,6 @@ def create_adapter(environment, data, prompt_dir=None):
     if environment == "pr01_suite":
         from .pr01_suite_adapter import PR01SuiteAdapter
         return PR01SuiteAdapter(data, prompt_dir)
-    if environment == "br01":
-        from .business_adapter import BusinessAdapter
-        return BusinessAdapter(data, prompt_dir)
     if environment == "puzzle":
         from .puzzle_adapter import PuzzleAdapter
         return PuzzleAdapter(data, prompt_dir)

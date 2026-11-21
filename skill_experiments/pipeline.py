@@ -24,6 +24,12 @@ def concatenate(skills):
     return "\n\n".join(f"<trajectory_skill id=\"{ident}\">\n{text}\n</trajectory_skill>" for ident, text in skills)
 
 
+def observation_message(session, observation):
+    if hasattr(session, "observation_message"):
+        return session.observation_message(observation)
+    return "Observation:\n" + json.dumps(observation, ensure_ascii=False)
+
+
 class Pipeline:
     def __init__(self, adapter, out, settings, counter, transport, *, conditions=None, instances=None,
                  actual=False, endpoints=None, trace_extractor=None):
@@ -31,8 +37,9 @@ class Pipeline:
         self.conditions = tuple(CONDITIONS if conditions is None else conditions)
         if not self.conditions or len(set(self.conditions)) != len(self.conditions) or any(c not in SUPPORTED for c in self.conditions):
             raise ValueError("select distinct supported experimental conditions")
-        if {"seed_only", "skillrefiner"}.intersection(self.conditions) and adapter.name not in ("mail", "mail_mixed"):
-            raise ValueError("The shared SkillRefiner protocol currently supports mixed mail")
+        if {"seed_only", "skillrefiner"}.intersection(self.conditions) and adapter.name not in (
+                "mail", "mail_mixed", "pr01_suite", "puzzle", "workflow_dependency"):
+            raise ValueError(f"Unsupported SkillRefiner environment: {adapter.name}")
         self.refiner = None
         self.instances = tuple(adapter.instances() if instances is None else instances)
         if not self.instances or len(set(self.instances)) != len(self.instances) or any(i not in adapter.instances() for i in self.instances):
@@ -190,24 +197,32 @@ class Pipeline:
                 context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
             session = self.adapter.session(instance, question)
             messages = session.messages(kind, context)
+            # Validate the task template and observations separately from a generated skill.
+            language_messages = (session.messages(kind, "Skill reference")
+                                 if condition == "skillrefiner" else None)
             steps = []
             self.progress(condition=condition, instance=instance, phase="test", current_case=ident)
             for index in range(1, session.max_calls + 1):
                 if hashlib.sha256(context_path.read_bytes()).hexdigest() != context_hash:
                     raise RuntimeError("reference context changed during evaluation")
                 result = self.model.generate(messages, self.settings.test_tokens,
-                    {"endpoint": "test", "instance": instance, "condition": condition, "phase": "test", "case": ident, "step": index})
+                    {"endpoint": "test", "instance": instance, "condition": condition, "phase": "test", "case": ident, "step": index},
+                    language_messages=language_messages)
                 transition = session.step(result.final, usable=result.closed)
                 steps.append({"step": index, "final": result.final, **transition})
                 save(folder / "cases" / ident / "STEPS.json", steps)
                 # Native reasoning is archived, but never replayed as future history.
                 messages.extend([{"role": "assistant", "content": result.final},
-                                 {"role": "user", "content": "Observation:\n" + json.dumps(transition["observation"], ensure_ascii=False)}])
+                                 {"role": "user", "content": observation_message(session, transition["observation"])}])
+                if language_messages is not None:
+                    language_messages = [messages[-1]]
                 if session.done:
                     break
             if not session.done:
                 raise RuntimeError("environment failed to terminate within its declared call budget")
             grade = session.grade()
+            if self.adapter.name == "workflow_dependency":
+                grade["success"] = grade["task_success"]
             case_result = {"id": ident, **grade, "model_calls": len(steps),
                            "format_errors": sum(row["parse_error"] is not None for row in steps)}
             save(folder / "cases" / ident / "RESULT.json", case_result)
