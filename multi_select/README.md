@@ -29,14 +29,16 @@ The direct condition supplies the public case alone. The given-rules condition a
 
 ## Scoring and paired baselines
 
-The `selected_ids_v1` protocol accepts one JSON object with a single `selected` array. IDs are case-sensitive. Their order is unrestricted. Missing, extra, unknown or duplicate IDs earn zero credit, as does an incomplete or malformed final response. For GB01/Q01, both tea (`a`) and cookies (`b`) are required, so the example above earns full credit.
+The `selected_ids_v1` protocol accepts one JSON object with a single `selected` array. IDs are case-sensitive and order is unrestricted. Each case has two metrics. `exact` is true only for a complete match. `partial_score` is 1 for an exact match, including an empty selection when nothing is required. A proper subset earns the number selected divided by the number required. Any extra, unknown or duplicate ID, malformed response or incomplete generation earns zero on both metrics.
 
-Qwen3-4B was evaluated on the same 576 cases per condition, using a matching per-case sampling seed, thinking enabled, temperature 0.6, top-p 0.95, top-k 20 and a 4,096-token output limit. The table counts exact matches, including invalid and truncated responses in the denominator.
+For GB01/Q01, tea (`a`) and cookies (`b`) are required. Selecting just tea earns 0.5 partial credit and no exact match. Adding an unneeded item to either selection earns zero.
 
-| Environment | Direct | Given rules |
-| --- | ---: | ---: |
-| GB | 1/144 | 144/144 |
-| PR | 0/144 | 142/144 |
-| MR | 2/144 | 144/144 |
-| OL | 0/144 | 144/144 |
-| **All** | **3/576 (0.52%)** | **574/576 (99.65%)** |
+The table rescores saved Qwen3-4B selections from the original exact-match prompt. Both conditions used the same 576 cases and per-case sampling seeds, thinking enabled, temperature 0.6, top-p 0.95, top-k 20 and a 4,096-token output limit. Both percentages average over cases, including invalid and truncated responses.
+
+| Environment | Cases per condition | Direct exact accuracy | Direct mean partial | Given rules exact accuracy | Given rules mean partial |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GB | 144 | 0.69% | 1.97% | 100.00% | 100.00% |
+| PR | 144 | 0.00% | 7.71% | 98.61% | 98.61% |
+| MR | 144 | 1.39% | 11.92% | 100.00% | 100.00% |
+| OL | 144 | 0.00% | 28.50% | 100.00% | 100.00% |
+| **All** | **576** | **0.52%** | **12.52%** | **99.65%** | **99.65%** |

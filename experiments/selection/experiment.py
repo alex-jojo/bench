@@ -1,4 +1,4 @@
-"""Single-response, exact-set evaluation for the four rule-learning environments."""
+"""Single-response evaluation for the four rule-learning environments."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -41,6 +41,17 @@ def block(role, content):
     return {"role": role, "content": content}
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+def graded_result(result):
+    """Read a current result or grade the saved selection from an older run."""
+    if result["protocol"] != PROTOCOL:
+        raise ValueError("Expected a single-response selection result")
+    if "partial_score" in result:
+        return result
+    if result["format_error"] or result["selected"] is None:
+        return {**result, "exact": False, "partial_score": 0.0}
+    grade = multi_select.score(result["instance"], result["case"], compact({"selected": result["selected"]}))
+    return {**result, **grade}
 
 
 class Model:
@@ -156,13 +167,13 @@ class Env:
             existing = read(result_path)
             if existing.get("prompt_sha256") != prompt_hash or existing.get("protocol") != PROTOCOL:
                 raise ValueError("Results from a different prompt or protocol require a fresh run directory")
-            return existing
+            return graded_result(existing)
         output = model.generate(messages, 4096, {"phase": f"{PROTOCOL}/{method}/test/{q['id']}",
             "paired_seed": stable_seed(f"{self.inst}/{q['id']}/0")})
         if output.closed and output.finish == "stop":
             grade = multi_select.score(self.inst, q["id"], output.final)
         else:
-            grade = dict(exact=False, selected=None, format_error="Incomplete model response")
+            grade = dict(exact=False, partial_score=0.0, selected=None, format_error="Incomplete model response")
         result = dict(protocol=PROTOCOL, case=q["id"], instance=self.inst, method=method,
                       calls=1, **grade, prompt_sha256=prompt_hash,
                       system_sha256=hashlib.sha256(self.system.encode()).hexdigest())

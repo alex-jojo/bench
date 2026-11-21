@@ -1,4 +1,4 @@
-"""Check the public interface and exact-set scoring across all four datasets."""
+"""Check the public interface and both scoring metrics across all four datasets."""
 import json
 import unittest
 from unittest.mock import patch
@@ -27,15 +27,30 @@ class SelectionTests(unittest.TestCase):
                     self.assertTrue(given[1]["content"].endswith(direct[1]["content"]))
                     self.assertIn(policy(instance), given[1]["content"])
                     gold = sorted(required_ids(instance, case), reverse=True)
-                    self.assertTrue(score(instance, case, json.dumps({"selected": gold}))["exact"])
-                    self.assertFalse(score(instance, case, json.dumps({"selected": gold[1:]}))["exact"])
+                    full = score(instance, case, json.dumps({"selected": gold}))
+                    self.assertEqual((full["exact"], full["partial_score"]), (True, 1.0))
+                    if gold:
+                        subset = score(instance, case, json.dumps({"selected": gold[1:]}))
+                        self.assertEqual((subset["exact"], subset["partial_score"]),
+                                         (False, (len(gold) - 1) / len(gold)))
 
     def test_answer_format(self):
         for response in ('{"selected":["a","b","b"]}', '{"selected":["A","B"]}',
                          '{"selected":["a","b","x"]}', '{"selected":"ab"}', '{"selected":[]}',
                          '{"selected":[],"selected":["a","b"]}', '{"selected":["a","b"],"extra":1}',
                          '{"selected":["a","b"]} {}', '```json\n{"selected":["a","b"]}\n```'):
-            self.assertFalse(score("GB01", "Q01", response)["exact"], response)
+            result = score("GB01", "Q01", response)
+            self.assertEqual((result["exact"], result["partial_score"]), (False, 0.0), response)
+
+    def test_extra_ids_and_empty_target(self):
+        for chosen in (["a", "b", "c"], ["a", "c"]):
+            result = score("GB01", "Q01", json.dumps({"selected": chosen}))
+            self.assertIsNone(result["format_error"])
+            self.assertEqual((result["exact"], result["partial_score"]), (False, 0.0))
+        with patch("multi_select.required_ids", return_value=set()):
+            for chosen, exact in (([], True), (["a"], False)):
+                result = score("GB01", "Q01", json.dumps({"selected": chosen}))
+                self.assertEqual((result["exact"], result["partial_score"]), (exact, float(exact)))
 
     def test_reference_conditions(self):
         text = messages("PR01", "Q01", "direct20")[1]["content"]

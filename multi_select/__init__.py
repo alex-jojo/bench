@@ -1,4 +1,4 @@
-"""Single-response rule-learning tasks scored by exact set equality."""
+"""Single-response rule-learning tasks with exact and partial set scoring."""
 from pathlib import Path
 
 from gift_box_env.dataset import compact, format_rules, read_json, rows
@@ -102,5 +102,11 @@ def score(instance, case, response):
         if len(set(selected)) != len(selected):
             raise ValueError("Duplicate candidate ID")
     except ValueError as exc:
-        return {"exact": False, "selected": None, "format_error": str(exc)}
-    return {"exact": set(selected) == required_ids(instance, case), "selected": selected, "format_error": None}
+        return {"exact": False, "partial_score": 0.0, "selected": None, "format_error": str(exc)}
+    chosen = set(selected)
+    required = required_ids(instance, case)
+    exact = chosen == required
+    partial = float(exact)
+    if chosen < required:
+        partial = len(chosen) / len(required)
+    return {"exact": exact, "partial_score": partial, "selected": selected, "format_error": None}

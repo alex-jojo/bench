@@ -8,6 +8,7 @@ import os
 import traceback
 
 from experiment import Env, FAMILIES, Model, NAMES, PORTS, PROTOCOL, ROOT, save
+from progress import print_summary, summarize
 
 
 METHODS = ("direct", "given_rules")
@@ -35,6 +36,7 @@ def run():
         print("Preflight complete for all 576 paired questions.", flush=True)
         models = {}
         counts = Counter()
+        results = []
         failed = []
         with ExitStack() as stack:
             pools = {p:stack.enter_context(ThreadPoolExecutor(max_workers=16)) for p in set(PORTS.values())}
@@ -57,10 +59,13 @@ def run():
                     result = future.result()
                     assert result["protocol"] == PROTOCOL and result["calls"] == 1
                     counts[i[:2]+"/"+method] += 1
+                    results.append(result)
                 except Exception:
                     failed.append(dict(instance=i, case=case, method=method, error=traceback.format_exc()))
                     save(logs/"baseline-errors.json", failed)
-        save(logs/"baseline-completion.json", dict(completed=dict(counts), errors=failed))
+        summary = summarize(results)
+        save(logs/"baseline-completion.json", dict(completed=dict(counts), summary=summary, errors=failed))
+        print_summary(summary)
         print("Completed", sum(counts.values()), "/", plan["planned"], "errors", len(failed), flush=True)
         if failed or any(counts[f+"/"+m] != 144 for f in FAMILIES for m in METHODS):
             raise SystemExit(1)

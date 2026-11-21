@@ -12,6 +12,8 @@ python -B experiments/selection/selection_baselines.py
 python -B experiments/selection/progress.py
 ```
 
+The baseline completion report and the progress command show completed cases, exact-match accuracy and mean partial score for each method by environment and across all environments. Each completed case has equal weight. Use `progress.py --export` for JSON containing both per-case grades and the summary. Point `BENCH_RUN_DIR` at an earlier selection run to score its saved IDs with the current answer keys. Use a fresh run directory to generate responses with the updated scoring instructions.
+
 The paired suite covers 576 questions under each of direct and given-rules conditions. For family-wide induction and evaluation, use `lanes.py work qwen GB`. Run Qwen induction before `skillpyramid_offline`, which reuses its twenty single-history seeds. The other native method is `trace2skill`. Use the optional `prefetch_skills.py` worker to prepare training skills ahead of an existing Qwen run.
 
 ## Multi-turn tool use
