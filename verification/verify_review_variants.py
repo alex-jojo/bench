@@ -43,5 +43,5 @@ if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='xy':
         print(verify(create_adapter('pr01_suite',Path('../../data/pr01_xy_en'))))
     else:
-        for name,p in [('pr01_suite','storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data'),('pr01_legacy_eight','data/pr01_single_en'),('br01','data/br01_dependency_v5'),('br01','data/br01_clean12_en'),('br01','data/br01_binding12_en')]:
+        for name,p in [('pr01_suite','storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data'),('pr01_legacy_eight','data/pr01_single_en')]:
             print(name,p,verify(create_adapter(name,Path(p))))

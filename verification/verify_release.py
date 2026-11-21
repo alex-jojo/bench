@@ -89,11 +89,9 @@ def configured(audit, env, args):
     from skill_experiments.adapters import create_adapter
     from skill_experiments.__main__ import load_config
     name,prefix,size = {"mail":("mail_mixed","MX",12),"puzzle":("puzzle","P",12),
-                        "pr":("pr01_af_twelve.example","PR",12),"br":("br01","BR",1)}[env]
+                        "pr":("pr01_af_twelve.example","PR",12)}[env]
     cfg = load_config(ROOT / "skill_experiments/configs" / (name+".json"))
     data = Path(cfg["data"])
-    if env == "br":
-        data = args.br_data or (data if data.is_dir() else ROOT / "data/br01_dependency_v5")
     adapter = create_adapter(cfg["environment"],data,cfg.get("prompt_dir"))
     audit_adapter(audit,adapter,[f"{prefix}{n:02}" for n in range(1,size+1)])
     if env == "mail":
@@ -286,7 +284,27 @@ def hotel_booking(audit, args):
     assert len(trip_answers) == 144
 
 
-CHECKS = {"mail": configured, "pr": configured, "br": configured, "puzzle": configured,
+def component_suite(audit, package, edition):
+    import importlib
+    import tempfile
+
+    dataset = importlib.import_module(package + ".dataset")
+    shipped = ROOT / package / "data" / edition
+    with tempfile.TemporaryDirectory() as tmp:
+        generated = Path(tmp) / edition
+        dataset.build(generated)
+        files = {p.relative_to(generated) for p in generated.rglob("*") if p.is_file()}
+        assert files == {p.relative_to(shipped) for p in shipped.rglob("*") if p.is_file()}
+        for path in sorted(files):
+            assert (generated / path).read_text(encoding="utf-8") == (shipped / path).read_text(encoding="utf-8"), path
+    for question in read(shipped / "public/questions.json"):
+        audit.text("public_question", question["work_order_id"], question)
+    for row in rows(shipped / "public/training.jsonl"):
+        audit.text("training", row["id"], row)
+
+
+CHECKS = {"cu01": lambda audit, args: component_suite(audit, "component_upgrade_env", "fixtures_v1"),
+          "cu01s": lambda audit, args: component_suite(audit, "component_upgrade_single_env", "fixtures_v6"),"mail": configured, "pr": configured, "puzzle": configured,
           "workflow": workflow, "order": order, "code_review": code_review,
           "gift_box": gift_box, "meeting_room": meeting_room, "hotel_booking": hotel_booking}
 
@@ -295,7 +313,6 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--only",choices=CHECKS,nargs="+")
-    p.add_argument("--br-data",type=Path)
     p.add_argument("--workflow-data",type=Path)
     p.add_argument("--fixtures-only",action="store_true",help="Validate the shipped tasks without loading external frozen mail skills")
     args = p.parse_args()

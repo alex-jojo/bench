@@ -1,6 +1,6 @@
 # Bench
 
-Run all twelve English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
+Run the English benchmarks from the repository root with Python 3.10 or later. Each environment has its own task data, public model interface and scoring code. Use English for new questions, prompts, options, training histories, policies, answer keys and documentation.
 
 ## [Boolean rule classification (`bool`)](bool/README.md)
 
@@ -32,13 +32,17 @@ Each instance has a fixed dependency graph. The agent must complete the prerequi
 | --- | --- | --- |
 | [Workshop processing](workflow_dependency_env/README.md) | W01–W12 | Process a workpiece in a valid order and submit it for acceptance. |
 | [Grouped ledger report preparation](report_refresh_env/README.md) | R01–R12 | Process a supplier ledger and publish the requested report. |
+| [Component upgrade](component_upgrade_env/README.md) | CU01 | Repair a typesetting installation with shared component dependencies. |
+| [Export-only component upgrade](component_upgrade_single_env/README.md) | CU01S | Resolve a single dependency chain using the v6 work orders. |
 
 ## Other environments
 
 | Environment | Instances | Task |
 | --- | --- | --- |
 | [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
-| [Business lookup](business_trace_env/README.md) | BR01 | Follow customer, order, fulfillment and staffing records to find a contact. |
+
+
+BR01 business lookup is [archived](archives/2026-11-20_br01_business_lookup/README.md).
 
 ## Run locally
 
@@ -73,6 +77,6 @@ Mount local Qwen weights at `storage/models/Qwen3-4B/`. Install the dependencies
 - [Qwen runtime](qwen3_runtime/ENVIRONMENT.md)
 - [Shared experiments and Trace2Skill](skill_experiments/README.md)
 - [Pinned upstream versions](TRACE2SKILL.md)
-- [Offline SkillRefiner for email and checkout](SKILLREFINER.md)
+- [Offline SkillRefiner for email, checkout, puzzle, workshop and supplier review](SKILLREFINER.md)
 
 The original six-environment publication is available under the [english-20261115 tag](https://github.com/alex-jojo/bench/tree/english-20261115/releases/english_20261115).
