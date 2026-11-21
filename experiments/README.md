@@ -12,7 +12,7 @@ python -B experiments/selection/selection_baselines.py
 python -B experiments/selection/progress.py
 ```
 
-The paired suite covers 576 questions under each of direct and given-rules conditions. For family-wide induction and evaluation, use `lanes.py work qwen GB`. Run Qwen induction before `skillpyramid_offline`, which reuses its twenty single-history seeds. The other native method is `trace2skill`. The optional prefetch and tail workers accelerate an existing run.
+The paired suite covers 576 questions under each of direct and given-rules conditions. For family-wide induction and evaluation, use `lanes.py work qwen GB`. Run Qwen induction before `skillpyramid_offline`, which reuses its twenty single-history seeds. The other native method is `trace2skill`. Use the optional `prefetch_skills.py` worker to prepare training skills ahead of an existing Qwen run.
 
 ## Multi-turn tool use
 
@@ -23,8 +23,6 @@ python -B experiments/four_systems/lanes.py work skillpyramid_offline GB
 ```
 
 By default each protocol stores calls, scores and progress below `results/selection/` or `results/four_systems/`. Set `BENCH_RUN_DIR` to a distinct absolute directory for a new run. Reuse it only with the same protocol, model, settings and inputs. The Linux family launchers accept `launch` to start background workers.
-
-The optional Linux maintenance script `four_systems/roll_batch.py DEPLOYMENT` performs a rolling restart of three matching live vLLM servers to change their batch limit from 4 to 16. It needs the deployment's bridge.py, gpu0–gpu2 endpoint.json and service.json manifests, and matching live worker processes. Ordinary evaluation can use three already-configured endpoints.
 
 ## Gift-only native pair
 
