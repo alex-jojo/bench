@@ -303,7 +303,7 @@ def component_suite(audit, package, edition):
         audit.text("training", row["id"], row)
 
 
-CHECKS = {"cu01": lambda audit, args: component_suite(audit, "component_upgrade_env", "fixtures_v1"),
+CHECKS = {"cu01": lambda audit, args: component_suite(audit, "component_upgrade_env", "fixtures_v3"),
           "cu01s": lambda audit, args: component_suite(audit, "component_upgrade_single_env", "fixtures_v6"),"mail": configured, "pr": configured, "puzzle": configured,
           "workflow": workflow, "order": order, "code_review": code_review,
           "gift_box": gift_box, "meeting_room": meeting_room, "hotel_booking": hotel_booking}

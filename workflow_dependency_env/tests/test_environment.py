@@ -5,9 +5,45 @@ import unittest
 
 from workflow_dependency_env import Episode, command, instances, load_mechanism, make_task
 from workflow_dependency_env.adapter import SuiteAdapter
+from workflow_dependency_env.core import COMMON_INSTRUCTIONS
+from workflow_dependency_env.runner import correct_rules
 
 
 class EnvironmentTests(unittest.TestCase):
+    def test_public_prompt_and_optional_instance_rules(self):
+        task = make_task("W01", "T01", ["A"], "local:F", "test")
+        episode = Episode(load_mechanism("W01"), task)
+        system, user = episode.messages()
+        order = json.loads(user["content"])
+        self.assertEqual(list(order), ["work_order_id", "title", "target", "required_output",
+                                      "starting_stock", "resources", "remaining_calls", "submission_tool", "tools"])
+        self.assertEqual(list(order["tools"]), task["tool_order"])
+        self.assertEqual(order["required_output"], order["tools"]["calibrate_bench"]["produces"])
+        self.assertTrue(all("requires_all" not in tool for tool in order["tools"].values()))
+        self.assertNotIn("produces", order["tools"]["inspect"])
+        rules = correct_rules(None, "W01")
+        for kind, context in (("rules", rules), ("skill", "Reuse supplied outputs.")):
+            other_system, other_user = episode.messages(kind, context)
+            self.assertEqual(system, other_system)
+            body = json.loads(other_user["content"])
+            self.assertEqual(body.pop("reference_context"), {"kind": kind, "content": context})
+            self.assertEqual(body, order)
+        reference = json.loads(rules)
+        self.assertEqual(reference["processing"]["assemble_unit"]["requires_all"],
+                         [order["tools"][name]["produces"] for name in ("form_core", "shape_joint")])
+        self.assertEqual(reference["product_acceptance"]["delivered"]["requires_all"],
+                         [order["tools"]["package_unit"]["produces"]])
+
+    def test_training_prompt_uses_same_public_tool_descriptions(self):
+        task = make_task("W01", "T01", [], "local:F", "test")
+        order = json.loads(Episode(load_mechanism("W01"), task).messages()[1]["content"])
+        shared = {"tool_schemas": [{"function": {"name": name}} for name in task["tool_order"]]}
+        rows = [{"id": "R01", "initial": {"target_code": "output:calibrate_bench"}}]
+        with patch("workflow_dependency_env.adapter.read", return_value=shared):
+            body = json.loads(SuiteAdapter("unused").render(rows))
+        self.assertEqual(body["shared"], {"tools": order["tools"], "common_instructions": COMMON_INSTRUCTIONS})
+        self.assertEqual(body["trajectories"], rows)
+
     def run_case(self, instance, stock, goal, actions):
         task = make_task(instance, "test", list(stock), goal, "unit")
         episode = Episode(load_mechanism(instance), task)

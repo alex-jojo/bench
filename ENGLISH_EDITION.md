@@ -23,7 +23,7 @@ The [multi-select guide](multi_select/README.md) lists the four datasets, the sh
 | --- | --- | --- |
 | Workshop processing (W01–W12) | [Workshop guide](workflow_dependency_env/README.md) | [Version-matched workshop dataset](workshop_suite12_gpu6_20261109_v1/data/) |
 | Grouped ledger report preparation (R01–R12) | [Report preparation guide](report_refresh_env/README.md) | [Grouped ledger v10 work orders](report_refresh_env/data/grouped/evaluation/WORK_ORDERS.json) |
-| Component upgrade (CU01) | [Branched installation](component_upgrade_env/README.md) | [v1 fixtures](component_upgrade_env/data/fixtures_v1) |
+| Component upgrade (CU01) | [Branched installation](component_upgrade_env/README.md) | [v3 fixtures](component_upgrade_env/data/fixtures_v3) |
 | Export-only component upgrade (CU01S) | [Single-chain installation](component_upgrade_single_env/README.md) | [v6 fixtures](component_upgrade_single_env/data/fixtures_v6) |
 
 The versioned workshop dataset uses the original W12 mechanism and the [matching driver](workshop_suite12_gpu6_20261109_v1/runtime/). The revised W12 definition and its tests live in `workflow_dependency_env/`. Pair the dataset with its matching backend.

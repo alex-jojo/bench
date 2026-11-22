@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
-from .core import Episode
+from .core import COMMON_INSTRUCTIONS, Episode, public_tools
 from .instances import load_mechanism
 
 
@@ -12,7 +12,7 @@ def read(path):
 
 class SuiteAdapter:
     name = 'w01_twelve_instance_suite'
-    prompt_profile = 'positive_AND_single_use_success_and_optimal_v1'
+    prompt_profile = 'workshop_report_format_v2'
     record_mode = 'combined'
     trace_prompt_dir = Path(__file__).resolve().parent / 'prompts/trace2skill_v1'
 
@@ -44,7 +44,11 @@ class SuiteAdapter:
         return value
 
     def render(self, rows):
-        return json.dumps({'shared': read(self.data / 'public/TRAINING_SHARED.json'), 'trajectories': rows},
+        shared = read(self.data / 'public/TRAINING_SHARED.json')
+        if 'tool_schemas' in shared:
+            names = [schema['function']['name'] for schema in shared['tool_schemas']]
+            shared = {'tools': public_tools(names), 'common_instructions': COMMON_INSTRUCTIONS}
+        return json.dumps({'shared': shared, 'trajectories': rows},
                           ensure_ascii=False, separators=(',', ':'))
 
     def experiences(self, instance): return self.render(self.training(instance))

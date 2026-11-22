@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from skill_experiments.model import ContextLimit, IncompleteSkill, Settings, save, split_response
-from .core import TOOLS, goal_description
+from .core import TOOLS, goal_description, output_code
 from .instances import load_mechanism
 
 CONDITIONS = ("none", "given_rules", "qwen_one", "qwen_twenty", "trace2skill")
@@ -36,11 +36,18 @@ def require(condition, message):
 def correct_rules(adapter, instance):
     config = load_mechanism(instance)
     return json.dumps({
-        "scope": "General rules for the current instance, not a per-question plan.",
-        "processing_prerequisites_AND": {TOOLS[n]: [TOOLS[p] for p in parents] for n, parents in config["rule"].items()},
-        "product_acceptance_AND": {goal_description(g)[1]: [TOOLS[n] for n in nodes] for g, nodes in config["goals"].items()},
-        "local_output_acceptance": "An explicitly named local processing output must be present.",
-        "planning": "Reuse supplied outputs. Execute only the still-needed ancestor operations for the stated goal. Any independent legal order is allowed. Submit using the specified final tool."
+        "scope": "These processing and acceptance rules apply to every work order in this instance.",
+        "processing": {
+            TOOLS[node]: {"requires_all": [output_code(p) for p in parents], "produces": [output_code(node)]}
+            for node, parents in config["rule"].items()
+        },
+        "product_acceptance": {
+            goal_description(goal)[1]: {"requires_all": [output_code(node) for node in nodes]}
+            for goal, nodes in config["goals"].items()
+        },
+        "planning": "Reuse the outputs already present. For a local output, produce the named output. "
+                    "For a product or delivery, satisfy every input in its acceptance rule. "
+                    "Finish with the submission_tool named in the work order."
     }, ensure_ascii=False, separators=(",", ":"))
 
 
