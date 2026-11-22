@@ -54,6 +54,15 @@ def write(key, fields):
 SUBMIT = {"tool": "submit", "arguments": {}}
 
 
+def training_reward(action, event, target):
+    if not event["ok"] or action["tool"] != "write_section":
+        return 0
+    key = action["arguments"]["section"]
+    draft = event["draft"]
+    first_write = all(row["section"] != key for row in draft[:-1])
+    return int(first_write and key in target and draft[-1]["fields"] == target[key])
+
+
 def history(case, failure, run_id, company="OL01"):
     target = expected(case, company)
     rows = list(target.items())
@@ -73,7 +82,10 @@ def history(case, failure, run_id, company="OL01"):
         rows[-1] = key, fields
     letter = Letter()
     actions = [write(key, fields) for key, fields in rows] + [SUBMIT]
-    steps = [dict(action=action, observation=letter.step(action)) for action in actions]
+    steps = []
+    for action in actions:
+        event = letter.step(action)
+        steps.append(dict(action=action, observation={**event, "reward": training_reward(action, event, target)}))
     passed = grade(letter, target)["task_success"]
     assert passed == (failure is None)
     return dict(id=run_id, source="scripted", work_order=case, steps=steps, task_success=passed)
@@ -81,7 +93,7 @@ def history(case, failure, run_id, company="OL01"):
 
 def write_rows(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8", newline="\n")
 
 
 def test_specs(company):

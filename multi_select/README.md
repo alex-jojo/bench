@@ -13,6 +13,8 @@ Each of the 48 instances contains 20 labeled historical trajectories and 12 test
 
 ## Run a case
 
+In GB, MR and OL, `steps[].observation.reward` labels individual actions in the training histories. Each required item, initially incorrect switch or required letter section can earn credit once per episode. The final outcome grades the complete result separately. Held-out cases provide no step scores for the current problem.
+
 From the repository root, use Python 3.10 or later. These commands render the actual model messages, print public training histories as JSONL and grade a final answer.
 
 ```sh

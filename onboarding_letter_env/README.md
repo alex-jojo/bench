@@ -6,6 +6,8 @@ The agent prepares an English onboarding letter for one of twelve companies (OL0
 
 Each company directory contains public test cases and histories and a private policy and field-level answer key. All twelve companies receive identical test work orders. Each company has ten separate training orders, with one successful and one failed trajectory each. All companies require appointment and contact details. None uses the referral or anniversary sections.
 
+Each historical step has an integer `observation.reward`. The first appended copy of a required section earns 1 when every field matches the work order. A wrong first copy, duplicate, optional section, invalid call or submission earns 0. A rejected call appends nothing and leaves the section available for credit. The final outcome grades the complete letter. Live observations hide step scores.
+
 Each adjacent pair differs in the inclusion rule for one section. The table lists all test orders that distinguish the two companies. The rest of each company's policy is in its private policy file.
 
 | Companies | Section | First company's condition | Second company's condition | Distinguishing orders |

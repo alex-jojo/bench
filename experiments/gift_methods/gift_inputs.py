@@ -12,7 +12,8 @@ CONTEXT = """Each store uses a fixed policy. Each of the eight items can be unco
 conditional on at most two Boolean order attributes, or never required. The five attributes
 are birthday, member, first_order, gift_wrap and courier. A false courier value means pickup.
 A correct historical sealed box gives the complete multiset for that order profile.
-A failed box gives only a negative example for its entire multiset. A successful placement
+Even in a failed box, the first successful placement of each required item earns 1.
+Extra items, duplicates, invalid calls and sealing earn 0. A live placement
 confirms the item entered the box. The current order starts with an empty box and twelve
 calls, including invalid calls. Each pack adds one unit. The seal call ends the episode.
 The store cannot remove an item. Current observations show the box, remaining budget and
