@@ -15,6 +15,17 @@ TRAINING = (
 HISTORY = "public/training/trajectories.jsonl"
 
 
+def claim_training_reward(action, event, target, pending):
+    if not event["ok"] or action["tool"] != "set_device":
+        return 0
+    args = action["arguments"]
+    device = args["device"]
+    if device in pending and args["on"] == (device in target):
+        pending.remove(device)
+        return 1
+    return 0
+
+
 def build_history(instance="MR01"):
     records = []
     for i, (flags, initial, flipped) in enumerate(TRAINING):
@@ -26,18 +37,22 @@ def build_history(instance="MR01"):
             actions = [{"tool": "set_device", "arguments": {"device": d, "on": d in objective}}
                        for d in sorted(set(initial) ^ objective)]
             actions.append({"tool": "ready", "arguments": {}})
-            steps = [{"action": action, "observation": room.step(action)} for action in actions]
+            pending = set(initial) ^ target
+            steps = []
+            for action in actions:
+                event = room.step(action)
+                reward = claim_training_reward(action, event, target, pending)
+                steps.append({"action": action, "observation": {**event, "reward": reward}})
             records.append({"id": f"R{len(records)+1:02d}", "booking": booking, "initial_on": list(initial),
                             "steps": steps, "task_success": grade(room, target)["task_success"]})
     path = data_for(instance) / HISTORY
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(record) + "\n" for record in records), encoding="utf-8")
+    path.write_text("".join(json.dumps(record) + "\n" for record in records), encoding="utf-8", newline="\n")
     export_replays(instance)
 
 
 def export_replays(instance):
-    # The original fixtures contain executed actions and binary outcomes.
-    # The serving envelope below follows the real runner, with explicit synthetic provenance.
+    # Attach retrospective rewards to exported events after rendering the live conversation.
     from .run_pair import SETTINGS, apply_response
     training = data_for(instance) / "public/training"
     destination = training / "replays"
@@ -62,18 +77,19 @@ def export_replays(instance):
                             completion_tokens=None, prompt_tokens_details=None), prompt_logprobs=None,
                             prompt_token_ids=None, kv_transfer_params=None)
             event = apply_response(room, conversation, response)
-            assert event == step["observation"]
-            rows.append(json.dumps(dict(request=request, response=response, event=event)))
-        (destination / (rid + ".jsonl")).write_text("\n".join(rows) + "\n", encoding="utf-8")
+            annotated = {**event, "reward": step["observation"]["reward"]}
+            assert annotated == step["observation"]
+            rows.append(json.dumps(dict(request=request, response=response, event=annotated)))
+        (destination / (rid + ".jsonl")).write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
         outcomes.append(dict(id=rid, task_success=record["task_success"]))
     summary = dict(venue=instance, source="scripted_environment_replay", episodes=outcomes)
-    (destination / "RESULTS.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    (destination / "RESULTS.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def verify_history(instance="MR01"):
     from .run_pair import apply_response
     directory = data_for(instance) / "public/training/replays"
-    # The learner sees only the released JSONL files and their terminal success labels.
+    # Recovery uses only public files, including the terminal success labels.
     rules = recover(directory)
     assert FLAGS == FIELDS
     for i, profile in enumerate(PROFILES):
@@ -81,17 +97,31 @@ def verify_history(instance="MR01"):
     tests = {tuple(q["booking"][k] for k in FIELDS) for q in questions(instance)}
     turns = 0
     outcomes = json.loads((directory / "RESULTS.json").read_text(encoding="utf-8"))["episodes"]
-    for row in outcomes:
+    histories = [json.loads(line) for line in (data_for(instance) / HISTORY).read_text(encoding="utf-8").splitlines()]
+    for row, history in zip(outcomes, histories, strict=True):
+        assert row == {"id": history["id"], "task_success": history["task_success"]}
         path = directory / (row["id"] + ".jsonl")
         steps = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
         initial = json.loads(steps[0]["request"]["messages"][1]["content"].split("\n", 1)[1])
         case = {"booking": initial["booking"], "initial_on": initial["on"]}
+        assert case == {key: history[key] for key in case}
         assert tuple(case["booking"][k] for k in FIELDS) not in tests
         conversation = messages(case, "direct", instance)
         room = Room(case["initial_on"])
-        for step in steps:
+        target = target_for(case["booking"], instance)
+        corrected = set()
+        for step, recorded in zip(steps, history["steps"], strict=True):
             assert step["request"]["messages"] == conversation
-            assert apply_response(room, conversation, step["response"]) == step["event"]
+            action = json.loads(step["response"]["choices"][0]["message"]["content"])
+            assert action == recorded["action"]
+            before = room.on.copy()
+            live = apply_response(room, conversation, step["response"])
+            assert "reward" not in live
+            improved = ((before ^ target) - (room.on ^ target)) & (set(case["initial_on"]) ^ target)
+            reward = int(bool(improved - corrected))
+            corrected.update(improved)
+            assert type(recorded["observation"]["reward"]) is int and type(step["event"]["reward"]) is int
+            assert recorded["observation"] == step["event"] == {**live, "reward": reward}
         assert room.status == "ready" and grade(room, target_for(case["booking"], instance))["task_success"] == row["task_success"]
         turns += room.calls
     return {"training_replays": len(outcomes), "successful": 10, "failed": 10, "training_turns": turns,

@@ -42,7 +42,9 @@ Use both the venue ID and the question ID to identify an episode. Each venue has
 
 Use `public/training/replays/R01.jsonl` through `R20.jsonl` as the training episodes. Each line contains one `request`, `response` and `event`, using the field layout of the real Qwen3-4B run. The first request contains the direct prompt, booking and initial switches. Later requests include all earlier actions and observations. Read the action from `response.choices[0].message.content`. Join the episode ID to `replays/RESULTS.json` for its binary outcome. In particular, a valid ready call acknowledges submission for both successful and failed episodes.
 
-The action source is identified as `scripted-environment-replay`. The request parameters are fixture values. Token usage and creation time are null, and assistant content contains only the scripted action. The compact `trajectories.jsonl` is the legacy representation of the same 20 episodes.
+Each replay event has an integer `reward`, also stored as `steps[].observation.reward` in the compact history. The first correction of a switch that started in the wrong state earns 1. Repeated settings, further toggles of a credited switch, changes to an initially correct switch, invalid calls and submission earn 0. The final outcome still grades the complete configuration. Live tool feedback and the replayed model requests hide the step scores.
+
+The action source is identified as `scripted-environment-replay`. The request parameters are fixture values. Token usage and creation time are null, and assistant content contains only the scripted action. The compact `trajectories.jsonl` contains the same 20 episodes.
 
 Run `python meeting_room_env/recover.py meeting_room_env/data/MR10/public/training/replays` to infer device truth tables using only that directory. For each device, the solver enumerates all distinct Boolean functions depending on at most two of the five booking flags. Each successful final configuration labels all eight devices. The verifier requires exactly one surviving truth table per device, then checks it against the author policy on all 32 bookings.
 

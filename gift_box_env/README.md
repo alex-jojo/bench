@@ -4,6 +4,8 @@ For the single-response [multi-select benchmark](../multi_select/README.md), run
 
 The suite has 12 fictional gift shops, 240 recorded training episodes and 144 held-out orders. Each shop follows its own fixed policy. For each new order, the agent selects from eight shelf items, packs one unit per call and seals the box within 12 calls. A delivery succeeds when the quantities in the sealed box exactly match that shop's policy for the order.
 
+Each saved training step has an integer `observation.reward`. The first pack of each required item earns 1. Extra units, other items, invalid calls and sealing earn 0. A failed box can still contain rewarded steps. The terminal `task_success` grades the exact box. Live observations hide both scores.
+
 ## Run an episode
 
 Run these commands from the repository root with Python 3.10 or later. The environment uses the standard library and runs offline. Commands default to GB01. Put `--instance` before the subcommand to select a different store.
@@ -14,7 +16,7 @@ python -B -m gift_box_env --instance GB03 show Q01
 python -B -m gift_box_env --instance GB03 play Q01 --condition direct20
 ```
 
-`play` starts an empty box, prints the system and user messages, then accepts one JSON action per input line. For example, `{"tool":"pack","arguments":{"item":"a"}}` adds one unit of item `a`. The call `{"tool":"seal","arguments":{}}` closes the box. Each observation contains the box, remaining budget and session status. Historical records additionally expose the final correctness label.
+`play` starts an empty box, prints the system and user messages, then accepts one JSON action per input line. For example, `{"tool":"pack","arguments":{"item":"a"}}` adds one unit of item `a`. The call `{"tool":"seal","arguments":{}}` closes the box. Each observation contains the box, remaining budget and session status.
 
 Use `messages` to render an execution prompt. The `direct` condition supplies the order and public interface. `direct20` adds the store's 20 training records, `given_rules` adds the store's complete policy, and `skill` takes a Markdown file supplied via `--skill-file`. Use `induce` to render the training prompt for all 20 records or for one named record.
 

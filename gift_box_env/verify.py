@@ -31,7 +31,11 @@ def recover(records):
         n = profile_number(record["initial"])
         session = Box()
         for row in record["steps"]:
-            assert row["observation"] == session.step(row["action"])
+            live = session.step(row["action"])
+            assert "reward" not in live
+            recorded = row["observation"].copy()
+            assert type(recorded.pop("reward")) is int
+            assert recorded == live
         assert session.status == "sealed"
         groups[n].append((record["outcome"]["task_success"], session.items))
     assert len(groups) == 10 and len(records) == len({r["id"] for r in records}) == 20
@@ -76,6 +80,14 @@ def verify(root):
         assert predicted == set(required_items(profile_for(n), policy))
     for record in records:
         expected = required_items(record["initial"]["order"], policy)
+        remaining = set(expected)
+        for step in record["steps"]:
+            event, action = step["observation"], step["action"]
+            item = action["arguments"].get("item")
+            earned = event["ok"] and action["tool"] == "pack" and item in remaining
+            assert type(event["reward"]) is int and event["reward"] == int(earned)
+            if earned:
+                remaining.remove(item)
         replayed = sealed(record["steps"][-1]["observation"]["box"])
         assert grade(replayed, expected)["task_success"] == record["outcome"]["task_success"]
 

@@ -26,13 +26,21 @@ def write_json(path, value):
     write(path, json.dumps(value, indent=2) + "\n")
 
 
+def training_reward(action, event, expected):
+    if not event["ok"] or action["tool"] != "pack":
+        return 0
+    item = action["arguments"]["item"]
+    return int(item in expected and event["box"].count(item) == 1)
+
+
 def replay(profile, contents, ident, task, expected):
     session = Box()
     steps = []
     actions = [{"tool": "pack", "arguments": {"item": item}} for item in contents]
     actions.append({"tool": "seal", "arguments": {}})
     for action in actions:
-        steps.append({"action": action, "observation": session.step(action)})
+        event = session.step(action)
+        steps.append({"action": action, "observation": {**event, "reward": training_reward(action, event, expected)}})
     return {"id": ident, "task_id": task, "source": "synthetic_script_environment_replay",
             "initial": observation(profile), "steps": steps,
             "outcome": {"task_success": grade(session, expected)["task_success"]}}

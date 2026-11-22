@@ -61,8 +61,17 @@ def verify(company="OL01"):
         profile = tuple(case["flags"][k] for k in FLAGS)
         assert profile not in test_profiles
         letter = Letter()
+        remaining = expected(case, company).copy()
         for step in row["steps"]:
-            assert letter.step(step["action"]) == step["observation"]
+            action = step["action"]
+            live = letter.step(action)
+            assert "reward" not in live
+            earned = False
+            if live["ok"] and action["tool"] == "write_section":
+                args = action["arguments"]
+                earned = remaining.pop(args["section"], None) == args["fields"]
+            assert type(step["observation"]["reward"]) is int
+            assert step["observation"] == {**live, "reward": int(earned)}
         assert row["task_success"] == grade(letter, expected(case, company))["task_success"]
         paired.setdefault(profile, []).append(row["task_success"])
         if row["task_success"]:
