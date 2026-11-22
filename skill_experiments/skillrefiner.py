@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 
 from .model import IncompleteSkill, save, validate_english
+from .history_rewards import reward_guide
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
@@ -48,6 +49,11 @@ def inputs(adapter, instance):
         rewards[trace_id] = reward
         if hasattr(adapter, "refinement_history"):
             events = history_events(adapter.refinement_history(instance, record))
+        elif instance[:2] in ("GB", "MR", "OL"):
+            initial = {k: v for k, v in record.items() if k not in ("steps", "outcome", "task_success")}
+            events = [("task_context", {"step_reward_guide": reward_guide(instance)}),
+                      ("initial", initial), *(("step", step) for step in record["steps"]),
+                      ("terminal", {"task_success": reward})]
         else:
             events = mail_events(record, reward)
         # The official serializer retains only output_text from a raw span.

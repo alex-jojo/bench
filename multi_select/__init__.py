@@ -7,6 +7,7 @@ from onboarding_letter_env.core import CATALOG
 from parallel_review_env.catalog import CHECKS
 from parallel_review_env.suite import applicability_rules
 from skill_experiments.model import json_object
+from skill_experiments.history_rewards import reward_guide
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parent
@@ -69,6 +70,7 @@ def messages(instance, case, condition="direct", *, skill=None):
     elif condition in {"skill", "direct20"}:
         if condition == "direct20":
             evidence = "\n".join(compact(row) for row in histories(instance))
+            evidence = reward_guide(instance) + "\n\n" + evidence
         elif skill and skill.strip():
             evidence = skill
         else:
