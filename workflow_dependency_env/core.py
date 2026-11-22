@@ -33,24 +33,16 @@ DESCRIPTIONS = {
     'finish_work_order': 'Submit the stated local or product target for acceptance and end the work order.',
 }
 
-SYSTEM = '''Complete the work order using a valid minimal workflow inferred from any supplied experience or skill.
+COMMON_INSTRUCTIONS = '''Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action.
 
-Return one JSON object with one action per turn:
-{"action":{"name":"<listed tool>","arguments":{"work_order_id":"<current ID>"}}}
-An optional string "thought" is allowed. Include the current work_order_id.
+Each processing tool requires all of its inputs and names the output it produces. Reuse supplied and completed outputs. A local order requires the named output. A product or delivery order requires all outputs in its acceptance rule. These rules are fixed within this instance. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.
 
-Contract:
-- This instance has fixed, deterministic processing effects. Unknown processing prerequisites are positive AND combinations of completed processing outputs. Unknown product acceptance conditions are also positive AND combinations. There are no OR prerequisites, random exceptions, rework or hidden work-order-specific rules.
-- Each listed processing station produces its own named output. A local-output task explicitly names that output; its public acceptance condition is that the named processing has been completed. A named product target can require multiple outputs; learn its acceptance conditions from this instance's experience.
-- Prerequisites concern the presence of outputs. Supplied completed outputs are usable without repeating their processing. Only the starting stock explicitly described is already completed; other listed processing has not been performed.
-- All processing is single-use. Missing a required input or repeating completed processing permanently scraps the only workpiece and ends the work order. There is no repair, reset or replacement.
-- Each attempted tool call consumes one call. Applied processing, including processing that scraps the workpiece, also consumes one work unit. Inspection, invalid/unavailable calls and submission consume no work units.
-- Only listed tools are available. Their display order is not a processing sequence. A station's name and basic effect do not list its hidden prerequisites; independent legal orders are equally valid.
-- Feedback reports this operation's outcome, workpiece usability and remaining resources. It does not return a global completion table, missing-input identities, correct next steps or live numeric rewards/scores. Track the starting stock and your own actions.
-- Once the target is satisfied, use the specified submission tool. Every submission ends the work order even if rejected. Submission does not perform processing. An accepted processing operation does not by itself establish product acceptance.
-- Historical actions, observations, rewards and final scores refer to other work orders. Reuse their evidence, not their work_order_id. Do not carry experience from a different instance unless the experiment explicitly allows it.
+Processing is single-use. Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect. Inspection reports workpiece status and remaining resources. Track completed outputs from starting_stock and the receipts for your actions. Inspection and submission cost zero work units. Use the specified submission tool when the workpiece meets the target. Submission ends the order.'''
 
-Evaluation reports final success and success with the fewest total calls, including final submission. It also reports successful-call efficiency and the fraction of newly required outputs plus correct submission completed. Supplied outputs receive no new process credit; unnecessary actions receive no new credit. Earned process credit is retained if a later action scraps the workpiece. A continuous optimal-prefix score is only an auxiliary diagnostic. No numeric score or minimum-call count is returned during execution.'''
+SYSTEM = COMMON_INSTRUCTIONS + (
+    '\nReturn exactly one JSON action per turn: {"action":{"name":"<listed tool>",'
+    '"arguments":{"work_order_id":"<current ID>"}}}. All tools take only the current work_order_id.'
+)
 
 
 def shuffled(items, key):
@@ -104,7 +96,7 @@ def shortest_plan(config, initial, goal):
 def goal_description(goal):
     if goal.startswith('local:'):
         n = goal.split(':')[1]
-        return 'Produce the ' + OUTPUTS[n] + '.', 'output:' + TOOLS[n]
+        return 'Produce the ' + OUTPUTS[n] + '.', output_code(n)
     code = PRODUCT_CODES[goal]
     return ('Produce and deliver one qualified product.' if goal == 'I' else
             'Produce one qualified ' + code + ' product.'), code
@@ -133,11 +125,37 @@ def public_initial(task):
             'remaining_calls': task['call_budget'], 'listed_tool_order': list(task['tool_order'])}
 
 
+def output_code(node):
+    return 'output:' + TOOLS[node]
+
+
+def public_tools(names):
+    tools = {}
+    for name in names:
+        entry = {'description': DESCRIPTIONS[name]}
+        if name in TOOL_NODE:
+            entry['produces'] = output_code(TOOL_NODE[name])
+        tools[name] = entry
+    return tools
+
+
 def expand_initial(initial):
-    body = deepcopy(initial)
-    order = body.pop('listed_tool_order')
-    body['tools'] = [tool_schema(n) for n in order]
-    return body
+    code = initial['target_code']
+    if code.startswith('output:'):
+        title = OUTPUTS[TOOL_NODE[code.removeprefix('output:')]].capitalize()
+    else:
+        title = 'Product delivery' if code == 'delivered' else 'Product acceptance'
+    return {
+        'work_order_id': initial['work_order_id'],
+        'title': title,
+        'target': initial['target'],
+        'required_output': code,
+        'starting_stock': initial['starting_stock'],
+        'resources': deepcopy(initial['resources']),
+        'remaining_calls': initial['remaining_calls'],
+        'submission_tool': initial['submission_tool'],
+        'tools': public_tools(initial['listed_tool_order']),
+    }
 
 
 def command(node, work_order_id, goal):

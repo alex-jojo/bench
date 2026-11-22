@@ -23,6 +23,8 @@ print(episode.grade())
 
 Give the model `episode.messages()` and each `result["observation"]`. The evaluator retains the configuration, private diagnostics and grade. Repeated processing or an unmet prerequisite scraps the workpiece. Independent steps can occur in any valid order. Each case starts fresh.
 
+The execution prompt follows the grouped-ledger work-order format. The user message names the target in `required_output` and describes each tool under its name in `tools`. Processing tools list their output in `produces`. The `given_rules` condition adds the instance's `processing` and `product_acceptance` rules in `reference_context`. A learned skill uses the same field with kind `skill`. Skill induction pairs the workshop's public tool descriptions and common instructions with the recorded training trajectories.
+
 Run the environment checks:
 
 ```bash
@@ -52,6 +54,15 @@ Trace2Skill sends ten successful and ten failed records to the corresponding ana
 Configure `upstream` for Trace2Skill. Analysis and verification budgets default to `extraction_tokens` and may be overridden separately. The example uses 16K throughout extraction, with `trace_max_calls=200` per instance. Preflight checks twenty analysis inputs, upstream revision, source hashes and service capacity. Each later evolution request also gets a full context check.
 
 The shipped `workshop_suite12_gpu6_20261109_v1` data match W01–W11 and the original W12. Use the driver in that snapshot for its W12. A run on the revised W12 needs separately matched data and trajectories.
+
+### Qwen3-4B report-format baseline
+
+The paired evaluation used the released W01–W12 mechanisms, including the original W12, with the `workshop_report_format_v2` prompt for all twelve instances. Each condition ran the same 144 work orders. All 288 trajectories passed replay verification.
+
+| Condition | Successful work orders | Successful with the fewest calls |
+|---|---:|---:|
+| `none` | 6/144 | 4/144 |
+| `given_rules` | 124/144 | 100/144 |
 
 Incomplete induction and overlong frozen skills skip that condition for the instance. Reports show skips alongside accuracy on executed tests. Network errors, input changes and runtime context overruns preserve the first response and halt dispatch. Every new run uses its own output directory.
 

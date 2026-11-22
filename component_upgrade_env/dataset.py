@@ -3,8 +3,9 @@ import itertools
 import json
 from pathlib import Path
 
-from .core import (CALL_LIMIT, FEATURES, PUBLIC_RELEASES, REQUIRES, Episode, feasible_states,
-                   messages, optimal, permitted, probe, rank, rule_card)
+from .core import (CALL_LIMIT, COMMON_INSTRUCTIONS, FEATURES, PUBLIC_RELEASES, REQUIRES,
+                   SYSTEM, TOOLS, Episode, feasible_states, messages, optimal, permitted,
+                   probe, public_order, rank, rule_card)
 from .fixtures import CASES, FEWEST, HIGHEST
 
 
@@ -68,6 +69,8 @@ def training():
     witnesses, certificate = probe_design()
     assert len(witnesses) <= 40
     valid = feasible_states()
+    failed = [state for state in witnesses if not all(probe(state).values())]
+    extra = [state for state in witnesses if state not in failed[:20]]
     records = []
     for i in range(20):
         # Training work orders have distinct IDs and maintenance objectives. No
@@ -85,29 +88,50 @@ def training():
         def act(name, state):
             obj = command(case, name, patch(starting, state))
             steps.append({"action": obj["action"], "observation": ep.step(json.dumps(obj))})
-        for j in (i, i+20):
-            if j < len(witnesses):
-                act("check_upgrade", witnesses[j])
-        if not steps:
-            act("check_upgrade", starting)
-        good = optimal(case)[0]
-        submission = dict(good)
+        # Cover the witness probes while demonstrating both possible check outcomes.
+        act("check_upgrade", failed[i % len(failed)])
+        solutions = optimal(case)
+        proposal = solutions[0]
         if i % 2:
-            # Mutate one component of a proven working plan, with an observable failure.
-            bad = [good | {k: v} for k, versions in PUBLIC_RELEASES.items() for v in versions
-                   if v != good[k] and not all(probe(good | {k: v}).values())]
-            submission = bad[(i // 2) % len(bad)]
-        act("submit_upgrade", submission)
+            proposal = next((p for p in extra if p not in solutions), failed[(i+1) % len(failed)])
+        if proposal in extra:
+            extra.remove(proposal)
+        act("check_upgrade", proposal)
+        checks = steps[-1]["observation"]["feature_checks"]
+        if all(checks.values()):
+            act("submit_upgrade", proposal)
         assert ep.done and ep.grade["success"] == (i % 2 == 0)
         records.append({"id": case["work_order_id"], "source": "scripted_cpu_replay", "initial": case,
                         "steps": steps, "outcome": {"task_success": ep.grade["success"],
-                                                  "feature_checks": ep.grade["feature_checks"]}})
+                                                  "feature_checks": checks}})
+    assert not extra
     return records, certificate
 
 
 def dump(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def public_trajectory(record):
+    return {
+        "id": record["id"],
+        "source": record["source"],
+        "initial": public_order(record["initial"]),
+        "steps": [{"step": i, "action": step["action"], "observation": step["observation"]}
+                  for i, step in enumerate(record["steps"], 1)],
+        "outcome": record["outcome"],
+    }
+
+
+def induction_messages(trajectories):
+    system = ("Infer reusable release compatibility and installation acceptance rules from the supplied histories. "
+              "Preserve release alternatives, shared dependencies and the scope of each objective. "
+              "Write the skill in English. Omit work-order IDs and use only evidence from the histories.")
+    body = {"shared": {"tools": TOOLS, "common_instructions": COMMON_INSTRUCTIONS},
+            "trajectories": trajectories}
+    return [{"role": "system", "content": system},
+            {"role": "user", "content": json.dumps(body, separators=(",", ":"))}]
 
 
 def verify():
@@ -136,11 +160,27 @@ def verify():
         body = json.loads(supplied[1]["content"])
         assert body.pop("reference_context") == {"kind": "rules", "content": rule_card()}
         assert direct[0] == supplied[0] and body == json.loads(direct[1]["content"])
+        assert list(body) == ["work_order_id", "title", "target", "required_output", "starting_stock",
+                              "resources", "remaining_calls", "submission_tool", "tools"]
+        goal = body["required_output"]
+        assert goal["required_releases"] == case["required"] and goal["objective"] == case["objective"]
+        assert goal["pinned_releases"] == {k: case["installed"][k] for k in case["pinned"]}
+        assert body["starting_stock"] == case["installed"] and set(goal["working_features"]) == set(FEATURES)
+        skill_body = json.loads(messages(case, "skill", "Example skill")[1]["content"])
+        assert skill_body.pop("reference_context") == {"kind": "skill", "content": "Example skill"}
+        assert skill_body == body
+    assert json.loads(rule_card())["compatibility"] == json.loads(json.dumps(REQUIRES))
     for left,right in zip(CASES[::2],CASES[1::2]):
         assert left["installed"] == right["installed"]
         assert sum(left[k] != right[k] for k in ("required","pinned","objective")) == 1
         assert not any(s in optimal(right) for s in optimal(left))
     records, certificate = training()
+    trajectories = [public_trajectory(r) for r in records]
+    induction = json.loads(induction_messages(trajectories)[1]["content"])
+    assert induction == {"shared": {"tools": TOOLS, "common_instructions": COMMON_INSTRUCTIONS},
+                         "trajectories": trajectories}
+    assert len(trajectories) == 20 and sum(r["outcome"]["task_success"] for r in trajectories) == 10
+    assert {r["id"] for r in trajectories}.isdisjoint(answers)
     for record in records:
         ep = Episode(record["initial"])
         for step in record["steps"]:
@@ -161,9 +201,23 @@ def verify():
     assert detected == certificate["candidate_single_bit_flips"]
     certificate["single_bit_mutants_detected_by_recorded_training_probes"] = detected
     ep = Episode(CASES[0])
-    for _ in range(CALL_LIMIT):
+    for _ in range(CALL_LIMIT - 1):
         assert "invalid_action" in ep.step("[]")
-    assert ep.done and not ep.grade["success"]
+    assert ep.done and ep.remaining == 1 and ep.grade["reason"] == "no_passing_check"
+    case = CASES[0]
+    changes = answers[case["work_order_id"]][0]
+    submit = json.dumps(command(case, "submit_upgrade", changes))
+    check = json.dumps(command(case, "check_upgrade", changes))
+    ep = Episode(case)
+    assert "invalid_action" in ep.step(submit)
+    assert all(ep.step(check)["feature_checks"].values())
+    assert ep.step(submit)["submission_received"] and ep.grade["success"]
+    ep = Episode(case)
+    ep.step(check)
+    assert "invalid_action" in ep.step(json.dumps(command(case, "submit_upgrade", {})))
+    assert "invalid_action" in ep.step(check) and ep.done and not ep.grade["submitted"]
+    for invalid in (json.dumps({"thought": "", **json.loads(check)}), "```json\n" + check + "\n```"):
+        assert "invalid_action" in Episode(case).step(invalid)
     return answers, records, dict(certificate, installation_count=len(all_states), working_installations=len(working),
                                   paired_tests=6, test_orders=12, training_replays=20, oracle_pass=12)
 
@@ -172,11 +226,11 @@ def build(out):
     out = Path(out)
     answers, records, certificate = verify()
     out.mkdir(parents=True, exist_ok=False)
-    dump(out / "public/questions.json", CASES)
-    dump(out / "public/interface.json", {"system": messages(CASES[0],"direct")[0]["content"],
+    dump(out / "public/questions.json", [public_order(case) for case in CASES])
+    dump(out / "public/interface.json", {"system": SYSTEM, "tools": TOOLS,
                                          "available_releases": PUBLIC_RELEASES, "call_budget": CALL_LIMIT})
     path = out / "public/training.jsonl"
-    path.write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+    path.write_text("".join(json.dumps(public_trajectory(r)) + "\n" for r in records), encoding="utf-8")
     dump(out / "private/mechanism.json", REQUIRES)
     dump(out / "private/answer_key.json", answers)
     dump(out / "private/verification.json", certificate)

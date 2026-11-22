@@ -1,7 +1,6 @@
 """Component releases, executable feature fixtures and the episode interface."""
 import itertools
 import json
-import re
 from functools import lru_cache
 
 
@@ -77,37 +76,69 @@ def optimal(case):
     return [p for p in feasible if rank(case, p) == best]
 
 
-SYSTEM = """Complete the current software upgrade work order using the supplied installation, available releases, tool interface and any supplied reference.
+COMMON_INSTRUCTIONS = """Complete the work order on the shared typesetting installation. The releases in starting_stock are already installed, including any staged changes. Each component has one installed release. A feature works when all its direct and transitive release requirements are satisfied. Compatibility is fixed across work orders.
 
-Return exactly one JSON object with one action per turn:
-{"action":{"name":"<listed tool>","arguments":{"work_order_id":"<current ID>","changes":{"<component>":<integer release>}}}}
-An optional string "thought" is allowed. Send only the next action and wait for its observation.
+Meet the required releases, keep the pinned releases, and preserve all listed features. For highest_pdf_then_fewest_changes, maximize the working PDF release first, then minimize the number of components changed from starting_stock. For fewest_changes, minimize that count directly. Equally optimal installations are accepted.
 
-Contract:
-- This instance has fixed deterministic component compatibility. Every component has exactly one installed release in a shared environment. A feature works when all of its direct and transitive requirements resolve. Preserve export, preview and print.
-- Start each proposal from the supplied installation, including any partially staged changes. In changes, specify only releases you want to replace; omitted components keep their original releases. Dictionary order has no effect. You may increase or decrease a release. Do not change pinned releases. There is no automatic dependency resolution.
-- check_upgrade runs the three feature checks on a temporary copy and returns pass or fail for each feature. It does not apply the proposal, identify specific dependencies, or evaluate the optimization objective. The submission must include all intended changes, even if checked earlier.
-- submit_upgrade applies one proposed manifest and ends the work order. Its receipt hides correctness. Meet the requested releases and pins and keep all three features working. For highest_pdf_then_fewest_changes, first maximize the working PDF release and then minimize the number of changed components. For fewest_changes, minimize that count directly. Equally good manifests receive equal credit.
-- Every turn consumes one of the listed calls, including invalid actions. Submit within the budget. Work orders are independent."""
+Both tools take a complete proposal relative to starting_stock. In changes, map each component you want to replace to an available integer release. Omitted components keep their starting releases. Releases may increase or decrease and change order has no effect. A check tests a temporary installation and reports only feature results. Every attempted action costs one call, including invalid actions. Submission ends the order and returns a receipt.
+
+Copy the tool name and work_order_id exactly as shown in the work order.
+
+Before calling check_upgrade, choose a complete set of changes that satisfies the required releases, preserves the pinned releases, and meets the stated optimization objective.
+
+Call check_upgrade first and wait for its observation. If all three features pass, call submit_upgrade with exactly the same changes. If any feature fails and at least two calls remain, revise the changes and check again. Reserve the final call for submission. If only one call remains without a passing check, the order ends unsubmitted."""
+
+SYSTEM = COMMON_INSTRUCTIONS + (
+    '\nReturn exactly one JSON object with a single top-level key, "action". '
+    'Do not include Markdown, explanations, or text outside the JSON object.\n'
+    '{"action":{"name":"<listed tool>","arguments":{"work_order_id":"<current ID>",'
+    '"changes":{"<component>":<integer release>}}}}')
+
+TOOLS = {
+    "check_upgrade": {"description": "Test a proposed installation and report whether Export, Preview and Print each work."},
+    "submit_upgrade": {"description": "Apply the proposed installation, submit it for acceptance and end the work order."},
+}
+
+
+def public_order(case):
+    return {
+        "work_order_id": case["work_order_id"],
+        "title": "Typesetting workstation upgrade",
+        "target": case["request"],
+        "required_output": {
+            "required_releases": case["required"],
+            "pinned_releases": {name: case["installed"][name] for name in case["pinned"]},
+            "working_features": list(FEATURES),
+            "objective": case["objective"],
+        },
+        "starting_stock": case["installed"],
+        "resources": {"available_releases": PUBLIC_RELEASES},
+        "remaining_calls": CALL_LIMIT,
+        "submission_tool": "submit_upgrade",
+    }
 
 
 def rule_card():
-    rows = ["Compatibility rules for CU01. Each clause lists the accepted release(s) of the required component."]
-    for name, versions in REQUIRES.items():
-        for version, req in versions.items():
-            terms = [child + " " + " or ".join(f"v{x}" for x in allowed) for child, allowed in req.items()]
-            rows.append(f"{name} v{version} requires " + (", ".join(terms) or "no other component") + ".")
-    return "\n".join(rows)
+    return json.dumps({
+        "scope": "These compatibility rules apply to every work order in this instance.",
+        "compatibility": REQUIRES,
+        "interpretation": "Look up a component and its installed release. Every listed dependency must have one of its accepted releases. An empty object means that release has no dependencies.",
+        "acceptance": "All requested features must work on the same installation. Honor required and pinned releases and attain the work order's objective.",
+    }, separators=(",", ":"))
 
 
-def messages(case, condition):
-    body = dict(case, available_releases=PUBLIC_RELEASES, available_tools=["check_upgrade", "submit_upgrade"],
-                remaining_calls=CALL_LIMIT)
+def messages(case, condition, context=""):
+    body = {**public_order(case), "tools": TOOLS}
     if condition == "given_rules":
+        if context:
+            raise ValueError("given_rules uses the author rule card")
         body["reference_context"] = {"kind": "rules", "content": rule_card()}
-    elif condition != "direct":
-        raise ValueError(condition)
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": json.dumps(body)}]
+    elif condition == "skill" and context.strip():
+        body["reference_context"] = {"kind": "skill", "content": context}
+    elif condition != "direct" or context:
+        raise ValueError("Invalid reference condition")
+    return [{"role": "system", "content": SYSTEM},
+            {"role": "user", "content": json.dumps(body, separators=(",", ":"))}]
 
 
 def distinct_keys(pairs):
@@ -123,6 +154,7 @@ class Episode:
     def __init__(self, case):
         self.case = case
         self.remaining = CALL_LIMIT
+        self.checked_changes = None
         self.done = False
         self.grade = {"success": False, "submitted": False, "reason": "budget_exhausted"}
 
@@ -131,9 +163,8 @@ class Episode:
             raise RuntimeError("Episode already ended")
         self.remaining -= 1
         try:
-            fence = re.fullmatch(r"\s*```(?:json)?\s*\n(.*?)\n?\s*```\s*", response, re.DOTALL)
-            obj = json.loads(fence[1] if fence else response, object_pairs_hook=distinct_keys)
-            if not isinstance(obj, dict) or set(obj) - {"thought", "action"} or not isinstance(obj.get("thought", ""), str):
+            obj = json.loads(response, object_pairs_hook=distinct_keys)
+            if not isinstance(obj, dict) or set(obj) != {"action"}:
                 raise ValueError("Expected one action object")
             action = obj["action"]
             if not isinstance(action, dict) or set(action) != {"name", "arguments"}:
@@ -147,21 +178,31 @@ class Episode:
             if any(k not in PUBLIC_RELEASES or type(v) is not int or v not in PUBLIC_RELEASES[k] for k, v in updates.items()):
                 raise ValueError("Unknown component or unavailable release")
             state = self.case["installed"] | updates
-            checks = probe(state)
             if name == "check_upgrade":
+                if self.remaining == 0 or self.checked_changes is not None:
+                    raise ValueError("Submit the previously checked changes")
+                checks = probe(state)
+                if all(checks.values()):
+                    self.checked_changes = updates
                 observation = {"feature_checks": checks}
             else:
+                if self.checked_changes != updates:
+                    raise ValueError("Submit exactly the changes from a check that passed all three features")
                 self.done = True
+                checks = probe(state)
                 meets = permitted(self.case, state)
                 best = rank(self.case, optimal(self.case)[0])
                 good_rank = rank(self.case, state) == best
-                reason = ("feature_failure" if not all(checks.values()) else "target_or_pin_violation"
-                          if not meets else "suboptimal" if not good_rank else "accepted")
+                reason = "target_or_pin_violation" if not meets else "suboptimal" if not good_rank else "accepted"
                 self.grade = {"success": reason == "accepted", "submitted": True, "reason": reason,
                               "feature_checks": checks, "target_and_pins": meets, "installed": state,
                               "rank": list(rank(self.case, state)), "best_rank": list(best)}
                 observation = {"submission_received": True}
         except (ValueError, TypeError, KeyError, RecursionError) as exc:
             observation = {"invalid_action": str(exc)}
+        if self.remaining == 1 and self.checked_changes is None:
+            self.done = True
+            self.grade["reason"] = "no_passing_check"
+            observation["end_reason"] = self.grade["reason"]
         self.done = self.done or self.remaining == 0
         return dict(observation, remaining_calls=self.remaining, done=self.done)
