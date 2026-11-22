@@ -20,6 +20,7 @@ from skill_experiments.model import Generation, Settings, save
 from skill_experiments.pipeline import concatenate
 from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 import multi_select
+from skill_experiments.history_rewards import reward_guide
 from gift_box_env import dataset as gd
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
@@ -127,7 +128,8 @@ class Env:
             evidence = gd.induction_messages(DATA[self.inst], rid)[1]
         else:
             records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
-            evidence = block("user", "Recorded attempts\n" + "\n".join(compact(row) for row in records))
+            evidence = block("user", reward_guide(self.inst) + "\n\nRecorded attempts\n"
+                             + "\n".join(compact(row) for row in records))
         return [block("system", self.learning_goal()), evidence]
 
     def learning_goal(self):
@@ -143,7 +145,7 @@ class Env:
         return multi_select.question(self.inst, q["id"])
 
     def messages(self, q, method, context):
-        if method in ("direct", "given_rules"):
+        if method in ("direct", "given_rules", "direct20"):
             return multi_select.messages(self.inst, q["id"], method)
         return multi_select.messages(self.inst, q["id"], "skill", skill=context)
 
@@ -182,6 +184,8 @@ def fixed(inst,mode):
     if mode=="baseline":
         jobs=[(q,m) for q in env.tests for m in ("direct","given_rules")]
         work(jobs,lambda job:env.play(job[1],job[0],env.rules() if job[1]=="given_rules" else "",model))
+    elif mode == "direct20":
+        work(env.tests, lambda q: env.play("direct20", q, "", model))
     elif mode=="qwen":
         def induce(rid):
             name=rid or "all20"
@@ -202,6 +206,6 @@ def fixed(inst,mode):
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("instance",choices=NAMES)
-    parser.add_argument("mode",choices=["baseline","qwen","trace2skill","skillpyramid_offline"])
+    parser.add_argument("mode",choices=["baseline","direct20","qwen","trace2skill","skillpyramid_offline"])
     args=parser.parse_args()
     fixed(args.instance,args.mode)

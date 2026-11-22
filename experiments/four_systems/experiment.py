@@ -24,6 +24,7 @@ from gift_box_env import core as gift, dataset as gd
 from meeting_room_env import core as room
 from onboarding_letter_env import core as letter
 from experiments.process_rewards import ProcessScore, score_archive
+from skill_experiments.history_rewards import reward_guide
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
             "MR": "Meeting-room setup", "OL": "Onboarding letter"}
@@ -127,13 +128,23 @@ class Env:
         if self.inst.startswith("GB"): return gd.induction_messages(DATA[self.inst], rid)
         if self.inst.startswith("PR"): return PR.induction_messages(self.inst,rid)
         records=[self.history(r) for r in self.train if rid is None or r["id"]==rid]
-        return [block("system",self.learning_goal()),
+        return [block("system",self.learning_goal() + "\n\n" + reward_guide(self.inst)),
                 block("user","Learn one reusable skill from the following recorded attempts.\n"+
                       "\n".join(compact(r) for r in records))]
     def learning_goal(self):
         return ("Infer a reusable policy from this instance's public records. Use only the records supplied. "
                 "Cite evidence for inclusion, exclusion and unresolved alternatives. A single record only supports "
                 "profile-specific evidence. Return one concise English Markdown skill. The execution protocol is:\n\n"+self.system)
+
+    def reference_histories(self):
+        if len(self.train) != 20:
+            raise ValueError("Twenty public training trajectories are required")
+        if self.inst.startswith("PR"):
+            return PR.experiences(self.inst)
+        if self.inst.startswith("GB"):
+            return gd.format_records(self.train)
+        return reward_guide(self.inst) + "\n\n" + "\n".join(compact(self.history(r)) for r in self.train)
+
     def rules(self):
         if self.inst.startswith("PR"): return PR.complete_rules(self.inst)
         if self.inst.startswith("GB"): return gd.format_rules(read(DATA[self.inst]/"private/policy.json"))
@@ -184,6 +195,7 @@ class Env:
         scorer = None if self.inst.startswith("PR") else ProcessScore.for_case(self.inst, q, DATA[self.inst])
         system=self.system
         if method=="given_rules": system+="\n\n"+context
+        elif method == "direct20": system += "\n\nHistorical trajectories\n" + self.reference_histories()
         elif context: system+="\n\n<learned_skill>\n"+context+"\n</learned_skill>"
         messages=[block("system",system),user]
         log=[]
@@ -223,6 +235,8 @@ def fixed(inst,mode):
     if mode=="baseline":
         jobs=[(q,m) for q in env.tests for m in ("direct","given_rules")]
         work(jobs,lambda job:env.play(job[1],job[0],env.rules() if job[1]=="given_rules" else "",model))
+    elif mode == "direct20":
+        work(env.tests, lambda q: env.play("direct20", q, "", model))
     elif mode=="qwen":
         def induce(rid):
             name=rid or "all20"
@@ -243,6 +257,6 @@ def fixed(inst,mode):
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("instance",choices=NAMES)
-    parser.add_argument("mode",choices=["baseline","qwen","trace2skill","skillpyramid_offline"])
+    parser.add_argument("mode",choices=["baseline","direct20","qwen","trace2skill","skillpyramid_offline"])
     args=parser.parse_args()
     fixed(args.instance,args.mode)

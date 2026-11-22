@@ -6,6 +6,7 @@ from pathlib import Path
 import time
 
 from experiment import BENCH, METHODS, NAMES, block, compact, read, save, work
+from skill_experiments.history_rewards import reward_guide
 
 
 class PolicyInputs:
@@ -25,7 +26,8 @@ class PolicyInputs:
             block("system", "Analyze the recorded attempt under the following task protocol. "
                   "Support each claim with the trajectory ID and observed steps. "
                   "Preserve unresolved conditions. Return the analysis in the specified memory format.\n\n"
-                  + self.env.system.split("### Answer")[0].strip() + "\n\n" + schema),
+                  + self.env.system.split("### Answer")[0].strip() + "\n\n"
+                  + reward_guide(self.env.inst) + "\n\n" + schema),
             block("user", "Recorded attempt\n" + compact(self.env.history(row))),
         ]
 

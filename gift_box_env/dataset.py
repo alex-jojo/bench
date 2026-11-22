@@ -41,7 +41,8 @@ def compact(value):
 
 
 def format_records(records):
-    return "<recorded_experience>\n" + "\n".join(map(compact, records)) + "\n</recorded_experience>"
+    return (prompt("training_rewards") + "\n\n<recorded_experience>\n"
+            + "\n".join(map(compact, records)) + "\n</recorded_experience>")
 
 
 def format_rules(policy):

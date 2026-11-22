@@ -181,6 +181,7 @@ def render_log(episodes):
             "Common initial instructions apply to every episode. Reward and outcome are retrospective "
             "scoring annotations, hidden during current execution. Each action and full tool response "
             "is recorded directly; no model reasoning is included.",
+        "step_reward_guide": (PROMPTS.parent / "training_rewards.txt").read_text(encoding="utf-8").strip(),
         "common_initial_instructions": common, "trajectories": records},
         ensure_ascii=False, separators=(",", ":"))
 

@@ -53,7 +53,7 @@ def work(mode, family):
 def run_cli():
     p = argparse.ArgumentParser()
     p.add_argument("action",choices=["launch","work"])
-    p.add_argument("mode",choices=["baseline","qwen","trace2skill","skillpyramid_offline"])
+    p.add_argument("mode",choices=["baseline","direct20","qwen","trace2skill","skillpyramid_offline"])
     p.add_argument("families",nargs="+",choices=FAMILIES)
     a=p.parse_args()
     if a.action=="launch": launch(a.mode,a.families)

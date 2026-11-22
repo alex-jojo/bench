@@ -80,7 +80,8 @@ class PR01Adapter:
         return PR01Episode(self, question)
 
     def prompt_sources(self):
-        return [Path(self.prompts.__file__), *self.prompt_dir.glob("*.txt")]
+        return [Path(self.prompts.__file__), self.prompts.PROMPTS.parent / "training_rewards.txt",
+                *self.prompt_dir.glob("*.txt")]
 
     def runtime_sources(self):
         from parallel_review_env import core, catalog

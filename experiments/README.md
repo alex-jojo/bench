@@ -18,11 +18,14 @@ The paired suite covers 576 questions under each of direct and given-rules condi
 
 ```sh
 python -B experiments/four_systems/experiment.py GB01 baseline
+python -B experiments/four_systems/experiment.py GB01 direct20
 python -B experiments/four_systems/lanes.py work qwen GB
 python -B experiments/four_systems/lanes.py work skillpyramid_offline GB
 ```
 
 By default each protocol stores calls, scores and progress below `results/selection/` or `results/four_systems/`. Set `BENCH_RUN_DIR` to a distinct absolute directory for a new run. Reuse it only with the same protocol, model, settings and inputs. The Linux family launchers accept `launch` to start background workers.
+
+The optional `direct20` condition includes the instance's twenty public trajectories and its step-reward guide. Both evaluation protocols accept this mode. The same guide accompanies recorded actions during skill induction and trace analysis. SkillRefiner's trace spans carry the guide and step rewards, while its binary grouping uses the final outcome. For a new reward-aware run, use a fresh output directory and regenerate individual skills before merging, selecting five or building an offline pyramid.
 
 For GB, MR and OL tool episodes, the grader records an integer `reward` for the current action and cumulative `points` beside the public `event` in each test trajectory. Only the public event goes into subsequent model messages. Training and testing use the same credit rules. Each required item, initially incorrect switch or required section earns at most one point. For a letter section, the first appended copy must have all the correct fields. Submission earns zero. The case result records `process_points`, `max_process_points` and `process_rate` alongside the terminal grade. A room that starts fully correct has zero available points and a null rate.
 
