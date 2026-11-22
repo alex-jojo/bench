@@ -24,6 +24,14 @@ python -B experiments/four_systems/lanes.py work skillpyramid_offline GB
 
 By default each protocol stores calls, scores and progress below `results/selection/` or `results/four_systems/`. Set `BENCH_RUN_DIR` to a distinct absolute directory for a new run. Reuse it only with the same protocol, model, settings and inputs. The Linux family launchers accept `launch` to start background workers.
 
+For GB, MR and OL tool episodes, the grader records an integer `reward` for the current action and cumulative `points` beside the public `event` in each test trajectory. Only the public event goes into subsequent model messages. Training and testing use the same credit rules. Each required item, initially incorrect switch or required section earns at most one point. For a letter section, the first appended copy must have all the correct fields. Submission earns zero. The case result records `process_points`, `max_process_points` and `process_rate` alongside the terminal grade. A room that starts fully correct has zero available points and a null rate.
+
+Runs on a host with only public fixtures record `process_scoring: pending_answer_key` when grading is deferred. To score a completed trajectory on the author host, run the following command with its matching instance and case. It replays the saved actions, verifies each observation, adds scores to the trajectory atomically, and prints the case totals. It accepts both interactive `episode.json` and paired-run case JSONL. Repeating the command verifies existing scores.
+
+```sh
+python -B -m experiments.process_rewards GB01 Q01 path/to/episode.json
+```
+
 ## Gift-only native pair
 
 With the model server already running, supply its port and a fresh output directory.

@@ -14,6 +14,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from gift_box_env.core import Box
+from experiments.process_rewards import ProcessScore
 from gift_box_env.dataset import compact, execution_messages, induction_messages, questions
 from gift_inputs import GiftInputs, INSTANCES, preflight
 
@@ -144,13 +145,14 @@ def task_skill(group, adapter, question, receipt, model):
 def play(data, store, case, skill, model, folder):
     messages = execution_messages(data / store, case, "skill", skill)
     session, history = Box(), []
+    scorer = ProcessScore.for_case(store, {"id": case}, data / store)
     while session.status == "open":
         seed = seed_for(f"gift/{store}/{case}/{session.calls}")
         output = model.generate(messages, model.settings.test_tokens,
                                 {"phase": f"play/{case}/{session.calls}", "paired_seed": seed})
         action = output.final if output.closed and output.finish == "stop" else None
         event = session.step(action)
-        history.append({"action": action, "event": event, "finish": output.finish})
+        history.append(scorer.annotate({"action": action, "event": event, "finish": output.finish}))
         save(folder / "episode.json", history)
         messages.extend([{"role": "assistant", "content": output.final},
                          {"role": "user", "content": "Observation\n" + compact(event)}])
@@ -158,7 +160,8 @@ def play(data, store, case, skill, model, folder):
     for step in history:
         if replay.step(step["action"]) != step["event"]:
             raise RuntimeError("Recorded action and environment observation differ")
-    return {"case": case, "tested": True, "calls": replay.calls, "items": replay.items, "status": replay.status}
+    return {"case": case, "tested": True, "calls": replay.calls, "items": replay.items,
+            "status": replay.status, **scorer.summary()}
 
 
 def worker(args, store, method):

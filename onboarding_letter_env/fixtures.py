@@ -4,6 +4,7 @@ import json
 import random
 
 from .core import COMPANIES, data_for, FIELDS, Letter, grade
+from .core import step_reward as training_reward
 from .policies import POLICIES, RULES, policy_text
 
 
@@ -52,15 +53,6 @@ def write(key, fields):
 
 
 SUBMIT = {"tool": "submit", "arguments": {}}
-
-
-def training_reward(action, event, target):
-    if not event["ok"] or action["tool"] != "write_section":
-        return 0
-    key = action["arguments"]["section"]
-    draft = event["draft"]
-    first_write = all(row["section"] != key for row in draft[:-1])
-    return int(first_write and key in target and draft[-1]["fields"] == target[key])
 
 
 def history(case, failure, run_id, company="OL01"):

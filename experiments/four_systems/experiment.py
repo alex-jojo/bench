@@ -23,6 +23,7 @@ from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 from gift_box_env import core as gift, dataset as gd
 from meeting_room_env import core as room
 from onboarding_letter_env import core as letter
+from experiments.process_rewards import ProcessScore, score_archive
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
             "MR": "Meeting-room setup", "OL": "Onboarding letter"}
@@ -170,8 +171,17 @@ class Env:
 
     def play(self,method,q,context,model):
         folder=self.base/method/"cases"/q["id"]
-        if (folder/"RESULT.json").exists(): return read(folder/"RESULT.json")
+        if (folder/"RESULT.json").exists():
+            saved = read(folder/"RESULT.json")
+            if not self.inst.startswith("PR") and "process_points" not in saved:
+                scores = score_archive(self.inst, q, DATA[self.inst], folder/"episode.json")
+                if any(saved.get(k) != v for k, v in scores.items()):
+                    saved.pop("process_scoring", None)
+                    saved.update(scores)
+                    save(folder/"RESULT.json", saved)
+            return saved
         session,user=self.start(q)
+        scorer = None if self.inst.startswith("PR") else ProcessScore.for_case(self.inst, q, DATA[self.inst])
         system=self.system
         if method=="given_rules": system+="\n\n"+context
         elif context: system+="\n\n<learned_skill>\n"+context+"\n</learned_skill>"
@@ -182,7 +192,8 @@ class Env:
                 "paired_seed":stable_seed(f"{self.inst}/{q['id']}/{turn}")})
             usable=output.closed and output.finish=="stop"
             event,following,done=self.step(session,output.final,usable)
-            log.append(dict(action=output.final,usable=usable,event=event))
+            row = dict(action=output.final,usable=usable,event=event)
+            log.append(scorer.annotate(row) if scorer else row)
             save(folder/"episode.json",log)
             messages.extend([block("assistant",output.final),block("user",following)])
             if done: break
@@ -192,6 +203,8 @@ class Env:
         for row in log:
             assert self.step(replay,row["action"],row["usable"])[0]==row["event"]
         assert self.grade(replay,q)==result
+        if scorer:
+            result.update(scorer.summary())
         result.update(case=q["id"],instance=self.inst,method=method,calls=len(log),
                       exact=result.get("task_success",result.get("success")),
                       system_sha256=hashlib.sha256(self.system.encode()).hexdigest())

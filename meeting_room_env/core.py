@@ -80,6 +80,17 @@ class Room:
         return event
 
 
+def step_reward(action, event, target, pending):
+    if not event["ok"] or action["tool"] != "set_device":
+        return 0
+    args = action["arguments"]
+    device = args["device"]
+    if device in pending and args["on"] == (device in target):
+        pending.remove(device)
+        return 1
+    return 0
+
+
 def grade(room, target):
     expected = set(target)
     extra = sorted(room.on - expected)

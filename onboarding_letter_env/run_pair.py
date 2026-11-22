@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 from pathlib import Path
 
+from experiments.process_rewards import ProcessScore, save_jsonl
 from meeting_room_env.run_pair import CONDITIONS, SETTINGS, apply_response, request, save
 from .core import COMPANIES, data_for, Letter, grade, messages, read_rows
 
@@ -12,6 +13,9 @@ def episode(output, case, condition, url, company="OL01"):
     path = output / condition / (case["id"] + ".jsonl")
     path.parent.mkdir(exist_ok=True, parents=True)
     records = read_rows(path) if path.exists() else []
+    archived_count = len(records)
+    upgrade = False
+    scorer = ProcessScore.for_case(company, case, data_for(company))
     conversation = messages(case, condition, company)
     letter = Letter()
     invalid = truncated = 0
@@ -19,7 +23,7 @@ def episode(output, case, condition, url, company="OL01"):
         turn = letter.calls
         payload = {**SETTINGS, "seed": 180000 + 100 * int(case["id"][1:]) + turn,
                    "messages": list(conversation)}
-        if turn < len(records):
+        if turn < archived_count:
             saved = records[turn]
             assert saved["request"] == payload
             response = saved["response"]
@@ -29,17 +33,24 @@ def episode(output, case, condition, url, company="OL01"):
             response = request(url + "/v1/chat/completions", payload)
         assert response["model"] == SETTINGS["model"]
         event = apply_response(letter, conversation, response)
-        if turn < len(records):
+        if turn < archived_count:
             assert event == saved["event"]
+            scored = scorer.annotate(saved)
+            upgrade |= scored != saved
+            records[turn] = scored
         else:
+            scored = scorer.annotate(dict(request=payload, response=response, event=event))
             with path.open("a", encoding="utf-8") as stream:
-                stream.write(json.dumps(dict(request=payload, response=response, event=event)) + "\n")
+                stream.write(json.dumps(scored) + "\n")
+            records.append(scored)
         invalid += not event["ok"]
         truncated += response["choices"][0]["finish_reason"] == "length"
-    assert letter.calls >= len(records)
+    assert letter.calls == len(records)
+    if upgrade:
+        save_jsonl(path, records)
     return letter, dict(id=case["id"], condition=condition, status=letter.status, calls=letter.calls,
                         invalid_calls=invalid, truncated_calls=truncated, sections=letter.draft,
-                        letter=letter.render())
+                        letter=letter.render(), **scorer.summary())
 
 
 def main():

@@ -68,6 +68,13 @@ class Box:
         return {**event, "box": self.items.copy(), "calls_left": BUDGET - self.calls, "status": self.status}
 
 
+def step_reward(action, event, expected):
+    if not event["ok"] or action["tool"] != "pack":
+        return 0
+    item = action["arguments"]["item"]
+    return int(item in expected and event["box"].count(item) == 1)
+
+
 def grade(session, expected):
     target, actual = Counter(expected), Counter(session.items)
     return {"task_success": session.status == "sealed" and actual == target,

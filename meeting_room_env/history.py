@@ -2,6 +2,7 @@
 import json
 
 from .core import DEVICES, FIELDS, INSTANCES, Room, data_for, grade, messages, questions
+from .core import step_reward as claim_training_reward
 from .recover import FLAGS, PROFILES, recover
 from .venues import target_for
 
@@ -13,17 +14,6 @@ TRAINING = (
     ("11101", "bdfxy", "x"),
 )
 HISTORY = "public/training/trajectories.jsonl"
-
-
-def claim_training_reward(action, event, target, pending):
-    if not event["ok"] or action["tool"] != "set_device":
-        return 0
-    args = action["arguments"]
-    device = args["device"]
-    if device in pending and args["on"] == (device in target):
-        pending.remove(device)
-        return 1
-    return 0
 
 
 def build_history(instance="MR01"):
