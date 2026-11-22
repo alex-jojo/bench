@@ -88,6 +88,15 @@ class Letter:
         return "\n\n".join(TEMPLATES[row["section"]][1].format(**row["fields"]) for row in self.draft)
 
 
+def step_reward(action, event, target):
+    if not event["ok"] or action["tool"] != "write_section":
+        return 0
+    key = action["arguments"]["section"]
+    draft = event["draft"]
+    first_write = all(row["section"] != key for row in draft[:-1])
+    return int(first_write and key in target and draft[-1]["fields"] == target[key])
+
+
 def grade(letter, expected):
     ids = [row["section"] for row in letter.draft]
     duplicates = sorted({key for key in ids if ids.count(key) > 1})

@@ -38,6 +38,8 @@ Each adjacent pair differs on one device. All venues use the same twelve test bo
 
 Use both the venue ID and the question ID to identify an episode. Each venue has its own public training trajectories, public test cases, private policy and private answer key under its directory in `data/`.
 
+In paired test runs, the private case JSONL records `reward` and cumulative `points` beside each public `event`. The grader uses the same first-correction rule as the training histories. Audit mode replays older records and adds missing scores. RESULTS.json includes the process totals for each case.
+
 ### Training replay format
 
 Use `public/training/replays/R01.jsonl` through `R20.jsonl` as the training episodes. Each line contains one `request`, `response` and `event`, using the field layout of the real Qwen3-4B run. The first request contains the direct prompt, booking and initial switches. Later requests include all earlier actions and observations. Read the action from `response.choices[0].message.content`. Join the episode ID to `replays/RESULTS.json` for its binary outcome. In particular, a valid ready call acknowledges submission for both successful and failed episodes.

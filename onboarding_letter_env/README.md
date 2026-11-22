@@ -33,4 +33,4 @@ python -B -m onboarding_letter_env.run_pair --company OL02 --url http://127.0.0.
 python -B -m onboarding_letter_env.run_pair --company OL02 --score --output runs/ol02
 ```
 
-The score command checks each saved request and observation on replay, then writes RESULTS.json with the submitted letters and per-case grades. Restart an interrupted run using the same output directory and settings after its previous runner exits.
+The score command checks each saved request and observation on replay and fills in missing process scores in older case JSONL files. Each scored turn records `reward` and cumulative `points` beside the public `event`. RESULTS.json contains the submitted letters, process totals and terminal grades. Restart an interrupted run using the same output directory and settings after its previous runner exits.

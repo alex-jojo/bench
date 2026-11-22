@@ -37,7 +37,7 @@ python -B -m gift_box_env --instance GB03 messages Q01 --condition skill --skill
 | `data/GB*/public/` | Training trajectories and held-out initial observations |
 | `data/GB*/private/` | Published author fixtures containing the policy and answer key for each store |
 
-For blind evaluation, give the model the messages rendered for its condition. After the episode ends, call `core.grade(session, expected_items)` with the list for that case from the store's `private/answers.json`. The grader reports success, missing units and extra units.
+For blind evaluation, give the model the messages rendered for its condition. The interactive evaluation runners save each step's private `reward` and cumulative `points` beside the public event. For the terminal grade, call `core.grade(session, expected_items)` with the list for that case from the store's `private/answers.json`. The grader reports success, missing units and extra units.
 
 ## The six store pairs
 

@@ -6,6 +6,7 @@ from pathlib import Path
 import time
 from urllib.request import build_opener, ProxyHandler, Request
 
+from experiments.process_rewards import ProcessScore, response_action, save_jsonl
 from .core import INSTANCES, Room, data_for, grade, messages, questions
 from .verify import verify
 
@@ -29,10 +30,8 @@ def save(path, value):
 
 
 def apply_response(room, conversation, response):
-    choice = response["choices"][0]
-    raw = choice["message"].get("content") or ""
-    final = raw.rsplit("</think>", 1)[-1].strip()
-    event = room.step(final if choice["finish_reason"] == "stop" else None)
+    final, usable = response_action(response)
+    event = room.step(final if usable else None)
     conversation.extend([{"role": "assistant", "content": final},
                          {"role": "user", "content": "Observation\n" + json.dumps(event)}])
     return event
@@ -43,31 +42,41 @@ def episode(url, output, condition, case, *, instance="MR01", single_step=True, 
     path = output / condition / (case_id + ".jsonl")
     path.parent.mkdir(exist_ok=True)
     room = Room(case["initial_on"])
+    scorer = ProcessScore.for_case(instance, case, data_for(instance))
     conversation = messages(case, condition, instance, single_step=single_step)
     invalid = truncated = 0
     records = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+    archived_count = len(records)
+    upgrade = False
     while room.status == "open":
         payload = {**SETTINGS, "seed": 180000 + 100 * int(case_id[1:]) + room.calls, "messages": list(conversation)}
-        if room.calls < len(records):
-            record = records[room.calls]
+        turn = room.calls
+        if turn < archived_count:
+            record = records[turn]
             assert record["request"] == payload
             response = record["response"]
             event = apply_response(room, conversation, response)
             assert event == record["event"]
+            scored = scorer.annotate(record)
+            upgrade |= scored != record
+            records[turn] = scored
         else:
             if audit:
                 raise ValueError(f"Incomplete replay: {condition}/{case_id}")
             response = request(url + "/v1/chat/completions", payload)
             assert response["model"] == SETTINGS["model"]
             event = apply_response(room, conversation, response)
+            scored = scorer.annotate({"request": payload, "response": response, "event": event})
             with path.open("a", encoding="utf-8") as log:
-                log.write(json.dumps({"request": payload, "response": response, "event": event}) + "\n")
+                log.write(json.dumps(scored) + "\n")
+            records.append(scored)
         invalid += not event["ok"]
         truncated += response["choices"][0]["finish_reason"] == "length"
-    if audit:
-        assert room.calls == len(records)
+    assert room.calls == len(records)
+    if upgrade:
+        save_jsonl(path, records)
     return {"id": case_id, "condition": condition, "calls": room.calls, "status": room.status,
-            "invalid_calls": invalid, "truncated_calls": truncated, "final_on": sorted(room.on)}
+            "invalid_calls": invalid, "truncated_calls": truncated, "final_on": sorted(room.on), **scorer.summary()}
 
 
 def main():

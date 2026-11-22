@@ -15,7 +15,8 @@ def collect():
     for path in sorted((ROOT/"results").glob("*/*/cases/*/RESULT.json")):
         item = json.loads(path.read_bytes())
         row = {k:item[k] for k in ("instance", "method", "case", "exact", "calls")}
-        for k in ("partial_score", "report_partial_score", "draft", "status"):
+        for k in ("partial_score", "report_partial_score", "process_points", "max_process_points",
+                  "process_rate", "process_scoring", "draft", "status"):
             if k in item:
                 row[k] = item[k]
         rows.append(row)

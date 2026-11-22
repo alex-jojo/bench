@@ -5,6 +5,7 @@ from pathlib import Path
 from random import Random
 
 from .core import Box, grade, observation, profile_for, required_items
+from .core import step_reward as training_reward
 from .dataset import compact
 from .design import STORES, policy_for, test_profiles
 
@@ -24,13 +25,6 @@ def write(path, value):
 
 def write_json(path, value):
     write(path, json.dumps(value, indent=2) + "\n")
-
-
-def training_reward(action, event, expected):
-    if not event["ok"] or action["tool"] != "pack":
-        return 0
-    item = action["arguments"]["item"]
-    return int(item in expected and event["box"].count(item) == 1)
 
 
 def replay(profile, contents, ident, task, expected):
