@@ -110,7 +110,10 @@ def task_inputs(adapter, item, question):
     messages = episode.messages("none", "")
     context = "# " + env + " environment\n" + messages[0]["content"]
     observation = messages[1]["content"]
-    if env == "mail_mixed":
+    if env == "mail_mixed" and adapter.bool_protocol:
+        query = "Classify this email and return one JSON label."
+        actions = json.dumps({"allowed_values_for_label": ["P0", "P1", "P2", "P3"]})
+    elif env == "mail_mixed":
         query = "Classify the current business email under this instance's convention and submit_priority once."
         actions = json.dumps({"name": "submit_priority", "arguments": {"email_id": "current email ID", "priority": "P0|P1|P2|P3", "reason": "brief string"}}, ensure_ascii=False)
     elif env == "puzzle":

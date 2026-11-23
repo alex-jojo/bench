@@ -79,8 +79,13 @@ def build(out, scratch, reference_run):
     shapes = rule_shapes()
     real = reference_run / "episodes/OD01/Q01"
     request = read(real / "calls/000001/request.json")
-    assert (real / "calls/000001/final.txt").read_text().strip() == read(real / "score.json")["predicted"]
-    mail_sample = rows(Path("email_classification_env/data/instances/MX01/training20/trajectories.jsonl"))[0]
+    final = (real / "calls/000001/final.txt").read_text().strip()
+    predicted = read(real / "score.json")["predicted"]
+    if final != predicted:
+        from skill_experiments.bool_protocol import parse_label
+        assert parse_label(final, labels) == predicted
+    mail_path = DATA_DIR.resolve().parent / "mail/instances/MX01/training20/trajectories.jsonl"
+    mail_sample = rows(mail_path)[0]
     source = mail_sample["source"]
     write(scratch / "suite.json", suite)
     manifest = {"source": source, "synthetic": True, "model_calls": 0,
@@ -107,11 +112,12 @@ def build(out, scratch, reference_run):
             episode = OrderEnvironment(store, hid, data_dir=scratch)
             messages = episode.messages()
             obs = episode.observation()
-            assert set(obs) == {"order", "task", "options"} and json.loads(messages[-1]["content"]) == obs
+            payload = messages[-1]["content"].split("6. Initial Observation\n")[-1]
+            assert set(obs) == {"order", "task", "options"} and json.loads(payload) == obs
             label = h["submitted"]
             feedback = episode.submit(label)
             assert feedback == {"label_correct": h["label_correct"], "task_success": h["label_correct"], "terminal": True}
-            step = {"step": 1, "thought": "Recording the selected checkout option.",
+            step = {"step": 1,
                     "action": {"name": "submit", "arguments": {"label": label}}, "observation": feedback}
             trace = {"id": hid, "source": source, "synthetic": True, "is_real_model_rollout": False,
                      "model_calls": 0, "contains_native_thinking": False, "initial_observation": obs,
@@ -122,7 +128,8 @@ def build(out, scratch, reference_run):
             dest = out / "episodes" / store / hid
             call = dest / "calls/000001"
             write(call / "request.json", dict(request, messages=messages))
-            (call / "final.txt").write_text(label, encoding="utf-8")
+            final = json.dumps({"label": label}) if episode.balanced else label
+            (call / "final.txt").write_text(final, encoding="utf-8")
             write(dest / "score.json", {"instance": store, "case": hid, "condition": "direct",
                                         "predicted": label, "correct": feedback["task_success"], "error": None,
                                         "synthetic": True, "is_real_model_rollout": False, "model_calls": 0})
@@ -146,7 +153,7 @@ def build(out, scratch, reference_run):
         "OrderEnvironment.submit. Ten submissions succeed and ten fail. Each store's history uniquely identifies "
         "its author policy among 51,840 ordered policies. All six variables occur once, each condition has one "
         "to three variables and is a pure AND or OR, and all four output permutations are considered.\n\n"
-        "Read instances/ODxx/training20/trajectories.jsonl for training. The synthetic step note is fixed. "
+        "Read instances/ODxx/training20/trajectories.jsonl for training. "
         "The action names the checkout API method and its exact label argument. A failed episode discloses only "
         "that the selected option was wrong. Projecting order, label, and label_correct gives precisely the "
         "current direct20 input. Each store has a separate file.\n\n"

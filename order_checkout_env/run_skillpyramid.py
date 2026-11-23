@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances
 from order_checkout_env.public_structure import with_public_structure
+from order_checkout_env.mail_style import checkout_messages, score_submission
 from skill_experiments.__main__ import token_counter
 from skill_experiments.model import ContextLimit, HttpTransport, IncompleteSkill, RecordedModel, Settings, save
 from offline_skill_pyramid.core import sha, upstream, wrap
@@ -40,7 +41,7 @@ def inputs(episode):
         "query": "Determine which promotion this store applies to the current order at checkout.",
         "context": "The checkout system applies exactly one of the listed outcomes to each order.",
         "initial_observation": json.dumps(obs["order"], ensure_ascii=False),
-        "action_space": json.dumps({"name": "submit", "arguments": {"label": obs["options"]}}, ensure_ascii=False),
+        "action_space": json.dumps({"allowed_values_for_label": obs["options"]}, ensure_ascii=False),
     }
 
 
@@ -50,9 +51,7 @@ def question_ids(iid):
 
 
 def with_skill(episode, skill):
-    messages = episode.messages()
-    messages[0]["content"] += "\n\n<skill>\n" + skill + "\n</skill>"
-    return with_public_structure(english_messages(messages))
+    return checkout_messages(episode.observation(), kind="skill", reference=skill)
 
 
 def check():
@@ -111,7 +110,10 @@ class NativeCalls:
 
 
 def freeze_seeds(iid, source, out):
+    from skill_experiments.bool_protocol import SKILL_SCHEMA
     frozen = read(source / "FROZEN.json")
+    if frozen.get("skill_schema") != SKILL_SCHEMA:
+        raise ValueError("Use checkout seeds extracted with the current Boolean trajectory format.")
     expected = frozen["sha256"]
     if frozen["instance"] != iid or set(expected) != set(HIDS):
         raise ValueError("Seed receipt differs from expected store and history IDs")
@@ -154,11 +156,9 @@ def process_store(api, args, transport, count, iid, source, report):
             save(case / "CREATION_RESULT.json", result.to_dict())
             answer = RecordedModel(case / "answer", SETTINGS, count, transport, actual=True, endpoints=transport.endpoints)
             result = answer.generate(with_skill(ep, skill), SETTINGS.test_tokens, {**md, "case": qid, "phase":"answer", "endpoint":"test"})
-            label = result.final.strip()
-            valid = result.closed and result.finish == "stop" and label in ep.observation()["options"]
-            grade = ep.submit(label) if valid else None
-            score = {"instance": iid, "case": qid, "tested": True, "status": "scored", "predicted": label,
-                     "correct": bool(grade and grade["task_success"]), "valid": valid}
+            grade = score_submission(ep, result)
+            score = {"instance": iid, "case": qid, "tested": True, "status": "scored",
+                     "predicted": grade["predicted"], "correct": grade["correct"], "valid": grade["valid"]}
         except (ContextLimit, IncompleteSkill) as exc:
             score = {"instance": iid, "case": qid, "tested": False, "status": "skipped", "reason": str(exc), "correct": False}
         save(case / "score.json", score)

@@ -13,8 +13,9 @@ import traceback
 from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances
 from order_checkout_env.public_structure import PUBLIC_STRUCTURE, with_public_structure
 from skill_experiments.__main__ import token_counter
-from skill_experiments.adapters import reference_block
+from order_checkout_env.mail_style import checkout_messages, score_submission
 from skill_experiments.model import HttpTransport, IncompleteSkill, ContextLimit, RecordedModel, Settings, save
+from skill_experiments.bool_protocol import SKILL_SCHEMA, SKILL_SOURCE, skill_outcome, skill_trajectory
 from skill_experiments.trace2skill import UpstreamTrace2Skill
 
 ROOT = Path(__file__).absolute().parents[1]
@@ -29,10 +30,14 @@ def read(path):
 
 class CheckoutEvidence:
     record_mode = "combined"
+    skill_schema = SKILL_SCHEMA
 
     def __init__(self, profile, evidence_root):
         self.profile = read(profile)
         self.evidence_root = evidence_root
+
+    def instances(self):
+        return sorted(path.name for path in self.evidence_root.glob("OD[0-9][0-9]") if path.is_dir())
 
     def seed(self):
         return self.profile["initial_SKILL.md"]
@@ -50,9 +55,11 @@ class CheckoutEvidence:
         if [r["id"] for r in records] != [f"H{i:02}" for i in range(1, 21)] or Counter(
                 self.success(r) for r in records) != {True: 10, False: 10}:
             raise ValueError("Expected twenty separate trajectories with balanced feedback")
-        return records
+        return [skill_trajectory("OD", row) for row in records]
 
     def success(self, row):
+        if set(row) == {"id", "initial_observation", "steps"}:
+            return skill_outcome(row)
         step, = row["steps"]
         feedback = step["observation"]
         if (set(feedback) != {"task_success", "terminal", "label_correct"} or not feedback["terminal"]
@@ -64,11 +71,22 @@ class CheckoutEvidence:
     def training_id(self, row):
         return row["id"]
 
+    def induction_messages(self, instance, trace_id=None):
+        from order_checkout_env.run_skill20 import induction_messages
+        rows = self.training(instance)
+        if trace_id is not None:
+            rows = [row for row in rows if row["id"] == trace_id]
+            if len(rows) != 1:
+                raise ValueError("Unknown checkout training record.")
+        return induction_messages(rows)
+
     def analysis_messages(self, row):
         kind = "success" if self.success(row) else "error"
+        if "synthetic" in row:
+            row = skill_trajectory("OD", row)
         body = self.profile[kind + "_analysis_user.txt"].replace("{agent_log}", json.dumps(row, ensure_ascii=False))
         return with_public_structure([{"role": "system", "content": self.profile[kind + "_analysis_system.txt"]},
-                {"role": "user", "content": body}])
+                {"role": "user", "content": SKILL_SOURCE + "\n" + body}])
 
 
 def main(args):
@@ -128,8 +146,8 @@ def main(args):
                 msg = adapter.analysis_messages(row)
                 checks.append(model.preflight(msg, settings.trace_budget("analysis/" + row["id"])))
             for case in questions[store]:
-                msgs = with_public_structure(OrderEnvironment(store, case, data_dir=data).messages())
-                msgs[0]["content"] += reference_block("skill", adapter.seed())
+                observation = OrderEnvironment(store, case, data_dir=data).observation()
+                msgs = checkout_messages(observation, kind="skill", reference=adapter.seed())
                 checks.append(model.preflight(msgs, settings.test_tokens))
         save(out / "PREFLIGHT.json", {"static_requests": len(checks), "passed": True,
                                       "max_fixed_input": max(c["input_tokens"] for c in checks),
@@ -161,15 +179,13 @@ def main(args):
                 summary.update(phase="test", case=case)
                 save(out / "summary.json", summary)
                 episode = OrderEnvironment(store, case, data_dir=data)
-                msgs = with_public_structure(episode.messages())
-                msgs[0]["content"] += reference_block("skill", skill)
+                msgs = checkout_messages(episode.observation(), kind="skill", reference=skill)
                 result = model.generate(msgs, settings.test_tokens, {"condition": "trace2skill", "instance": store,
                                         "phase": "test", "case": case, "endpoint": "test"})
-                option = result.final.strip()
-                valid = result.closed and result.finish == "stop" and option in episode.observation()["options"]
-                correct = episode.submit(option)["label_correct"] if valid else False
+                grade = score_submission(episode, result)
+                correct = grade["correct"]
                 save(folder / "cases" / case / "score.json", {"case": case, "correct": correct,
-                     "predicted": option if valid else None, "invalid": not valid})
+                     "predicted": grade["predicted"], "invalid": not grade["valid"]})
                 summary["completed"] += 1
                 summary["correct"] += int(correct)
                 save(out / "summary.json", summary)

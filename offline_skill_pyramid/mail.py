@@ -35,6 +35,9 @@ def prepare_seeds(adapter, source, destination):
     source = Path(source).resolve()
     manifest = read(source / "manifest.json")
     require(manifest["environment"] == "mail_mixed", "Expected Qwen20 skills from mixed mail")
+    if adapter.bool_protocol:
+        require(manifest["prompt_profile"] == adapter.prompt_profile,
+                "Frozen seeds use a different Boolean skill trajectory format")
     specs = []
     for iid in INSTANCES:
         rel = f"instances/{iid}/training20/trajectories.jsonl"
@@ -56,6 +59,8 @@ def mail_groups(adapter, prepared):
         iid = group["instance"]
         require(group["key"] == f"mail_mixed/{iid}" and group["group_path"] == "groups/" + group["key"],
                 "Unexpected prepared group path")
+        if adapter.bool_protocol:
+            require(group["version"] == adapter.prompt_profile, "Prepared seeds use a different trajectory format")
         require(group["status"] == "ready" and group["skill_count"] == 20,
                 "Incomplete frozen Qwen20 inputs for " + iid)
         prefix = group["group_path"] + "/collection/"
@@ -94,19 +99,22 @@ def optimizer_seeds(adapter, iid, out, model, metadata):
     from flow.protocol import EvalTask
     from skill_pyramid.module.repository import SkillCollectionRepository
     repository = SkillCollectionRepository(out / "collection")
-    instruction = ("Classify a complete business email with submit_priority. The history is a synthetic "
+    instruction = ("Learn how to classify a complete business email from its recorded submission. The history is a synthetic "
                    "demonstration. Correctness feedback confirms or excludes the submitted priority.\n"
                    + adapter.text("shared_public_semantics.txt"))
     for row in adapter.training(iid):
         ident = row["id"]
         correct = adapter.success(row)
-        step, = row["steps"]
         task = EvalTask(task_id=ident, instruction=instruction)
         draft = _empty_task_draft(task)
         draft.skill_id = f"mail-{iid.lower()}-{ident.lower()}"
-        history = [{"role": "user", "content": "Initial Observation:\n" + json.dumps(row["initial_observation"], ensure_ascii=False)},
-                   {"role": "assistant", "content": json.dumps({"thought": step.get("thought", ""), "action": step["action"]}, ensure_ascii=False)},
-                   {"role": "user", "content": "Observation:\n" + json.dumps(step["observation"], ensure_ascii=False)}]
+        if adapter.bool_protocol:
+            history = [{"role": "user", "content": json.dumps(row, ensure_ascii=False)}]
+        else:
+            step, = row["steps"]
+            history = [{"role": "user", "content": "Initial Observation:\n" + json.dumps(row["initial_observation"], ensure_ascii=False)},
+                       {"role": "assistant", "content": json.dumps({"action": step["action"]}, ensure_ascii=False)},
+                       {"role": "user", "content": "Observation:\n" + json.dumps(step["observation"], ensure_ascii=False)}]
         write(out / "inputs" / (ident + ".json"), {"instruction": instruction, "history": history, "success": correct})
         bridge = NativeModel(model, {**metadata, "trace": ident}, lambda: None, 200, phase=lambda _: "seed/" + ident)
         with native_optimizer_format_guard():
@@ -153,6 +161,9 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
                       "initial_observation": current["content"],
                       "action_space": json.dumps({"name": "submit_priority", "arguments": {
                           "email_id": "current email ID", "priority": "P0|P1|P2|P3", "reason": "brief string"}})}
+            if adapter.bool_protocol:
+                inputs.update(query="Classify this email and return one JSON label.",
+                              action_space=json.dumps({"allowed_values_for_label": ["P0", "P1", "P2", "P3"]}))
             write(case / "CREATION_INPUT.json", inputs)
             creator = NativeModel(model, {**metadata, "case": question["id"]}, check_source, 300,
                 phase=lambda messages: "create/" + json.loads(messages[-1]["content"])["stage"])

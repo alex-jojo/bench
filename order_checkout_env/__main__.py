@@ -2,9 +2,8 @@
 
 import argparse
 import json
-from pathlib import Path
 
-from .environment import CONDITIONS, DATA_DIR, LABELS, OrderEnvironment, list_instances
+from .environment import CONDITIONS, LABELS, OrderEnvironment, list_instances
 
 
 def main():
@@ -26,12 +25,7 @@ def main():
         else:
             session = OrderEnvironment(args.instance, args.case, args.condition, data_dir=args.data_dir)
             if args.command == "messages":
-                root = Path(args.data_dir) if args.data_dir else DATA_DIR
-                if json.loads((root / "suite.json").read_bytes())["version"] == "order_checkout_balanced_en_v1":
-                    from .run_mail_style import baseline_messages
-                    result = baseline_messages(session, args.condition, args.instance, root)
-                else:
-                    result = session.messages()
+                result = session.messages()
             else:
                 result = session.observation() if args.command == "show" else session.submit(args.label)
     except (OSError, ValueError) as error:

@@ -13,13 +13,43 @@ For example, [store OD01](../storage/balanced_mail_order_en_v1/order/instances/O
 
 Each environment has 12 instances, each with 20 historical submissions and 12 held-out cases. A successful historical submission confirms the submitted label. A failed submission rules out that label for the observation. The four environments contain 576 held-out instance–case pairs in total.
 
+The [Qwen3-4B evaluation](evaluations/2026-11-23/README.md) includes the exact Direct and Given Rules prompts, per-case submissions and scores before and after the prompt clarifications. [Skill trajectory examples](examples/) show one historical submission from each environment.
+
 ## Native prompts and scoring
 
-MX uses `submit_priority` and OD uses `submit` with the promotion in `action.arguments.label`. CO returns a single `team` field and HT returns a single `hotel` field. Run the native entry points from the repository root. For CO, `--balanced` selects the 36-path dataset used in this family.
+The balanced evaluation uses the same six English sections for MX, OD, CO and HT. The system message contains Task Definition, Output Contract, Shared Public Task Structure and Feedback Semantics. The user message contains Reference Context and Initial Observation. Direct supplies no reference, given_rules supplies the current instance's ordered rules, and direct20 supplies all 20 historical submissions with feedback. Each condition presents the same current observation for a given case. The facts and allowed condition syntax are specific to the environment.
+
+Submit exactly once with a single JSON field, for example `{"label":"P2"}` for an email. The value must exactly match one of the four strings in the current observation's options list. Extra fields, duplicate fields and unlisted values are invalid. Direct20 renders one JSON object per historical submission, with `id`, `input`, `submitted` and `feedback.correct`. The input contains the complete email, order, file path or itinerary. All 20 submissions per instance are synthetic offline records. Skill extraction uses one public trajectory schema across all four environments. For CO, select the balanced suite with `--balanced`.
 
 ```sh
-python -B -m email_classification_env --instance MX01 --case Q01 show
+python -B -m email_classification_env --instance MX01 --case Q01 messages --condition direct20
 python -B -m order_checkout_env messages --instance OD01 --case Q01 --condition given_rules
 python -B code_review_routing_pilot/episode.py prompt CO01 Q01 --balanced --condition given_rules
 python -B -m hotel_booking_env messages HT01 Q01 --condition given_rules
+```
+
+## Skill extraction
+
+Run from the release root. Every synthetic historical submission has an ID, an initial observation
+with the public task, domain input and four options, and one step. The step holds the submitted
+label in `action.label` and the environment's Boolean feedback in `observation.correct`. A false
+value excludes only the submitted label for the observed input. The transformation uses public
+history and exposes no replacement label or reasoning field. Original corpus files retain their
+source-specific representation.
+
+The following commands show the exact inputs for pooled Qwen, individual Qwen and Trace2Skill.
+They also work with MX, OD, CO and HT instance IDs.
+
+```sh
+python -m skill_experiments.bool_skills CO01 trajectories
+python -m skill_experiments.bool_skills HT01 messages --method qwen_one
+python -m skill_experiments.bool_skills MX01 messages --method qwen_twenty --trace H01
+python -m skill_experiments.bool_skills OD01 messages --method trace2skill --trace H01
+```
+
+Use the same release entry point for new extractions. Supply the experiment's existing configuration
+with a configured extraction endpoint and a fresh output directory. For example:
+
+```sh
+python -m skill_experiments.bool_skills CO01 extract --method qwen_twenty --config /path/to/run-config.json --out /path/to/new-run
 ```

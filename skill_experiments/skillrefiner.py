@@ -25,7 +25,7 @@ def mail_events(record, reward):
         raise ValueError("Inconsistent binary feedback")
     return [
         ("initial_observation", record["initial_observation"]),
-        ("submission", {key: step[key] for key in ("thought", "action") if key in step}),
+        ("submission", {"action": step["action"]}),
         ("environment_feedback", {"label_correct": reward, "task_success": reward}),
     ]
 
@@ -47,19 +47,22 @@ def inputs(adapter, instance):
         if trace_id in rewards or type(reward) is not bool:
             raise ValueError(f"Invalid training ID or reward: {trace_id}")
         rewards[trace_id] = reward
-        if hasattr(adapter, "refinement_history"):
-            events = history_events(adapter.refinement_history(instance, record))
-        elif instance[:2] in ("GB", "MR", "OL"):
-            initial = {k: v for k, v in record.items() if k not in ("steps", "outcome", "task_success")}
-            events = [("task_context", {"step_reward_guide": reward_guide(instance)}),
-                      ("initial", initial), *(("step", step) for step in record["steps"]),
-                      ("terminal", {"task_success": reward})]
+        if getattr(adapter, "bool_protocol", False) or getattr(adapter, "skill_schema", None):
+            spans = [{"span_id": "1", "name": "trajectory", "output_text": json.dumps(record, ensure_ascii=False)}]
         else:
-            events = mail_events(record, reward)
-        # The official serializer retains only output_text from a raw span.
-        spans = [{"span_id": str(index), "name": name,
-                  "output_text": json.dumps({name: value}, ensure_ascii=False)}
-                 for index, (name, value) in enumerate(events, 1)]
+            if hasattr(adapter, "refinement_history"):
+                events = history_events(adapter.refinement_history(instance, record))
+            elif instance[:2] in ("GB", "MR", "OL"):
+                initial = {k: v for k, v in record.items() if k not in ("steps", "outcome", "task_success")}
+                events = [("task_context", {"step_reward_guide": reward_guide(instance)}),
+                          ("initial", initial), *(("step", step) for step in record["steps"]),
+                          ("terminal", {"task_success": reward})]
+            else:
+                events = mail_events(record, reward)
+            # The official serializer retains only output_text from a raw span.
+            spans = [{"span_id": str(index), "name": name,
+                      "output_text": json.dumps({name: value}, ensure_ascii=False)}
+                     for index, (name, value) in enumerate(events, 1)]
         traces.append(json.dumps({"trace_id": trace_id, "spans": spans}, ensure_ascii=False))
     if len(rewards) != 20 or sum(rewards.values()) != 10:
         raise ValueError("Expected twenty histories with ten successes for this instance")

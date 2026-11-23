@@ -85,6 +85,8 @@ class OrderEnvironment:
         if instance not in suite["instances"]:
             raise ValueError(f"unknown store: {instance}")
         self._legacy = suite.get("version") == "order_checkout_v1"
+        self.balanced = suite.get("version") == "order_checkout_balanced_en_v1"
+        self._condition = condition
         self._store = root / "instances" / instance
         public = self._store / "public"
         question = next((row for row in _read_rows(public / "test12.jsonl") if row["id"] == case), None)
@@ -123,6 +125,9 @@ class OrderEnvironment:
 
     def messages(self):
         """Return the complete English input for one independent model call."""
+        if self.balanced:
+            from .run_mail_style import baseline_messages
+            return baseline_messages(self, self._condition, self._store.name, self._store.parents[1])
         return [
             {"role": "system", "content": SYSTEM + "\n\n" + PUBLIC_STRUCTURE},
             {"role": "user", "content": json.dumps(self.observation(), ensure_ascii=False, separators=(",", ":"))},

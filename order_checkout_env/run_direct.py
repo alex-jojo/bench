@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 from order_checkout_env import OrderEnvironment, list_instances
-from order_checkout_env.environment import DATA_DIR, SYSTEM
+from order_checkout_env.environment import DATA_DIR
+from order_checkout_env.mail_style import score_submission, PROTOCOL
 from skill_experiments.model import HttpTransport, RecordedModel, Settings, hashes, save
 from skill_experiments.tokenization import input_tokens
 from transformers import AutoTokenizer
@@ -59,10 +60,10 @@ def main(out, endpoints):
         health = t.check(["test"], {"test":SETTINGS.test_tokens})["test"]
         assert health["model"] == SETTINGS.model
         transports.append(t)
-    save(out / "manifest.json", {"condition":"direct", "started_at":now(), "pid":os.getpid(), "system":SYSTEM,
+    save(out / "manifest.json", {"condition":"direct", "started_at":now(), "pid":os.getpid(), "protocol":PROTOCOL,
          "settings":asdict(SETTINGS), "dataset_sha256":hashes(DATA_DIR), "endpoints":endpoints,
          "service_health":[t.health for t in transports], "requests":144, "unique_visible_orders":len(counts),
-         "grading":"Exact option text in final answer; incomplete or invalid final is wrong."})
+         "grading":"Single JSON label matching a listed option. Incomplete or invalid responses score zero."})
     save(out / "summary.json",summary("running"))
 
     def lane(index):
@@ -73,15 +74,9 @@ def main(out, endpoints):
             engine = RecordedModel(episode, SETTINGS, lambda m:counts[m[1]["content"]], transports[index],
                                    actual=True, endpoints={"test":ep})
             g = engine.generate(ms, SETTINGS.test_tokens, {"endpoint":"test","condition":"direct","instance":s,"case":q})
-            pred = g.final.strip()
-            error = None
-            if not g.closed or g.finish != "stop":
-                error = "incomplete_output"
-            elif pred not in obs["options"]:
-                error = "invalid_option"
-            correct = session.submit(pred)["label_correct"] if error is None else False
-            row = {"instance":s,"case":q,"condition":"direct","predicted":pred if error is None else None,
-                   "correct":correct,"error":error,"gpu":ep["gpu_index"],"completion_tokens":g.raw["usage"]["completion_tokens"],
+            grade = score_submission(session, g)
+            row = {"instance":s,"case":q,"condition":"direct","predicted":grade["predicted"],
+                   "correct":grade["correct"],"error":grade["error"],"gpu":ep["gpu_index"],"completion_tokens":g.raw["usage"]["completion_tokens"],
                    "finished_at":now()}
             save(episode / "score.json",row)
             with lock:

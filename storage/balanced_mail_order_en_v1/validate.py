@@ -96,6 +96,8 @@ def verify(kind, scratch):
             assert len(keys) == 12
             hist_path = folder / "public/training20.jsonl"
         history = rows(hist_path)
+        if mail:
+            assert all("thought" not in step for row in history for step in row["steps"])
         if not mail:
             trace_path = folder / "training20/trajectories.jsonl"
             receipt = read(trace_path.with_name("LABEL_CONTRACT.json"))
@@ -104,6 +106,7 @@ def verify(kind, scratch):
             assert len(traces) == len(history)
             for trace, h in zip(traces, history):
                 step, = trace["steps"]
+                assert "thought" not in step
                 assert trace["id"] == h["id"] and trace["initial_observation"] == {
                     "task": questions[0]["task"], "options": questions[0]["options"], "order": h["order"]}
                 assert step["action"] == {"name": "submit", "arguments": {"label": h["submitted"]}}

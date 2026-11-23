@@ -9,6 +9,7 @@ from pathlib import Path
 
 from email_classification_env import MailDataset
 
+from . import bool_protocol
 from .model import json_object
 
 
@@ -135,6 +136,7 @@ class PR01Episode:
 class MailAdapter:
     name = "mail_mixed"
     record_mode = "combined"
+    compact_bool_prompt = False
     feedback_version = "classification_correctness_only_v1"
 
     def __init__(self, data, prompt_dir=None):
@@ -146,6 +148,11 @@ class MailAdapter:
             raise ValueError("Mixed-mail baselines require the MX correctness-feedback prompt profile")
         self.prompt_profile = profile + "_shared_pipeline"
         suite = self.data / "SUITE.json"
+        if not suite.is_file() and self.data.parent.name == "instances":
+            suite = self.data.parents[1] / "SUITE.json"
+        self.bool_protocol = suite.is_file() and read(suite).get("version") == "mail_priority_balanced_en_v1"
+        if self.bool_protocol:
+            self.prompt_profile = bool_protocol.PROTOCOL + "_mx_urgency_v2_" + bool_protocol.SKILL_SCHEMA
         if suite.is_file() and read(suite).get("version") not in {"mail_priority_balanced_en_v1", "simple_bool_v4_mixed20_coretest12_v1"}:
             raise ValueError("Expected a supported 12-case mail suite")
         if any(not (self.root(i) / "test12/public/questions.jsonl").is_file() for i in self.instances()):
@@ -183,6 +190,12 @@ class MailAdapter:
         return (self.root(instance) / "author/policy.md").read_text(encoding="utf-8")
 
     def training(self, instance):
+        rows = self.raw_training(instance)
+        if self.bool_protocol:
+            return [bool_protocol.skill_trajectory("MX", row) for row in rows]
+        return rows
+
+    def raw_training(self, instance):
         path = self.root(instance) / "training20/trajectories.jsonl"
         rows = jsonl(path)
         contract = read(path.with_name("LABEL_CONTRACT.json"))
@@ -195,9 +208,11 @@ class MailAdapter:
             raise ValueError("Expected twenty distinct mixed mail training records")
         if Counter(self.success(r) for r in rows) != {True: 10, False: 10}:
             raise ValueError("Expected ten successful and ten failed mail submissions")
-        return rows
+        return [bool_protocol.public_replay(row) for row in rows]
 
     def success(self, row):
+        if self.bool_protocol and set(row) == {"id", "initial_observation", "steps"}:
+            return bool_protocol.skill_outcome(row)
         if (row.get("source") != "synthetic_author_action_with_correctness_only_offline_replay"
                 or row.get("synthetic") is not True or row.get("is_real_model_rollout") is not False
                 or type(row.get("model_calls")) is not int or row["model_calls"] != 0
@@ -232,11 +247,15 @@ class MailAdapter:
             if len(rows) != 1:
                 raise ValueError("Unknown mixed mail training record")
         scope = "qwen_single_trace_scope.txt" if trace_id else "qwen_all20_scope.txt"
+        source = (bool_protocol.SKILL_SOURCE if self.bool_protocol
+                  else "Synthetic training trajectories with explicit correctness feedback (JSONL), preserved as recorded:")
         return [{"role": "system", "content": self.text("qwen_induction_system.txt") + "\n" + self.text(scope)},
-                {"role": "user", "content": "Synthetic training trajectories with explicit correctness feedback (JSONL), preserved as recorded:\n" +
+                {"role": "user", "content": source + "\n" +
                  "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)}]
 
     def experiences(self, instance):
+        if self.bool_protocol:
+            return "\n".join(json.dumps(row, ensure_ascii=False) for row in self.raw_training(instance))
         return ("These are synthetic training trajectories with both correct and incorrect submissions. "
                 "Use label_correct/task_success: true confirms the submitted priority, false excludes it without revealing the correct class. "
                 "A recorded acknowledgement alone does not certify correctness.\n" +
@@ -244,12 +263,16 @@ class MailAdapter:
 
     def analysis_messages(self, row):
         label = "success" if self.success(row) else "error"
-        return [{"role": "system", "content": self.text(label + "_analysis_system.txt")},
+        if self.bool_protocol and "synthetic" in row:
+            row = bool_protocol.skill_trajectory("MX", row)
+        source = bool_protocol.SKILL_SOURCE + "\n" if self.bool_protocol else ""
+        return [{"role": "system", "content": source + self.text(label + "_analysis_system.txt")},
                 {"role": "user", "content": self.text(label + "_analysis_user.txt").replace(
-                    "{agent_log}", json.dumps(row, ensure_ascii=False))}]
+                    "{agent_log}", json.dumps(row if self.bool_protocol else bool_protocol.public_replay(row), ensure_ascii=False))}]
 
     def session(self, instance, question):
-        return MailEpisode(self, instance, question)
+        episode = BalancedMailEpisode if self.bool_protocol else MailEpisode
+        return episode(self, instance, question)
 
     def prompt_sources(self):
         names = ("initial_SKILL.md", "qwen_induction_system.txt", "qwen_all20_scope.txt",
@@ -265,12 +288,16 @@ class MailAdapter:
 
     def runtime_sources(self):
         from email_classification_env import dataset, io_utils
-        return [Path(dataset.__file__), Path(io_utils.__file__), Path(__file__)]
+        sources = [Path(dataset.__file__), Path(io_utils.__file__), Path(__file__)]
+        if self.bool_protocol:
+            sources.append(Path(bool_protocol.__file__))
+        return sources
 
 
 class MinimalDirectMailAdapter(MailAdapter):
     """Historical task-only control on the same MX episodes and scoring."""
     name = "mail_mixed_minimal"
+    compact_bool_prompt = True
 
     def __init__(self, data, prompt_dir=None):
         super().__init__(data, prompt_dir)
@@ -336,6 +363,26 @@ class MailEpisode:
         correct = bool(self.prediction and self.prediction["priority"] == gold)
         return {"success": correct, "prediction": self.prediction, "expected": gold,
                 "termination_reason": "submitted" if self.prediction else "invalid_or_missing_submission"}
+
+
+class BalancedMailEpisode(MailEpisode):
+    def messages(self, kind, context):
+        observation = dict(self.question["initial_observation"], options=list(bool_protocol.PRIORITIES))
+        return bool_protocol.messages("MX", observation, kind, context, compact=self.adapter.compact_bool_prompt)
+
+    def step(self, final, usable=True):
+        if self.done:
+            raise RuntimeError("This email already has a terminal submission.")
+        label = bool_protocol.parse_label(final, bool_protocol.PRIORITIES) if usable else None
+        self.done = True
+        if label is None:
+            error = "Expected one JSON label from the listed options." if usable else "incomplete model output"
+            return {"call": None, "parse_error": error, "observation": {"error": error, "terminal": True}}
+        self.prediction = {"email_id": self.question["id"], "priority": label}
+        correct = self.grade()["success"]
+        event = {"recorded": True, "email_id": self.question["id"], "terminal": True,
+                 "label_correct": correct, "task_success": correct}
+        return {"call": {"label": label}, "parse_error": None, "observation": event}
 
 
 def create_adapter(environment, data, prompt_dir=None):

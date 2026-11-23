@@ -19,6 +19,8 @@ def main(argv=None):
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('instances', help='List available instance IDs')
     sub.add_parser('show', help='Read public email inputs')
+    prompt = sub.add_parser('messages', help='Print the system and user messages for one evaluation case')
+    prompt.add_argument('--condition', choices=('direct', 'given_rules', 'direct20'), default='direct')
     serve = sub.add_parser('serve', help='Start one independent, one-submission episode')
     serve.add_argument('--out', type=Path, help='New directory for this episode')
     grade = sub.add_parser('score', help='Author-side scoring of saved predictions')
@@ -30,6 +32,20 @@ def main(argv=None):
             result = {'instances': instance_names(args.data)}
         elif args.command == 'show':
             result = {'messages': MailDataset(args.data, instance=args.instance).messages(args.case)}
+        elif args.command == 'messages':
+            from skill_experiments.adapters import MailAdapter
+            adapter = MailAdapter(args.data)
+            if args.instance not in adapter.instances():
+                parser.error('messages requires a valid --instance')
+            question = next((q for q in adapter.questions(args.instance) if q['id'] == args.case), None)
+            if question is None:
+                parser.error('messages requires an assigned --case for this instance')
+            kind, reference = 'none', ''
+            if args.condition == 'given_rules':
+                kind, reference = 'rules', adapter.complete_rules(args.instance)
+            elif args.condition == 'direct20':
+                kind, reference = 'experiences', adapter.experiences(args.instance)
+            result = adapter.session(args.instance, question).messages(kind, reference)
         elif args.command == 'score':
             dataset = MailDataset(args.data, instance=args.instance)
             ids = {row['id'] for row in dataset.messages(args.case)}

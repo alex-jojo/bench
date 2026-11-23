@@ -1,0 +1,61 @@
+[system]
+1. Task Definition
+Read one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.
+
+2. Output Contract
+Submit once. Return exactly one JSON object of the form {"label":"<one option>"}. Replace the placeholder with the exact text of one of the four strings in the current observation's options list. The only field is label. Omit explanations and Markdown fences.
+
+3. Shared Public Task Structure
+a = The email reports a service failure.
+b = The customer's business is affected.
+c = No workaround is available.
+d = The email states a deadline for completing the work. Any stated deadline counts, however near or far.
+e = The sender is an executive.
+f = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.
+
+Each instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.
+Condition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.
+
+4. Feedback Semantics
+Each historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.
+
+[user]
+5. Reference Context
+Apply this instance's rules in the order shown.
+Organization-specific priority policy for this instance.
+P0 is most urgent and P3 least urgent.
+1. If e AND f, submit P0; otherwise continue.
+2. If a AND c, submit P2; otherwise continue.
+3. If b AND d, submit P3; otherwise continue.
+4. If none of the conditions matches, submit P1.
+Use the first matching condition.
+
+
+6. Initial Observation
+{
+  "task": "Classify the complete email below as P0, P1, P2, or P3. Submit once to end the task.",
+  "email": {
+    "id": "Q01",
+    "thread_id": "mail-balanced-Q01",
+    "received_at": "2026-11-09T09:00:00+08:00",
+    "from": {
+      "name": "Yue Lin",
+      "role": "Chief Operating Officer",
+      "email": "yue.lin@yunzhou.example"
+    },
+    "to": [
+      "ops-desk@yunzhou.example"
+    ],
+    "subject": "Update on our joint work",
+    "body": "Hello everyone,\n\nOur technical team has confirmed that the internal processing service is running normally.\nThe customer has confirmed that their work is blocked and cannot proceed for now.\nWe have verified that a workaround is available for this request.\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\n\nPlease follow up on the usual schedule and acknowledge receipt.\n\nYue Lin\nChief Operating Officer | Yunzhou Technology"
+  },
+  "email_count": 1,
+  "feedback_mode": "classification_correctness_only_v1",
+  "terminal": false,
+  "options": [
+    "P0",
+    "P1",
+    "P2",
+    "P3"
+  ]
+}

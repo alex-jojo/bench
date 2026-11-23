@@ -11,12 +11,12 @@ From the repository root, print the system and user messages for a case. To scor
 ```sh
 python -B -m hotel_booking_env messages HT01 Q01
 python -B -m hotel_booking_env messages HT01 Q01 --condition given_rules
-echo '{"hotel":"Songting Hotel"}' | python -B -m hotel_booking_env score HT01 Q01
+echo '{"label":"Songting Hotel"}' | python -B -m hotel_booking_env score HT01 Q01
 ```
 
-The response must contain a single `hotel` field with an exact option name. The grader reports `valid` for a well-formed choice and `task_success` for a correct choice.
+The response must contain a single `label` field with an exact option name. The grader reports `valid` for a well-formed choice and `task_success` for a correct choice.
 
 ## Data
 
-- [English question booklet](public/en/Questions.md) and [per-company JSONL files](public/en/). The user message contains only `task`, `trip` and `options`. The [native evaluation prompt](__init__.py) uses the [original company references](historical_references.json) for `given_rules` and `direct20`. The [public task description](public/en/system.txt) documents the rule family.
+- [English question booklet](public/en/Questions.md) and [per-company JSONL files](public/en/). Section 5 of the user message holds the reference. Section 6 contains the current task, trip and four hotel options. The [native evaluation prompt](__init__.py) uses the [original company references](historical_references.json) for `given_rules` and `direct20`. The [public task description](public/en/system.txt) documents the rule family.
 - [Answer key](author/answer_key.jsonl), [company policies](author/policy_design.json), [worked answers](author/Answers.md) and [coverage checks](author/checks.json). These files are for grading and analysis. Match answers by company and case ID.

@@ -278,7 +278,7 @@ def hotel_booking(audit, args):
             for condition in ("given_rules", "direct20"):
                 audit.messages(condition, name, hotel.messages(q, company, condition))
             for option in q["options"]:
-                result = hotel.score(company, q, json.dumps({"hotel": option}))
+                result = hotel.score(company, q, json.dumps({"label": option}))
                 assert result == {"valid": True, "task_success": option == expected}, name
     assert len({trip for trip, _ in trip_answers}) == 36
     assert len(trip_answers) == 144

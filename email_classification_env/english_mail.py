@@ -73,5 +73,6 @@ def english_training(source_path):
     contract = json.loads(source_path.with_name("LABEL_CONTRACT.json").read_text(encoding="utf-8"))
     if contract["trajectory_sha256"] != hashlib.sha256(data).hexdigest():
         raise ValueError(f"Training data do not match the recorded replay contract: {source_path}")
-    translated = english_jsonl(json.loads(line) for line in data.splitlines())
+    from skill_experiments.bool_protocol import public_replay
+    translated = english_jsonl(public_replay(json.loads(line)) for line in data.splitlines())
     return translated, {**contract, "trajectory_sha256": hashlib.sha256(translated).hexdigest()}

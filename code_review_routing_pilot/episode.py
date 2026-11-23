@@ -3,6 +3,11 @@
 import argparse
 import json
 from pathlib import Path
+import sys
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from skill_experiments import bool_protocol
 
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -61,11 +66,12 @@ def observation(repository, case_id, condition="direct", *, suite12=False, mixed
         raise ValueError(f"Unknown condition: {condition}")
     root, case = load_case(repository, case_id, suite12=suite12, mixed=mixed, balanced=balanced)
     prompt = {key: case[key] for key in ("task", "path", "options")}
-    prompt["submission"] = SUBMISSION
+    prompt["submission"] = bool_protocol.OUTPUT if balanced else SUBMISSION
     if condition == "direct20":
-        prompt["history"] = [
+        records = read_rows(root / "public" / "training20.jsonl")
+        prompt["history"] = records if balanced else [
             {"path": record["path"], "submitted": record["submitted"], "correct": record["feedback"]["correct"]}
-            for record in read_rows(root / "public" / "training20.jsonl")
+            for record in records
         ]
     elif condition == "given_rules" and balanced:
         prompt["rules"] = (root / "author/first_match_rules.txt").read_text(encoding="utf-8").rstrip()
@@ -84,6 +90,16 @@ def mixed_messages(repository, case_id, condition="direct", *, profile=DEFAULT_P
     if not is_skill and skill is not None:
         raise ValueError("A skill reference is only valid in a skill condition.")
     source = observation(repository, case_id, "direct" if is_skill else condition, mixed=not balanced, balanced=balanced)
+    if balanced:
+        current = {key: source[key] for key in ("task", "path", "options")}
+        kind, reference = "none", None
+        if is_skill:
+            kind, reference = "skill", skill
+        elif condition == "given_rules":
+            kind, reference = "rules", source["rules"]
+        elif condition == "direct20":
+            kind, reference = "experiences", source["history"]
+        return bool_protocol.messages("CO", current, kind, reference, compact=profile == "minimal")
     instructions = [SYSTEM_TASK]
     if profile == "public-structure":
         instructions.append(PUBLIC_STRUCTURE)
@@ -130,7 +146,8 @@ def parse_team(answer, options):
 
 def score(repository, case_id, answer, *, suite12=False, mixed=False, balanced=False):
     root, case = load_case(repository, case_id, suite12=suite12, mixed=mixed, balanced=balanced)
-    team = parse_team(answer, case["options"])
+    parse = bool_protocol.parse_label if balanced else parse_team
+    team = parse(answer, case["options"])
     key = json.loads((root / "author" / "answer_key.json").read_text(encoding="utf-8"))
     return {"valid": team is not None, "correct": team is not None and team == key[case_id]}
 

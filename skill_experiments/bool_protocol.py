@@ -1,0 +1,224 @@
+"""Shared model-facing contract for the balanced Boolean classification tasks."""
+
+import json
+
+PROTOCOL = "bool_six_sections_v2"
+PRIORITIES = ("P0", "P1", "P2", "P3")
+
+# Only public properties of the policy family belong here.
+TASKS = {
+    "MX": (
+        "Read one complete email and choose its priority under the current organization's policy. "
+        "P0 is the most urgent priority and P3 is the least urgent.",
+        (
+            "The email reports a service failure.",
+            "The customer's business is affected.",
+            "No workaround is available.",
+            "The email states a deadline for completing the work. Any stated deadline counts, however near or far.",
+            "The sender is an executive.",
+            "The sender explicitly asks for urgent or immediate action. "
+            "A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.",
+        ),
+        "Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. "
+        "AND takes precedence over OR.",
+    ),
+    "OD": (
+        "Read one order and choose the promotion applied by the current store.",
+        (
+            "This is the customer's first order (zero prior completed orders).",
+            'Membership status is "Member".',
+            "The customer placed the order through the app.",
+            "The merchandise subtotal before discounts and excluding shipping is at least CNY 200.",
+            "The order includes a store-brand item.",
+            "The order was placed on Saturday or Sunday.",
+        ),
+        "Use one positive fact, or two or three positive facts joined by AND or by OR.",
+    ),
+    "CO": (
+        "Read the path of the single changed file and choose the team that owns it in the current repository.",
+        (
+            "The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n"
+            "    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n"
+            "    Determine the module from this directory alone. Ignore the filename, "
+            "the file's business purpose, and any later directory named `payments`.",
+            "The path starts with `sdk/tests/`.",
+            "A directory component is exactly `generated`.",
+            "A directory component is exactly `v2`.",
+            "A directory component is exactly `models`.",
+            "The filename ends with `.py`.",
+        ),
+        "Use one positive fact, two or three facts joined by AND or by OR, "
+        "X AND (Y OR Z), or X OR (Y AND Z).",
+    ),
+    "HT": (
+        "All companies travel to the same campus. Read one business trip itinerary and choose the contract hotel required by the current company. "
+        "All four hotels are available and within budget. Times are local to the destination.",
+        (
+            "A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. "
+            "08:59 is true. 09:00 and 09:10 are false.",
+            "The lead guest takes a train on the final intercity leg into the destination. "
+            "High-speed and conventional trains count. An intercity coach is a bus, so b is false. "
+            "A local metro or taxi transfer after reaching the city does not change b.",
+            "The booking covers at least three consecutive nights.",
+            "For hotel arrival, use 22:00 on the scheduled check-in date as the cutoff. "
+            "On that date, 21:59 is false and 22:00 or later is true. "
+            "An arrival at or after midnight for the same booked night is also true, "
+            "including 00:20 on the following date.",
+            "This is the lead guest's first visit to the destination city.",
+            "At least two people are on the trip, including the lead guest.",
+        ),
+        "Use one positive fact, two or three facts joined by AND or by OR, "
+        "X AND (Y OR Z), or X OR (Y AND Z).",
+    ),
+}
+
+OUTPUT = (
+    'Submit once. Return exactly one JSON object of the form {"label":"<one option>"}. '
+    'Replace the placeholder with the exact text of one of the four strings in the current observation\'s '
+    'options list. The only field is label. Omit explanations and Markdown fences.'
+)
+STRUCTURE = (
+    "Each instance has three ordered conditions and a default. Evaluate the conditions in order and use "
+    "the first true condition. If all three are false, use the default. The three conditions and the "
+    "default map to four different options. Each of the six facts occurs exactly once across the three conditions."
+)
+FEEDBACK = (
+    "Each historical submission concerns one independent observation. Correct feedback confirms the "
+    "submitted label for that observation. Incorrect feedback rules out only the submitted label for "
+    "that observation. The correct label remains unknown from that feedback alone."
+)
+REFERENCE_TITLES = {
+    "rules": "Apply this instance's rules in the order shown.",
+    "experiences": "These 20 independent historical submissions were generated synthetically offline for this "
+                   "instance without model rollouts. Feedback reports only whether the submitted label was correct.",
+    "skill": "Use this learned skill as evidence about the current instance.",
+}
+
+
+def public_replay(record):
+    """Expose the recorded actions and feedback, including when reading older replay files."""
+    return {**record, "steps": [{key: value for key, value in step.items() if key != "thought"}
+                                for step in record["steps"]]}
+
+
+INPUT_FIELDS = {"MX": "email", "OD": "order", "CO": "path", "HT": "trip"}
+SKILL_SCHEMA = "bool_skill_trajectory_v1"
+SKILL_SOURCE = ("The following synthetic offline submissions come from this instance. "
+                "Each trajectory records the initial observation, the submitted action.label, "
+                "and the environment's observation.correct feedback.")
+
+
+def historical_submission(environment, row, options):
+    """Read the public item, submitted label and correctness from a stored demonstration."""
+    field = INPUT_FIELDS[environment]
+    if environment in ("MX", "OD"):
+        step, = row["steps"]
+        if (row["synthetic"] is not True or row["is_real_model_rollout"] is not False
+                or row["model_calls"] != 0):
+            raise ValueError("Expected a synthetic offline replay.")
+        value = row["initial_observation"][field]
+        submitted = step["action"]["arguments"]["priority" if environment == "MX" else "label"]
+        correct = step["observation"]["label_correct"]
+        if row["task_success"] is not correct:
+            raise ValueError("Historical submission and terminal feedback disagree.")
+    else:
+        value, submitted = row[field], row["submitted"]
+        correct = row["feedback"]["correct"]
+    if type(correct) is not bool or submitted not in options:
+        raise ValueError("Expected a listed historical submission with Boolean correctness feedback.")
+    return value, submitted, correct
+
+
+def skill_trajectory(environment, row, *, task=None, options=None):
+    """Render one history using the public one-shot decision and terminal feedback."""
+    field = INPUT_FIELDS[environment]
+    if environment in ("MX", "OD"):
+        initial = row["initial_observation"]
+        task = initial["task"]
+        options = PRIORITIES if environment == "MX" else initial["options"]
+    if not isinstance(task, str) or not task or options is None or len(set(options)) != 4:
+        raise ValueError("Expected the public task and its four labels.")
+    value, submitted, correct = historical_submission(environment, row, options)
+    return {"id": row["id"], "initial_observation": {"task": task, field: value, "options": list(options)},
+            "steps": [{"action": {"label": submitted}, "observation": {"correct": correct}}]}
+
+
+def skill_outcome(row):
+    step, = row["steps"]
+    action, feedback = step["action"], step["observation"]
+    if (set(row) != {"id", "initial_observation", "steps"} or set(step) != {"action", "observation"}
+            or set(action) != {"label"} or action["label"] not in row["initial_observation"]["options"]
+            or set(feedback) != {"correct"} or type(feedback["correct"]) is not bool):
+        raise ValueError("Invalid one-step Boolean skill trajectory.")
+    return feedback["correct"]
+
+
+def history_jsonl(environment, records, options):
+    """Render the compact Direct20 reference independently of the skill extraction format."""
+    if isinstance(records, str):
+        records = [json.loads(line) for line in records.splitlines() if line.strip()]
+    if len(records) != 20 or len({row["id"] for row in records}) != 20:
+        raise ValueError("Direct20 requires twenty distinct historical submissions.")
+    field = INPUT_FIELDS[environment]
+    lines = []
+    for row in records:
+        value, submitted, correct = historical_submission(environment, row, options)
+        record = {"id": row["id"], "input": {field: value}, "submitted": submitted, "feedback": {"correct": correct}}
+        lines.append(json.dumps(record, ensure_ascii=False))
+    return "\n".join(lines)
+
+
+def messages(environment, observation, kind="none", reference=None, *, compact=False):
+    task, facts, syntax = TASKS[environment]
+    options = observation["options"]
+    if len(options) != 4 or len(set(options)) != 4 or not all(isinstance(x, str) for x in options):
+        raise ValueError("A Boolean decision requires four distinct option strings.")
+    if kind == "none":
+        if reference not in ("", None):
+            raise ValueError("Direct takes no reference.")
+        context = "No additional reference is provided."
+    else:
+        if kind not in REFERENCE_TITLES or not reference:
+            raise ValueError("The selected reference kind requires content.")
+        if kind == "experiences":
+            body = history_jsonl(environment, reference, options)
+        elif isinstance(reference, str):
+            body = reference
+        else:
+            body = json.dumps(reference, ensure_ascii=False, indent=2)
+        context = REFERENCE_TITLES[kind] + "\n" + body
+    definitions = "\n".join(f"{key} = {fact}" for key, fact in zip("abcdef", facts))
+    if environment == "CO":
+        definitions = (
+            "Path Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\n"
+            + definitions
+            + "\n\nFor c, d, and e, a matching directory may occur at any depth. "
+            "It does not have to be the file's immediate parent.\n"
+            "For example, `generated/models/file.py` satisfies both c and e, "
+            "while `generated_models/file.py` satisfies neither."
+        )
+    structure = ("First matching condition wins. Use the default if none matches. The three ordered conditions "
+                 "and the default select four distinct options. Use each fact exactly once across the conditions."
+                 if compact else STRUCTURE)
+    system = (f"1. Task Definition\n{task}\n\n2. Output Contract\n{OUTPUT}\n\n"
+              f"3. Shared Public Task Structure\n{definitions}\n\n{structure}\nCondition syntax: {syntax}\n\n"
+              f"4. Feedback Semantics\n{FEEDBACK}")
+    user = ("5. Reference Context\n" + context + "\n\n6. Initial Observation\n"
+            + json.dumps(observation, ensure_ascii=False, indent=2))
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+
+
+def parse_label(answer, options):
+    """Return the exact option, or None for an invalid submission (including duplicate keys)."""
+    if not isinstance(answer, str):
+        return None
+    try:
+        pairs = json.loads(answer, object_pairs_hook=lambda fields: tuple(fields))
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(pairs, tuple) or len(pairs) != 1:
+        return None
+    key, value = pairs[0]
+    if key == "label" and isinstance(value, str) and value in options:
+        return value
+    return None
