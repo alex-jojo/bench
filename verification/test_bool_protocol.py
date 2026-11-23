@@ -13,6 +13,33 @@ HEADINGS = ("1. Task Definition", "2. Output Contract", "3. Shared Public Task S
 
 
 class BooleanProtocolTest(unittest.TestCase):
+    def test_stored_trajectories_are_the_skill_inputs(self):
+        from skill_experiments.bool_skills import evidence
+        from skill_experiments.bool_protocol import INPUT_FIELDS, skill_outcome
+
+        hotels = json.loads((ROOT / "hotel_booking_env/historical_references.json").read_bytes())
+        for family, field in INPUT_FIELDS.items():
+            for number in range(1, 13):
+                instance = f"{family}{number:02}"
+                with self.subTest(instance=instance):
+                    if family == "HT":
+                        stored = hotels[instance]["history"]
+                    else:
+                        if family == "CO":
+                            path = ROOT / "code_review_routing_pilot/data12_balanced" / instance / "public/training20.jsonl"
+                        else:
+                            suite = "mail" if family == "MX" else "order"
+                            folder = ROOT / "storage/balanced_mail_order_en_v1" / suite / "instances" / instance
+                            path = folder / "training20/trajectories.jsonl"
+                            if family == "OD":
+                                self.assertEqual(path.read_bytes(), (folder / "public/training20.jsonl").read_bytes())
+                        stored = [json.loads(line) for line in path.read_bytes().splitlines()]
+                    self.assertEqual([r["id"] for r in stored], [f"H{i:02}" for i in range(1, 21)])
+                    self.assertEqual(sum(map(skill_outcome, stored)), 10)
+                    for row in stored:
+                        self.assertEqual(set(row["initial_observation"]), {"task", field, "options"})
+                    self.assertEqual(stored, evidence(instance).training(instance))
+
     def test_published_mx_extraction_inputs(self):
         from skill_experiments.bool_skills import evidence
 

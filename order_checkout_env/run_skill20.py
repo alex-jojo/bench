@@ -6,7 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances
+from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances, training_trajectories
 from order_checkout_env.public_structure import with_public_structure
 from order_checkout_env.mail_style import checkout_messages, score_submission
 from skill_experiments.model import HttpTransport, RecordedModel, Settings, save
@@ -34,13 +34,7 @@ def load(path):
 
 
 def history(store):
-    folder = REPLAYS / store / "training20"
-    body = (folder / "trajectories.jsonl").read_bytes()
-    assert digest(body) == load(folder / "LABEL_CONTRACT.json")["trajectory_sha256"]
-    rows = [json.loads(line) for line in body.splitlines()]
-    assert [r["id"] for r in rows] == [f"H{n:02}" for n in range(1, 21)]
-    assert sum(r["task_success"] for r in rows) == 10
-    return [skill_trajectory("OD", row) for row in rows]
+    return training_trajectories(REPLAYS / store / "training20")
 
 
 def induction_messages(rows):

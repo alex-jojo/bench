@@ -5,7 +5,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from .environment import CONDITIONS, DATA_DIR, OrderEnvironment, list_instances
+from .environment import CONDITIONS, DATA_DIR, OrderEnvironment, list_instances, training_trajectories
 from .mail_style import PROTOCOL, checkout_messages, score_submission
 
 METHODS = ("direct", "given_rules", "direct20", "qwen_twenty", "qwen_merge20", "skillpyramid",
@@ -32,12 +32,7 @@ def baseline_messages(episode, condition, store, traces):
     if condition != "direct20":
         raise ValueError(f"Unknown baseline condition: {condition}")
     folder = traces / "instances" / store / "training20"
-    raw = (folder / "trajectories.jsonl").read_bytes()
-    if hashlib.sha256(raw).hexdigest() != read(folder / "LABEL_CONTRACT.json")["trajectory_sha256"]:
-        raise ValueError(f"Training history checksum mismatch for {store}")
-    records = [json.loads(line) for line in raw.splitlines()]
-    if len(records) != 20 or sum(r["task_success"] for r in records) != 10:
-        raise ValueError(f"Unexpected training history for {store}")
+    records = training_trajectories(folder)
     return checkout_messages(public, kind="experiences", reference=records)
 
 

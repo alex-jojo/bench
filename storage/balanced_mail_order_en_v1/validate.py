@@ -14,7 +14,8 @@ from email_classification_env.dataset import MailDataset
 from email_classification_env.policy import LABELS as PRIORITIES, classify
 from email_classification_env.session import OneStepEmailEnvironment
 from order_checkout_env import OrderEnvironment, classify_order, order_bits
-from order_checkout_env.environment import LABELS as PROMOTIONS
+from order_checkout_env.environment import LABELS as PROMOTIONS, public_submission
+from skill_experiments.bool_protocol import SKILL_SCHEMA, skill_outcome
 
 
 def read(path):
@@ -86,32 +87,22 @@ def verify(kind, scratch):
             dataset = MailDataset(root, instance=org)
             assert read_policy(folder / "author/policy.md") == policy == dataset.policy()
             questions, expected = dataset.questions(), dataset.expected()
-            hist_path = folder / "training20/trajectories.jsonl"
-            contract = read(hist_path.with_name("LABEL_CONTRACT.json"))
-            assert contract["trajectory_sha256"] == hashlib.sha256(hist_path.read_bytes()).hexdigest()
         else:
             questions = rows(folder / "public/test12.jsonl")
             keys = read(folder / "author/answer_key.json")["answers"]
             expected = {k["id"]: k["correct_label"] for k in keys}
             assert len(keys) == 12
-            hist_path = folder / "public/training20.jsonl"
+        hist_path = folder / "training20/trajectories.jsonl"
+        contract = read(hist_path.with_name("LABEL_CONTRACT.json"))
+        assert contract["schema"] == SKILL_SCHEMA
+        assert contract["trajectory_sha256"] == hashlib.sha256(hist_path.read_bytes()).hexdigest()
         history = rows(hist_path)
-        if mail:
-            assert all("thought" not in step for row in history for step in row["steps"])
         if not mail:
-            trace_path = folder / "training20/trajectories.jsonl"
-            receipt = read(trace_path.with_name("LABEL_CONTRACT.json"))
-            assert receipt["trajectory_sha256"] == hashlib.sha256(trace_path.read_bytes()).hexdigest()
-            traces = rows(trace_path)
-            assert len(traces) == len(history)
-            for trace, h in zip(traces, history):
-                step, = trace["steps"]
-                assert "thought" not in step
-                assert trace["id"] == h["id"] and trace["initial_observation"] == {
-                    "task": questions[0]["task"], "options": questions[0]["options"], "order": h["order"]}
-                assert step["action"] == {"name": "submit", "arguments": {"label": h["submitted"]}}
-                assert step["observation"] == {"label_correct": h["label_correct"], "task_success": h["label_correct"], "terminal": True}
-                assert trace["task_success"] is h["label_correct"]
+            assert rows(folder / "public/training20.jsonl") == history
+        for row in history:
+            skill_outcome(row)
+            assert row["initial_observation"]["options"] == list(labels)
+            assert set(row["initial_observation"]) == {"task", "email" if mail else "order", "options"}
         assert len(questions) == len(expected) == 12 and {q["id"] for q in questions} == expected.keys()
         assert len(history) == len({r["id"] for r in history}) == 20
         # Replay the historical actions in a separate episode view using the native grader.
@@ -120,7 +111,8 @@ def verify(kind, scratch):
             (stage / "public").mkdir(parents=True)
             (stage / "author").mkdir()
             (stage / "public/questions.jsonl").write_text("".join(json.dumps(
-                {"id": h["id"], "initial_observation": h["initial_observation"]})+"\n" for h in history), encoding="utf-8")
+                {"id": h["id"], "initial_observation": {**questions[0]["initial_observation"],
+                 "task": h["initial_observation"]["task"], "email": h["initial_observation"]["email"]}})+"\n" for h in history), encoding="utf-8")
             gold = [{"id": h["id"], "correct_label": classify(features(h), policy)} for h in history]
             (stage / "author/answer_key.json").write_text(json.dumps({"answers": gold}), encoding="utf-8")
         else:
@@ -131,21 +123,25 @@ def verify(kind, scratch):
             (stage / "suite.json").write_bytes((root / "suite.json").read_bytes())
             (sf / "author/policy.json").write_bytes((folder / "author/policy.json").read_bytes())
             (sf / "public/test12.jsonl").write_text("".join(json.dumps(
-                {**questions[0], "id": h["id"], "order": h["order"]})+"\n" for h in history), encoding="utf-8")
+                {"id": h["id"], **h["initial_observation"]})+"\n" for h in history), encoding="utf-8")
         evidence = []
         for h in history:
+            step, = h["steps"]
+            label = step["action"]["label"]
+            initial = h["initial_observation"]
             if mail:
-                step, = h["steps"]
-                act = step["action"]
                 episode = OneStepEmailEnvironment(stage, case=h["id"])
-                assert episode.observation() == h["initial_observation"]
-                feedback = episode.call(act["name"], act["arguments"])
-                assert feedback == step["observation"] and h["task_success"] is feedback["label_correct"]
-                evidence.append((mail_bits(h), act["arguments"]["priority"], h["task_success"]))
+                assert episode.observation()["email"] == initial["email"]
+                feedback = episode.call("submit_priority", {"email_id": h["id"], "priority": label})
+                bits = mail_bits(h)
             else:
                 episode = OrderEnvironment(org, h["id"], data_dir=stage)
-                assert episode.submit(h["submitted"])["label_correct"] is h["label_correct"]
-                evidence.append((order_bits(h["order"]), h["submitted"], h["label_correct"]))
+                assert episode.observation() == initial
+                feedback = episode.submit(label)
+                bits = order_bits(initial["order"])
+            correct = step["observation"]["correct"]
+            assert feedback["terminal"] and feedback["label_correct"] is correct and feedback["task_success"] is correct
+            evidence.append((bits, label, correct))
         assert Counter(ok for _, _, ok in evidence) == {True: 10, False: 10}
         assert len({bits for bits, _, _ in evidence}) == 20
         assert history_candidates(shapes, labels, evidence) == 1
@@ -170,7 +166,7 @@ def verify(kind, scratch):
                     assert episode.observation() == {k: q[k] for k in ("task", "order", "options")}
                     assert episode.submit(label)["label_correct"] is (label == gold)
                 direct20 = OrderEnvironment(org, qid, "direct20", data_dir=root).observation()
-                assert direct20["history"] == [{k: h[k] for k in ("order", "submitted", "label_correct")} for h in history]
+                assert direct20["history"] == [public_submission(h, labels) for h in history]
             assert bits not in seen and org not in groups[qid]
             assert public_questions.setdefault(qid, q) == q and profiles.setdefault(bits, qid) == qid
             seen[bits] = gold

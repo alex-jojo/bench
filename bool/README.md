@@ -33,9 +33,15 @@ python -B -m hotel_booking_env messages HT01 Q01 --condition given_rules
 Run from the release root. Every synthetic historical submission has an ID, an initial observation
 with the public task, domain input and four options, and one step. The step holds the submitted
 label in `action.label` and the environment's Boolean feedback in `observation.correct`. A false
-value excludes only the submitted label for the observed input. The transformation uses public
-history and exposes no replacement label or reasoning field. Original corpus files retain their
-source-specific representation.
+value excludes only the submitted label for the observed input. All four balanced corpora store
+these same three fields on disk: `id`, `initial_observation` and `steps`. The initial observation
+contains `task`, `options` and the domain field (`email`, `order`, `path` or `trip`).
+Direct20 derives its compact references from these stored trajectories.
+
+The [MX01](../storage/balanced_mail_order_en_v1/mail/instances/MX01/training20/trajectories.jsonl),
+[OD01](../storage/balanced_mail_order_en_v1/order/instances/OD01/training20/trajectories.jsonl) and
+[CO01](../code_review_routing_pilot/data12_balanced/CO01/public/training20.jsonl) files contain one JSON record per line.
+The [hotel reference file](../hotel_booking_env/historical_references.json) stores those records in each company's `history` array.
 
 The [MX skill extraction inputs](skill-inputs/MX/) contain the exact English messages for all 12 email organizations. Each JSONL file has one pooled Qwen input, 20 individual Qwen inputs and 20 Trace2Skill inputs. The system message distinguishes an explicit completion deadline from an explicit request for urgent or immediate action. Each record identifies its method and the historical submission IDs it uses.
 

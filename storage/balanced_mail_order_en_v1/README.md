@@ -19,6 +19,6 @@ python -B -m order_checkout_env messages --instance OD01 --case Q01 --condition 
 python -B storage/balanced_mail_order_en_v1/validate.py
 ```
 
-The per-instance public JSONL files contain the 12 assigned tests. The training20 folders contain the 20 one-step historical submissions and their checksum receipts. Checkout also supplies the compact history in public/training20.jsonl. Use the author files for scoring and audits. The verification results are in [validation.json](validation.json).
+The per-instance public JSONL files contain the 12 assigned tests. The training20 folders contain the 20 one-step historical submissions and their checksum receipts. Checkout also publishes the same one-step records in `public/training20.jsonl`. Each step stores `action.label` and `observation.correct`. Use the author files for scoring and audits. The verification results are in [validation.json](validation.json).
 
 Git revision `a4cece9` contains the pre-balance suites. Use that revision to reproduce scores collected with the previous datasets.

@@ -111,16 +111,28 @@ SKILL_SOURCE = ("The following synthetic offline submissions come from this inst
 def historical_submission(environment, row, options):
     """Read the public item, submitted label and correctness from a stored demonstration."""
     field = INPUT_FIELDS[environment]
-    if environment in ("MX", "OD"):
+    if "initial_observation" in row and "synthetic" not in row:
+        initial = row["initial_observation"]
+        correct = skill_outcome(row)
+        if field not in initial or list(options) != initial["options"]:
+            raise ValueError("Stored trajectory does not match the task or its options.")
+        return initial[field], row["steps"][0]["action"]["label"], correct
+    if environment == "OD" and "steps" not in row:
+        value, submitted, correct = row[field], row["submitted"], row["label_correct"]
+    elif environment in ("MX", "OD"):
         step, = row["steps"]
         if (row["synthetic"] is not True or row["is_real_model_rollout"] is not False
                 or row["model_calls"] != 0):
             raise ValueError("Expected a synthetic offline replay.")
         value = row["initial_observation"][field]
         submitted = step["action"]["arguments"]["priority" if environment == "MX" else "label"]
-        correct = step["observation"]["label_correct"]
+        feedback = step["observation"]
+        correct = feedback["label_correct"]
         if row["task_success"] is not correct:
             raise ValueError("Historical submission and terminal feedback disagree.")
+        if environment == "OD" and (set(feedback) != {"label_correct", "task_success", "terminal"}
+                or feedback["task_success"] is not correct or feedback["terminal"] is not True):
+            raise ValueError("Expected terminal checkout correctness feedback.")
     else:
         value, submitted = row[field], row["submitted"]
         correct = row["feedback"]["correct"]
@@ -132,10 +144,11 @@ def historical_submission(environment, row, options):
 def skill_trajectory(environment, row, *, task=None, options=None):
     """Render one history using the public one-shot decision and terminal feedback."""
     field = INPUT_FIELDS[environment]
-    if environment in ("MX", "OD"):
+    if "initial_observation" in row:
         initial = row["initial_observation"]
         task = initial["task"]
-        options = PRIORITIES if environment == "MX" else initial["options"]
+        if options is None:
+            options = PRIORITIES if environment == "MX" else initial["options"]
     if not isinstance(task, str) or not task or options is None or len(set(options)) != 4:
         raise ValueError("Expected the public task and its four labels.")
     value, submitted, correct = historical_submission(environment, row, options)
@@ -146,8 +159,15 @@ def skill_trajectory(environment, row, *, task=None, options=None):
 def skill_outcome(row):
     step, = row["steps"]
     action, feedback = step["action"], step["observation"]
+    initial = row["initial_observation"]
+    fields = set(initial) - {"task", "options"}
     if (set(row) != {"id", "initial_observation", "steps"} or set(step) != {"action", "observation"}
-            or set(action) != {"label"} or action["label"] not in row["initial_observation"]["options"]
+            or not isinstance(row["id"], str) or not row["id"]
+            or len(fields) != 1 or not fields.issubset(INPUT_FIELDS.values())
+            or not isinstance(initial.get("task"), str) or not initial["task"]
+            or not isinstance(initial.get("options"), list) or len(initial["options"]) != 4
+            or not all(isinstance(v, str) for v in initial["options"]) or len(set(initial["options"])) != 4
+            or set(action) != {"label"} or action["label"] not in initial["options"]
             or set(feedback) != {"correct"} or type(feedback["correct"]) is not bool):
         raise ValueError("Invalid one-step Boolean skill trajectory.")
     return feedback["correct"]

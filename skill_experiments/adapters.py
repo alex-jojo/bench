@@ -199,16 +199,24 @@ class MailAdapter:
         path = self.root(instance) / "training20/trajectories.jsonl"
         rows = jsonl(path)
         contract = read(path.with_name("LABEL_CONTRACT.json"))
-        if (contract.get("schema") != "mixed_correctness_only_synthetic_v1"
+        schemas = {"mixed_correctness_only_synthetic_v1"}
+        if self.bool_protocol:
+            schemas.add(bool_protocol.SKILL_SCHEMA)
+        if (contract.get("schema") not in schemas
                 or contract.get("trajectory_sha256") != hashlib.sha256(path.read_bytes()).hexdigest()
                 or contract.get("public_feedback_version") != self.feedback_version
                 or contract.get("successes") != 10 or contract.get("failures") != 10):
             raise ValueError("Mixed mail label contract is missing or mismatched")
         if len(rows) != 20 or len({r["id"] for r in rows}) != 20:
             raise ValueError("Expected twenty distinct mixed mail training records")
-        if Counter(self.success(r) for r in rows) != {True: 10, False: 10}:
+        if contract["schema"] == bool_protocol.SKILL_SCHEMA:
+            outcomes = [bool_protocol.skill_outcome(row) for row in rows]
+        else:
+            outcomes = [self.success(row) for row in rows]
+            rows = [bool_protocol.public_replay(row) for row in rows]
+        if Counter(outcomes) != {True: 10, False: 10}:
             raise ValueError("Expected ten successful and ten failed mail submissions")
-        return [bool_protocol.public_replay(row) for row in rows]
+        return rows
 
     def success(self, row):
         if self.bool_protocol and set(row) == {"id", "initial_observation", "steps"}:

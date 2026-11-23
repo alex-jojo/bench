@@ -12,7 +12,7 @@ import time
 import traceback
 from unittest.mock import patch
 
-from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances
+from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances, training_trajectories
 from order_checkout_env.public_structure import with_public_structure
 from order_checkout_env.mail_style import checkout_messages, score_submission
 from skill_experiments.__main__ import token_counter
@@ -61,11 +61,8 @@ def check():
     histories = {}
     for iid in IDS:
         path = TRACES / iid / "training20/trajectories.jsonl"
-        if sha(path) != read(path.with_name("LABEL_CONTRACT.json"))["trajectory_sha256"]:
-            raise ValueError(f"Trajectory contract mismatch for {iid}")
-        rows = [json.loads(english_text(line)) for line in path.read_text().splitlines()]
-        if [r["id"] for r in rows] != HIDS or sum(r["task_success"] for r in rows) != 10:
-            raise ValueError(f"Invalid training histories for {iid}")
+        rows = training_trajectories(path.parent)
+        english_text(json.dumps(rows, ensure_ascii=False))
         histories[iid] = sha(path)
         for q in question_ids(iid):
             ep = OrderEnvironment(iid, q)

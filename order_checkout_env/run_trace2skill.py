@@ -1,6 +1,5 @@
 """Order checkout benchmark with the pinned Combined Trace2Skill evolver."""
 import argparse
-from collections import Counter
 from dataclasses import asdict
 import hashlib
 import json
@@ -10,7 +9,7 @@ import shutil
 import subprocess
 import traceback
 
-from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances
+from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances, training_trajectories
 from order_checkout_env.public_structure import PUBLIC_STRUCTURE, with_public_structure
 from skill_experiments.__main__ import token_counter
 from order_checkout_env.mail_style import checkout_messages, score_submission
@@ -46,16 +45,7 @@ class CheckoutEvidence:
         return self.profile[stage + "_system.txt"] + "\n\n" + PUBLIC_STRUCTURE
 
     def training(self, instance):
-        root = self.evidence_root / instance / "training20"
-        data = (root / "trajectories.jsonl").read_bytes()
-        contract = read(root / "LABEL_CONTRACT.json")
-        if hashlib.sha256(data).hexdigest() != contract["trajectory_sha256"]:
-            raise ValueError("Training trajectory checksum mismatch")
-        records = [json.loads(line) for line in data.splitlines()]
-        if [r["id"] for r in records] != [f"H{i:02}" for i in range(1, 21)] or Counter(
-                self.success(r) for r in records) != {True: 10, False: 10}:
-            raise ValueError("Expected twenty separate trajectories with balanced feedback")
-        return [skill_trajectory("OD", row) for row in records]
+        return training_trajectories(self.evidence_root / instance / "training20")
 
     def success(self, row):
         if set(row) == {"id", "initial_observation", "steps"}:

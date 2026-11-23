@@ -3,7 +3,8 @@ import json
 import unittest
 
 from order_checkout_env import OrderEnvironment, classify_order, list_instances, order_bits
-from order_checkout_env.environment import DATA_DIR as DATA
+from order_checkout_env.environment import DATA_DIR as DATA, public_submission
+from skill_experiments.bool_protocol import skill_outcome
 
 
 LABELS = ["Double points", "CNY 20 off", "Free shipping", "No promotion"]
@@ -36,13 +37,14 @@ class CheckoutTests(unittest.TestCase):
                 self.assertEqual(len(key), 12)
                 self.assertEqual(len(history), 20)
                 self.assertEqual(len({r["id"] for r in history}), 20)
-                train_bits = {order_bits(r["order"]) for r in history}
+                train_bits = {order_bits(r["initial_observation"]["order"]) for r in history}
                 self.assertEqual(len(train_bits), 20)
-                self.assertEqual(Counter(r["label_correct"] for r in history), {True: 10, False: 10})
+                self.assertEqual(Counter(map(skill_outcome, history)), {True: 10, False: 10})
                 for r in history:
-                    self.assertEqual(set(r), {"id", "order", "submitted", "label_correct"})
-                    self.assertIn(r["submitted"], LABELS)
-                    self.assertIs(r["label_correct"], r["submitted"] == classify_order(r["order"], policy))
+                    initial = r["initial_observation"]
+                    step, = r["steps"]
+                    self.assertEqual(initial["options"], LABELS)
+                    self.assertIs(skill_outcome(r), step["action"]["label"] == classify_order(initial["order"], policy))
 
                 seen = {}
                 conflicts = set()
@@ -79,7 +81,7 @@ class CheckoutTests(unittest.TestCase):
             folder = DATA / "instances" / store
             policy = load_json(folder / "author" / "policy.json")
             history = [
-                {k: r[k] for k in ("order", "submitted", "label_correct")}
+                public_submission(r, LABELS)
                 for r in load_rows(folder / "public" / "training20.jsonl")
             ]
             for q in load_rows(folder / "public" / "test12.jsonl"):

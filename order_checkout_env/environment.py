@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from copy import deepcopy
 from math import isfinite
 from pathlib import Path
+from skill_experiments.bool_protocol import historical_submission, skill_outcome, skill_trajectory
 from .legacy import as_english
 from .public_structure import PUBLIC_STRUCTURE
 
@@ -29,6 +31,23 @@ def _read_rows(path):
         for line in stream:
             if line.strip():
                 yield json.loads(line)
+
+
+def training_trajectories(folder):
+    """Load the verified 20 one-step checkout histories, including older replay files."""
+    data = (folder / "trajectories.jsonl").read_bytes()
+    receipt = _read_json(folder / "LABEL_CONTRACT.json")
+    if hashlib.sha256(data).hexdigest() != receipt["trajectory_sha256"]:
+        raise ValueError(f"Training trajectory checksum mismatch in {folder}")
+    rows = [skill_trajectory("OD", json.loads(line)) for line in data.splitlines()]
+    if [row["id"] for row in rows] != [f"H{i:02d}" for i in range(1, 21)] or sum(map(skill_outcome, rows)) != 10:
+        raise ValueError(f"Expected 20 ordered checkout trajectories with balanced feedback in {folder}")
+    return rows
+
+
+def public_submission(row, options):
+    order, label, correct = historical_submission("OD", row, options)
+    return {"order": order, "submitted": label, "label_correct": correct}
 
 
 def list_instances(data_dir=None):
@@ -94,10 +113,8 @@ class OrderEnvironment:
             raise ValueError(f"unknown test order in {instance}: {case}")
         self._question = {key: question[key] for key in ("task", "order", "options")}
         if condition == "direct20":
-            fields = ("order", "submitted", "label_correct")
-            self._question["history"] = [
-                {key: row[key] for key in fields} for row in _read_rows(public / "training20.jsonl")
-            ]
+            self._question["history"] = [public_submission(row, self._question["options"])
+                                         for row in _read_rows(public / "training20.jsonl")]
             self._question["history_instructions"] = (
                 "These are previous, independent orders from this store. The submitted field records "
                 "the option selected for that order. A true label_correct confirms that selection. "

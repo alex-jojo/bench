@@ -7,7 +7,8 @@ from itertools import combinations, permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from order_checkout_env.environment import DATA_DIR, OrderEnvironment, order_bits
+from order_checkout_env.environment import DATA_DIR, OrderEnvironment, order_bits, public_submission
+from skill_experiments.bool_protocol import SKILL_SCHEMA, skill_outcome
 
 
 def read(path):
@@ -57,8 +58,8 @@ def certify(traces, policy, labels, shapes):
     for t in traces:
         step = t["steps"][0]
         order = int(order_bits(t["initial_observation"]["order"]), 2)
-        label = step["action"]["arguments"]["label"]
-        evidence.append((order, labels.index(label), step["observation"]["label_correct"]))
+        label = step["action"]["label"]
+        evidence.append((order, labels.index(label), step["observation"]["correct"]))
     maps = list(permutations(range(4)))
     candidates = [(i, m) for i in range(len(shapes)) for m in maps]
     assert len(candidates) == 51840
@@ -84,17 +85,16 @@ def build(out, scratch, reference_run):
     if final != predicted:
         from skill_experiments.bool_protocol import parse_label
         assert parse_label(final, labels) == predicted
-    mail_path = DATA_DIR.resolve().parent / "mail/instances/MX01/training20/trajectories.jsonl"
-    mail_sample = rows(mail_path)[0]
-    source = mail_sample["source"]
+    source = "verified_synthetic_CPU_action_replay"
     write(scratch / "suite.json", suite)
     manifest = {"source": source, "synthetic": True, "model_calls": 0,
                 "order_schema_reference": str(real), "language": "English",
-                "mail_schema_reference": "email_classification_env/data/instances/MX01/training20/trajectories.jsonl",
+                "mail_schema_reference": "storage/balanced_mail_order_en_v1/mail/instances/MX01/training20/trajectories.jsonl",
                 "data_version": suite["version"], "stores": {}}
     for store in suite["instances"]:
         folder = DATA_DIR / "instances" / store
-        history = rows(folder / "public/training20.jsonl")
+        history = [{"id": row["id"], **public_submission(row, labels)}
+                   for row in rows(folder / "public/training20.jsonl")]
         tests = rows(folder / "public/test12.jsonl")
         assert [r["id"] for r in history] == [f"H{n:02}" for n in range(1, 21)]
         bits = {order_bits(r["order"]) for r in history}
@@ -117,12 +117,9 @@ def build(out, scratch, reference_run):
             label = h["submitted"]
             feedback = episode.submit(label)
             assert feedback == {"label_correct": h["label_correct"], "task_success": h["label_correct"], "terminal": True}
-            step = {"step": 1,
-                    "action": {"name": "submit", "arguments": {"label": label}}, "observation": feedback}
-            trace = {"id": hid, "source": source, "synthetic": True, "is_real_model_rollout": False,
-                     "model_calls": 0, "contains_native_thinking": False, "initial_observation": obs,
-                     "steps": [step], "task_success": feedback["task_success"]}
-            assert trace.keys() == mail_sample.keys() and step.keys() == mail_sample["steps"][0].keys()
+            trace = {"id": hid, "initial_observation": obs,
+                     "steps": [{"action": {"label": label}, "observation": {"correct": feedback["label_correct"]}}]}
+            assert skill_outcome(trace) is feedback["task_success"]
             traces.append(trace)
             flat.append({"order": obs["order"], "submitted": label, "label_correct": feedback["label_correct"]})
             dest = out / "episodes" / store / hid
@@ -136,13 +133,13 @@ def build(out, scratch, reference_run):
         for test in tests:
             direct20 = OrderEnvironment(store, test["id"], "direct20").observation()
             assert direct20["history"] == flat
-        assert sum(t["task_success"] for t in traces) == 10
+        assert sum(map(skill_outcome, traces)) == 10
         dest = out / "instances" / store / "training20"
         path = dest / "trajectories.jsonl"
         write_rows(path, traces)
         serialized = rows(path)
         counts = certify(serialized, read(folder / "author/policy.json"), labels, shapes)
-        write(dest / "LABEL_CONTRACT.json", {"schema": "checkout_correctness_only_synthetic_v1",
+        write(dest / "LABEL_CONTRACT.json", {"schema": SKILL_SCHEMA,
               "trajectory_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "successes": 10, "failures": 10,
               "public_feedback_version": "checkout_correctness_only_v1", "source": "verified_synthetic_CPU_action_replay"})
         manifest["stores"][store] = {"surviving_candidates_after_each_history": counts}
@@ -154,7 +151,7 @@ def build(out, scratch, reference_run):
         "its author policy among 51,840 ordered policies. All six variables occur once, each condition has one "
         "to three variables and is a pure AND or OR, and all four output permutations are considered.\n\n"
         "Read instances/ODxx/training20/trajectories.jsonl for training. "
-        "The action names the checkout API method and its exact label argument. A failed episode discloses only "
+        "The action contains the submitted label and the observation contains Boolean correctness. A failed episode discloses only "
         "that the selected option was wrong. Projecting order, label, and label_correct gives precisely the "
         "current direct20 input. Each store has a separate file.\n\n"
         "episodes/ODxx/Hxx reproduces the order runner's request, final answer and score layout. "

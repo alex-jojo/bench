@@ -7,4 +7,4 @@ Each email supplies six Boolean facts: (a) a service failure, (b) an impact on t
 - A condition may consist of a single factor, two or three factors joined by AND or OR, or two factors joined by AND followed by OR with a third factor. Examples include a, ab, abc, a OR b, a OR b OR c, and ab OR c.
 - Adjacent letters indicate AND. AND takes precedence over OR. The rules use no negation, nested parentheses, counts, weights, or numeric thresholds.
 - The three matches and the default use P0, P1, P2, and P3 once each. Infer the assignment from the records.
-- Each trajectory contains one independent submission. The Boolean fields label_correct and task_success report whether that submission was correct. A false value rules out the submitted label for that case.
+- Each trajectory contains one independent submission. The Boolean field observation.correct reports whether that submission was correct. A false value rules out the submitted label for that case.
