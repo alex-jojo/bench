@@ -1,0 +1,150 @@
+"""Apply the Boolean suite's seed-based methods to the same twenty Qwen finals."""
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+from offline_skill_pyramid.core import inspect_finals, load_calls, read, require, tree, upstream, wrap
+from . import bool_protocol
+from .adapters import jsonl
+from .bool_skills import extraction_runtime
+from .model import RecordedModel, save
+
+
+def read_seeds(run, instance, adapter):
+    run = Path(run).resolve()
+    manifest = read(run / "manifest.json")
+    require(manifest.get("instance") == instance and manifest.get("method") == "qwen_twenty"
+            and manifest.get("source") == "actual_model_api"
+            and manifest.get("skill_schema") == bool_protocol.SKILL_SCHEMA,
+            f"Expected a Boolean qwen_twenty extraction for {instance}")
+    rows = adapter.training(instance)
+    require(jsonl(run / "training.jsonl") == rows, "Source training trajectories differ from the current instance")
+    ids = [row["id"] for row in rows]
+    calls = load_calls(run).get(instance, {})
+    require(set(calls) == set(ids), "Expected one Qwen induction call for each of H01 through H20")
+    for ident in ids:
+        state_path, _ = calls[ident]
+        request = read(state_path.parent / "request.json")
+        require(request["messages"] == adapter.induction_messages(instance, ident),
+                f"Source induction prompt differs from the current prompt for {instance}/{ident}")
+    return inspect_finals(run, run / "individual_skills", ids, calls,
+                          enable_thinking=manifest["settings"]["enable_thinking"])
+
+
+def public_cases(instance, adapter):
+    """Load only the native public observations used by the twelve held-out cases."""
+    family = instance[:2]
+    if family == "MX":
+        return {q["id"]: dict(q["initial_observation"], options=list(bool_protocol.PRIORITIES))
+                for q in adapter.questions(instance)}
+    if family == "OD":
+        rows = jsonl(adapter.evidence_root / instance / "public/test12.jsonl")
+    elif family == "CO":
+        from code_review_routing_pilot.episode import DATA
+        rows = jsonl(DATA.with_name("data12_balanced") / instance / "public/test12.jsonl")
+    else:
+        from hotel_booking_env import questions
+        rows = questions(instance)
+    field = bool_protocol.INPUT_FIELDS[family]
+    return {q["id"]: {key: q[key] for key in ("task", field, "options")} for q in rows}
+
+
+def retrieval_text(family, observation):
+    from .bge_top5 import public_text
+    if family == "MX":
+        return public_text("mail_mixed", {"initial_observation": observation})
+    value = observation[bool_protocol.INPUT_FIELDS[family]]
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def top_five(instance, adapter, cases, seeds, encoder, match, out):
+    from .bge_top5 import context, rank_top5
+    family = instance[:2]
+    queries = [retrieval_text(family, obs) for obs in cases.values()]
+    if match == "situation":
+        keys = {r["id"]: [retrieval_text(family, r["initial_observation"])] for r in adapter.training(instance)}
+    else:
+        keys = {ident: [text] for ident, text in seeds["parts"]}
+    sources = {r["id"]: {"path": r["source_path"], "sha256": r["sha256"]} for r in seeds["records"]}
+    rankings = dict(zip(cases, rank_top5(queries, keys, encoder), strict=True))
+    save(out / "RANKINGS.json", rankings)
+    return {qid: context(family, [r["id"] for r in ranks], sources) for qid, ranks in rankings.items()}
+
+
+def pyramid_skills(instance, cases, seeds, native_root, out, model):
+    from offline_skill_pyramid.bridge import NativeModel, consolidate_group
+    api = upstream(native_root)
+    spec = {"environment": instance[:2], "instance": instance}
+    collection = out / "collection"
+    for ident, text in seeds["parts"]:
+        save(collection / "L0" / ident / "SKILL.md", wrap(spec, ident, text.encode()))
+    frozen_seeds = tree(collection)
+
+    def check_seeds():
+        require(tree(collection) == frozen_seeds, "Frozen Qwen seed collection changed")
+
+    meta = {"condition": "skillpyramid", "instance": instance}
+    builder = NativeModel(model, meta, check_seeds, 200)
+    build = out / "build"
+    consolidate_group(api, native_root, out, {"group_path": "."}, build, builder, per_question=True)
+    check_seeds()
+    pyramid = build / "pyramid"
+    frozen = read(build / "FROZEN.json")["pyramid_hashes"]
+    config = api.load_config(build / "native_config.yaml")
+    skills = {}
+    for qid, obs in cases.items():
+        neutral, _ = bool_protocol.messages(instance[:2], obs)
+        inputs = {"query": obs["task"], "initial_observation": json.dumps(obs, ensure_ascii=False),
+                  "context": neutral["content"], "action_space": json.dumps({"allowed_values_for_label": obs["options"]})}
+        case = out / "cases" / qid
+        save(case / "CREATION_INPUT.json", inputs)
+        creator = NativeModel(model, {**meta, "case": qid}, check_seeds, 300,
+                              phase=lambda msgs: "create/" + json.loads(msgs[-1]["content"])["stage"])
+        before = len(model.calls)
+        with patch.object(api, "_build_prompt_model", return_value=creator):
+            result = api.skill_create(**inputs, output_root=case / "native_creation", pyramid_root=pyramid,
+                                      retrieval_backend="bm25", config=config, top_k=5, save=True, overwrite=False)
+        if creator.error:
+            raise creator.error
+        require(len(model.calls) == before + 2 and result.skill.content.strip(), "Incomplete two-stage task skill")
+        require(tree(pyramid) == frozen, "Task creation changed the frozen pyramid")
+        skills[qid] = result.skill.content
+    return skills
+
+
+def run_downstream(args, adapter):
+    from . import bge_top5, qwen_merge20
+    iid, out = args.instance, args.out.resolve()
+    seeds = read_seeds(args.seeds, iid, adapter)
+    cases = public_cases(iid, adapter)
+    require(len(cases) == 12, f"Expected twelve distinct public questions for {iid}")
+    out.mkdir(parents=True, exist_ok=False)
+    source = {"instance": iid, "method": args.method, "qwen_twenty": str(args.seeds.resolve()),
+              "source_combined_sha256": seeds["source_combined_sha256"],
+              "skills": {r["id"]: r["sha256"] for r in seeds["records"]}}
+    save(out / "SOURCE.json", source)
+    if args.method == "bge_top5":
+        if args.encoder == "bge":
+            weights, encoder_type = args.weights or bge_top5.BGE, bge_top5.DenseEncoder
+        else:
+            weights, encoder_type = args.weights or bge_top5.WEIGHTS, bge_top5.QwenEncoder
+        save(out / "RETRIEVAL.json", {"encoder": args.encoder, "weights": str(weights.resolve()), "match": args.match})
+        skills = top_five(iid, adapter, cases, seeds, encoder_type(weights, 2), args.match, out)
+    else:
+        config, settings, counter, transport = extraction_runtime(args.config, args.method)
+        model = RecordedModel(out, settings, counter, transport, actual=True, endpoints=config["endpoints"])
+        if args.method == "qwen_merge20":
+            prompt = qwen_merge20.merge_messages(iid, seeds["parts"], qwen_merge20.PROMPT.read_text(encoding="utf-8"))
+            merged = model.generate(prompt, settings.extraction_tokens,
+                                    {"condition": args.method, "phase": "merge", "instance": iid, "endpoint": "extraction"}).skill()
+            save(out / "SKILL.md", merged)
+            skills = dict.fromkeys(cases, merged)
+        else:
+            skills = pyramid_skills(iid, cases, seeds, args.pyramid_root, out, model)
+    for qid, obs in cases.items():
+        case = out / "cases" / qid
+        if args.method != "qwen_merge20":
+            save(case / "TASK_SKILL.md", skills[qid])
+        save(case / "messages.json", bool_protocol.messages(iid[:2], obs, "skill", skills[qid]))
+    save(out / "COMPLETE.json", {"instance": iid, "method": args.method, "cases": list(cases),
+                                 "source_combined_sha256": seeds["source_combined_sha256"]})

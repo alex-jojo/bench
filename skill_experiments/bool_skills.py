@@ -106,6 +106,18 @@ def evidence(instance):
     return adapter
 
 
+def extraction_runtime(config_path, method):
+    from .__main__ import load_config, token_counter
+    from .model import HttpTransport, Settings
+    config = load_config(config_path)
+    settings = Settings(**config["settings"])
+    transport = HttpTransport(config["endpoints"], settings)
+    health = transport.check(["extraction"], {"extraction": settings.extraction_cap((method,))})
+    if health["extraction"]["model"] != settings.model:
+        raise ValueError("Extraction endpoint serves a different model.")
+    return config, settings, token_counter(config["tokenizer"]), transport
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("instance")
@@ -118,8 +130,23 @@ def main():
     run.add_argument("--method", choices=METHODS, required=True)
     run.add_argument("--config", type=Path, required=True, help="Benchmark config with an extraction endpoint")
     run.add_argument("--out", type=Path, required=True)
+    downstream = commands.add_parser("downstream", help="Use one freshly extracted qwen_twenty set")
+    downstream.add_argument("--method", required=True, choices=("qwen_merge20", "skillpyramid", "bge_top5"))
+    downstream.add_argument("--seeds", type=Path, required=True, help="Output directory of this instance's qwen_twenty extraction")
+    downstream.add_argument("--out", type=Path, required=True)
+    downstream.add_argument("--config", type=Path, help="Extraction endpoint config for merge or SkillPyramid")
+    downstream.add_argument("--pyramid-root", type=Path, default=ROOT / "skill_pyramid", help="Pinned SkillPyramid checkout")
+    downstream.add_argument("--encoder", choices=("qwen", "bge"), default="qwen")
+    downstream.add_argument("--weights", type=Path, help="Local embedding checkpoint for top-five retrieval")
+    downstream.add_argument("--match", choices=("skill", "situation"), default="skill")
     args = parser.parse_args()
     adapter = evidence(args.instance)
+    if args.command == "downstream":
+        from .bool_downstream import run_downstream
+        if args.method != "bge_top5" and args.config is None:
+            parser.error("--config is required for merge and SkillPyramid")
+        run_downstream(args, adapter)
+        return
     rows = adapter.training(args.instance)
     if args.command == "trajectories":
         for row in rows:
@@ -137,21 +164,13 @@ def main():
         return
 
     from dataclasses import asdict
-    from .__main__ import load_config, token_counter
-    from .model import HttpTransport, Settings
     from .pipeline import Pipeline
     from .trace2skill import UpstreamTrace2Skill
-    config = load_config(args.config)
-    settings = Settings(**config["settings"])
-    transport = HttpTransport(config["endpoints"], settings)
-    cap = settings.extraction_cap((args.method,))
-    health = transport.check(["extraction"], {"extraction": cap})
-    if health["extraction"]["model"] != settings.model:
-        raise ValueError("Extraction endpoint serves a different model.")
+    config, settings, counter, transport = extraction_runtime(args.config, args.method)
     extractor = UpstreamTrace2Skill(config["upstream"]) if args.method == "trace2skill" else None
     if extractor is not None:
         extractor.check()
-    pipeline = Pipeline(adapter, args.out, settings, token_counter(config["tokenizer"]), transport,
+    pipeline = Pipeline(adapter, args.out, settings, counter, transport,
                         conditions=[args.method], instances=[args.instance], actual=True,
                         endpoints=config["endpoints"], trace_extractor=extractor)
     args.out.mkdir(parents=True, exist_ok=False)

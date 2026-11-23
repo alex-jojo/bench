@@ -81,7 +81,7 @@ def merge_input(prepared, hashes, group, system):
     if sorted(path.name for path in originals.glob("*.md")) != names:
         raise ValueError(f"Expected exactly twenty original skills: {key}")
 
-    sections, sources = [], []
+    parts, sources = [], []
     for name in names:
         path = originals / name
         body = path.read_bytes()
@@ -89,13 +89,17 @@ def merge_input(prepared, hashes, group, system):
         relative = path.relative_to(prepared).as_posix()
         if sha != hashes.get(relative) or not body.strip():
             raise ValueError(f"Frozen skill is empty or differs from its receipt: {path}")
-        sections.append(f"## Source {path.stem}\n\n{body.decode('utf-8')}")
+        parts.append((path.stem, body.decode("utf-8")))
         sources.append({"id": path.stem, "path": str(path), "sha256": sha})
-    messages = [
+    return merge_messages(key, parts, system), sources
+
+
+def merge_messages(key, parts, system):
+    sections = [f"## Source {ident}\n\n{text}" for ident, text in parts]
+    return [
         {"role": "system", "content": system},
         {"role": "user", "content": f"Instance: {key}\n\n" + "\n\n".join(sections)},
     ]
-    return messages, sources
 
 
 def evaluation_adapter(group):

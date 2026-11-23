@@ -122,6 +122,21 @@ def context(env, selected, sources):
     return "\n\n".join(f'<trajectory_skill id="{ident}">\n{text}\n</trajectory_skill>' for ident, text in parts)
 
 
+def rank_top5(queries, keys, encoder):
+    ids = sorted(keys)
+    texts = [text for ident in ids for text in keys[ident]]
+    similarities = encoder.encode_queries(queries) @ encoder.encode(texts).T
+    blocks = similarities.split([len(keys[ident]) for ident in ids], dim=1)
+    maxima = [block.max(dim=1) for block in blocks]
+    rankings = []
+    for i in range(len(queries)):
+        ranks = [{"id": ident, "cosine": float(best.values[i]), "key_index": int(best.indices[i])}
+                 for ident, best in zip(ids, maxima)]
+        ranks.sort(key=lambda r: (-r["cosine"], r["id"]))
+        rankings.append(ranks[:5])
+    return rankings
+
+
 def retrieve_group(env, adapter, group, prepared, hashes, encoder, match, out):
     iid = group["instance"]
     _, sources = merge_input(prepared, hashes, group, "")
@@ -130,24 +145,17 @@ def retrieve_group(env, adapter, group, prepared, hashes, encoder, match, out):
     if len(questions) != 12 or len({q["id"] for q in questions}) != 12:
         raise ValueError(f"Expected twelve distinct public questions in {iid}")
     queries, keys = retrieval_inputs(env, adapter, iid, questions, sources, match)
-    ids = sorted(keys)
-    texts = [text for ident in ids for text in keys[ident]]
-    similarities = encoder.encode_queries(queries) @ encoder.encode(texts).T
-    blocks = similarities.split([len(keys[ident]) for ident in ids], dim=1)
-    maxima = [block.max(dim=1) for block in blocks]
     folder = out / env / iid
     save(folder / "SOURCES.json", {"receipt": str(prepared / "PREPARED.json"), "group": group,
                                    "skills": sources, "retrieval_keys": keys})
     rows = []
-    for i, (q, query) in enumerate(zip(questions, queries)):
-        ranks = sorted(({"id": ident, "cosine": float(best.values[i]), "key_index": int(best.indices[i])}
-                        for ident, best in zip(ids, maxima)), key=lambda r: (-r["cosine"], r["id"]))
-        selected = [r["id"] for r in ranks[:5]]
+    for q, query, ranks in zip(questions, queries, rank_top5(queries, keys, encoder)):
+        selected = [r["id"] for r in ranks]
         body = context(env, selected, indexed)
         rel = Path(env) / iid / q["id"] / "TASK_SKILL.md"
         save(out / rel, body)
         rows.append({"environment": env, "instance": iid, "question_id": q["id"], "query": query,
-                     "top5": ranks[:5], "context_path": rel.as_posix(),
+                     "top5": ranks, "context_path": rel.as_posix(),
                      "context_sha256": hashlib.sha256(body.encode()).hexdigest()})
     save(folder / "RANKINGS.json", rows)
     return rows

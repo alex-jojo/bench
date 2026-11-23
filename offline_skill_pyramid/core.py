@@ -93,18 +93,27 @@ def load_calls(run):
 
 def inspect(spec, call_cache=None):
     run, base, folder, ids = checked_spec(spec)
+    calls = load_calls(run).get(spec["instance"], {}) if call_cache is None else call_cache
+    workflow = spec["environment"] == "workflow_dependency"
+    manifest = run / ("CONFIG.json" if workflow else "manifest.json")
+    source_metadata = read(manifest)
+    require(spec["instance"] in source_metadata.get("instances", []), "Instance absent from source manifest")
+    if not workflow:
+        require(source_metadata.get("environment") == spec["environment"], "Source environment differs")
+    result = inspect_finals(base, folder, ids, calls, workflow=workflow)
+    result["source_hashes"][str(manifest)] = sha(manifest)
+    result["source_metadata"] = {k: source_metadata[k] for k in ("environment", "prompt_profile", "settings")
+                                 if k in source_metadata}
+    return result
+
+
+def inspect_finals(base, folder, ids, calls, *, workflow=False, enable_thinking=True):
+    """Verify the ordered individual files against their original calls and combined freeze."""
     require(folder.is_dir(), "individual skill directory is not present yet")
     require({p.stem for p in folder.glob("*.md")} == set(ids), "Exactly the expected twenty skills are required")
     require(not any((base / n).exists() for n in ("INCOMPLETE_SKILLS.json", "EXTRACTION_FAILED.json")),
             "The source set has an extraction-failure marker")
-    calls = load_calls(run).get(spec["instance"], {}) if call_cache is None else call_cache
     source_hashes, records, parts = {}, [], []
-    manifest = run / ("CONFIG.json" if spec["environment"] == "workflow_dependency" else "manifest.json")
-    source_metadata = read(manifest)
-    require(spec["instance"] in source_metadata.get("instances", []), "Instance absent from source manifest")
-    if spec["environment"] != "workflow_dependency":
-        require(source_metadata.get("environment") == spec["environment"], "Source environment differs")
-    source_hashes[str(manifest)] = sha(manifest)
     for ident in ids:
         path = folder / (ident + ".md")
         body = path.read_bytes()
@@ -116,9 +125,9 @@ def inspect(spec, call_cache=None):
                 and state.get("attempt") == 1 and state.get("thinking_closed") is True
                 and state.get("finish_reason") == "stop", "Not a complete first actual-model final: " + ident)
         raw_path, final_path = state_path.parent / "raw_response.json", state_path.parent / "final.txt"
-        from skill_experiments.model import split_response
+        from skill_experiments.model import configured_response
         raw = read(raw_path)
-        _, final, closed = split_response(raw)
+        _, final, closed = configured_response(raw, enable_thinking)
         choice, = raw["choices"]
         require(closed and choice["finish_reason"] == "stop" and final.encode("utf-8") == body
                 and final_path.read_bytes() == body, "Skill differs from its saved first raw final: " + ident)
@@ -127,17 +136,17 @@ def inspect(spec, call_cache=None):
         records.append({"id": ident, "source_path": str(path), "sha256": digest(body), "bytes": len(body),
                         "call_state": str(state_path), "output_budget": state["output_budget"]})
         parts.append((ident, text))
-    if spec["environment"] == "workflow_dependency":
+    if workflow:
         joined = "\n\n".join("## Training record " + ident + "\n" + text for ident, text in parts).encode("utf-8")
     else:
         from skill_experiments.pipeline import concatenate
         joined = concatenate(parts).encode("utf-8")
     combined = base / "SKILL.md"
     require(combined.read_bytes() == joined, "Source combined skill is not the original ordered twenty-part concatenation")
-    marker = base / ("SKILL_INDEX.json" if spec["environment"] == "workflow_dependency" else "FROZEN.json")
+    marker = base / ("SKILL_INDEX.json" if workflow else "FROZEN.json")
     frozen = read(marker)
     require(frozen.get("sha256") == digest(joined), "Source frozen hash differs")
-    if spec["environment"] == "workflow_dependency":
+    if workflow:
         require([(x["trace"], x["sha256"], x["bytes"]) for x in frozen["parts"]] ==
                 [(x["id"], x["sha256"], x["bytes"]) for x in records], "Source per-skill index differs")
     else:
@@ -146,7 +155,6 @@ def inspect(spec, call_cache=None):
     for p in (combined, marker):
         source_hashes[str(p)] = sha(p)
     return {"records": records, "source_hashes": source_hashes, "parts": parts,
-            "source_metadata": {k: source_metadata[k] for k in ("environment", "prompt_profile", "settings") if k in source_metadata},
             "source_combined_sha256": digest(joined)}
 
 

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from .adapters import create_adapter, read
-from .model import Settings, hashes, split_response, save
+from .model import Settings, configured_response, hashes, save
 from .pipeline import concatenate, observation_message
 
 
@@ -39,9 +39,7 @@ def audit_run(root, counter):
             budget = (settings.trace_budget(row["phase"]) if row["condition"] == "trace2skill" else
                       settings.individual_tokens if row["condition"] == "qwen_twenty" else settings.extraction_tokens)
             assert request["max_tokens"] == budget
-        reasoning, final, closed = split_response(raw)
-        if not settings.enable_thinking and not closed and "<think>" not in raw["choices"][0]["message"]["content"]:
-            reasoning, final, closed = "", raw["choices"][0]["message"]["content"], True
+        reasoning, final, closed = configured_response(raw, settings.enable_thinking)
         assert (folder / "final.txt").read_bytes() == final.encode("utf-8")
         assert (folder / "native_reasoning.txt").read_bytes() == reasoning.encode("utf-8")
         responses[row["folder"]] = (request, final, closed)

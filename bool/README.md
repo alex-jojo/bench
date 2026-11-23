@@ -61,3 +61,31 @@ with a configured extraction endpoint and a fresh output directory. For example:
 ```sh
 python -m skill_experiments.bool_skills CO01 extract --method qwen_twenty --config /path/to/run-config.json --out /path/to/new-run
 ```
+
+### Reuse the twenty new skills
+
+For each instance, run `qwen_twenty` once in a fresh directory. Pass that same directory to
+each downstream method. The commands below use CO01. Replace the instance and paths for MX, OD
+or HT. Each output directory must be new.
+
+```sh
+python -m skill_experiments.bool_skills CO01 extract --method qwen_twenty --config run-config.json --out runs/CO01/seeds
+python -m skill_experiments.bool_skills CO01 downstream --method qwen_merge20 --seeds runs/CO01/seeds --config run-config.json --out runs/CO01/merge
+python -m skill_experiments.bool_skills CO01 downstream --method bge_top5 --seeds runs/CO01/seeds --out runs/CO01/top5
+python -m skill_experiments.bool_skills CO01 downstream --method skillpyramid --seeds runs/CO01/seeds --config run-config.json --out runs/CO01/pyramid
+```
+
+Each consumer verifies H01 through H20 against the instance's current induction prompts, the
+saved first model responses and the frozen combined skill. Its `SOURCE.json` records the same
+twenty individual skill hashes. The merge makes one model call and saves a shared `SKILL.md`.
+Top-five retrieval ranks the twenty texts for each question. It defaults to the existing
+Qwen3 embedding model. Select `--encoder bge` for BGE-M3, `--weights PATH` for a local checkpoint,
+or `--match situation` to rank the public training inputs and return their corresponding skills.
+SkillPyramid builds a native BM25 pyramid from the twenty originals, then uses native two-stage
+creation for each public question. Initialize the pinned `skill_pyramid` submodule or supply
+its checkout with `--pyramid-root PATH`.
+
+Top-five and SkillPyramid write `cases/<question>/TASK_SKILL.md`. All three methods write the
+model-ready `cases/<question>/messages.json` for each of the twelve held-out questions and a
+`COMPLETE.json` after all twelve are ready. These are inputs for a subsequent evaluation.
+Trace2Skill and SkillRefiner continue to take the original trajectories as evidence.

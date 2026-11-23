@@ -60,6 +60,13 @@ def split_response(raw):
     return content, "", False
 
 
+def configured_response(raw, enable_thinking):
+    reasoning, final, closed = split_response(raw)
+    if not enable_thinking and not closed and "<think>" not in raw["choices"][0]["message"]["content"]:
+        return "", raw["choices"][0]["message"]["content"], True
+    return reasoning, final, closed
+
+
 def json_object(text):
     fence = re.fullmatch(r"\s*```(?:json)?\s*\n?(.*?)\n?```\s*", text, re.DOTALL)
     text = fence[1] if fence else text
@@ -227,9 +234,7 @@ class RecordedModel:
                         or runtime["enable_thinking"] != self.settings.enable_thinking or runtime["effective_top_k"] != self.settings.top_k
                         or runtime["max_output_tokens"] != budget):
                     raise RuntimeError("actual model runtime differs from configuration")
-            reasoning, final, closed = split_response(raw)
-            if not self.settings.enable_thinking and not closed and "<think>" not in raw["choices"][0]["message"]["content"]:
-                reasoning, final, closed = "", raw["choices"][0]["message"]["content"], True
+            reasoning, final, closed = configured_response(raw, self.settings.enable_thinking)
             save(folder / "native_reasoning.txt", reasoning)
             save(folder / "final.txt", final)
             result = Generation(raw, final, reasoning, closed, raw["choices"][0]["finish_reason"])
