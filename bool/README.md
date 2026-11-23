@@ -37,6 +37,8 @@ value excludes only the submitted label for the observed input. The transformati
 history and exposes no replacement label or reasoning field. Original corpus files retain their
 source-specific representation.
 
+The [MX skill extraction inputs](skill-inputs/MX/) contain the exact English messages for all 12 email organizations. Each JSONL file has one pooled Qwen input, 20 individual Qwen inputs and 20 Trace2Skill inputs. The system message distinguishes an explicit completion deadline from an explicit request for urgent or immediate action. Each record identifies its method and the historical submission IDs it uses.
+
 The following commands show the exact inputs for pooled Qwen, individual Qwen and Trace2Skill.
 They also work with MX, OD, CO and HT instance IDs.
 

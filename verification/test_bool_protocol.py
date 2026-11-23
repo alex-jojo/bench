@@ -13,6 +13,27 @@ HEADINGS = ("1. Task Definition", "2. Output Contract", "3. Shared Public Task S
 
 
 class BooleanProtocolTest(unittest.TestCase):
+    def test_published_mx_extraction_inputs(self):
+        from skill_experiments.bool_skills import evidence
+
+        for number in range(1, 13):
+            instance = f"MX{number:02d}"
+            with self.subTest(instance=instance):
+                adapter = evidence(instance)
+                rows = adapter.training(instance)
+                expected = {("qwen_one", tuple(row["id"] for row in rows)): adapter.induction_messages(instance)}
+                for row in rows:
+                    trace = row["id"]
+                    expected["qwen_twenty", (trace,)] = adapter.induction_messages(instance, trace)
+                    expected["trace2skill", (trace,)] = adapter.analysis_messages(row)
+                path = ROOT / "bool" / "skill-inputs" / "MX" / f"{instance}.jsonl"
+                records = [json.loads(line) for line in path.read_bytes().splitlines()]
+                self.assertEqual(len(records), len(expected))
+                for record in records:
+                    key = (record["method"], tuple(record["history_ids"]))
+                    self.assertEqual(record["messages"], expected.pop(key), key)
+                self.assertFalse(expected)
+
     def test_exact_json_contract(self):
         options = ["P0", "P1", "P2", "P3"]
         self.assertEqual(parse_label(' { "label": "P3" } ', options), "P3")
