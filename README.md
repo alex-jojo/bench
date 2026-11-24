@@ -41,6 +41,7 @@ Each instance has a fixed dependency graph. The agent must complete the prerequi
 | --- | --- | --- |
 | [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
 | [Tank transitions](tank_env/README.md) | TK01–TK12 | Predict all four water levels after opening one specified valve. |
+| [Rail Junction](rail_junction_env/README.md) | R01–R12 | Predict the complete track map after one button press. |
 
 
 BR01 business lookup is [archived](archives/2026-11-20_br01_business_lookup/README.md).

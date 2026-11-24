@@ -1,0 +1,163 @@
+"""Build and render matched test questions using the original twelve rule tables."""
+import argparse
+import json
+from collections import defaultdict
+from itertools import combinations, permutations
+
+from .build_histories import BITS, KEYS, MAPS, ROOT, branch, read_rules, track_list, transitions
+from .build_questions import training_maps
+from .prompts import prediction_messages
+
+
+OUT = ROOT / "counterfactual"
+PAIRS = dict(zip(KEYS, ("AB", "CD", "BE")))
+WORLD = tuple(read_rules())
+# Index into the four public-layout-preserving renamings for each instance.
+ALIGNMENTS = (0, 3, 1, 2, 1, 1, 0, 1, 1, 0, 0, 1)
+BRANCHES = ("direct", "indirect", "disconnected")
+
+
+def edge(name, aliases):
+    return "".join(sorted(aliases[c] for c in name))
+
+
+def encode(tracks):
+    return sum(BITS[t] for t in tracks)
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def world_data(instance, table):
+    # Align the public layouts: two inspected tracks share an endpoint and
+    # the third is disjoint. Preserve the original transitions under renaming.
+    maps = []
+    for labels in permutations("ABCDE"):
+        aliases = dict(zip("ABCDE", labels))
+        by_pair = {edge(row[0], aliases): row for row in table}
+        if set(by_pair) == set(PAIRS.values()):
+            maps.append((aliases, by_pair))
+    aliases, by_pair = maps[ALIGNMENTS[int(instance[1:]) - 1]]
+    keys = {key: KEYS[list(PAIRS.values()).index(edge(row[0], aliases))]
+            for key, row in zip(KEYS, table)}
+    rules = [[pair, *(edit[0] + edge(edit[1:], aliases) for edit in by_pair[pair][1:])]
+             for pair in PAIRS.values()]
+    folder = ROOT / "data" / instance / "public"
+    histories = read(folder / "histories.json")
+    for h in histories:
+        del h["instance_id"]
+        for step in h["steps"]:
+            step["key"] = keys[step["key"]]
+        for item in [h, *h["steps"]]:
+            for field in ("initial", "goal", "before", "after"):
+                if field in item:
+                    item[field] = sorted(edge(t, aliases) for t in item[field])
+    previous = {encode(q["before"]) for q in read(folder / "questions.json")}
+    return aliases, rules, histories, previous
+
+
+def build():
+    original = read_rules()
+    worlds = {inst: world_data(inst, rules) for inst, rules in original.items()}
+    native_seen = training_maps(original)
+    display_seen = set(native_seen)
+    for _, _, histories, _ in worlds.values():
+        for h in histories:
+            for item in [h, *h["steps"]]:
+                display_seen.update(encode(item[k]) for k in ("initial", "goal", "before", "after") if k in item)
+
+    # Collect groups with identical public input and different correct maps.
+    stimuli = defaultdict(dict)
+    for inst, (aliases, rules, _, previous) in worlds.items():
+        inverse = {v: k for k, v in aliases.items()}
+        graph, _ = transitions(rules)
+        for s in sorted(set(MAPS) - display_seen):
+            native = encode([edge(t, inverse) for t in track_list(s)])
+            if native in native_seen or native in previous:
+                continue
+            for k, pair in enumerate(PAIRS.values()):
+                after = graph[s][k]
+                if after != s and after != s ^ BITS[pair]:
+                    stimuli[s, k][inst] = after
+
+    # Select whole counterfactual groups, allowing at most one group per map.
+    # The objective counts distinct public prompts for the fixed 144 items.
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.sparse import coo_matrix
+    import numpy as np
+
+    candidates = []
+    for (s, k), outcomes in stimuli.items():
+        for size in range(4, min(len(outcomes), 9) + 1):
+            for group in combinations(outcomes, size):
+                if len({outcomes[w] for w in group}) == size:
+                    candidates.append((s, k, group))
+    maps = sorted({s for s, _, _ in candidates})
+    map_index = {s: i for i, s in enumerate(maps)}
+    key_rows = sorted({(w, k) for _, k, group in candidates for w in group})
+    key_start = 12 + len(maps)
+    case_start = key_start + len(key_rows)
+    rows, cols = [], []
+    for j, (s, k, group) in enumerate(candidates):
+        rows.append(12 + map_index[s])
+        cols.append(j)
+        for w in group:
+            rows.append(WORLD.index(w))
+            cols.append(j)
+            rows.append(key_start + key_rows.index((w, k)))
+            cols.append(j)
+        rows.append(case_start + branch(s, PAIRS[KEYS[k]]))
+        cols.append(j)
+    matrix = coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(case_start + 3, len(candidates)))
+    lower = [12]*12 + [0]*len(maps) + [1]*len(key_rows) + [1]*3
+    upper = [12]*12 + [1]*len(maps) + [12]*len(key_rows) + [144]*3
+    limits = LinearConstraint(matrix, lower, upper)
+    solution = milp(np.ones(len(candidates)), integrality=np.ones(len(candidates)),
+                    bounds=Bounds(0, 1), constraints=limits, options={"time_limit": 40})
+    if solution.x is None:
+        raise ValueError(f"No feasible matched design: {solution.message}")
+    cases, public = defaultdict(list), {}
+    for (s, k, group), selected in zip(candidates, solution.x):
+        if selected < 0.5:
+            continue
+        label = f"S{len(public)+1:02}"
+        public[label] = dict(inspection_pairs=PAIRS, before=track_list(s), key=KEYS[k])
+        for inst in group:
+            cases[inst].append(dict(stimulus=label, after=track_list(stimuli[s,k][inst])))
+    for path, data in (("public/questions.json", public), ("private/cases.json", cases)):
+        dest = OUT / path
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        dest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def messages(instance, stimulus, condition):
+    question = read(OUT / "public/questions.json")[stimulus]
+    if condition != "direct":
+        _, rules, histories, _ = world_data(instance, read_rules()[instance])
+        if condition == "histories":
+            question["histories"] = histories
+        elif condition == "given_rules":
+            question["rules"] = {key: {case: ("add " if edit[0] == "+" else "remove ") + edit[1:]
+                                        for case, edit in zip(BRANCHES, row[1:])}
+                                 for key, row in zip(KEYS, rules)}
+        else:
+            raise ValueError(condition)
+    return prediction_messages(question)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("build")
+    render = sub.add_parser("show")
+    render.add_argument("instance", choices=WORLD)
+    render.add_argument("stimulus")
+    render.add_argument("condition", choices=("direct", "histories", "given_rules"))
+    args = parser.parse_args()
+    if args.action == "build":
+        build()
+    else:
+        if args.stimulus not in {c["stimulus"] for c in read(OUT / "private/cases.json")[args.instance]}:
+            parser.error("Stimulus is not assigned to this instance")
+        print(json.dumps(messages(args.instance, args.stimulus, args.condition)))
