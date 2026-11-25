@@ -3,9 +3,11 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from state_transition_protocol import prediction_question
+
 from state_prediction_env import puzzle_prompts
-from state_prediction_env.session import PredictionSession
-from .adapters import read, jsonl
+from state_prediction_env.session import PredictionSession, read_questions
+from .adapters import read
 
 
 class PuzzleAdapter:
@@ -53,7 +55,7 @@ class PuzzleAdapter:
         return reward == 1
 
     def questions(self, instance):
-        questions = jsonl(self.root(instance) / "public/test/questions.jsonl")
+        questions = read_questions(self.root(instance))
         if len(questions) != 12 or {q["id"] for q in questions} != {f"T{i:02d}" for i in range(1, 13)}:
             raise ValueError("expected twelve frozen puzzle questions")
         return questions
@@ -133,9 +135,10 @@ class PuzzleEpisode:
     max_calls = 1
 
     def __init__(self, adapter, instance, question):
-        self.adapter, self.instance, self.question = adapter, instance, deepcopy(question)
+        self.adapter, self.instance = adapter, instance
+        self.question = prediction_question(deepcopy(question), "button")
         initial = PredictionSession.load(adapter.root(instance), question["id"])
-        if initial.question != question:
+        if initial.question != self.question:
             raise ValueError("question differs from frozen dataset")
         self.env, self.done, self.error = initial, False, None
 

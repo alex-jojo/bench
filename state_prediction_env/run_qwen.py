@@ -330,7 +330,7 @@ def run(args):
                 "generation": CONFIG, "max_model_len": 16384, "planned_model_calls": total,
                 "api_retries": 0, "case_retries": 0, "independent_context_per_question": True,
                 "data_path": str(data), "code_sha256": code_hashes, "frozen_data_sha256": frozen_data,
-                "pid": os.getpid(), "cwd": str(Path.cwd()), "parser": "existing_strict_flat_next_state_v1"}
+                "pid": os.getpid(), "cwd": str(Path.cwd()), "parser": "strict_next_state_only_v2"}
     write(out / "manifest.json", manifest)
     write(out / "progress.json", {"status": "cpu_preflight", "completed": 0, "planned": total, "actual_model_calls": 0})
     from transformers import AutoTokenizer
@@ -449,7 +449,7 @@ def run(args):
     outputs = [f"# {total} generations with native reasoning and final answers", ""]
     for q in questions:
         folder = out / "cases" / q["id"]
-        outputs += [f"## {q['id']}: {q['before']} click {q['button']}", "", "### Native reasoning", "",
+        outputs += [f"## {q['id']}: {q['before']} click {q['action']}", "", "### Native reasoning", "",
                     (folder / "separated_reasoning.txt").read_text(encoding="utf-8"), "", "### Final answer", "",
                     (folder / "separated_final_answer.txt").read_text(encoding="utf-8"), ""]
     (out / f"OUTPUTS_{total}.md").write_text("\n".join(outputs), encoding="utf-8")

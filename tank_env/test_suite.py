@@ -45,7 +45,7 @@ class SuiteTests(unittest.TestCase):
                         self.assertTrue(all(len(v) == 4 and set(v) <= {-1, 0, 1} and any(v)
                                             for v in branches.values()))
                     self.assertEqual(parsed, rules)
-                    before, valve = q["before"], q["valve"]
+                    before, valve = q["before"], q["action"]
                     index = ("V1", "V2", "V3").index(valve)
                     left, right = before[index:index + 2]
                     branch = "LOW" if left < right else ("HIGH" if left > right else "EQUAL")

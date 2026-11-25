@@ -23,7 +23,7 @@ def score(lines, instance):
     for ident, q in questions.items():
         hit = int(predictions.get(ident) == answers[ident])
         correct += hit
-        group = by_branch[q["key"]][branch(q["before"], q["key"], instance)]
+        group = by_branch[q["action"]][branch(q["before"], q["action"], instance)]
         group["correct"] += hit
         group["total"] += 1
     return {"correct": correct, "total": len(questions), "accuracy": correct / len(questions),

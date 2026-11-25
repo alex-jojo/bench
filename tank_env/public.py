@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from state_transition_protocol import is_prediction, prediction_question, strict_json
+
 
 DATA = Path(__file__).resolve().parent / "data" / "TK01"
 PROMPTS = Path(__file__).resolve().parent / "prompts" / "TK01"
@@ -47,24 +49,14 @@ def valid_levels(levels):
             and all(type(x) is int and x >= 0 for x in levels))
 
 
-def strict_json(line):
-    def unique(pairs):
-        obj = dict(pairs)
-        if len(pairs) != len(obj):
-            raise ValueError("Duplicate JSON key")
-        return obj
-
-    return json.loads(line, object_pairs_hook=unique)
-
-
 def valid_submission(value):
-    return (isinstance(value, dict) and set(value) == {"next_state"}
+    return (is_prediction(value)
             and valid_levels(value["next_state"]))
 
 
 class PredictionSession:
     def __init__(self, question):
-        self.question = question
+        self.question = prediction_question(question, "valve")
         self.done = False
         self.prediction = None
 

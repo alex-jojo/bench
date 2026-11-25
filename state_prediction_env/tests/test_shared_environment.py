@@ -131,6 +131,9 @@ class SharedPuzzleTests(unittest.TestCase):
         a=PredictionSession.load(self.data,'T01',instance='P02')
         b=PredictionSession.load(self.data/'P02','T01')
         self.assertEqual(a.initial(),b.initial())
+        self.assertEqual(a.initial()['question']['action'], 'A')
+        self.assertNotIn('button', a.initial()['question'])
+        self.assertEqual(set(a.initial()['response_schema']), {'next_state'})
         for name in (None,'../P02','P01'):
             with self.assertRaises(ValueError):PredictionSession.load(self.data,'T01',instance=name)
 
@@ -149,7 +152,7 @@ class SharedPuzzleTests(unittest.TestCase):
 
     def test_strict_format_and_single_submission_are_preserved(self):
         bad=['{}','null','[]','{"next_state":0}','{"next_state":"00000000"}',
-             '{"next_state":"000000002"}','{"next_state":"000000000","next_state":"111111111"}',
+             '{"next_state":"000000000","reason":"guess"}', '{"next_state":"000000002"}','{"next_state":"000000000","next_state":"111111111"}',
              '```json\n{"next_state":"000000000"}\n```','{"next_state":NaN}']
         for text in bad:
             env=PredictionSession.load(self.legacy,'T01')
@@ -182,6 +185,8 @@ class SharedPuzzleTests(unittest.TestCase):
         rows=[{'id':k,'next_state':v['next_state']} for k,v in answers.items()]
         self.assertEqual(score(self.data,rows,instance='P02')['accuracy'],1)
         self.assertEqual(score(self.data,rows[:1],instance='P02')['missing_predictions'],1)
+        extra = [dict(row, reason='guess') for row in rows]
+        self.assertEqual(score(self.data,extra,instance='P02')['correct'], 0)
         bad=deepcopy(rows);bad[0]['next_state']=0
         self.assertEqual(score(self.data,bad,instance='P02')['invalid_predictions'],1)
         with self.assertRaises(ValueError):score(self.data,rows+rows,instance='P02')

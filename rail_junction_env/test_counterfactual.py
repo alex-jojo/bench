@@ -37,16 +37,16 @@ class CounterfactualTests(unittest.TestCase):
                 prompt = messages(instance, stimulus, "direct")
                 q = json.loads(prompt[1]["content"])
                 self.assertEqual(q, questions[stimulus])
-                self.assertEqual(set(q), {"inspection_pairs", "before", "key"})
+                self.assertEqual(set(q), {"inspection_pairs", "before", "action"})
                 before, gold = frozenset(q["before"]), frozenset(row["after"])
-                pair = q["inspection_pairs"][q["key"]]
-                cond = q["key"], relationship(before, pair)
+                pair = q["inspection_pairs"][q["action"]]
+                cond = q["action"], relationship(before, pair)
                 add, remove = edits[cond]
                 self.assertEqual((before | add) - remove, gold)
                 self.assertEqual(len(before ^ gold), 1)
                 self.assertNotIn(pair, before ^ gold)
                 given = json.loads(messages(instance, stimulus, "given_rules")[1]["content"])
-                op, target = given["rules"][q["key"]][cond[1]].split()
+                op, target = given["rules"][q["action"]][cond[1]].split()
                 self.assertEqual(gold, before | {target} if op == "add" else before - {target})
                 by_prompt[json.dumps(prompt)].append(gold)
         self.assertEqual(len(by_prompt), len(questions))

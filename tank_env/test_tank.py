@@ -63,17 +63,17 @@ class TankTests(unittest.TestCase):
         self.assertTrue(endpoints.isdisjoint(seen))
         history_steps = {(tuple(s["before"]), s["valve"], tuple(s["after"]))
                          for row in self.rows for s in row["steps"]}
-        test_steps = {(tuple(q["before"]), q["valve"], tuple(self.gold[q["id"]])) for q in self.cases}
+        test_steps = {(tuple(q["before"]), q["action"], tuple(self.gold[q["id"]])) for q in self.cases}
         self.assertTrue(test_steps.isdisjoint(history_steps))
-        counts = Counter((q["valve"], comparison(q["before"], q["valve"])) for q in self.cases)
+        counts = Counter((q["action"], comparison(q["before"], q["action"])) for q in self.cases)
         self.assertEqual(set(counts), set(BRANCHES))
-        self.assertEqual(Counter(q["valve"] for q in self.cases), {v: 4 for v in PAIRS})
-        self.assertEqual(Counter(comparison(q["before"], q["valve"]) for q in self.cases),
+        self.assertEqual(Counter(q["action"] for q in self.cases), {v: 4 for v in PAIRS})
+        self.assertEqual(Counter(comparison(q["before"], q["action"]) for q in self.cases),
                          {"HIGH": 4, "EQUAL": 4, "LOW": 4})
         self.assertEqual(set(self.gold), {q["id"] for q in self.cases})
         for q in self.cases:
-            self.assertEqual(set(q), {"id", "before", "valve"})
-            self.assertEqual(advance(self.rules, q["before"], q["valve"]), self.gold[q["id"]])
+            self.assertEqual(set(q), {"id", "before", "action"})
+            self.assertEqual(advance(self.rules, q["before"], q["action"]), self.gold[q["id"]])
 
     def test_all_answers_inferable_from_public_histories(self):
         # At positive starting levels the floor cannot mask a unit decrease.
@@ -88,7 +88,7 @@ class TankTests(unittest.TestCase):
         self.assertEqual(inferred["V1", "HIGH"], inferred["V3", "HIGH"])
         predictions = []
         for q in self.cases:
-            key = (q["valve"], comparison(q["before"], q["valve"]))
+            key = (q["action"], comparison(q["before"], q["action"]))
             after = [max(0, x + d) for x, d in zip(q["before"], inferred[key])]
             predictions.append(json.dumps({"id": q["id"], "next_state": after}))
         self.assertEqual(score(predictions)["correct"], 12)

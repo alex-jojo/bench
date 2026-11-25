@@ -52,10 +52,10 @@ python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 -
 python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 serve
 ```
 
-The server prints the public question. Send one JSON prediction:
+The server sends the layout and a question with the board in `before` and the button to click in `action`. Submit one JSON prediction.
 
 ```json
-{"next_state":"000000000","reason":"optional explanation"}
+{"next_state":"000000000"}
 ```
 
 The example illustrates the format. One submission ends the case, including an invalid submission. The interface acknowledges recording and termination. The evaluator retains correctness.
@@ -85,7 +85,7 @@ reply = session.submit_text('{"next_state":"000000000"}')
 report = score(data, predictions, instance='P02')  # Author-side grading includes the answer key
 ```
 
-Prediction JSONL contains an `id`, a nine-bit `next_state` and an optional string `reason`. Full-board equality earns credit. Missing and malformed predictions count as errors. Duplicate or unknown IDs raise an error. Cell accuracy is diagnostic. The original `state_prediction_env.evaluate.score` import remains available.
+Prediction JSONL contains the question `id` and a nine-bit `next_state`. Full-board equality earns credit. Missing and malformed predictions count as errors. Duplicate or unknown IDs raise an error. Cell accuracy is diagnostic. The original `state_prediction_env.evaluate.score` import remains available.
 
 `adapter.PuzzleAdapter` exposes instances, histories, questions, sessions and rules. `PuzzleEpisode.grade()` reads private answers after the session ends.
 

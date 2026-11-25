@@ -31,7 +31,7 @@ def build_cases():
                 user = {"inspection_pairs": pairs}
                 if condition == "given_rules":
                     user["rules"] = rules
-                user.update(before=q["before"], key=q["key"])
+                user.update(before=q["before"], action=q["action"])
                 messages = prediction_messages(user)
                 jobs.append((condition, instance, q["id"], messages, seed, answers[q["id"]]))
     return jobs

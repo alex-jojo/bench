@@ -19,7 +19,7 @@ def rule_reference(instance):
     return (f"For {instance}, use this JSON mapping named effects.\n\n{mapping}\n\n"
             "1. Identify the specified valve.\n"
             "2. Determine comparison_case from the original before state.\n"
-            "3. Retrieve exactly one vector: delta = effects[valve][comparison_case].\n"
+            "3. Retrieve exactly one vector: delta = effects[action][comparison_case].\n"
             "4. Use that same vector for all four coordinates in [A, B, C, D] order.\n"
             "5. Apply all four updates simultaneously: next_state[i] = max(0, before[i] + delta[i]).")
 

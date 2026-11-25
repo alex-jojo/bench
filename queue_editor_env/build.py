@@ -270,7 +270,7 @@ def build(out):
             files["private/rules.json"] = rules
             files["public/inspection_colors.json"] = dict(inspection_colors(instance))
             files["public/questions.json"] = questions[instance]
-            files["private/answers.json"] = {q["id"]: advance(rules, q["before"], q["key"])
+            files["private/answers.json"] = {q["id"]: advance(rules, q["before"], q["action"])
                                              for q in questions[instance]}
         packs[instance] = files
 

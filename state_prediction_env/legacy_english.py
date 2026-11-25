@@ -13,7 +13,7 @@ There is no goal board or exploration interface in this test, and you do not nee
 
 Read the cells from left to right and top to bottom in A B C D E F G H I order.
 Submit one JSON object with a next_state string of nine 0/1 digits, for example {"next_state":"000000000"}.
-You may include an optional string reason. Each question has one independent submission.
+Use only the next_state field. Each question has one independent submission.
 Submitting ends the question without revealing the correct answer or whether your prediction was correct.
 """
 

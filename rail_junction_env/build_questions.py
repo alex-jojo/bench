@@ -88,7 +88,7 @@ def build():
         for number, (key, state) in enumerate(cases, 1):
             identifier = f"T{number:02}"
             questions.append({"id": identifier, "instance_id": instance,
-                              "before": track_list(state), "key": KEYS[key]})
+                              "before": track_list(state), "action": KEYS[key]})
             answers[identifier] = track_list(graph[state][key])
         directory = ROOT / "data" / instance
         for path, content in (("public/questions.json", questions), ("private/answers.json", answers)):

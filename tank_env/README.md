@@ -4,7 +4,7 @@ TK01–TK12 each contain a distinct rule table and 12 single-step questions, for
 
 ## Instance files
 
-The public questions contain the initial state and the specified valve. Rule tables and answer keys are author files. Question IDs T01–T12 are local to each instance.
+Public questions provide the initial levels in `before` and the valve to open in `action`. Rule tables and answer keys are author files. Question IDs T01–T12 are local to each instance.
 
 | Instance | Public questions | Rule table | Answer key |
 | --- | --- | --- | --- |

@@ -122,7 +122,7 @@ def build():
         if selected < 0.5:
             continue
         label = f"S{len(public)+1:02}"
-        public[label] = dict(inspection_pairs=PAIRS, before=track_list(s), key=KEYS[k])
+        public[label] = dict(inspection_pairs=PAIRS, before=track_list(s), action=KEYS[k])
         for inst in group:
             cases[inst].append(dict(stimulus=label, after=track_list(stimuli[s,k][inst])))
     for path, data in (("public/questions.json", public), ("private/cases.json", cases)):

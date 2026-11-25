@@ -48,7 +48,7 @@ def make_questions(instance, rules, rng, seen):
             after = advance(rules, before, valve)
             if tuple(after) in seen or before == after:
                 continue
-            questions.append({"instance_id": instance, "before": before, "valve": valve})
+            questions.append({"instance_id": instance, "before": before, "action": valve})
             seen.update((tuple(before), tuple(after)))
             remaining[branch] -= 1
             break
@@ -56,7 +56,7 @@ def make_questions(instance, rules, rng, seen):
             raise ValueError(f"Could not fill {instance} ({target}) from remaining branches {remaining}")
     rng.shuffle(questions)
     questions = [dict(id=f"T{i:02}", **q) for i, q in enumerate(questions, 1)]
-    answers = {q["id"]: advance(rules, q["before"], q["valve"]) for q in questions}
+    answers = {q["id"]: advance(rules, q["before"], q["action"]) for q in questions}
     return questions, answers
 
 

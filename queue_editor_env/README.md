@@ -6,7 +6,7 @@ Learn how three keys rearrange six cards from multi-step, goal-directed historie
 
 The six unique card IDs appear in order from front to back. Each card is red (R), blue (B) or green (G), with exactly two of each color. Positions 1 through 3 form the left half. Positions 4 through 6 form the right half. The digits identify a card throughout an episode.
 
-The default training, play and test prompts tell the learner that the same key can have different effects in different queue states. Internally, each key inspects one color and each color is assigned to that key in four of the twelve instances. The simulator locates both cards of the inspected color in the original queue and selects one branch:
+Training, play and test prompts include the instance's `inspection_colors` map and explain that the same key can have different effects in different queue states. Each key inspects one color. Each of the three colors is assigned to that key in four of the twelve instances. The simulator locates both cards of the inspected color in the original queue and selects one branch:
 
 | Branch | Locations of the two matching cards |
 | --- | --- |
@@ -57,14 +57,14 @@ Before writing any fixtures, the builder checks every test input against the ini
 
 | File within each instance | Contents |
 | --- | --- |
-| `public/inspection_colors.json` | Inspection-color metadata used by the simulator and full-rules control |
+| `public/inspection_colors.json` | Public mapping from each key to the color it inspects |
 | `public/histories.json` | Initial queue, target, budget, observed steps and terminal reward |
-| `public/questions.json` | New initial queue and specified key for each question |
+| `public/questions.json` | Initial queue in `before` and the key to press in `action` |
 | `private/rules.json` | Key and branch assignments |
 | `private/answers.json` | Exact held-out queues |
 | `private/contrasts.json` | Pairs of training history IDs, focal keys and step indices (one-based) |
 
-Use the output of `histories` to present recorded experience, and `show` or `serve` for a test prompt. The `given_rules` control adds the inspection colors and a JSON mapping indexed by key and branch. In Q01 each entry specifies an operation and its inspected cards. In Q02 through Q12 each entry lists the six source positions to read from the original queue in order. For example, Q02 K1 under BOTH_LEFT gives `[1, 5, 3, 4, 2, 6]`. This README and the [complete rule tables](AUTHOR_RULES.md) are author references.
+Use the output of `histories` to present recorded experience, and `show` or `serve` for a test prompt. The `given_rules` control adds branch and effect instructions and a JSON mapping indexed by key and branch. In Q01 each entry specifies an operation and its inspected cards. In Q02 through Q12 each entry lists the six source positions to read from the original queue in order. For example, Q02 K1 under BOTH_LEFT gives `[1, 5, 3, 4, 2, 6]`. This README and the [complete rule tables](AUTHOR_RULES.md) are author references.
 
 ## Run
 

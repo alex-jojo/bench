@@ -20,7 +20,7 @@ Grade predictions offline:
 python -m state_prediction_env.evaluate --data data/p01_state_prediction_v1 --predictions path/to/predictions.jsonl
 ```
 
-Supply `id`, nine-bit `next_state` and optional string `reason`. Duplicate or unknown IDs raise errors. Missing, invalid and inexact boards count as incorrect. Select a fresh `--out` path. Reports are for the evaluator.
+Supply the question `id` and a nine-bit `next_state`. Duplicate or unknown IDs raise errors. Missing, invalid and inexact boards count as incorrect. Select a fresh `--out` path. Reports are for the evaluator.
 
 Induction uses the public learner pack and layout. A skill-only test uses the frozen skill, current case, layout and instructions. The controller sends those public messages and retains private files, reference predictions and implementation.
 

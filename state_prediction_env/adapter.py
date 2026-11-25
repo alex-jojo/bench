@@ -2,6 +2,8 @@
 from copy import deepcopy
 from pathlib import Path
 
+from state_transition_protocol import prediction_question
+
 from . import puzzle_prompts
 from .dataset import PuzzleDataset, instance_names
 from .scoring import grade_submission
@@ -53,7 +55,7 @@ class PuzzleAdapter:
 
     def runtime_sources(self):
         root = Path(__file__).parent
-        return [root / name for name in ('__init__.py', 'adapter.py', 'core.py', 'dataset.py',
+        return [root.parent / 'state_transition_protocol.py'] + [root / name for name in ('__init__.py', 'adapter.py', 'core.py', 'dataset.py',
             'instances.py', 'puzzle_prompts.py', 'scoring.py', 'session.py')] + sorted((root / 'configs').glob('*.json'))
 
 
@@ -61,9 +63,10 @@ class PuzzleEpisode:
     max_calls = 1
 
     def __init__(self, adapter, instance, question):
-        self.adapter, self.instance, self.question = adapter, instance, deepcopy(question)
+        self.adapter, self.instance = adapter, instance
+        self.question = prediction_question(deepcopy(question), "button")
         initial = PredictionSession.load(adapter.root(instance), question['id'])
-        if initial.question != question:
+        if initial.question != self.question:
             raise ValueError('question differs from frozen dataset')
         self.env, self.done, self.error = initial, False, None
 
