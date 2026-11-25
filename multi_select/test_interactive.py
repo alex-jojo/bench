@@ -36,8 +36,11 @@ class ScriptedModel:
     def __init__(self, replies):
         self.replies = iter(replies)
         self.observations = []
+        self.first_messages = None
 
     def generate(self, messages, budget, metadata):
+        if self.first_messages is None:
+            self.first_messages = messages[:2]
         if len(messages) > 2:
             self.observations.append(json.loads(messages[-1]['content'].split('\n', 1)[1]))
         output = next(self.replies)
@@ -60,6 +63,23 @@ class InteractiveTests(unittest.TestCase):
                         argv = ['multi_select', 'interactive', instance, case['id'], '--out', str(out), '--feedback', mode]
                         with patch('sys.argv', argv), patch('multi_select.interactive.Model', return_value=model), redirect_stdout(StringIO()):
                             main()
+                        system, first = model.first_messages
+                        prompt = system['content']
+                        first_fields = json.loads(first['content'].split('\n', 1)[-1])
+                        for field in first_fields:
+                            self.assertIn(field, prompt)
+                        for observation in model.observations:
+                            for field in observation:
+                                self.assertIn(field, prompt)
+                            if family == 'PR':
+                                for field in observation['observation']:
+                                    self.assertIn('observation.' + field, prompt)
+                        self.assertIn('Only open permits another action.' if family != 'PR' else 'When done is true', prompt)
+                        self.assertIn('top-level reward' if mode == 'step' else 'Live tool results omit reward', prompt)
+                        if mode == 'step':
+                            self.assertNotIn('omits process rewards', prompt)
+                        example, = [line for line in prompt.splitlines() if line.startswith('{"tool":')]
+                        self.assertEqual(set(json.loads(example)), {'tool', 'arguments'})
                         trace = json.loads((out / 'trajectories.jsonl').read_bytes())
                         folder = out / 'direct/cases' / case['id']
                         self.assertEqual(trace, json.loads((folder / 'trajectory.json').read_bytes()))
