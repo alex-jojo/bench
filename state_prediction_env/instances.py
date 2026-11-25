@@ -73,12 +73,11 @@ class PuzzleInstance:
         return advance(before, button, self.rules[self.layout[BUTTONS.index(button)]])
 
     def complete_rules(self):
-        """Same English rule text as the twelve-instance experiment adapter."""
+        """Return the rule table and the plain-English effect for each glyph."""
         descriptions = {'self': 'no other cells', 'right': 'the right neighbor', 'left': 'the left neighbor',
                         'down': 'the lower neighbor', 'down_right': 'the right and lower neighbors',
                         'up_left': 'the left and upper neighbors'}
-        lines = ['The complete transition rules for this instance are provided.',
-                 'Flip means 0 becomes 1 and 1 becomes 0. Read all values from the board before the click.']
+        rules = {}
         for glyph in ['g1', 'g2', 'g3']:
             mode, scope, number, boundary = self.rules[glyph]
             if mode != 'flip' or boundary != 'clip':
@@ -99,8 +98,8 @@ class PuzzleInstance:
                 action = f"Flip the clicked cell and set {target} to the opposite of the clicked cell's value BEFORE the click."
             else:
                 raise ValueError('unsupported frozen neighbor truth table')
-            lines.append(glyph + ': ' + action)
-        lines += ['All changes occur simultaneously. Ignore neighbors outside the board; do not wrap or trigger chained clicks.',
-                  'Right and lower neighbors mean two adjacent cells, not the diagonal cell. Unmentioned cells stay unchanged.',
-                  'The rules do not depend on goals, history or remaining clicks.']
-        return '\n'.join(lines) + '\n'
+            rules[glyph] = {
+                "clicked_update": mode, "stencil": scope, "boundary": boundary,
+                "neighbor_table_00_01_10_11": table, "effect": action,
+            }
+        return rules

@@ -1,5 +1,6 @@
 """Shared environment adapter; skill-extraction methods stay outside this module."""
 from copy import deepcopy
+import json
 from pathlib import Path
 
 from state_transition_protocol import prediction_question
@@ -48,7 +49,7 @@ class PuzzleAdapter:
         return puzzle_prompts.render_log(self.pack(instance))
 
     def complete_rules(self, instance):
-        return puzzle_prompts.rule_context(self.root(instance))
+        return json.dumps(puzzle_prompts.rule_context(self.root(instance)), indent=2)
 
     def session(self, instance, question):
         return PuzzleEpisode(self, instance, question)
@@ -71,16 +72,8 @@ class PuzzleEpisode:
         self.env, self.done, self.error = initial, False, None
 
     def messages(self, kind, context):
-        if kind == 'none':
-            if context:
-                raise ValueError('direct condition must have no reference')
-            reference = ''
-        elif kind in ('rules', 'experiences', 'skill') and context.strip():
-            reference = ('\nUse the following ' + {'rules': 'complete rules', 'experiences': 'recorded attempts',
-                         'skill': 'learned skill'}[kind] + '.\n' + context + '\n')
-        else:
-            raise ValueError('invalid puzzle reference context')
-        return puzzle_prompts.messages_for(self.adapter.root(self.instance), self.question['id'], reference)
+        return puzzle_prompts.messages_with_reference(
+            self.adapter.root(self.instance), self.question["id"], kind, context)
 
     def step(self, final, usable=True):
         if self.done:

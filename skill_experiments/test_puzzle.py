@@ -69,7 +69,11 @@ class PuzzleChecks(unittest.TestCase):
                 episode.messages(kind, context)
             episode.step('{"next_state":"000000000"}')
         self.assertEqual(touched, [])
-        self.assertIn('complete transition rules', adapter.complete_rules('P01'))
+        rules = json.loads(adapter.complete_rules('P01'))
+        self.assertEqual(set(rules), {'g1', 'g2', 'g3'})
+        system, user = episode.messages('rules', adapter.complete_rules('P01'))
+        self.assertEqual(json.loads(user['content'])['rules'], rules)
+        self.assertIn('rules[glyph]', system['content'])
         episode.grade()
 
     def test_single_submission_strict_parser_and_no_feedback(self):

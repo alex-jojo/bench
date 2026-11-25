@@ -49,8 +49,11 @@ Point `--data` at the suite:
 ```bash
 python -m state_prediction_env --data data/puzzle12_repaired_v4 instances
 python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 show
+python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 show --condition given_rules
 python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 serve
 ```
+
+With `--condition given_rules`, `show` and `serve` include a top-level `rules` object indexed by glyph. Each entry gives the clicked-cell update, neighbor positions, boundary behavior, four possible neighbor outcomes and an English description of the effect.
 
 The server sends the layout and a question with the board in `before` and the button to click in `action`. Submit one JSON prediction.
 

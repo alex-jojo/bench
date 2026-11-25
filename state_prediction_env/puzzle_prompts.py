@@ -83,36 +83,61 @@ def skill_context(skill):
     return "\nUse the following skill learned from recorded attempts.\n" + skill + "\n"
 
 
-def messages_for(data, case, context="", *, instance=None):
-    initial = PredictionSession.load(data, case, instance=instance).initial()
-    reference = context or "No transition rules, learned skill, or historical examples are provided.\n"
-    return [{"role": "system", "content": "Predict the complete board after one specified click.\n" + reference + "\n" + TEST_INSTRUCTION},
-            {"role": "user", "content": json.dumps({"layout": initial["layout"], "question": initial["question"]}, ensure_ascii=True)}]
+RULE_GUIDE = """Find the button named in "action" in the layout and read rules[glyph] for its glyph.
+The effect describes the complete update in words. Flip means 0 becomes 1 and 1 becomes 0.
+Use clicked_update for the clicked cell. The stencil names the affected neighbors. A self stencil has no neighbors. A compound stencil such as down_right means the lower and right neighbors separately.
+For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value.
+Apply all changes simultaneously. Clip at board boundaries, keep every other cell unchanged, and do not trigger chained clicks. The rules apply independently of goals, history and remaining clicks."""
+
+
+def given_rules_instruction(instruction):
+    # Frozen question packs include a sentence introducing the hidden-rule condition.
+    return instruction.replace("share an unknown update rule", "share the supplied update rule").replace(
+        "Learn these rules from the recorded attempts.", "Use the supplied rules.")
 
 
 def rule_context(data, *, instance=None):
-    data = PuzzleDataset(data, instance=instance).root
-    if (data / "private/author_config.json").is_file():
-        from .instances import PuzzleInstance
-        return PuzzleInstance.from_data(data).complete_rules()
-    # Only the explicitly given-rules condition calls this author-side function.
-    rules = json.loads((Path(data) / "private/true_rules.json").read_bytes())
-    expected = {
-        "g1": "翻转自身，其余不变。",
-        "g2": "翻转自身；若自身操作前为1，再翻转右邻。",
-        "g3": "翻转自身；若自身操作前为1，再翻转左邻。",
-    }
-    from .mechanism import LEGACY_ENGLISH_RULES
-    if rules["rules"] not in (expected, LEGACY_ENGLISH_RULES):
-        raise ValueError("the English given-rules translation requires the frozen P01 mechanism")
-    return """The complete transition rules are provided.
-Flipping means 0 becomes 1 and 1 becomes 0.
-g1 flips the clicked cell and leaves all other cells unchanged.
-g2 flips the clicked cell. If that cell was 1 before the click, it also flips its right neighbor.
-g3 flips the clicked cell. If that cell was 1 before the click, it also flips its left neighbor.
-Ignore neighbors outside the board. Do not wrap across rows or trigger chained clicks.
-All conditions read the board before the click. The rules do not depend on goals, history, or remaining clicks.
-"""
+    from .instances import PuzzleInstance
+    return PuzzleInstance.from_data(data, instance=instance).complete_rules()
+
+
+def initial_for(session, data, condition, *, instance=None):
+    prompt = session.initial()
+    if condition == "given_rules":
+        prompt["rules"] = rule_context(data, instance=instance)
+        prompt["instruction"] = RULE_GUIDE + "\n\n" + given_rules_instruction(prompt["instruction"])
+    elif condition != "direct":
+        raise ValueError(condition)
+    return prompt
+
+
+def messages_for(data, case, context="", *, instance=None):
+    initial = PredictionSession.load(data, case, instance=instance).initial()
+    payload = {"layout": initial["layout"], "question": initial["question"]}
+    instruction = TEST_INSTRUCTION
+    if isinstance(context, dict):
+        payload["rules"] = context
+        reference = RULE_GUIDE
+        instruction = given_rules_instruction(instruction)
+    else:
+        reference = context or "No transition rules, learned skill, or historical examples are provided.\n"
+    return [{"role": "system", "content": "Predict the complete board after one specified click.\n" + reference + "\n" + instruction},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=True)}]
+
+
+def messages_with_reference(data, case, kind, context):
+    # The shared pipeline saves and hashes its reference as text for offline replay.
+    if kind == "rules":
+        rules = json.loads(context)
+        if not isinstance(rules, dict) or not rules:
+            raise ValueError("Expected a glyph rule table")
+        return messages_for(data, case, rules)
+    if kind == "none" and not context:
+        return messages_for(data, case)
+    if kind in ("experiences", "skill") and context.strip():
+        label = "recorded attempts" if kind == "experiences" else "learned skill"
+        return messages_for(data, case, "\nUse the following " + label + ".\n" + context + "\n")
+    raise ValueError("invalid puzzle reference context")
 
 
 def context_for(data, condition, *, instance=None):

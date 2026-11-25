@@ -150,6 +150,31 @@ class SharedPuzzleTests(unittest.TestCase):
             ep.messages('skill','OFFLINE_ONLY')
             self.assertEqual(ep.step('{"next_state":"000000000"}')['observation'],{'recorded':True,'terminal':True})
 
+    def test_given_rules_across_puzzle_entry_points(self):
+        from state_prediction_env import puzzle_prompts, run_qwen
+
+        for root in (self.data / 'P02', self.legacy):
+            table = puzzle_prompts.context_for(root, 'given_rules')
+            expected = PuzzleInstance.from_data(root).config['rules']
+            self.assertEqual(set(table), set(expected))
+            for glyph, row in table.items():
+                self.assertEqual({k: row[k] for k in expected[glyph]}, expected[glyph])
+                self.assertTrue(row['effect'])
+            for render in (puzzle_prompts.messages_for, run_qwen.messages_for):
+                direct = render(root, 'T01')
+                system, user = render(root, 'T01', table)
+                payload = json.loads(user['content'])
+                self.assertEqual(payload.pop('rules'), table)
+                self.assertEqual(payload, json.loads(direct[1]['content']))
+                self.assertIn('rules[glyph]', system['content'])
+                self.assertNotIn(table['g1']['effect'], system['content'])
+            for command in ('show', 'serve'):
+                result = self.cli('--data', root, '--case', 'T01', command, '--condition', 'given_rules')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                prompt = json.loads(result.stdout.splitlines()[0])
+                self.assertEqual(prompt['rules'], table)
+                self.assertIn('rules[glyph]', prompt['instruction'])
+
     def test_strict_format_and_single_submission_are_preserved(self):
         bad=['{}','null','[]','{"next_state":0}','{"next_state":"00000000"}',
              '{"next_state":"000000000","reason":"guess"}', '{"next_state":"000000002"}','{"next_state":"000000000","next_state":"111111111"}',

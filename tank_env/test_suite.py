@@ -39,7 +39,10 @@ class SuiteTests(unittest.TestCase):
                     table = given["protocol"].removeprefix(direct["protocol"] + "\n\n")
                     self.assertTrue(table.startswith(f"For {instance},"))
                     self.assertEqual(given["instruction"], direct["instruction"])
-                    parsed = json.loads(table.split("\n\n")[1])
+                    self.assertNotIn("rules", direct)
+                    self.assertIn("rules[action][comparison_case]", table)
+                    self.assertNotIn("{", table)
+                    parsed = given["rules"]
                     for branches in parsed.values():
                         self.assertEqual(set(branches), set(CASES))
                         self.assertTrue(all(len(v) == 4 and set(v) <= {-1, 0, 1} and any(v)

@@ -63,12 +63,16 @@ class PredictionSession:
     def initial(self, condition="direct"):
         if condition not in ("direct", "given_rules"):
             raise ValueError(f"Unknown prompt condition: {condition}")
-        prompt = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip()
-        protocol, instruction = prompt.rsplit("\n\n", 1)
+        direct = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip()
+        protocol, instruction = direct.rsplit("\n\n", 1)
+        prompt = {"protocol": protocol, "instruction": instruction, **self.question}
         if condition == "given_rules":
-            from .engine import rule_reference
-            protocol += "\n\n" + rule_reference(self.question.get("instance_id", "TK01"))
-        return {"protocol": protocol, "instruction": instruction, **self.question}
+            from .engine import load_rules
+            instance = self.question.get("instance_id", "TK01")
+            guide = (PROMPTS / "given_rules.txt").read_text(encoding="utf-8").strip()
+            prompt["protocol"] += f"\n\nFor {instance}, use the supplied rules.\n\n{guide}"
+            prompt["rules"] = load_rules(instance)
+        return prompt
 
     def submit(self, line):
         if self.done:

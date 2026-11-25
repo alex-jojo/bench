@@ -16,6 +16,7 @@ from pathlib import Path
 from .evaluate import score
 from .legacy_english import english_trajectories, require_english
 from .session import PredictionSession, read_questions
+from .puzzle_prompts import RULE_GUIDE, given_rules_instruction, rule_context
 
 GPU_INDEX = 1
 GPU_UUID = "GPU-0a3e49a3-5130-66cd-7ba8-d10acd9d7521"
@@ -50,11 +51,6 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def rule_context(data):
-    from .puzzle_prompts import rule_context as english_rules
-    return "\n" + english_rules(data)
-
-
 def induction_messages(data):
     return [{"role": "system", "content": INDUCTION_SYSTEM},
             {"role": "user", "content": english_trajectories((Path(data) / TRAINING_TRACES).read_text(encoding="utf-8"))}]
@@ -64,11 +60,29 @@ def skill_context(skill):
     return "\nUse this skill learned from the training trajectories:\n" + skill + "\n"
 
 
+def with_context(messages, context):
+    if not context:
+        return messages
+    system, user = messages
+    instruction = system["content"]
+    if isinstance(context, dict):
+        instruction = given_rules_instruction(instruction)
+        payload = json.loads(user["content"])
+        payload["rules"] = context
+        user = {**user, "content": json.dumps(payload, ensure_ascii=False)}
+        reference = RULE_GUIDE
+    else:
+        reference = context
+    if instruction.count(NO_RULES_NOTICE) != 1:
+        raise ValueError("Expected the direct prompt before adding a reference")
+    return [{**system, "content": instruction.replace(NO_RULES_NOTICE, reference, 1)}, user]
+
+
 def messages_for(data, case, context=""):
     initial = PredictionSession.load(data, case).initial()
-    system = SYSTEM.replace(NO_RULES_NOTICE, context, 1) if context else SYSTEM
-    return [{"role": "system", "content": system + initial["instruction"]},
-            {"role": "user", "content": json.dumps({"layout": initial["layout"], "question": initial["question"]}, ensure_ascii=False)}]
+    payload = {"layout": initial["layout"], "question": initial["question"]}
+    return with_context([{"role": "system", "content": SYSTEM + initial["instruction"]},
+                         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}], context)
 
 
 def request_for(messages, generation=None):
@@ -156,8 +170,7 @@ def prepare_cases(out, tokenizer, manifest, baseline, context, message_builder=N
         if baseline:
             old_path = baseline / "cases" / q["id"] / "request.json"
             old_request = json.loads(old_path.read_text(encoding="utf-8"))
-            assert old_request["messages"][0]["content"].count(NO_RULES_NOTICE) == 1
-            old_request["messages"][0]["content"] = old_request["messages"][0]["content"].replace(NO_RULES_NOTICE, context, 1)
+            old_request["messages"] = with_context(old_request["messages"], context)
             assert request == old_request, q["id"]
             comparisons.append({"id": q["id"], "baseline_request_sha256": digest(old_path)})
         count = prepare_request(folder, request, tokenizer)
@@ -191,7 +204,7 @@ def audit_run(out, tokenizer=None):
     assert not (manifest["skill_provided"] and manifest["given_rules_provided"])
     given_rules = rule_context(data) if manifest["given_rules_provided"] else ""
     if given_rules:
-        assert (out / "GIVEN_RULES.txt").read_bytes() == given_rules.encode("utf-8")
+        assert json.loads((out / "GIVEN_RULES.txt").read_bytes()) == given_rules
         assert manifest["given_rules_sha256"] == digest(out / "GIVEN_RULES.txt")
     context = given_rules
     if manifest["skill_provided"]:
@@ -316,7 +329,7 @@ def run(args):
     frozen_data = {p.relative_to(data).as_posix(): digest(p) for p in sorted(data.rglob("*")) if p.is_file()}
     given_rules = rule_context(out / "provenance/data") if args.given_rules else ""
     if given_rules:
-        (out / "GIVEN_RULES.txt").write_bytes(given_rules.encode("utf-8"))
+        write(out / "GIVEN_RULES.txt", given_rules)
     condition = "given_rules_no_skill_no_examples" if given_rules else "no_rules_no_skill_no_examples"
     if args.induce_skill:
         condition = "one_shot_induced_skill_only"

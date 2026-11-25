@@ -1,27 +1,12 @@
 """Author-side simulator for goal-directed training episodes."""
 import json
 
-from .public import CASES, PAIRS, comparison, instance_dir, valid_levels
+from .public import PAIRS, comparison, instance_dir, valid_levels
 
 
 def load_rules(instance="TK01"):
     path = instance_dir(instance) / "private" / "rules.json"
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def rule_reference(instance):
-    rules = load_rules(instance)
-    valves = []
-    for valve in PAIRS:
-        cases = [f'    "{case}": {json.dumps(rules[valve][case])}' for case in CASES]
-        valves.append(f'  "{valve}": {{\n' + ",\n".join(cases) + "\n  }")
-    mapping = "{\n" + ",\n".join(valves) + "\n}"
-    return (f"For {instance}, use this JSON mapping named effects.\n\n{mapping}\n\n"
-            "1. Identify the specified valve.\n"
-            "2. Determine comparison_case from the original before state.\n"
-            "3. Retrieve exactly one vector: delta = effects[action][comparison_case].\n"
-            "4. Use that same vector for all four coordinates in [A, B, C, D] order.\n"
-            "5. Apply all four updates simultaneously: next_state[i] = max(0, before[i] + delta[i]).")
 
 
 def advance(rules, before, valve):

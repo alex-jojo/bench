@@ -56,7 +56,7 @@ python -B -m unittest tank_env.test_tank tank_env.test_suite -v
 
 ## Author files
 
-`show`, `serve` and `score` default to TK01. The direct prompt is shared across all instances. The given-rules condition adds the selected instance's rule table. The `histories` and `play` commands use the original TK01 histories. To reproduce the TK02–TK12 expansion, run `python -B -m tank_env.build_suite` from the package's parent directory.
+`show`, `serve` and `score` default to TK01. The direct prompt is shared across all instances. The given-rules condition adds the selected instance's rule table as a top-level `rules` object. The protocol explains how to look up `rules[action][comparison_case]` and apply its four changes simultaneously. The `histories` and `play` commands use the original TK01 histories. To reproduce the TK02–TK12 expansion, run `python -B -m tank_env.build_suite` from the package's parent directory.
 
 The learner-facing records are in `data/TK01/public/`. The private rule table specifies one signed change per tank for each valve and comparison. The offline scorer reads the answer key from `data/TK01/private/`. For a model evaluation, supply the public learning pack (or a skill inferred from it) and the output of `show` for one question at a time.
 

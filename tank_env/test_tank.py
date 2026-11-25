@@ -100,8 +100,9 @@ class TankTests(unittest.TestCase):
         self.assertEqual(direct["protocol"], public_protocol)
         self.assertEqual(direct["instruction"], given["instruction"])
         self.assertEqual({k: given[k] for k in self.cases[0]}, self.cases[0])
-        entries = json.loads(table.split("\n\n")[1])
-        self.assertEqual(entries, self.rules)
+        self.assertIn("rules[action][comparison_case]", table)
+        self.assertNotIn("rules", direct)
+        self.assertEqual(given["rules"], self.rules)
 
     def test_single_submission_and_grading(self):
         case = self.cases[0]

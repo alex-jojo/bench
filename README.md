@@ -37,7 +37,7 @@ Each instance has a fixed dependency graph. The agent must complete the prerequi
 
 ## One-step state prediction
 
-Each test question gives the current state in `before` and one move in `action`. Submit one JSON object with the single field `next_state`. A question earns one point when the response has the required format and the complete state matches the answer. The board, water levels and card queue have fixed orders. Rail tracks form an unordered set of undirected edges.
+Each test question gives the current state in `before` and one move in `action`. Submit one JSON object with the single field `next_state`. A question earns one point when the response has the required format and the complete state matches the answer. The board, water levels and card queue have fixed orders. Rail tracks form an unordered set of undirected edges. In the `given_rules` condition, each question includes a top-level `rules` JSON object and instructions for applying it.
 
 | Environment | Instances | Task |
 | --- | --- | --- |

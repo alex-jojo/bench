@@ -5,6 +5,7 @@ import sys
 
 from .dataset import PuzzleDataset, instance_names
 from .session import PredictionSession
+from .puzzle_prompts import initial_for
 
 
 def main(argv=None):
@@ -14,8 +15,8 @@ def main(argv=None):
     parser.add_argument('--case', default='T01')
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('instances')
-    sub.add_parser('show')
-    sub.add_parser('serve')
+    for name in ("show", "serve"):
+        sub.add_parser(name).add_argument("--condition", choices=("direct", "given_rules"), default="direct")
     grade = sub.add_parser('score')
     grade.add_argument('--predictions', required=True)
     grade.add_argument('--out')
@@ -24,12 +25,13 @@ def main(argv=None):
         if args.command == 'instances':
             print(json.dumps({'instances': instance_names(args.data)}, ensure_ascii=False))
         elif args.command == 'show':
-            print(json.dumps(PredictionSession.load(args.data, args.case, instance=args.instance).initial(), ensure_ascii=False))
+            session = PredictionSession.load(args.data, args.case, instance=args.instance)
+            print(json.dumps(initial_for(session, args.data, args.condition, instance=args.instance), ensure_ascii=False))
         else:
             root = PuzzleDataset(args.data, instance=args.instance).root
             if args.command == 'serve':
                 from .serve import main as serve
-                serve(['--data', str(root), '--case', args.case])
+                serve(['--data', str(root), '--case', args.case, '--condition', args.condition])
             else:
                 from .evaluate import main as evaluate
                 values = ['--data', str(root), '--predictions', args.predictions]
