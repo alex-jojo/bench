@@ -130,11 +130,16 @@ class Env:
             records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
             evidence = block("user", reward_guide(self.inst) + "\n\nRecorded attempts\n"
                              + "\n".join(compact(row) for row in records))
-        return [block("system", self.learning_goal()), evidence]
+        return [block("system", self.learning_goal(single_trajectory=rid is not None)), evidence]
 
-    def learning_goal(self):
-        return ("Infer the inclusion condition for each candidate using only the supplied training records. "
-                "Cite evidence and preserve unresolved alternatives. Return one concise English Markdown "
+    def learning_goal(self, *, single_trajectory=False):
+        if single_trajectory:
+            objective = ("State what this trajectory establishes for the observed profile. "
+                         "A single profile cannot establish that a candidate always or never applies. "
+                         "Distinguish an untested candidate from one that the observed outcome rules out for this profile. ")
+        else:
+            objective = "Infer the inclusion condition for each candidate using only the supplied training records. "
+        return (objective + "Cite evidence and preserve unresolved alternatives. Return one concise English Markdown "
                 "skill for selecting the complete set of applicable IDs for a new profile.\n\n"
                 + self.system.split("### Answer")[0].strip())
 

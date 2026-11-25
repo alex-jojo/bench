@@ -58,7 +58,8 @@ class CreationInputs:
         system = self.env.system
         return {"query":system.split("### Task\n\n",1)[1].split("\n\n",1)[0],
                 "context":system, "initial_observation":compact(self.env.question(question)),
-                "action_space":system.split("### Answer\n\n",1)[1]}
+                # Selection is a single JSON response. Its format is already in context.
+                "action_space": ""}
 
 
 def next_attempt(root):
