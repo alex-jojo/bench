@@ -2,6 +2,9 @@
 import json
 
 
+STATE_DEPENDENCE_HINT = "The same action can have different effects in different states."
+
+
 def prediction_question(record, old_action):
     """Read a current question or a frozen question with the old action field."""
     question = dict(record)

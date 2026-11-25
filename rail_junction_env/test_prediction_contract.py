@@ -15,6 +15,12 @@ class PredictionContractTests(unittest.TestCase):
             self.assertIn(phrase, system["content"])
             self.assertEqual("histories" in system["content"], "histories" in data)
             self.assertEqual(json.loads(user["content"]), data)
+            if "rules" in data:
+                for relation in ("direct:", "indirect:", "disconnected:"):
+                    self.assertIn(relation, system["content"])
+            else:
+                self.assertIn("The same action can have different effects in different states.", system["content"])
+                self.assertNotRegex(system["content"].lower(), r"relationship|branch|route|connected|direct:")
 
     def test_empty_and_reordered_maps(self):
         self.assertTrue(grade('{"next_state":[]}', [])["strict_correct"])

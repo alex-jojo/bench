@@ -224,7 +224,7 @@ class QueueSuite(unittest.TestCase):
             self.assertNotIn(field, prompt)
         for case in BRANCHES:
             self.assertNotIn(case, prompt["protocol"])
-        self.assertIn("The same key can have different effects in different queue states.", prompt["protocol"])
+        self.assertIn("The same action can have different effects in different states.", prompt["protocol"])
         for name in (*EFFECTS, "exchange", "leftmost", "rightmost"):
             self.assertNotIn(name, prompt["protocol"].lower())
         self.assertEqual(session.submit(payload), {"recorded": True, "terminal": True})

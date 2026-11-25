@@ -5,13 +5,14 @@ import json
 import re
 from pathlib import Path
 
+from state_transition_protocol import STATE_DEPENDENCE_HINT
+from .dataset import CLICK_VALUE_GUIDE, PuzzleDataset
 from .session import PredictionSession
-from .dataset import PuzzleDataset
 
 PROFILE = "english_transition_v2"
 RULE_OBJECTIVE = """Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
 Compare the complete board before and after each click. For each glyph, infer which cells change, the conditions under which they change, and how the rule applies at board boundaries.
-For each glyph, compare clicks on cells that were 0 with clicks on cells that were 1. The effect on neighboring cells can differ between these two cases.
+The same action can have different effects in different states.
 Use the inferred rules to predict the complete board after one specified click on a new board.
 The recorded goal explains the historical attempt. The reusable skill must describe transition rules that also apply to other boards and goals.
 Observed transitions in an unsuccessful attempt are evidence of the environment's behavior. Keep repeated clicks and other observations when they help distinguish candidate rules.
@@ -43,7 +44,7 @@ Return one JSON object with a nine-character binary next_state string.
 
 TEST_INSTRUCTION = """Buttons with the same glyph share an unknown update rule.
 Read the complete board from "before". Click the button named in "action" once and predict the complete resulting board.
-Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
+The same action can have different effects in different states.
 All cell changes belong to that one operation. Changed cells are not clicked again.
 This question asks for one next state. It provides no goal board or exploration interface.
 Read the nine cells in A B C D E F G H I order, left to right and top to bottom.
@@ -92,7 +93,8 @@ Apply all changes simultaneously. Clip at board boundaries, keep every other cel
 
 def given_rules_instruction(instruction):
     # Frozen question packs include a sentence introducing the hidden-rule condition.
-    return instruction.replace("share an unknown update rule", "share the supplied update rule").replace(
+    return instruction.replace(STATE_DEPENDENCE_HINT, CLICK_VALUE_GUIDE).replace(
+        "share an unknown update rule", "share the supplied update rule").replace(
         "Learn these rules from the recorded attempts.", "Use the supplied rules.")
 
 

@@ -7,6 +7,7 @@ import re
 INSTRUCTION = """# One-step state prediction
 
 Cells with the same glyph share an update rule. Learn these rules from the recorded attempts.
+The same action can have different effects in different states.
 You are given the entire current board and one button. Predict the entire board after clicking that button once.
 All cell changes result from that one click. A changed cell does not trigger another click.
 There is no goal board or exploration interface in this test, and you do not need to find a sequence of actions.

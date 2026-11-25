@@ -32,6 +32,7 @@ CONFIG = {"enable_thinking": True, "temperature": 0.6, "top_p": 0.95, "top_k": 2
 TRAINING_TRACES = Path("public/training/TRAJECTORIES_20.md")
 INDUCTION_SYSTEM = (
     "Infer a reusable state-prediction skill from the complete recorded trajectories. "
+    "The same action can have different effects in different states. "
     "Compare the board before and after each click and identify which cells changed. "
     "Describe each glyph's rule, its conditions, its behavior at the edges, and how to apply it to the layout. "
     "State any uncertainty if the evidence does not identify a rule. "

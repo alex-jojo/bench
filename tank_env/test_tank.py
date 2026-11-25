@@ -100,6 +100,14 @@ class TankTests(unittest.TestCase):
         self.assertEqual(direct["protocol"], public_protocol)
         self.assertEqual(direct["instruction"], given["instruction"])
         self.assertEqual({k: given[k] for k in self.cases[0]}, self.cases[0])
+        from .public import PROTOCOL
+        for text in (direct["protocol"], PROTOCOL):
+            self.assertIn("The same action can have different effects in different states.", text)
+            for assignment in ("V1 is assigned to tanks A and B", "V2 to B and C", "V3 to C and D"):
+                self.assertIn(assignment, text)
+            self.assertNotRegex(text.lower(), r"compar|\b(high|equal|low|higher|lower|left|right)\b")
+        for case in ("HIGH", "EQUAL", "LOW"):
+            self.assertIn(case, table)
         self.assertIn("rules[action][comparison_case]", table)
         self.assertNotIn("rules", direct)
         self.assertEqual(given["rules"], self.rules)

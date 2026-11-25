@@ -54,7 +54,7 @@ def main():
                 play(get_record(rows, args.id))
             else:
                 emit({"protocol": PROTOCOL, "instruction":
-                      "Infer the one-step effect for each valve and comparison from the "
+                      "Infer how each valve changes the water levels from the "
                       "recorded transitions. A history earns 1 for reaching its goal and "
                       "0 for exhausting its budget. Both outcomes provide transition evidence.",
                       "histories": [get_record(rows, args.id)] if args.id else rows})
