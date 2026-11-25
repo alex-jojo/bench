@@ -1,0 +1,92 @@
+"""Regression tests for native held-out trajectories and online reward visibility."""
+import json
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from experiments.four_systems.experiment import Env
+from multi_select import histories, instance_dir
+from multi_select.__main__ import main
+
+
+def call(tool, **arguments):
+    return {'tool': tool, 'arguments': arguments}
+
+
+def successful_actions(instance, case, target):
+    if instance.startswith('GB'):
+        return [call('pack', item=k) for k in target] + [call('seal')]
+    if instance.startswith('MR'):
+        changes = sorted(set(case['initial_on']) ^ set(target))
+        return [call('set_device', device=k, on=k in target) for k in changes] + [call('ready')]
+    if instance.startswith('OL'):
+        return [call('write_section', section=k, fields=v) for k, v in target.items()] + [call('submit')]
+    application = case['initial']['application']['application_id']
+    return [call('inspect', application_id=application, check_id=row['check_id']) for row in target['checks']] + [
+        call('submit_report', application_id=application, report=target)]
+
+
+class ScriptedModel:
+    settings = SimpleNamespace(model='offline_replay', test_tokens=8192)
+
+    def __init__(self, replies):
+        self.replies = iter(replies)
+        self.observations = []
+
+    def generate(self, messages, budget, metadata):
+        if len(messages) > 2:
+            self.observations.append(json.loads(messages[-1]['content'].split('\n', 1)[1]))
+        output = next(self.replies)
+        return SimpleNamespace(closed=output is not None, finish='length' if output is None else 'stop',
+                               final=output or '')
+
+
+class InteractiveTests(unittest.TestCase):
+    def test_cli_exports_native_history_and_only_the_requested_feedback(self):
+        with TemporaryDirectory() as tmp:
+            for family in ('GB', 'PR', 'MR', 'OL'):
+                instance = family + '01'
+                case = Env(instance).tests[0]
+                target = json.loads((instance_dir(instance) / 'private/answers.json').read_bytes())[case['id']]
+                actions = successful_actions(instance, case, target)
+                for mode in ('hidden', 'step'):
+                    with self.subTest(instance=instance, feedback=mode):
+                        out = Path(tmp) / instance / mode
+                        model = ScriptedModel(['invalid JSON', None, *map(json.dumps, actions)])
+                        argv = ['multi_select', 'interactive', instance, case['id'], '--out', str(out), '--feedback', mode]
+                        with patch('sys.argv', argv), patch('multi_select.interactive.Model', return_value=model), redirect_stdout(StringIO()):
+                            main()
+                        trace = json.loads((out / 'trajectories.jsonl').read_bytes())
+                        folder = out / 'direct/cases' / case['id']
+                        self.assertEqual(trace, json.loads((folder / 'trajectory.json').read_bytes()))
+                        self.assertEqual(trace.keys(), histories(instance)[0].keys())
+                        self.assertTrue(trace.get('outcome', trace)['task_success'])
+                        self.assertEqual([s['action'] for s in trace['steps']], ['invalid JSON', None, *actions])
+                        labels = [s['observation']['reward'] for s in trace['steps']]
+                        self.assertEqual(labels[:2], [0, 0])
+                        self.assertEqual(labels[-1], 0)
+                        result = json.loads((folder / 'RESULT.json').read_bytes())
+                        self.assertEqual(sum(labels), result['process_points'])
+                        self.assertEqual(len(model.observations), len(trace['steps']) - 1)
+                        for live, step in zip(model.observations, trace['steps'][:-1], strict=True):
+                            expected = dict(step['observation'])
+                            if mode == 'hidden':
+                                expected.pop('reward')
+                            self.assertEqual(live, expected)
+                            self.assertFalse({'task_success', 'max_points', 'cumulative_reward'} & live.keys())
+
+    def test_budget_failure_is_a_complete_labeled_trajectory(self):
+        with TemporaryDirectory() as tmp:
+            for family in ('GB', 'PR', 'MR', 'OL'):
+                env = Env(family + '02')
+                env.base = Path(tmp) / env.inst
+                with redirect_stdout(StringIO()):
+                    result = env.play('direct', env.tests[1], '', ScriptedModel(['invalid JSON'] * 12))
+                record = json.loads((env.base / 'direct/cases/Q02/trajectory.json').read_bytes())
+                self.assertEqual(len(record['steps']), 12)
+                self.assertFalse(record.get('outcome', record)['task_success'])
+                self.assertEqual(result['process_points'], 0)

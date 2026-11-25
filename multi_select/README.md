@@ -31,6 +31,19 @@ python -m unittest multi_select.test_selection
 
 The direct condition supplies the public case alone. The given-rules condition appends the instance policy to the input. Both use the same system prompt and profile. The direct20 condition supplies the 20 public histories, and the skill condition accepts a learned reference. Author rules and answer keys are stored separately from public inputs.
 
+## Interactive test trajectories
+
+Run the same held-out case with the original tools using the Qwen3 vLLM setup in the [experiment guide](../experiments/README.md). Select one of `direct`, `given_rules`, `direct20` or `skill`. For `skill`, also pass `--skill-file` with the skill for that instance. Omit the case ID to run all twelve cases in the instance. Choose a new output directory for each run.
+
+```sh
+python -m multi_select interactive GB01 Q01 --condition direct --out results/gb01-hidden
+python -m multi_select interactive GB01 Q01 --condition direct --feedback step --out results/gb01-step
+```
+
+The executor receives the initial task, issues one tool call and sees the resulting state before choosing its next action. The original submission and 12-call budget end the episode. By default the executor sees tool results and the grader records step rewards privately. `--feedback step` also sends the current action's reward to the executor. The terminal grade is computed after the episode. `run.json` records which feedback the executor received.
+
+`trajectories.jsonl` contains one record per completed test case. Each record uses the corresponding training history's fields, including `steps[].action`, `steps[].observation.reward` and the family's terminal `task_success`. PR keeps its nested inspection observation, MR its booking and initial switches, and OL its full work order and drafts. A malformed response can appear as raw text and an incomplete generation as `null`. The raw response text and the tool error are saved in the per-case `episode.json`.
+
 ## Scoring and paired baselines
 
 The `selected_ids_v1` protocol accepts one JSON object with a single `selected` array. IDs are case-sensitive. Their order is unrestricted. Missing, extra, unknown or duplicate IDs earn zero credit, as does an incomplete or malformed final response. For GB01/Q01, both tea (`a`) and cookies (`b`) are required, so the example above earns full credit.

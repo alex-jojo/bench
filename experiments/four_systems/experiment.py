@@ -24,6 +24,7 @@ from gift_box_env import core as gift, dataset as gd
 from meeting_room_env import core as room
 from onboarding_letter_env import core as letter
 from experiments.four_systems.action_protocol import PROTOCOL, TURN_REMINDER, tool_catalog
+from experiments.four_systems.trajectories import trajectory
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
 from skill_experiments.history_rewards import reward_guide
@@ -191,11 +192,13 @@ class Env:
         answer=read(key)[q["id"]]
         return {"GB":gift.grade,"MR":room.grade,"OL":letter.grade}[self.inst[:2]](s,answer)
 
-    def play(self,method,q,context,model):
+    def play(self,method,q,context,model, *, show_step_rewards=False):
         folder=self.base/method/"cases"/q["id"]
         protocol = {"action_protocol": action_generation.PROTOCOL} if self.inst.startswith("GB") else {}
         if (folder/"RESULT.json").exists():
             saved = read(folder/"RESULT.json")
+            if saved.get("show_step_rewards", False) != show_step_rewards:
+                raise ValueError("Cached result uses different step feedback. Use a new output directory.")
             if model is not None and protocol and saved.get("action_protocol") != action_generation.PROTOCOL:
                 raise ValueError("Existing GB results use a different decoding protocol. Set a new BENCH_RUN_DIR.")
             if not self.inst.startswith("PR") and "process_points" not in saved:
@@ -208,8 +211,19 @@ class Env:
         session,user=self.start(q)
         scorer = None if self.inst.startswith("PR") else ProcessScore.for_case(self.inst, q, DATA[self.inst])
         system=self.system.replace("### Completion", PROTOCOL + "\n\n### Completion", 1)
+        if show_step_rewards:
+            if scorer and scorer.reward_for is None:
+                raise ValueError("Live step feedback requires the case's grading key.")
+            system = system.replace(" The live observation omits process rewards.", "")
+            guide = reward_guide(self.inst).removesuffix(" Live test observations hide step rewards.")
+            system += "\n\n" + guide + " In this run, every live observation includes that action's reward."
         if method=="given_rules": system+="\n\n"+context
-        elif method == "direct20": system += "\n\nHistorical trajectories\n" + self.reference_histories()
+        elif method == "direct20":
+            history = self.reference_histories()
+            if show_step_rewards:
+                history = history.replace(" Live test observations hide step rewards.", "").replace(
+                    "scoring annotations, hidden during current execution.", "scoring annotations.")
+            system += "\n\nHistorical trajectories\n" + history
         elif context: system+="\n\n<learned_skill>\n"+context+"\n</learned_skill>"
         system += "\n\n" + TURN_REMINDER
         messages=[block("system",system),user]
@@ -224,6 +238,8 @@ class Env:
                 row = scorer.annotate(row)
             else:
                 row.update(reward=session.env._last_reward, points=session.env.points)
+            if show_step_rewards:
+                following = "Observation\n" + compact({**event, "reward": row["reward"]})
             log.append(row)
             save(folder/"episode.json",log)
             messages.extend([block("assistant",output.final),block("user",following)])
@@ -236,9 +252,11 @@ class Env:
         assert self.grade(replay,q)==result
         if scorer:
             result.update(scorer.summary())
-        result.update(**protocol,case=q["id"],instance=self.inst,method=method,calls=len(log),
+        result.update(**protocol,show_step_rewards=show_step_rewards,case=q["id"],instance=self.inst,method=method,calls=len(log),
                       exact=result.get("task_success",result.get("success")),
                       system_sha256=hashlib.sha256(system.encode()).hexdigest())
+        if type(result["exact"]) is bool and all("reward" in row for row in log):
+            save(folder / "trajectory.json", trajectory(self.inst, q, user, log, result))
         save(folder/"RESULT.json",result)
         print(self.inst,method,q["id"],result["exact"],flush=True)
         return result
