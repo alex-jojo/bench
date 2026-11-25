@@ -10,6 +10,35 @@ SHELF = {
     "x": "Brand sticker", "y": "Coaster",
 }
 BUDGET = 12
+INVALID_ACTION = "Expected pack(item) with a shelf ID, or seal()."
+BATCH_ERROR = ("Multiple tool calls were submitted in one turn. No action was executed. "
+               "The box is unchanged. Use the observed box to choose exactly one action.")
+
+
+def is_batch(action):
+    """Recognize multiple calls for feedback only. Never execute a member of a batch."""
+    if isinstance(action, list):
+        return sum(isinstance(value, dict) and "tool" in value for value in action) >= 2
+    if not isinstance(action, str):
+        return False
+    text = action.strip()
+    if text.startswith("```") and text.endswith("```"):
+        text = text.partition("\n")[2][:-3].strip()
+    decoder = json.JSONDecoder()
+    calls = 0
+    while text:
+        try:
+            value, end = decoder.raw_decode(text)
+        except ValueError:
+            break
+        if isinstance(value, list) and is_batch(value):
+            return True
+        if isinstance(value, dict) and "tool" in value:
+            calls += 1
+            if calls == 2:
+                return True
+        text = text[end:].lstrip()
+    return False
 
 
 def profile_for(number):
@@ -45,6 +74,7 @@ class Box:
         if self.status != "open":
             raise RuntimeError("The session is closed.")
         self.calls += 1
+        original = action
         if isinstance(action, str):
             try:
                 action = json.loads(action)
@@ -62,7 +92,7 @@ class Box:
             self.status = "sealed"
             event = {"ok": True}
         else:
-            event = {"ok": False, "error": "Expected pack(item) with a shelf ID, or seal()."}
+            event = {"ok": False, "error": BATCH_ERROR if is_batch(original) else INVALID_ACTION}
         if self.status == "open" and self.calls == BUDGET:
             self.status = "exhausted"
         return {**event, "box": self.items.copy(), "calls_left": BUDGET - self.calls, "status": self.status}

@@ -98,7 +98,11 @@ def score_archive(instance, case, data, path):
     rows = [json.loads(line) for line in raw.splitlines()] if lines else json.loads(raw)
     annotated = []
     for turn, row in enumerate(rows, 1):
-        if session.step(recorded_action(row)) != row["event"]:
+        event = session.step(recorded_action(row))
+        # Older GB episodes reported the generic parse error for a rejected batch.
+        if family == "GB" and event.get("error") == gift.BATCH_ERROR and row["event"].get("error") == gift.INVALID_ACTION:
+            event["error"] = gift.INVALID_ACTION
+        if event != row["event"]:
             raise ValueError(f"Recorded observation differs at turn {turn}")
         annotated.append(scorer.annotate(row))
     if session.status == "open":

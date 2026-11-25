@@ -16,16 +16,21 @@ Each recorded attempt is a separate episode. Its task_success grades the final r
 
 This store uses one fixed packing policy. The five order attributes are birthday, member, first_order, gift_wrap, and courier. For courier, true means delivery and false means pickup. Decide whether each shelf item belongs in the box. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
 
-### Tool use
+### Available tools
 
-Send exactly one JSON tool call per turn and wait for the observation. The budget is 12 calls, including invalid calls and the final call.
-
-```jsonl
-{"tool":"pack","arguments":{"item":"<shelf ID>"}}
-{"tool":"seal","arguments":{}}
-```
+- pack(item) — item is one shelf ID (string).
+- seal() — takes an empty arguments object.
 
 The box starts empty. Each pack call adds one unit, even if that item is already present. Items cannot be removed. The observation shows the box, the remaining calls, and the session status.
+
+### Strict action protocol
+
+Read the latest observation and choose exactly one action from the tool catalog.
+Your entire final response must be one valid JSON object with exactly two keys, "tool" and "arguments". Use the listed tool name as a string and put its named parameters in the arguments object. For a tool without parameters, use an empty arguments object.
+Start the response with { and stop at its matching }. Never send a second object, a JSON array of calls, a Markdown fence, comments, or explanatory text.
+
+Wait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work.
+The budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. Send the final action on its own turn once the completion conditions are met.
 
 ### Completion
 

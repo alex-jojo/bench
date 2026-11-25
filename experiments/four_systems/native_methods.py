@@ -6,6 +6,7 @@ from pathlib import Path
 import time
 
 from experiment import BENCH, DATA, METHODS, NAMES, PR, block, compact, read, save, work
+from experiments.gift_methods import action_generation
 from gift_inputs import GiftInputs
 from skill_experiments.history_rewards import reward_guide
 
@@ -90,7 +91,8 @@ def trace(env, model, group):
         learned = driver.extract(adapter, env.inst, next_attempt(group/"extraction"), model)
         save(dest, learned)
     skill = dest.read_text()
-    work(env.tests, lambda q: env.play("trace2skill", q, skill, model))
+    workers = action_generation.WORKERS if env.inst.startswith("GB") else 4
+    work(env.tests, lambda q: env.play("trace2skill", q, skill, model), workers=workers)
 
 
 def wait_for_seeds(env):
@@ -126,7 +128,9 @@ def pyramid(env, model, group):
     adapter = CreationInputs(env)
     # Native skill creation temporarily patches a process-wide model factory.
     # Only evaluation is concurrent in this process.
-    with ThreadPoolExecutor(max_workers=3) as players:
+    # The GB endpoint also handles task-skill creation in this thread.
+    play_workers = action_generation.WORKERS - 1 if env.inst.startswith("GB") else 3
+    with ThreadPoolExecutor(max_workers=play_workers) as players:
         futures = []
         for q in env.tests:
             dest = group/"cases"/q["id"]/"skill.md"

@@ -24,6 +24,7 @@ from gift_box_env import core as gift, dataset as gd
 from meeting_room_env import core as room
 from onboarding_letter_env import core as letter
 from experiments.process_rewards import ProcessScore, score_archive
+from experiments.gift_methods import action_generation
 from skill_experiments.history_rewards import reward_guide
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
@@ -33,7 +34,7 @@ PORTS = {i:18820+(list(FAMILIES).index(i[:2])+int(i[2:])-1)%3 for i in NAMES}
 DATA = {i:BENCH/{"GB":"gift_box_env","MR":"meeting_room_env","OL":"onboarding_letter_env"}[i[:2]]/"data"/i
         for i in NAMES if not i.startswith("PR")}
 PR = PR01SuiteAdapter(BENCH / "storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data")
-PARTS = re.split(r"^## (.+)$", (HERE / "systems.md").read_text(), flags=re.M)
+PARTS = re.split(r"^## (.+)$", (HERE / "systems.md").read_text(encoding="utf-8"), flags=re.M)
 SYSTEMS = dict(zip(PARTS[1::2], (part.strip() for part in PARTS[2::2])))
 assert set(NAMES.values()) == set(SYSTEMS)
 def read(path):
@@ -48,24 +49,44 @@ def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 class Model:
-    def __init__(self, inst, group):
+    def __init__(self, inst, group, port=None):
         from transformers import AutoTokenizer
         self.inst, self.group = inst, group
         self.tokenizer = AutoTokenizer.from_pretrained(str(BENCH / "storage/models/Qwen3-4B"), local_files_only=True)
         self.settings = Settings()
+        if inst.startswith("GB"):
+            self.settings.test_tokens = action_generation.TEST_TOKENS
         self.calls = []
         self.lock = threading.Lock()
         self.http = build_opener(ProxyHandler({}))
-        self.port = PORTS[inst]
+        self.port = PORTS[inst] if port is None else port
+
+    def post(self, payload):
+        request = Request(f"http://127.0.0.1:{self.port}/v1/completions", data=compact(payload).encode(),
+                          headers={"Content-Type": "application/json"})
+        for retry in range(4):
+            try:
+                with self.http.open(request, timeout=1800) as reply:
+                    return json.load(reply)
+            except (URLError, TimeoutError, ConnectionError) as error:
+                if isinstance(error, HTTPError) and error.code < 500 and error.code != 429:
+                    raise
+                if retry == 3:
+                    raise
+                time.sleep(2**retry)
 
     def generate(self, messages, budget, metadata):
         phase = metadata["phase"]
         seed = metadata.get("paired_seed", stable_seed(self.inst + "/" + phase + "/" + compact(messages)))
-        key = hashlib.sha256(compact([phase, messages, budget, seed]).encode()).hexdigest()
+        gb_action = metadata.get("action_protocol") == action_generation.PROTOCOL
+        cache_parts = [phase, messages, budget, seed]
+        if gb_action:
+            cache_parts.append(action_generation.PROTOCOL)
+        key = hashlib.sha256(compact(cache_parts).encode()).hexdigest()
         dest = self.group / "calls" / key
         with self.lock:
             self.calls.append(key)
-        if (dest / "response.json").exists():
+        if not gb_action and (dest / "response.json").exists():
             raw = read(dest / "response.json")
         else:
             ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, enable_thinking=True)
@@ -74,21 +95,12 @@ class Model:
                 raise ValueError(f"{phase}: {len(ids)} input tokens exceed context")
             params = dict(model="Qwen3-4B", max_tokens=min(budget, available), seed=seed,
                           temperature=.6, top_p=.95, top_k=20, stop_token_ids=[151645,151643], n=1)
+            if gb_action:
+                return action_generation.generate_action(self.post, self.tokenizer, ids, messages,
+                                                         params, metadata, dest, self.port)
             save(dest / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),
                                              endpoint=self.port, metadata=metadata))
-            payload = compact({**params, "prompt":ids}).encode()
-            for retry in range(4):
-                try:
-                    request = Request(f"http://127.0.0.1:{self.port}/v1/completions",data=payload,
-                                      headers={"Content-Type":"application/json"})
-                    with self.http.open(request, timeout=1800) as reply:
-                        raw = json.load(reply)
-                    break
-                except (URLError, TimeoutError, ConnectionError) as error:
-                    if isinstance(error, HTTPError) and error.code < 500 and error.code != 429:
-                        raise
-                    if retry == 3: raise
-                    time.sleep(2**retry)
+            raw = self.post({**params, "prompt": ids})
             if raw["model"] != "Qwen3-4B" or raw["usage"]["prompt_tokens"] != len(ids):
                 raise ValueError("Unexpected model or tokenizer")
             save(dest / "response.json", raw)
@@ -182,8 +194,11 @@ class Env:
 
     def play(self,method,q,context,model):
         folder=self.base/method/"cases"/q["id"]
+        protocol = {"action_protocol": action_generation.PROTOCOL} if self.inst.startswith("GB") else {}
         if (folder/"RESULT.json").exists():
             saved = read(folder/"RESULT.json")
+            if model is not None and protocol and saved.get("action_protocol") != action_generation.PROTOCOL:
+                raise ValueError("Existing GB results use a different decoding protocol. Set a new BENCH_RUN_DIR.")
             if not self.inst.startswith("PR") and "process_points" not in saved:
                 scores = score_archive(self.inst, q, DATA[self.inst], folder/"episode.json")
                 if any(saved.get(k) != v for k, v in scores.items()):
@@ -197,11 +212,14 @@ class Env:
         if method=="given_rules": system+="\n\n"+context
         elif method == "direct20": system += "\n\nHistorical trajectories\n" + self.reference_histories()
         elif context: system+="\n\n<learned_skill>\n"+context+"\n</learned_skill>"
+        if protocol:
+            system += "\n\nFor this turn, send one tool-call object. Stop at its closing brace and wait."
         messages=[block("system",system),user]
+        budget = model.settings.test_tokens if protocol else 4096
         log=[]
         for turn in range(12):
-            output=model.generate(messages,4096,{"phase":f"{method}/test/{q['id']}/{turn}",
-                "paired_seed":stable_seed(f"{self.inst}/{q['id']}/{turn}")})
+            output=model.generate(messages,budget,{"phase":f"{method}/test/{q['id']}/{turn}",
+                "paired_seed":stable_seed(f"{self.inst}/{q['id']}/{turn}"), **protocol})
             usable=output.closed and output.finish=="stop"
             event,following,done=self.step(session,output.final,usable)
             row = dict(action=output.final,usable=usable,event=event)
@@ -217,9 +235,9 @@ class Env:
         assert self.grade(replay,q)==result
         if scorer:
             result.update(scorer.summary())
-        result.update(case=q["id"],instance=self.inst,method=method,calls=len(log),
+        result.update(**protocol,case=q["id"],instance=self.inst,method=method,calls=len(log),
                       exact=result.get("task_success",result.get("success")),
-                      system_sha256=hashlib.sha256(self.system.encode()).hexdigest())
+                      system_sha256=hashlib.sha256((system if protocol else self.system).encode()).hexdigest())
         save(folder/"RESULT.json",result)
         print(self.inst,method,q["id"],result["exact"],flush=True)
         return result
@@ -229,14 +247,19 @@ def work(items,func,workers=4):
         futures=[pool.submit(func,item) for item in items]
         return [f.result() for f in futures]
 
-def fixed(inst,mode):
+def fixed(inst,mode,port=None):
     env=Env(inst)
-    model=Model(inst,env.base)
+    model=Model(inst,env.base,port=port)
+    workers = action_generation.WORKERS if inst.startswith("GB") else 4
+    if mode == "given_rules":
+        rules = env.rules()
+        save(env.base / mode / "context.md", rules)
+        return work(env.tests, lambda q: env.play(mode, q, rules, model), workers=workers)
     if mode=="baseline":
         jobs=[(q,m) for q in env.tests for m in ("direct","given_rules")]
-        work(jobs,lambda job:env.play(job[1],job[0],env.rules() if job[1]=="given_rules" else "",model))
+        work(jobs,lambda job:env.play(job[1],job[0],env.rules() if job[1]=="given_rules" else "",model), workers=workers)
     elif mode == "direct20":
-        work(env.tests, lambda q: env.play("direct20", q, "", model))
+        work(env.tests, lambda q: env.play("direct20", q, "", model), workers=workers)
     elif mode=="qwen":
         def induce(rid):
             name=rid or "all20"
@@ -249,7 +272,7 @@ def fixed(inst,mode):
         skills=work([None,*ids],induce)
         ctxs={"qwen_one":skills[0],"qwen_twenty":concatenate(list(zip(ids,skills[1:])))}
         for method,ctx in ctxs.items(): save(env.base/method/"context.md",ctx)
-        work([(q,k) for q in env.tests for k in ctxs], lambda j:env.play(j[1],j[0],ctxs[j[1]],model))
+        work([(q,k) for q in env.tests for k in ctxs], lambda j:env.play(j[1],j[0],ctxs[j[1]],model), workers=workers)
     else:
         from native_methods import native
         native(env,model,mode)
@@ -257,6 +280,7 @@ def fixed(inst,mode):
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("instance",choices=NAMES)
-    parser.add_argument("mode",choices=["baseline","direct20","qwen","trace2skill","skillpyramid_offline"])
+    parser.add_argument("mode",choices=["baseline","given_rules","direct20","qwen","trace2skill","skillpyramid_offline"])
+    parser.add_argument("--port",type=int,help="Override the vLLM port for this instance.")
     args=parser.parse_args()
-    fixed(args.instance,args.mode)
+    fixed(args.instance,args.mode,port=args.port)

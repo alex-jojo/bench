@@ -14,6 +14,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from gift_box_env.core import Box
+from experiments.gift_methods import action_generation
 from experiments.process_rewards import ProcessScore
 from gift_box_env.dataset import compact, execution_messages, induction_messages, questions
 from gift_inputs import GiftInputs, INSTANCES, preflight
@@ -48,11 +49,19 @@ class Qwen:
         from skill_experiments.model import Settings
         from transformers import AutoTokenizer
 
-        self.settings = Settings(extraction_tokens=16384, individual_tokens=16384, test_tokens=4096)
+        self.settings = Settings(extraction_tokens=16384, individual_tokens=16384,
+                                 test_tokens=action_generation.TEST_TOKENS)
         self.url = f"http://127.0.0.1:{args.port}/v1/completions"
+        self.port = args.port
         self.tokenizer = AutoTokenizer.from_pretrained(args.weights, local_files_only=True)
         self.group, self.label = group, label
         self.lock, self.calls = Lock(), []
+
+    def post(self, payload):
+        request = Request(self.url, data=json.dumps(payload).encode(),
+                          headers={"Content-Type": "application/json"})
+        with urlopen(request, timeout=self.settings.timeout) as response:
+            return json.load(response)
 
     def generate(self, messages, budget, metadata):
         with self.lock:
@@ -66,12 +75,12 @@ class Qwen:
         seed = metadata.get("paired_seed", seed_for(f"{self.label}/{n}/{metadata['phase']}"))
         params = dict(model=self.settings.model, max_tokens=budget, seed=seed, temperature=.6,
                       top_p=.95, top_k=20, stop_token_ids=[151645, 151643], n=1)
+        if metadata.get("action_protocol") == action_generation.PROTOCOL:
+            return action_generation.generate_action(self.post, self.tokenizer, ids, messages,
+                                                     params, metadata, folder, self.port)
         save(folder / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),
                                           metadata=metadata))
-        request = Request(self.url, data=json.dumps({**params, "prompt": ids}).encode(),
-                          headers={"Content-Type": "application/json"})
-        with urlopen(request, timeout=self.settings.timeout) as response:
-            raw = json.load(response)
+        raw = self.post({**params, "prompt": ids})
         save(folder / "response.json", raw)
         if raw["model"] != self.settings.model or raw["usage"]["prompt_tokens"] != len(ids):
             raise ValueError("Model identity or input token count differs from request")
@@ -149,7 +158,8 @@ def play(data, store, case, skill, model, folder):
     while session.status == "open":
         seed = seed_for(f"gift/{store}/{case}/{session.calls}")
         output = model.generate(messages, model.settings.test_tokens,
-                                {"phase": f"play/{case}/{session.calls}", "paired_seed": seed})
+                                {"phase": f"play/{case}/{session.calls}", "paired_seed": seed,
+                                 "action_protocol": action_generation.PROTOCOL})
         action = output.final if output.closed and output.finish == "stop" else None
         event = session.step(action)
         history.append(scorer.annotate({"action": action, "event": event, "finish": output.finish}))
@@ -209,7 +219,8 @@ def main():
     parser.add_argument("--pyramid", required=True, type=Path)
     parser.add_argument("--weights", required=True, type=Path)
     parser.add_argument("--port", required=True, type=int)
-    parser.add_argument("--workers", type=int, default=24)
+    parser.add_argument("--workers", type=int, choices=range(1, action_generation.WORKERS + 1),
+                        default=action_generation.WORKERS)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     save(args.output / "inputs.json", preflight(args.data))
