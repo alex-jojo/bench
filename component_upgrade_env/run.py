@@ -7,8 +7,9 @@ from pathlib import Path
 import urllib.request
 
 from skill_experiments.model import split_response
-from .core import Episode, messages
-from .fixtures import CASES
+from .installation import Episode, messages
+from .install_dataset import cases_for
+from .install_profiles import INSTANCES
 
 SETTINGS = dict(model="Qwen3-4B", temperature=0.6, top_p=0.95, top_k=20, stream=False,
                 chat_template_kwargs={"enable_thinking": True}, max_tokens=4096)
@@ -52,21 +53,26 @@ def run_episode(job):
     return row
 
 
+def paired_jobs(url, out, instances):
+    return [(url, out, case, mode) for index, case in enumerate(cases_for(instances))
+            for mode in (("direct", "given_rules") if index % 2 == 0 else ("given_rules", "direct"))]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--instances", nargs="+", choices=INSTANCES, default=INSTANCES)
     args = parser.parse_args()
     with urllib.request.urlopen(args.url + "/health", timeout=15) as r:
         health = json.load(r)
     if health.get("model") != SETTINGS["model"] or health.get("status") != "ready":
         raise RuntimeError(f"Unexpected endpoint: {health}")
+    jobs = paired_jobs(args.url, args.out, args.instances)
     args.out.mkdir(parents=True, exist_ok=False)
-    jobs = [(args.url, args.out, c, mode) for i,c in enumerate(CASES)
-            for mode in (("direct", "given_rules") if i % 2 == 0 else ("given_rules", "direct"))]
     files = sorted(Path(__file__).parent.glob("*.py"))
-    write(args.out / "run.json", {"settings": SETTINGS, "health": health, "workers": args.workers,
+    write(args.out / "run.json", {"instances": args.instances, "settings": SETTINGS, "health": health, "workers": args.workers,
                                   "endpoint": args.url, "source_sha256": {
                                       p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}})
     with ThreadPoolExecutor(max_workers=args.workers) as pool:

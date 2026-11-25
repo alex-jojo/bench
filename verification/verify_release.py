@@ -284,26 +284,36 @@ def hotel_booking(audit, args):
     assert len(trip_answers) == 144
 
 
-def component_suite(audit, package, edition):
+def component_suite(audit, package, edition=None):
     import importlib
     import tempfile
 
-    dataset = importlib.import_module(package + ".dataset")
+    if edition is None:
+        dataset = importlib.import_module(package + ".install_dataset")
+        edition = dataset.SUITE_EDITION
+        build = dataset.build_suite
+        instances = dataset.INSTANCES
+    else:
+        dataset = importlib.import_module(package + ".dataset")
+        build = dataset.build
+        instances = (".",)
     shipped = ROOT / package / "data" / edition
     with tempfile.TemporaryDirectory() as tmp:
         generated = Path(tmp) / edition
-        dataset.build(generated)
+        build(generated)
         files = {p.relative_to(generated) for p in generated.rglob("*") if p.is_file()}
         assert files == {p.relative_to(shipped) for p in shipped.rglob("*") if p.is_file()}
         for path in sorted(files):
             assert (generated / path).read_text(encoding="utf-8") == (shipped / path).read_text(encoding="utf-8"), path
-    for question in read(shipped / "public/questions.json"):
-        audit.text("public_question", question["work_order_id"], question)
-    for row in rows(shipped / "public/training.jsonl"):
-        audit.text("training", row["id"], row)
+    for instance in instances:
+        public = shipped / instance / "public"
+        for question in read(public / "questions.json"):
+            audit.text("public_question", question["work_order_id"], question)
+        for row in rows(public / "training.jsonl"):
+            audit.text("training", row["id"], row)
 
 
-CHECKS = {"cu01": lambda audit, args: component_suite(audit, "component_upgrade_env", "fixtures_v3"),
+CHECKS = {"cu01": lambda audit, args: component_suite(audit, "component_upgrade_env"),
           "cu01s": lambda audit, args: component_suite(audit, "component_upgrade_single_env", "fixtures_v6"),"mail": configured, "pr": configured, "puzzle": configured,
           "workflow": workflow, "order": order, "code_review": code_review,
           "gift_box": gift_box, "meeting_room": meeting_room, "hotel_booking": hotel_booking}

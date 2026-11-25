@@ -32,7 +32,7 @@ Each instance has a fixed dependency graph. The agent must complete the prerequi
 | --- | --- | --- |
 | [Workshop processing](workflow_dependency_env/README.md) | W01–W12 | Process a workpiece in a valid order and submit it for acceptance. |
 | [Grouped ledger report preparation](report_refresh_env/README.md) | R01–R12 | Process a supplier ledger and publish the requested report. |
-| [Component upgrade](component_upgrade_env/README.md) | CU01 | Repair a typesetting installation with shared component dependencies. |
+| [Component upgrade](component_upgrade_env/README.md) | CU01–CU12 | Install the requested typesetting components across twelve supplier dependency graphs. |
 | [Export-only component upgrade](component_upgrade_single_env/README.md) | CU01S | Resolve a single dependency chain using the v6 work orders. |
 
 ## Other environments

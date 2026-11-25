@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 from skill_experiments.model import split_response
-from .core import Episode, messages
-from .fixtures import CASES
+from .installation import Episode, messages
+from .install_dataset import cases_for
 from .run import SETTINGS
 
 
@@ -20,8 +20,9 @@ def audit(out):
     for name, digest in meta["source_sha256"].items():
         assert hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest() == digest
     rows = []
+    cases = cases_for(meta.get("instances", ["CU01"]))
     for condition in ("direct","given_rules"):
-        for case in CASES:
+        for case in cases:
             folder = out / condition / case["work_order_id"]
             history = messages(case, condition)
             ep = Episode(case)
@@ -46,18 +47,23 @@ def audit(out):
 
 
 def report(rows):
-    lines = ["# CU01 paired evaluation", "",
+    instances = sorted({r["case"].split("-", 1)[0] for r in rows})
+    lines = ["# Component installation paired evaluation", "",
+             "Instances: " + ", ".join(instances) + ".", "",
              "One real Qwen3-4B run per work order and condition. All raw requests, responses, "
-             "feature checks and grades were replayed against the original inputs.", "",
-             "| Condition | Optimal submissions | All features working | Valid submissions | Model calls |",
+             "installation receipts and grades were replayed against the original inputs.", "",
+             "| Condition | Accepted | Accepted in minimum calls | Mean process score | Model calls |",
              "|---|---:|---:|---:|---:|"]
     for condition in ("direct","given_rules"):
         group = [r for r in rows if r["condition"] == condition]
-        working = sum(r["submitted"] and all(r["feature_checks"].values()) for r in group)
-        lines.append(f"| {condition} | {sum(r['success'] for r in group)}/12 | {working}/12 | "
-                     f"{sum(r['submitted'] for r in group)}/12 | {sum(r['calls'] for r in group)} |")
+        count = len(group)
+        process = sum(r["necessary_output_process_score"] for r in group) / count
+        lines.append(f"| {condition} | {sum(r['success'] for r in group)}/{count} | "
+                     f"{sum(r['success_and_optimal'] for r in group)}/{count} | "
+                     f"{process:.3f} | {sum(r['calls'] for r in group)} |")
     lines += ["", "| Work order | Direct | Given rules |", "|---|---|---|"]
-    for case in CASES:
-        pair = [r["reason"] for r in rows if r["case"] == case["work_order_id"]]
-        lines.append("| " + " | ".join([case["work_order_id"], *pair]) + " |")
+    reasons = {(r["case"], r["condition"]): r["reason"] for r in rows}
+    for case in cases_for(instances):
+        ident = case["work_order_id"]
+        lines.append(f"| {ident} | {reasons[ident, 'direct']} | {reasons[ident, 'given_rules']} |")
     return "\n".join(lines)+"\n"

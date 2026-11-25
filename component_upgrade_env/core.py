@@ -25,14 +25,14 @@ FIXTURE = "Aa9"
 EXPECTED = {"Export": "PDF[65 97 57]", "Preview": "Screen[65 97 57]", "Print": "Print[65 97 57]"}
 
 
-def render(package, state, document):
-    requirements = REQUIRES[package][state[package]]
+def render(package, state, document, contracts=REQUIRES):
+    requirements = contracts[package][state[package]]
     if package == "Runtime":
         return " ".join(str(ord(c)) for c in document)
     child, allowed = next(iter(requirements.items()))
     if state[child] not in allowed:
         raise ValueError("Incompatible component release")
-    payload = render(child, state, document)
+    payload = render(child, state, document, contracts)
     formats = {"Export": "PDF", "Preview": "Screen", "Print": "Print"}
     return f"{formats[package]}[{payload}]" if package in formats else payload
 
@@ -76,17 +76,15 @@ def optimal(case):
     return [p for p in feasible if rank(case, p) == best]
 
 
-COMMON_INSTRUCTIONS = """Complete the work order on the shared typesetting installation. The releases in starting_stock are already installed, including any staged changes. Each component has one installed release. A feature works when all its direct and transitive release requirements are satisfied. Compatibility is fixed across work orders.
+COMMON_INSTRUCTIONS = """Complete the work order on one shared installation. Start from starting_stock, including staged changes. Apply required_releases and keep pinned_releases fixed. Plan one installation in which Export, Preview and Print all work. Compatibility is fixed across orders.
 
-Meet the required releases, keep the pinned releases, and preserve all listed features. For highest_pdf_then_fewest_changes, maximize the working PDF release first, then minimize the number of components changed from starting_stock. For fewest_changes, minimize that count directly. Equally optimal installations are accepted.
+When a compatibility table is supplied, start at each feature's proposed release and follow its dependencies recursively to the leaves. Check every path against the same candidate. Each dependency must use an explicitly listed release, even when a higher release is available. Shared components must satisfy every path that uses them. Without a table, use the available evidence to propose a candidate for all three features.
 
-Both tools take a complete proposal relative to starting_stock. In changes, map each component you want to replace to an available integer release. Omitted components keep their starting releases. Releases may increase or decrease and change order has no effect. A check tests a temporary installation and reports only feature results. Every attempted action costs one call, including invalid actions. Submission ends the order and returns a receipt.
+First find a feasible installation, then apply the order's objective. For highest_pdf_then_fewest_changes, maximize the PDF release among feasible installations, then minimize changes among those tied for the highest PDF. For fewest_changes, minimize changes directly. Count each component whose release differs from starting_stock once.
 
-Copy the tool name and work_order_id exactly as shown in the work order.
+Copy the tool name and work_order_id exactly from the work order. Call check_upgrade first with the complete changes relative to starting_stock. Use available integer releases. Omitted components keep their starting releases. Each check tests a temporary copy and reports only feature pass/fail. Wait for the observation. If all three features pass, immediately call submit_upgrade with exactly the same changes.
 
-Before calling check_upgrade, choose a complete set of changes that satisfies the required releases, preserves the pinned releases, and meets the stated optimization objective.
-
-Call check_upgrade first and wait for its observation. If all three features pass, call submit_upgrade with exactly the same changes. If any feature fails and at least two calls remain, revise the changes and check again. Reserve the final call for submission. If only one call remains without a passing check, the order ends unsubmitted."""
+If a feature fails and at least two calls remain, use the feature results to narrow the revision. Keep unaffected releases. If a shared component changes, retrace every feature that uses it before the next check. Send the complete revised changes to check_upgrade. Never check the same installation twice. Every attempted action costs one call. Reserve the final call for submission. If only one call remains without a passing check, the order ends unsubmitted."""
 
 SYSTEM = COMMON_INSTRUCTIONS + (
     '\nReturn exactly one JSON object with a single top-level key, "action". '

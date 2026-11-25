@@ -1,60 +1,56 @@
-# CU01 | Component upgrade
+# Component installation | CU01–CU12
 
-CU01 models one typesetting installation with one release per component in a shared scope. Its eleven components form a seven-node export path and two branches. Preview joins at Text and Print joins at Glyph. The release contract matches the proposed component diagram. Package names and available releases are public. The compatibility table is private unless the condition supplies rules.
+The v5 edition uses a supplier-locked release of each of eleven typesetting components. An order specifies the outputs to deliver and the components already available on its single work image. Each installation tool takes the current work_order_id and installs one component. Every required input must already be present. Inspection reports progress and submission validates the requested delivery.
 
-The arrows point from a consumer to the component it loads.
+Each of the twelve suppliers has a fixed dependency graph, twelve test orders and twenty public training histories. All suppliers use the same eleven components, tool descriptions and budgets. Only the given-rules arm receives the selected supplier's dependency table. The original CU01 graph is shown below, with arrows from a prerequisite to its consumer.
 
 ```mermaid
 flowchart LR
-    Export --> PDF --> Layout --> Text --> Font --> Glyph --> Runtime
-    Preview --> Screen --> Text
-    Print --> Raster --> Glyph
+    Runtime --> Glyph --> Font --> Text --> Layout --> PDF --> Export
+    Text --> Screen --> Preview
+    Glyph --> Raster --> Print
 ```
 
-The actor receives a work order, an initial installation (which can include unfinished changes), release targets, pins and an objective. Each check or submission proposes a patch relative to the initial snapshot. Checks execute a deterministic document fixture through the export, preview and print paths. There is no package download or system modification. Submission is terminal. The three-call budget allows up to two checks before submission. Independent work orders always begin with fresh histories.
+Each column below names the component's direct prerequisite for that supplier. The other links follow the CU01 diagram.
 
-The benchmark accepts any working manifest that satisfies the targets and pins and attains the stated optimum. Highest-PDF orders prioritize the backend release, then the number of changed packages. Fewest-changes orders have a single objective. Evaluation enumerates all 1,728 installations independently of the simulated feature calls. Exactly four installations satisfy the entire version table.
+| Instance | Layout requires | PDF requires | Screen requires | Raster requires |
+|---|---|---|---|---|
+| CU01 | Text | Layout | Text | Glyph |
+| CU02 | Text | Layout | Layout | Glyph |
+| CU03 | Text | Layout | Raster | Font |
+| CU04 | Text | Layout | Glyph | PDF |
+| CU05 | Text | Layout | Raster | Text |
+| CU06 | Text | Layout | Font | Layout |
+| CU07 | Text | Raster | Layout | Layout |
+| CU08 | Text | Raster | Text | Layout |
+| CU09 | Font | Layout | Text | PDF |
+| CU10 | Font | Raster | Layout | Text |
+| CU11 | Font | Layout | PDF | Text |
+| CU12 | Font | Layout | Raster | Text |
 
-## Work orders
+Each supplier receives the same six pairs of order templates. The supplied stock includes the prerequisites that its own graph requires. Q01 starts with Text and its prerequisites ready and requests Export and Preview. CU01-Q01 takes five installations and one submission. On CU02-Q01, Screen must wait for Layout. On CU03-Q01, Screen needs Raster, adding an installation. Q02 requests Export alone. The remaining pairs vary the delivery or the stock and include an order ready for immediate submission.
 
-| Pair | Initial condition | Difference within the pair |
-|---|---|---|
-| Q01 / Q02 | Intact legacy installation | Preview may change / Preview pinned |
-| Q03 / Q04 | New glyph engine and runtime already staged | Screen may change / Screen pinned |
-| Q05 / Q06 | Layout and preview partially staged | Fewest changes / highest compatible PDF first |
-| Q07 / Q08 | Modern installation after a runtime rollback | Runtime may change / Runtime pinned |
-| Q09 / Q10 | New font package already staged | Font pinned / Font may change |
-| Q11 / Q12 | Inconsistent print-ready workstation | Require PDF v3 / require PDF v2 |
+## Prompts and scoring
+
+The single-action format uses common system instructions and a JSON work order. Both conditions include tool descriptions and their outputs. Given rules adds a `reference_context` with per-tool `requires_all` and `produces` lists. A separate English skill-writing prompt uses shared tool descriptions, instructions and twenty public CPU histories (ten successful and ten unsuccessful).
+
+Each order has one image, eleven work units and thirteen calls. Installing an already ready component or attempting an installation with missing inputs voids the image. Installation with zero work units leaves the image untouched. Inspection and submission cost one call each and zero work units. Independent legal installations can be reordered. The evaluator records successful delivery, success with the minimum number of calls, and the fraction of newly needed installations plus correct submission completed. Acceptance runs the requested feature fixtures on the resulting image.
 
 ## Run from the bench repository root
 
 ```sh
 .venv/bin/python -B -m component_upgrade_env verify
+.venv/bin/python -B -m component_upgrade_env verify --instance CU12
 .venv/bin/python -B -m component_upgrade_env show CU01-Q01 --condition direct
 .venv/bin/python -B -m component_upgrade_env show CU01-Q01 --condition given_rules
-.venv/bin/python -B -m component_upgrade_env show-induction
+.venv/bin/python -B -m component_upgrade_env show-induction --instance CU12
 .venv/bin/python -B -m component_upgrade_env show CU01-Q01 --condition skill --skill-file my_skill.txt
-.venv/bin/python -B -m component_upgrade_env play CU01-Q02 --condition given_rules
-.venv/bin/python -B -m component_upgrade_env build /tmp/cu01-fresh-fixtures
-.venv/bin/python -Bu -m component_upgrade_env.run --url http://127.0.0.1:18308 --out component_upgrade_env/data/new_pair
-.venv/bin/python -B -m component_upgrade_env audit component_upgrade_env/data/new_pair
+.venv/bin/python -B -m component_upgrade_env play CU01-Q01
+.venv/bin/python -B -m component_upgrade_env build /tmp/installation-suite
 ```
 
-The current edition is under `data/fixtures_v3`. Submission requires the exact changes from a check that passed all three features. The final call is reserved for submission. An episode ends unsubmitted if only one call remains without a passing check. Actions must be plain JSON with a single top-level action key. The earlier report-format edition is archived under `data/fixtures_v2` and the original edition under `data/fixtures_v1`. The build command reproduces the current edition in a fresh destination. Public files contain the interface, twelve work orders and twenty scripted CPU training replays. Private files contain the mechanism, author rules, accepted change sets and verification certificate. Training probes distinguish every single allowed-release membership change on the specified fixed topology.
+The current suite is in `data/installation_suite_v5_single_action`. Its solving prompt asks for one action, explains how to resume after an invalid action, and instructs the model to use confirmed installation state. The original twelve-instance prompt is archived under `data/installation_suite_v5`. Each instance directory has its own public questions and histories and private rules and answer key. The single-instance v5 fixtures remain in `data/fixtures_v5`. Earlier version-selection editions are under `data/fixtures_v1` through `data/fixtures_v4`.
 
-The solving prompt follows the grouped-ledger report format. The system describes the task, tools and action format. The user message contains the work order, release targets and pins, starting installation, available releases, call budget, submission tool and tool descriptions. Both baselines use this same prompt. Given rules adds the complete version table as JSON text in `reference_context` with kind `rules`. To use a previously written skill with `show` or `play`, supply its text with `--condition skill --skill-file PATH`.
+The paired runners evaluate all twelve suppliers by default (288 episodes). Select individual suppliers with `--instances CU02 CU07`, or the original 24 episodes with `--instances CU01`. The vLLM runner uses up to 24 concurrent episodes by default. The run manifest records the selected instances. Audit a run with the source snapshot that produced it.
 
-The separate skill-writing prompt uses the report's `shared` and `trajectories` fields. It includes the public common instructions, tools and all twenty public training histories (ten successful and ten unsuccessful). Each history has its starting order, observed actions and results, and recorded outcome. The paired evaluation runner uses the direct and given-rules conditions.
-
-The runner uses the existing Qwen3-4B service, native thinking, temperature 0.6, top-p 0.95, top-k 20 and 4,096 output tokens per call. Each condition and case has its own transcript. Incomplete generations consume an invalid turn. Transport errors interrupt the run and are reported separately from model failures. The audit reconstructs messages from scratch, replays model actions and checks raw responses against recorded grades.
-
-## Qwen3-4B baseline for v3
-
-Each condition ran the same twelve work orders. A valid check returns the three feature results. An optimal submission also satisfies the work order's required releases, pins and objective. All 24 trajectories passed replay verification.
-
-| Condition | Orders with a valid check | Orders passing all three checks | Optimal submissions |
-|---|---:|---:|---:|
-| `direct` | 11/12 | 0/12 | 0/12 |
-| `given_rules` | 10/12 | 2/12 | 2/12 |
-
-The given-rules condition solved CU01-Q06 and CU01-Q07.
+See the [144-order Qwen3-4B evaluation](evaluations/v5_single_action_20261123/README.md) for the direct and given-rules results.

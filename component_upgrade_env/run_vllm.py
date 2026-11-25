@@ -7,8 +7,8 @@ from pathlib import Path
 import subprocess
 import urllib.request
 
-from .fixtures import CASES
-from .run import SETTINGS, run_episode, write
+from .install_profiles import INSTANCES
+from .run import SETTINGS, paired_jobs, run_episode, write
 
 
 def main():
@@ -17,7 +17,11 @@ def main():
     cli.add_argument("--out", required=True, type=Path)
     cli.add_argument("--server-pid", required=True, type=int)
     cli.add_argument("--gpu", required=True, type=int)
+    cli.add_argument("--instances", nargs="+", choices=INSTANCES, default=INSTANCES)
+    cli.add_argument("--workers", type=int, default=24)
     args = cli.parse_args()
+    if args.workers < 1:
+        cli.error("--workers must be positive")
     with urllib.request.urlopen(args.url + "/v1/models", timeout=15) as r:
         model, = json.load(r)["data"]
     uuid = subprocess.check_output(["nvidia-smi", "-i", str(args.gpu),
@@ -38,14 +42,14 @@ def main():
     assert "vllm.entrypoints.openai.api_server" in command
     assert command[command.index("--port")+1] == args.url.rsplit(":",1)[1]
     assert model["id"] == SETTINGS["model"] and model["max_model_len"] == 32768
+    jobs = paired_jobs(args.url, args.out, args.instances)
+    workers = min(len(jobs), args.workers)
     args.out.mkdir(parents=True, exist_ok=False)
-    jobs = [(args.url, args.out, case, condition) for index,case in enumerate(CASES)
-            for condition in (("direct","given_rules") if index % 2 == 0 else ("given_rules","direct"))]
-    write(args.out / "run.json", {"settings": SETTINGS, "workers": len(jobs), "endpoint": args.url,
+    write(args.out / "run.json", {"instances": args.instances, "settings": SETTINGS, "workers": workers, "endpoint": args.url,
           "health": {"runtime": "vLLM", "pid": args.server_pid, "command": command, "model": model,
                      "physical_gpu_index": args.gpu, "physical_gpu_uuid": uuid},
           "source_sha256": {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(__file__).parent.glob("*.py")}})
-    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         rows = list(pool.map(run_episode, jobs))
     write(args.out / "results.json", rows)
 

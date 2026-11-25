@@ -1,1 +1,4 @@
-"""CU01, a deterministic single-scope software upgrade benchmark."""
+"""CU01, deterministic installation work orders for a shared typesetting workstation."""
+from .installation import Episode, messages
+
+__all__ = ["Episode", "messages"]
