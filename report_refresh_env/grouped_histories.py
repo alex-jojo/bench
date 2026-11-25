@@ -77,7 +77,8 @@ def execute(suite, world, initial, number, names):
                       "reward": event["backend_transition_author_only"]["reward"]})
     grade = ep.grade()
     # Workshop's public terminal schema omits the simulator's private failure diagnosis.
-    terminal = {k: v for k, v in grade.items() if k not in ("terminal_cause", "work_units_spent")}
+    terminal = {k: v for k, v in grade.items() if k not in (
+        "terminal_cause", "work_units_spent", "initial_spent_operations", "episode_completed_operations")}
     return {"id": f"R{number:02}", "synthetic": True, "source": SOURCE, "model_calls": 0,
             "contains_model_reasoning": False, "initial": initial, "steps": steps, "terminal": terminal}
 

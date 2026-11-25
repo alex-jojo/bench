@@ -36,7 +36,7 @@ class GroupedInventoryTests(unittest.TestCase):
                 self.assertEqual(episode.work, body["resources"]["work_units"])
                 inspected = self.act(episode, "inspect")["observation"]
                 self.assertEqual(inspected["available_outputs"], sorted(supplied))
-                self.assertEqual(inspected["completed_operations"], [])
+                self.assertEqual(inspected["episode_completed_operations"], [])
 
     def test_repeating_supplied_or_new_processing_voids_the_candidate(self):
         questions = {q["id"]: q for q in self.suite.questions("R01")}
@@ -54,7 +54,8 @@ class GroupedInventoryTests(unittest.TestCase):
                 self.assertEqual(receipt["operation"]["status"], "candidate_void")
                 self.assertTrue(receipt["work_order_ended"])
                 self.assertEqual(ep.work, previous_work - 1)
-                self.assertEqual(ep.grade()["terminal_cause"], "reprocessing_completed_stage")
+                expected = "reprocessing_completed_stage" if setup else "reprocessing_initially_spent_operation"
+                self.assertEqual(ep.grade()["terminal_cause"], expected)
 
     def test_shared_controls_reject_publication_before_two_processing_steps(self):
         processing = set(self.suite.public["tools"]) - {"inspect", "publish"}

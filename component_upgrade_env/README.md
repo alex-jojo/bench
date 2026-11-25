@@ -32,7 +32,7 @@ Each supplier receives the same six pairs of order templates. The supplied stock
 
 ## Prompts and scoring
 
-The single-action format uses common system instructions and a JSON work order. Both conditions include tool descriptions and their outputs. Given rules adds a `reference_context` with per-tool `requires_all` and `produces` lists. A separate English skill-writing prompt uses shared tool descriptions, instructions and twenty public CPU histories (ten successful and ten unsuccessful).
+The grouped-ledger format uses common system instructions and a single JSON work order. Both conditions include tool descriptions and their outputs. Send one tool call, stop after its closing brace, and wait for the receipt before sending another call or submitting. An `invalid_action_format` receipt means the reply executed zero actions. Given rules adds a reference_context with per-tool requires_all and produces lists. A separate English skill-writing prompt uses shared tool descriptions, instructions and twenty public CPU histories (ten successful and ten unsuccessful).
 
 Each order has one image, eleven work units and thirteen calls. Installing an already ready component or attempting an installation with missing inputs voids the image. Installation with zero work units leaves the image untouched. Inspection and submission cost one call each and zero work units. Independent legal installations can be reordered. The evaluator records successful delivery, success with the minimum number of calls, and the fraction of newly needed installations plus correct submission completed. Acceptance runs the requested feature fixtures on the resulting image.
 
@@ -49,8 +49,8 @@ Each order has one image, eleven work units and thirteen calls. Installing an al
 .venv/bin/python -B -m component_upgrade_env build /tmp/installation-suite
 ```
 
-The current suite is in `data/installation_suite_v5_single_action`. Its solving prompt asks for one action, explains how to resume after an invalid action, and instructs the model to use confirmed installation state. The original twelve-instance prompt is archived under `data/installation_suite_v5`. Each instance directory has its own public questions and histories and private rules and answer key. The single-instance v5 fixtures remain in `data/fixtures_v5`. Earlier version-selection editions are under `data/fixtures_v1` through `data/fixtures_v4`.
+Use the `build` command above to generate the current suite locally. Orders, public tool receipts, and terminal grades use the grouped-report contract. Joint deliveries encode every required output in the string `required_output`, joined by ` AND `. The prior single-action edition is in `data/installation_suite_v5_single_action`. The original twelve-instance prompt is archived under `data/installation_suite_v5`. Each instance directory has its own public questions and histories and private rules and answer key. The single-instance v5 fixtures remain in `data/fixtures_v5`. Earlier version-selection editions are under `data/fixtures_v1` through `data/fixtures_v4`.
 
 The paired runners evaluate all twelve suppliers by default (288 episodes). Select individual suppliers with `--instances CU02 CU07`, or the original 24 episodes with `--instances CU01`. The vLLM runner uses up to 24 concurrent episodes by default. The run manifest records the selected instances. Audit a run with the source snapshot that produced it.
 
-See the [144-order Qwen3-4B evaluation](evaluations/v5_single_action_20261123/README.md) for the direct and given-rules results.
+See the [earlier single-action evaluation](evaluations/v5_single_action_20261123/README.md) for results from that edition.

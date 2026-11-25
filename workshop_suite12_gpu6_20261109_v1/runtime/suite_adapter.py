@@ -1,61 +1,12 @@
-"""Local evaluation/induction adapter; this file does not call a model."""
+"""Run the rules supplied with the versioned workshop dataset."""
 from pathlib import Path
-import hashlib
-import json
-if __package__:
-    from .workshop import Episode
-else:
-    from workshop import Episode
+from workflow_dependency_env.adapter import SuiteAdapter as WorkshopAdapter, read
+from workflow_dependency_env.core import Episode
 
 
-def read(path):
-    return json.loads(Path(path).read_text(encoding='utf-8'))
-
-
-class SuiteAdapter:
-    name = 'w01_twelve_instance_suite'
-    prompt_profile = 'positive_AND_single_use_success_and_optimal_v1'
-    record_mode = 'combined'
-
+class SuiteAdapter(WorkshopAdapter):
     def __init__(self, data=None):
-        self.data = Path(data) if data else Path(__file__).resolve().parent.parent
-
-    def instances(self):
-        return [x['instance'] for x in read(self.data / 'public/INDEX.json')]
-
-    def training(self, instance):
-        directory = self.data / 'public/instances' / instance
-        content = (directory / 'TRAINING20.jsonl').read_bytes()
-        contract = read(directory / 'TRAINING_CONTRACT.json')
-        assert hashlib.sha256(content).hexdigest() == contract['trajectory_sha256']
-        rows = [json.loads(x) for x in content.splitlines() if x.strip()]
-        assert len(rows) == 20 and sum(self.success(r) for r in rows) == 10
-        return rows
-
-    @staticmethod
-    def training_id(row): return row['id']
-
-    @staticmethod
-    def success(row): return row['terminal']['task_success']
-
-    def render(self, rows):
-        return json.dumps({'shared': read(self.data / 'public/TRAINING_SHARED.json'), 'trajectories': rows},
-                          ensure_ascii=False, separators=(',', ':'))
-
-    def experiences(self, instance): return self.render(self.training(instance))
-
-    def induction_messages(self, instance, trace_id=None):
-        rows = self.training(instance)
-        if trace_id is not None:
-            rows = [r for r in rows if r['id'] == trace_id]
-            if len(rows) != 1: raise ValueError('Unknown training record')
-        system = ('Infer reusable processing dependencies and product acceptance rules from the supplied histories. '
-                  'Preserve necessary inputs, independence and goal scope. Explain the rules as a skill; '
-                  'do not copy work-order IDs or invent unobserved model reasoning.')
-        return [{'role': 'system', 'content': system}, {'role': 'user', 'content': self.render(rows)}]
-
-    def questions(self, instance):
-        return read(self.data / 'evaluation' / instance / 'QUESTIONS_12.json')
+        super().__init__(data if data is not None else Path(__file__).resolve().parent.parent)
 
     def session(self, instance, question):
         config = read(self.data / 'private' / instance / 'MECHANISM.json')

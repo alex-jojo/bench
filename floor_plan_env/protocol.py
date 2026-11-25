@@ -4,13 +4,7 @@ import json
 
 from report_refresh_env.grouped import GroupedOrder
 from report_refresh_env.grouped_ledger import required_operations
-
-
-INSPECT_DESCRIPTION = (
-    "Read available_outputs and remaining resources. episode_completed_operations lists successful "
-    "processing operations in execution order since this work order began. Infer earlier processing "
-    "from starting_stock and the applicable rules."
-)
+from report_refresh_env.protocol import INSPECT_DESCRIPTION
 
 
 FORMATS = ("report",)
@@ -111,23 +105,6 @@ def processing_rules(office):
 
 class ProtocolOrder(GroupedOrder):
     """Use the grouped-report public protocol and scoring with FP artifact readiness."""
-
-    def _public_state(self, status):
-        state = super()._public_state(status)
-        if status == "inspected":
-            state["episode_completed_operations"] = state.pop("completed_operations")
-        return state
-
-    def _apply(self, action):
-        status = super()._apply(action)
-        if self.failure == "reprocessing_completed_stage" and action["name"] in self.initial_spent_operations:
-            self.failure = "reprocessing_initially_spent_operation"
-        return status
-
-    def grade(self):
-        return {**super().grade(),
-                "initial_spent_operations": sorted(self.initial_spent_operations),
-                "episode_completed_operations": list(self.completed)}
 
     def __init__(self, office="FP01", case="T01", wire_format="report"):
         if wire_format not in FORMATS:

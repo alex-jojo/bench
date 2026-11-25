@@ -5,6 +5,8 @@ network or model dependency. Backend configuration and task fixtures are private
 """
 from copy import deepcopy
 from .english import skill_text
+from report_refresh_env.core import parse_action
+from report_refresh_env.protocol import ACTION_INSTRUCTION, INSPECT_DESCRIPTION, messages as work_order_messages, resources
 from collections import deque
 import hashlib
 import json
@@ -28,7 +30,7 @@ DESCRIPTIONS = {
     'calibrate_bench': 'Run fixture calibration to produce its calibrated fixture output.',
     'tune_unit': 'Run the tuning station to produce its tuning-station output.',
     'package_unit': 'Run the packaging station to produce its packaging-station output.',
-    'inspect': 'Read workpiece usability and remaining resources without processing. Does not reveal a global completion table.',
+    'inspect': INSPECT_DESCRIPTION,
     'deliver': 'Submit the current product for delivery acceptance and end the work order.',
     'finish_work_order': 'Submit the stated local or product target for acceptance and end the work order.',
 }
@@ -37,12 +39,9 @@ COMMON_INSTRUCTIONS = '''Complete the work order using the fewest calls, includi
 
 Each processing tool requires all of its inputs and names the output it produces. Reuse supplied and completed outputs. A local order requires the named output. A product or delivery order requires all outputs in its acceptance rule. These rules are fixed within this instance. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.
 
-Processing is single-use. Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect. Inspection reports workpiece status and remaining resources. Track completed outputs from starting_stock and the receipts for your actions. Inspection and submission cost zero work units. Use the specified submission tool when the workpiece meets the target. Submission ends the order.'''
+Processing is single-use. Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect. Successful processing and inspection report available_outputs. Inspection also reports the operations completed on this order. Inspection and submission cost zero work units. Use the specified submission tool when the workpiece meets the target. Submission ends the order.'''
 
-SYSTEM = COMMON_INSTRUCTIONS + (
-    '\nReturn exactly one JSON action per turn: {"action":{"name":"<listed tool>",'
-    '"arguments":{"work_order_id":"<current ID>"}}}. All tools take only the current work_order_id.'
-)
+SYSTEM = COMMON_INSTRUCTIONS + ACTION_INSTRUCTION
 
 
 def shuffled(items, key):
@@ -151,7 +150,7 @@ def expand_initial(initial):
         'target': initial['target'],
         'required_output': code,
         'starting_stock': initial['starting_stock'],
-        'resources': deepcopy(initial['resources']),
+        'resources': resources(initial['resources']['work_units']),
         'remaining_calls': initial['remaining_calls'],
         'submission_tool': initial['submission_tool'],
         'tools': public_tools(initial['listed_tool_order']),
@@ -179,11 +178,16 @@ class Workshop:
         self.minimum_calls = len(shortest_plan(config, self.initial, self.goal))
         self.prefix_correct = 0; self.prefix_broken = False; self.prefix_error_step = None
         self.events = []
+        self.completed = []
 
-    def observe(self):
-        return {'work_order_id': self.task['work_order_id'], 'target': goal_description(self.goal)[1],
-                'workpiece_status': 'scrapped' if self.scrapped else 'usable', 'delivered': self.delivered,
-                'resources': deepcopy(self.resources), 'remaining_calls': self.task['call_budget'] - self.calls}
+    def observe(self, status):
+        state = {'work_order_id': self.task['work_order_id'], 'candidate_voided': self.scrapped,
+                 'work_units': self.resources['work_units'], 'remaining_calls': self.task['call_budget'] - self.calls}
+        if status in ('inspected', 'processing_completed'):
+            state['available_outputs'] = sorted(output_code(n) for n in self.present)
+        if status == 'inspected':
+            state['episode_completed_operations'] = self.completed.copy()
+        return state
 
     def snapshot_author_only(self):
         return {'completed_nodes': sorted(self.present), 'calls': self.calls, 'resources': deepcopy(self.resources),
@@ -194,50 +198,53 @@ class Workshop:
         if self.done: raise RuntimeError('Work order already ended')
         before = self.snapshot_author_only(); old = set(self.present)
         before_distance = len(shortest_plan(self.config, old, self.goal))
-        self.calls += 1; accepted = applied = False; reward = 0
+        self.calls += 1; reward = 0
         if parse_error is not None:
-            status = 'invalid_arguments_no_processing'
-        elif arguments != {'work_order_id': self.task['work_order_id']}:
-            status = 'invalid_arguments_no_processing'
+            status = 'invalid_action_format'
         elif name not in self.task['available_tools']:
-            status = 'unavailable_tool_no_processing'
+            status = 'unavailable_tool'
+        elif arguments != {'work_order_id': self.task['work_order_id']}:
+            status = 'invalid_arguments'
         elif name == 'inspect':
-            accepted = True; status = 'inspected_no_change'
+            status = 'inspected'
         elif name in ('deliver', 'finish_work_order'):
             correct_commit = (name == 'deliver') == (self.goal == 'I')
             self.success = bool(correct_commit and required(self.config, self.goal) <= self.present)
-            self.done = True; accepted = self.success
+            self.done = True
             self.delivered = bool(self.success and name == 'deliver')
             self.committed = self.success
             reward = int(self.success)
-            status = 'accepted_final_product' if self.success else 'final_acceptance_rejected'
-            if not self.success: self.failure_cause = 'incorrect_or_premature_final_commit'
+            status = 'publication_accepted' if self.success else 'publication_rejected'
+            if not self.success: self.failure_cause = 'publication_rejected'
         elif name in TOOL_NODE:
             if self.resources['work_units'] < 1:
-                status = 'resource_limit_no_processing'
+                status = 'no_work_units'
             else:
-                applied = accepted = True; self.resources['work_units'] -= 1
+                self.resources['work_units'] -= 1
                 n = TOOL_NODE[name]
-                if n in self.present:
-                    cause = 'reprocessing_consumed_stage'
+                if n in self.initial:
+                    cause = 'reprocessing_initially_spent_operation'
+                elif n in self.present:
+                    cause = 'reprocessing_completed_stage'
                 elif not set(self.config['rule'][n]) <= self.present:
-                    cause = 'processing_without_required_input'
+                    cause = 'missing_processing_prerequisite'
                 else:
                     cause = None
                 if cause:
                     self.failure_cause = cause; self.present.clear()
                     self.resources['workpieces'] = 0; self.scrapped = self.done = True
-                    self.success = False; status = 'irreversible_processing_defect'
+                    self.success = False; status = 'candidate_void'
                 else:
-                    self.present.add(n); status = 'stage_completed'
+                    self.present.add(n); status = 'processing_completed'
+                    self.completed.append(name)
                     if n in self.needed and n not in self.earned:
                         self.earned.add(n); reward = 1
         else:
-            status = 'invalid_tool_no_processing'
+            status = 'unavailable_tool'
         optimal_step = False
-        if status == 'stage_completed':
+        if status == 'processing_completed':
             optimal_step = len(shortest_plan(self.config, self.present, self.goal)) == before_distance - 1
-        elif status == 'accepted_final_product':
+        elif status == 'publication_accepted':
             optimal_step = before_distance == 1
         if not self.prefix_broken:
             if optimal_step: self.prefix_correct += 1
@@ -245,9 +252,8 @@ class Workshop:
                 self.prefix_broken = True; self.prefix_error_step = self.calls
         if not self.done and self.calls >= self.task['call_budget']:
             self.done = True; self.success = False; self.failure_cause = 'call_budget_exhausted'
-        feedback = {'operation': {'accepted': accepted, 'status': status, 'physical_state_changed': applied,
-                                  'irreversible_failure': self.scrapped},
-                    'observation': self.observe(), 'work_order_ended': self.done}
+        feedback = {'operation': {'status': status, 'irreversible_failure': self.scrapped},
+                    'work_order_ended': self.done, 'observation': self.observe(status)}
         if parse_error is not None:
             feedback['format_error'] = parse_error
         event = {'action': {'name': name, 'arguments': deepcopy(arguments)}, 'observation': feedback,
@@ -266,6 +272,10 @@ class Workshop:
                 'necessary_output_process_score': (len(self.earned) + int(self.committed)) / (len(self.needed) + 1),
                 'new_required_outputs_completed': len(self.earned), 'new_required_outputs_total': len(self.needed),
                 'correct_submission': self.committed, 'scrapped': self.scrapped,
+                'terminal_cause': self.failure_cause,
+                'initial_spent_operations': sorted(TOOLS[n] for n in self.initial),
+                'episode_completed_operations': self.completed.copy(),
+                'work_units_spent': self.task['initial_work_units'] - self.resources['work_units'],
                 'prefix_score_diagnostic': self.prefix_correct / self.minimum_calls,
                 'prefix_correct_steps': self.prefix_correct, 'prefix_total_steps': self.minimum_calls,
                 'first_prefix_error_step': self.prefix_error_step}
@@ -281,14 +291,9 @@ class Episode:
 
     def messages(self, kind='none', context=''):
         body = expand_initial(public_initial(self.task))
-        if kind == 'none':
-            if context: raise ValueError('No-context condition must be empty')
-        elif kind in ('experiences', 'skill', 'rules') and context.strip():
-            body['reference_context'] = {'kind': kind, 'content': skill_text(context) if kind == 'skill' else context}
-        else:
-            raise ValueError('Invalid reference condition')
-        return [{'role': 'system', 'content': SYSTEM},
-                {'role': 'user', 'content': json.dumps(body, ensure_ascii=False, separators=(',', ':'))}]
+        tools = body.pop('tools')
+        return work_order_messages(COMMON_INSTRUCTIONS, body, tools, kind,
+                                   skill_text(context) if kind == 'skill' and context else context)
 
     @staticmethod
     def observation_message(observation):
@@ -297,15 +302,8 @@ class Episode:
     def step(self, final, usable=True):
         parse_error = None; action = None
         try:
-            if not usable: raise ValueError('Incomplete final action')
-            decision = json.loads(final)
-            if not isinstance(decision, dict) or set(decision) - {'action', 'thought'} or 'action' not in decision:
-                raise ValueError('Return one action object')
-            if 'thought' in decision and not isinstance(decision['thought'], str): raise ValueError('thought must be a string')
-            action = decision['action']
-            if not isinstance(action, dict) or set(action) != {'name', 'arguments'} or not isinstance(action['name'], str) or not isinstance(action['arguments'], dict):
-                raise ValueError('Invalid action schema')
-        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+            action = parse_action(final, usable)
+        except (ValueError, TypeError, RecursionError) as exc:
             parse_error = {'error': 'invalid_action_format', 'message': str(exc)}; action = None
         call = action if action is not None else {'name': '__invalid_format__', 'arguments': {}}
         event = self.env.step(call['name'], call['arguments'], parse_error)

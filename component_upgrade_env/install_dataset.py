@@ -38,7 +38,6 @@ def cases_for(instances):
     return [case for instance in instances for case in ORDERS[instance]]
 
 
-SUITE_EDITION = "installation_suite_v5_single_action"
 
 
 def plan(case, reverse=False):
@@ -87,7 +86,7 @@ def training(instance="CU01"):
                               "observation": ep.step(json.dumps(cmd))})
             assert ep.done and ep.success == good
             records.append({"id": ident, "source": "scripted_cpu_replay", "initial": public_order(case),
-                            "steps": steps, "outcome": {"task_success": ep.success, "reason": ep.reason}})
+                            "steps": steps, "outcome": {"task_success": ep.success, "reason": ep.failure or "accepted"}})
     return records
 
 
@@ -149,16 +148,16 @@ def verify(instance="CU01"):
             for name in plan(case, reverse):
                 ep.step(json.dumps(command(case, name)))
             assert ep.done and ep.success and ep.grade["success_and_optimal"]
-            assert ep.calls == minimum == ep.grade["minimum_calls"] and ep.grade["necessary_output_process_score"] == 1
+            assert ep.calls == minimum == ep.grade["minimum_total_calls"] and ep.grade["necessary_output_process_score"] == 1
         answers[case["work_order_id"]] = {"minimum_calls": minimum, "one_shortest_plan": plan(case)}
     if instance == "CU01":
         assert next(iter(answers.values()))["minimum_calls"] == 6
     case = cases[0]
-    for name, reason in [("install_text", "repeated_installation"), ("install_export", "missing_prerequisite"),
-                         (SUBMIT, "missing_requested_output")]:
+    for name, reason in [("install_text", "reprocessing_initially_spent_operation"), ("install_export", "missing_processing_prerequisite"),
+                         (SUBMIT, "publication_rejected")]:
         ep = Episode(case)
         ep.step(json.dumps(command(case, name)))
-        assert ep.done and not ep.success and ep.reason == reason
+        assert ep.done and not ep.success and ep.failure == reason
     ep = Episode(case)
     for name in ["inspect", *plan(case)]:
         ep.step(json.dumps(command(case, name)))
@@ -172,7 +171,7 @@ def verify(instance="CU01"):
     for record in records:
         if not record["outcome"]["task_success"]:
             action, = record["steps"]
-            assert action["observation"]["reason"] == "missing_prerequisite"
+            assert action["observation"]["operation"]["status"] == "candidate_void"
             child = INSTALL[action["action"]["name"]]
             parent, = graph[child]
             expected_stock = order(record["id"], graph[parent], (child,))

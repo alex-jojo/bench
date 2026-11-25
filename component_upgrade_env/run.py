@@ -49,7 +49,7 @@ def run_episode(job):
                         {"role": "user", "content": json.dumps(observation)}])
     row = dict(condition=condition, case=case["work_order_id"], calls=len(turns), **ep.grade)
     write(folder / "grade.json", row)
-    print(condition, case["work_order_id"], row["reason"], len(turns), flush=True)
+    print(condition, case["work_order_id"], row["terminal_cause"] or "accepted", len(turns), flush=True)
     return row
 
 

@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 from .installation import Episode, messages
-from .install_dataset import SUITE_EDITION, build, build_suite, cases_for, induction_messages, verify, verify_suite
+from .install_dataset import build, build_suite, cases_for, induction_messages, training, verify, verify_suite
 from .install_profiles import INSTANCES
 
 
@@ -31,10 +31,7 @@ def main():
         result = build(args.out, args.instance) if args.instance else build_suite(args.out)
         print(json.dumps(result, indent=2))
     elif args.command == "show-induction":
-        training_file = Path(__file__).parent / "data" / SUITE_EDITION / args.instance / "public/training.jsonl"
-        with training_file.open(encoding="utf-8") as stream:
-            trajectories = [json.loads(line) for line in stream if line.strip()]
-        print(json.dumps(induction_messages(trajectories), indent=2))
+        print(json.dumps(induction_messages(training(args.instance)), indent=2))
     elif args.command == "audit":
         from .audit import audit, report
         print(report(audit(args.run)),end="")
@@ -45,11 +42,12 @@ def main():
         context = args.skill_file.read_text(encoding="utf-8") if args.skill_file else ""
         if args.skill_file and not context.strip():
             parser.error("--skill-file must contain a skill")
-        print(json.dumps(messages(case, args.condition, context), indent=2), flush=True)
+        print(json.dumps({"messages": messages(case, args.condition, context)}), flush=True)
         if args.command == "play":
             ep = Episode(case)
             while not ep.done:
                 print(json.dumps(ep.step(input())),flush=True)
+            print(json.dumps({"grade": ep.grade}), flush=True)
 
 
 if __name__ == "__main__":

@@ -58,11 +58,11 @@ def report(rows):
         group = [r for r in rows if r["condition"] == condition]
         count = len(group)
         process = sum(r["necessary_output_process_score"] for r in group) / count
-        lines.append(f"| {condition} | {sum(r['success'] for r in group)}/{count} | "
+        lines.append(f"| {condition} | {sum(r['task_success'] for r in group)}/{count} | "
                      f"{sum(r['success_and_optimal'] for r in group)}/{count} | "
                      f"{process:.3f} | {sum(r['calls'] for r in group)} |")
     lines += ["", "| Work order | Direct | Given rules |", "|---|---|---|"]
-    reasons = {(r["case"], r["condition"]): r["reason"] for r in rows}
+    reasons = {(r["case"], r["condition"]): (r["terminal_cause"] or "accepted") for r in rows}
     for case in cases_for(instances):
         ident = case["work_order_id"]
         lines.append(f"| {ident} | {reasons[ident, 'direct']} | {reasons[ident, 'given_rules']} |")

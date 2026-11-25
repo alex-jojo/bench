@@ -4,6 +4,7 @@ import hashlib
 import json
 from .core import COMMON_INSTRUCTIONS, Episode, public_tools
 from .instances import load_mechanism
+from .history_protocol import report_history
 
 
 def read(path):
@@ -12,7 +13,7 @@ def read(path):
 
 class SuiteAdapter:
     name = 'w01_twelve_instance_suite'
-    prompt_profile = 'workshop_report_format_v2'
+    prompt_profile = 'grouped_report_v10'
     record_mode = 'combined'
     trace_prompt_dir = Path(__file__).resolve().parent / 'prompts/trace2skill_v1'
 
@@ -31,7 +32,7 @@ class SuiteAdapter:
         assert hashlib.sha256(content).hexdigest() == contract['trajectory_sha256']
         rows = [json.loads(x) for x in content.splitlines() if x.strip()]
         assert len(rows) == 20 and sum(self.success(r) for r in rows) == 10
-        return rows
+        return [report_history(row) for row in rows]
 
     @staticmethod
     def training_id(row): return row['id']

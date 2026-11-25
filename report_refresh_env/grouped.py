@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 
 from .core import ROOT, ScoredOrder, read_json
+from .protocol import messages as work_order_messages
 from .grouped_ledger import (DATA, DIMS, encode, expand, processing_rules, projected_amounts,
                              required_operations, source_rows, totals)
 
@@ -103,6 +104,8 @@ class GroupedSuite:
 
 
 class GroupedOrder(ScoredOrder):
+    turn_guidance = ""
+
     def __init__(self, suite, instance, order, case):
         self.public, self.order = suite.public, order
         config = suite.configs[instance]
@@ -120,6 +123,7 @@ class GroupedOrder(ScoredOrder):
         # Supplier preparation must be physically possible using only the stated outputs.
         pending = {name for name, rule in rules.items()
                    if rule["produces"][0] in case["supplied"]}
+        self.initial_spent_operations = pending.copy()
         while pending:
             for name in sorted(pending):
                 if self._process(name):
@@ -137,16 +141,8 @@ class GroupedOrder(ScoredOrder):
         self._start_scoring()
 
     def messages(self, kind="none", context="", *, rules_format="workshop"):
-        body = {**self.order, "tools": self.public["tools"]}
-        if kind in ("rules", "skill", "experiences") and context.strip():
-            body["reference_context"] = {"kind": kind, "content": context}
-        elif kind != "none" or context:
-            raise ValueError("Invalid reference condition")
-        system = self.public["common_instructions"] + (
-            '\nReturn exactly one JSON action per turn: {"action":{"name":"<listed tool>",'
-            '"arguments":{"work_order_id":"<current ID>"}}}. All tools take only the current work_order_id.')
-        return [{"role": "system", "content": system},
-                {"role": "user", "content": json.dumps(body, separators=(",", ":"))}]
+        return work_order_messages(self.public["common_instructions"], self.order,
+                                   self.public["tools"], kind, context, turn_guidance=self.turn_guidance)
 
     def _snapshot(self):
         return {"completed": list(self.completed), "dictionary_attached": self.bound is not None,
@@ -158,8 +154,13 @@ class GroupedOrder(ScoredOrder):
         if status in ("processing_completed", "inspected"):
             state["available_outputs"] = self._available_outputs()
         if status == "inspected":
-            state["completed_operations"] = list(self.completed)
+            state["episode_completed_operations"] = list(self.completed)
         return state
+
+    def grade(self):
+        return {**super().grade(),
+                "initial_spent_operations": sorted(self.initial_spent_operations),
+                "episode_completed_operations": list(self.completed)}
 
     def _available_outputs(self):
         # Opening a group carries its key onto every child record, including on supplier-prepared rows.
@@ -239,7 +240,7 @@ class GroupedOrder(ScoredOrder):
             return "invalid_arguments"
         if name == "inspect":
             return "inspected"
-        if name == "publish":
+        if name == self.order["submission_tool"]:
             self.done = True
             self.success = self._accepted()
             if self.success:
@@ -250,7 +251,9 @@ class GroupedOrder(ScoredOrder):
             return "no_work_units"
         self.work -= 1
         output = self.public["tools"][name]["produces"]
-        if name in self.completed or output in self._available_outputs():
+        if name in self.initial_spent_operations:
+            self.failure = "reprocessing_initially_spent_operation"
+        elif name in self.completed or output in self._available_outputs():
             self.failure = "reprocessing_completed_stage"
         elif not self._process(name):
             self.failure = "missing_processing_prerequisite"

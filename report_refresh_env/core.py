@@ -12,7 +12,7 @@ SYSTEM = """Complete the reporting order using a valid minimal workflow inferred
 
 Return one JSON object with one action per turn:
 {"action":{"name":"<listed tool>","arguments":{"work_order_id":"<current ID>"}}}
-For refresh, also include "sheet" in arguments. An optional string "thought" is allowed. Include the current work_order_id.
+For refresh, also include "sheet" in arguments. Use only the action field. Include the current work_order_id.
 
 Contract:
 - This instance has fixed, deterministic refresh effects. Each worksheet requires all of its direct inputs to be current. Named report packs also use AND acceptance conditions. These rules are fixed across orders in this instance.
@@ -29,7 +29,7 @@ Contract:
 Evaluation reports final success and success with the fewest total calls, including publication. It also reports successful-call efficiency and the fraction of newly required worksheet refreshes plus correct publication completed. Supplied refreshes and unnecessary actions earn no new process credit. Earned credit is retained if a later refresh voids the candidate. The optimal-prefix score is an auxiliary diagnostic. No numeric score or minimum-call count is returned during execution."""
 
 CLARIFIED_SYSTEM = """Complete the reporting order using as few calls as possible, including final publication.
-Return exactly one JSON object containing an action with name and arguments. Even if you have planned several actions, send only the next one and wait for its observation before choosing another. You may include a string thought.
+Return exactly one JSON object containing an action with name and arguments. Even if you have planned several actions, send only the next one and wait for its observation before choosing another. Use only the action field.
 Use the current work_order_id. For example, inspect takes {"action":{"name":"inspect","arguments":{"work_order_id":"<current ID>"}}}.
 All worksheets existed and were current before the stated source corrections. Only the listed refreshes occurred after the corrections.
 A worksheet depends on a fixed set of source revisions and worksheet revisions. An upstream correction can make multiple downstream worksheets stale. Source revisions stay fixed throughout the order.
@@ -94,7 +94,7 @@ def parse_action(final, usable):
         raise ValueError("Incomplete final action")
     obj = json.loads(final)
     if not isinstance(obj, dict) or set(obj) - {"action", "thought"} or not isinstance(obj.get("thought", ""), str):
-        raise ValueError("Return one action and an optional string thought")
+        raise ValueError("Return one JSON object containing the action")
     action = obj.get("action")
     if not isinstance(action, dict) or set(action) != {"name", "arguments"}:
         raise ValueError("Expected action.name and action.arguments")

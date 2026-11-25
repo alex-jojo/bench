@@ -13,8 +13,9 @@ import traceback
 import zipfile
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE / 'runtime'))
-from workshop import TOOLS, goal_description
+from workshop import TOOLS, goal_description, output_code
 from suite_adapter import SuiteAdapter
 from skill_experiments.model import RecordedModel, Settings, HttpTransport, save, IncompleteSkill, ContextLimit
 
@@ -41,8 +42,8 @@ def correct_rules(adapter, iid):
     config = read(adapter.data / 'private' / iid / 'MECHANISM.json')
     return json.dumps({
         'scope': 'General rules for the current instance, not a per-question plan.',
-        'processing_prerequisites_AND': {TOOLS[n]: [TOOLS[p] for p in parents] for n, parents in config['rule'].items()},
-        'product_acceptance_AND': {goal_description(g)[1]: [TOOLS[n] for n in nodes] for g, nodes in config['goals'].items()},
+        'processing': {TOOLS[n]: {'requires_all': [output_code(p) for p in parents], 'produces': [output_code(n)]} for n, parents in config['rule'].items()},
+        'product_acceptance': {goal_description(g)[1]: {'requires_all': [output_code(n) for n in nodes]} for g, nodes in config['goals'].items()},
         'local_output_acceptance': 'An explicitly named local processing output must be present.',
         'planning': 'Reuse supplied outputs. Execute only the still-needed ancestor operations for the stated goal. Any independent legal order is allowed. Submit using the specified final tool.'},
         ensure_ascii=False, separators=(',', ':'))
