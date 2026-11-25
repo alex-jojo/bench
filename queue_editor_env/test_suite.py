@@ -81,7 +81,7 @@ class QueueSuite(unittest.TestCase):
         test = ["R1", "R2", "B1", "B2", "G1", "G2"]
         renamed = ["R7", "R8", "B7", "B8", "G7", "G8"]
         clean = ["R7", "B7", "G7", "R8", "B8", "G8"]
-        qs = {"Q01": [{"id": "T01", "before": test, "key": "K1"}], "Q02": []}
+        qs = {"Q01": [{"id": "T01", "before": test, "action": "K1"}], "Q02": []}
         for inst, state in (("Q01", renamed), ("Q02", test)):
             for field in ("initial", "goal", "before", "after"):
                 with self.subTest(instance=inst, field=field):
@@ -158,13 +158,13 @@ class QueueSuite(unittest.TestCase):
                 groups = Counter()
                 for q in questions:
                     self.assertEqual(q["instance_id"], instance)
-                    self.assertEqual(set(q), {"id", "instance_id", "key", "before"})
+                    self.assertEqual(set(q), {"id", "instance_id", "action", "before"})
                     self.assertTrue(valid_queue(q["before"]))
                     self.assertTrue(train_cards.isdisjoint(q["before"]))
                     self.assertNotIn(color_order(q["before"]), train_shapes)
-                    case, options = possibilities(q["before"], q["key"], instance)
-                    groups[q["key"], case] += 1
-                    inferred_effect, = inferred[1, q["key"], case]
+                    case, options = possibilities(q["before"], q["action"], instance)
+                    groups[q["action"], case] += 1
+                    inferred_effect, = inferred[1, q["action"], case]
                     self.assertEqual(list(options[inferred_effect]), answers[q["id"]])
                     self.assertEqual(matching(options, answers[q["id"]]), {inferred_effect})
                 self.assertEqual(set(groups), set(itertools.product(KEYS, BRANCHES)))
@@ -220,11 +220,11 @@ class QueueSuite(unittest.TestCase):
         payload = json.dumps({"next_state": question["before"]})
         session = PredictionSession(question)
         prompt = session.initial()
-        for field in ("rules", "inspection_colors", "branch_guide", "effect_guide"):
+        for field in ("rules", "branch_guide", "effect_guide"):
             self.assertNotIn(field, prompt)
         for case in BRANCHES:
             self.assertNotIn(case, prompt["protocol"])
-        self.assertIn("The same key can have different effects in different queue states.", prompt["protocol"])
+        self.assertIn("The same action can have different effects in different states.", prompt["protocol"])
         for name in (*EFFECTS, "exchange", "leftmost", "rightmost"):
             self.assertNotIn(name, prompt["protocol"].lower())
         self.assertEqual(session.submit(payload), {"recorded": True, "terminal": True})
@@ -258,7 +258,7 @@ class QueueSuite(unittest.TestCase):
             answers = json.loads((instance_path(instance) / "private/answers.json").read_text())
             for q in load_public(instance, "questions.json"):
                 with self.subTest(instance=instance, case=q["id"]):
-                    before, key = q["before"], q["key"]
+                    before, key = q["before"], q["action"]
                     matches = [c for c in before if c[0] == context["inspection_colors"][key]]
                     count = sum(card in before[:3] for card in matches)
                     entry = context["rules"][key][("BOTH_RIGHT", "SPLIT", "BOTH_LEFT")[count]]
@@ -287,7 +287,7 @@ class QueueSuite(unittest.TestCase):
         for instance in INSTANCES:
             question = load_public(instance, "questions.json")[0]
             prompt = PredictionSession(question).initial()
-            self.assertNotIn("inspection_colors", prompt)
+            self.assertEqual(prompt["inspection_colors"], load_public(instance, "inspection_colors.json"))
 
 
 if __name__ == "__main__":

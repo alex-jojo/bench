@@ -59,7 +59,7 @@ def retrieval_inputs(env, adapter, iid, questions, sources, match):
     if env == "puzzle":
         layout = read(adapter.root(iid) / "public/layout.json")
         tiles = {tile["button"]: tile for tile in layout["tiles"]}
-        queries = [puzzle_text(q["before"], q["button"], tiles) for q in questions]
+        queries = [puzzle_text(q["before"], q["action"], tiles) for q in questions]
     else:
         queries = [public_text(env, q) for q in questions]
     if match == "skill":

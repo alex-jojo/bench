@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from state_transition_protocol import STATE_DEPENDENCE_HINT, is_prediction, prediction_question, strict_json
+
 
 DATA = Path(__file__).resolve().parent / "data" / "TK01"
 PROMPTS = Path(__file__).resolve().parent / "prompts" / "TK01"
@@ -10,10 +12,8 @@ CASES = ("HIGH", "EQUAL", "LOW")
 PAIRS = {"V1": (0, 1), "V2": (1, 2), "V3": (2, 3)}
 PROTOCOL = (
     "Water levels are four nonnegative integers in A, B, C, D order. "
-    "V1 compares A with B, V2 compares B with C, and V3 compares C with D. "
-    "Compare the levels before opening the valve: HIGH means left > right, "
-    "EQUAL means left = right, and LOW means left < right. Each valve uses a "
-    "fixed hidden rule for each comparison. All changes happen together. "
+    "V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D. "
+    f"{STATE_DEPENDENCE_HINT} All changes happen together. "
     "A valve may affect any tank. Levels cannot fall below zero and have no upper limit."
 )
 
@@ -47,36 +47,30 @@ def valid_levels(levels):
             and all(type(x) is int and x >= 0 for x in levels))
 
 
-def strict_json(line):
-    def unique(pairs):
-        obj = dict(pairs)
-        if len(pairs) != len(obj):
-            raise ValueError("Duplicate JSON key")
-        return obj
-
-    return json.loads(line, object_pairs_hook=unique)
-
-
 def valid_submission(value):
-    return (isinstance(value, dict) and set(value) == {"next_state"}
+    return (is_prediction(value)
             and valid_levels(value["next_state"]))
 
 
 class PredictionSession:
     def __init__(self, question):
-        self.question = question
+        self.question = prediction_question(question, "valve")
         self.done = False
         self.prediction = None
 
     def initial(self, condition="direct"):
         if condition not in ("direct", "given_rules"):
             raise ValueError(f"Unknown prompt condition: {condition}")
-        prompt = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip()
-        protocol, instruction = prompt.rsplit("\n\n", 1)
+        direct = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip()
+        protocol, instruction = direct.rsplit("\n\n", 1)
+        prompt = {"protocol": protocol, "instruction": instruction, **self.question}
         if condition == "given_rules":
-            from .engine import rule_reference
-            protocol += "\n\n" + rule_reference(self.question.get("instance_id", "TK01"))
-        return {"protocol": protocol, "instruction": instruction, **self.question}
+            from .engine import load_rules
+            instance = self.question.get("instance_id", "TK01")
+            guide = (PROMPTS / "given_rules.txt").read_text(encoding="utf-8").strip()
+            prompt["protocol"] += f"\n\nFor {instance}, use the supplied rules.\n\n{guide}"
+            prompt["rules"] = load_rules(instance)
+        return prompt
 
     def submit(self, line):
         if self.done:

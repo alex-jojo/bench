@@ -131,6 +131,9 @@ class SharedPuzzleTests(unittest.TestCase):
         a=PredictionSession.load(self.data,'T01',instance='P02')
         b=PredictionSession.load(self.data/'P02','T01')
         self.assertEqual(a.initial(),b.initial())
+        self.assertEqual(a.initial()['question']['action'], 'A')
+        self.assertNotIn('button', a.initial()['question'])
+        self.assertEqual(set(a.initial()['response_schema']), {'next_state'})
         for name in (None,'../P02','P01'):
             with self.assertRaises(ValueError):PredictionSession.load(self.data,'T01',instance=name)
 
@@ -147,9 +150,58 @@ class SharedPuzzleTests(unittest.TestCase):
             ep.messages('skill','OFFLINE_ONLY')
             self.assertEqual(ep.step('{"next_state":"000000000"}')['observation'],{'recorded':True,'terminal':True})
 
+    def test_hidden_rule_prompts_keep_layout_and_omit_the_click_value_hint(self):
+        from state_prediction_env import puzzle_prompts, run_qwen
+        from state_prediction_env.dataset import CLICK_VALUE_GUIDE
+        from state_transition_protocol import STATE_DEPENDENCE_HINT
+
+        root = self.data / 'P02'
+        # Exercise a frozen instruction written before the hint changed.
+        (root / 'public/test/instruction.md').write_text(CLICK_VALUE_GUIDE, encoding='utf-8')
+        for render in (puzzle_prompts.messages_for, run_qwen.messages_for):
+            system, user = render(root, 'T01')
+            self.assertIn(STATE_DEPENDENCE_HINT, system['content'])
+            self.assertNotIn(CLICK_VALUE_GUIDE, system['content'])
+            payload = json.loads(user['content'])
+            self.assertNotIn('rules', payload)
+            self.assertEqual(payload['layout'], PuzzleDataset(root).layout())
+            given, _ = render(root, 'T01', puzzle_prompts.rule_context(root))
+            self.assertIn(CLICK_VALUE_GUIDE, given['content'])
+        for kind, context in [('experiences', 'recorded moves'), ('skill', 'learned notes')]:
+            system, _ = puzzle_prompts.messages_with_reference(root, 'T01', kind, context)
+            self.assertIn(STATE_DEPENDENCE_HINT, system['content'])
+            self.assertNotIn(CLICK_VALUE_GUIDE, system['content'])
+        self.assertIn(STATE_DEPENDENCE_HINT, puzzle_prompts.INDUCTION_SYSTEM)
+        self.assertNotIn("cells that were 0", puzzle_prompts.INDUCTION_SYSTEM)
+
+    def test_given_rules_across_puzzle_entry_points(self):
+        from state_prediction_env import puzzle_prompts, run_qwen
+
+        for root in (self.data / 'P02', self.legacy):
+            table = puzzle_prompts.context_for(root, 'given_rules')
+            expected = PuzzleInstance.from_data(root).config['rules']
+            self.assertEqual(set(table), set(expected))
+            for glyph, row in table.items():
+                self.assertEqual({k: row[k] for k in expected[glyph]}, expected[glyph])
+                self.assertTrue(row['effect'])
+            for render in (puzzle_prompts.messages_for, run_qwen.messages_for):
+                direct = render(root, 'T01')
+                system, user = render(root, 'T01', table)
+                payload = json.loads(user['content'])
+                self.assertEqual(payload.pop('rules'), table)
+                self.assertEqual(payload, json.loads(direct[1]['content']))
+                self.assertIn('rules[glyph]', system['content'])
+                self.assertNotIn(table['g1']['effect'], system['content'])
+            for command in ('show', 'serve'):
+                result = self.cli('--data', root, '--case', 'T01', command, '--condition', 'given_rules')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                prompt = json.loads(result.stdout.splitlines()[0])
+                self.assertEqual(prompt['rules'], table)
+                self.assertIn('rules[glyph]', prompt['instruction'])
+
     def test_strict_format_and_single_submission_are_preserved(self):
         bad=['{}','null','[]','{"next_state":0}','{"next_state":"00000000"}',
-             '{"next_state":"000000002"}','{"next_state":"000000000","next_state":"111111111"}',
+             '{"next_state":"000000000","reason":"guess"}', '{"next_state":"000000002"}','{"next_state":"000000000","next_state":"111111111"}',
              '```json\n{"next_state":"000000000"}\n```','{"next_state":NaN}']
         for text in bad:
             env=PredictionSession.load(self.legacy,'T01')
@@ -182,6 +234,8 @@ class SharedPuzzleTests(unittest.TestCase):
         rows=[{'id':k,'next_state':v['next_state']} for k,v in answers.items()]
         self.assertEqual(score(self.data,rows,instance='P02')['accuracy'],1)
         self.assertEqual(score(self.data,rows[:1],instance='P02')['missing_predictions'],1)
+        extra = [dict(row, reason='guess') for row in rows]
+        self.assertEqual(score(self.data,extra,instance='P02')['correct'], 0)
         bad=deepcopy(rows);bad[0]['next_state']=0
         self.assertEqual(score(self.data,bad,instance='P02')['invalid_predictions'],1)
         with self.assertRaises(ValueError):score(self.data,rows+rows,instance='P02')

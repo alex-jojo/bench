@@ -4,6 +4,7 @@ import json
 import sys
 
 from .session import DEFAULT_DATA, PredictionSession
+from .puzzle_prompts import initial_for
 
 
 def main(argv=None):
@@ -11,9 +12,10 @@ def main(argv=None):
     parser.add_argument("--data", default=DEFAULT_DATA)
     parser.add_argument("--case", default="T01")
     parser.add_argument("--instance")
+    parser.add_argument("--condition", choices=("direct", "given_rules"), default="direct")
     args = parser.parse_args(argv)
     session = PredictionSession.load(args.data, args.case, instance=args.instance)
-    print(json.dumps(session.initial(), ensure_ascii=False), flush=True)
+    print(json.dumps(initial_for(session, args.data, args.condition, instance=args.instance), ensure_ascii=False), flush=True)
     line = sys.stdin.readline()
     if line:
         print(json.dumps(session.submit_text(line), ensure_ascii=False), flush=True)

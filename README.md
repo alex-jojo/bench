@@ -35,12 +35,15 @@ Each instance has a fixed dependency graph. The agent must complete the prerequi
 | [Component upgrade](component_upgrade_env/README.md) | CU01–CU12 | Install the requested typesetting components across twelve supplier dependency graphs. |
 | [Export-only component upgrade](component_upgrade_single_env/README.md) | CU01S | Resolve a single dependency chain using the v6 work orders. |
 
-## Other environments
+## One-step state prediction
+
+Each test question gives the current state in `before` and one move in `action`. Submit one JSON object with the single field `next_state`. A question earns one point when the response has the required format and the complete state matches the answer. The board, water levels and card queue have fixed orders. Rail tracks form an unordered set of undirected edges. Public prompts identify the glyph, tanks, color or stations assigned to the action and explain that its effect can vary with the state. The criteria for selecting an effect are supplied only in `given_rules`. In that condition, each question includes a top-level `rules` JSON object and instructions for applying it.
 
 | Environment | Instances | Task |
 | --- | --- | --- |
 | [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
 | [Tank transitions](tank_env/README.md) | TK01–TK12 | Predict all four water levels after opening one specified valve. |
+| [Queue Editor](queue_editor_env/README.md) | Q01–Q12 | Predict the complete six-card queue after one key press. |
 | [Rail Junction](rail_junction_env/README.md) | R01–R12 | Predict the complete track map after one button press. |
 
 

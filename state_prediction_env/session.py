@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import copy
-import json
 from pathlib import Path
+from state_transition_protocol import is_prediction, prediction_question, strict_json
 from .dataset import PuzzleDataset
 
 # The no-argument compatibility API remains the early P01, never suite P01.
@@ -16,28 +16,11 @@ def state_ok(value):
     return isinstance(value, str) and len(value) == 9 and set(value) <= {"0", "1"}
 
 
-def _unique(pairs):
-    out = {}
-    for key, value in pairs:
-        if key in out:
-            raise ValueError("duplicate JSON key")
-        out[key] = value
-    return out
-
-
-def strict_json(text):
-    def invalid(value):
-        raise ValueError("non-finite JSON value: " + value)
-    return json.loads(text, object_pairs_hook=_unique, parse_constant=invalid)
-
-
 def validate_prediction(value):
-    if not isinstance(value, dict) or set(value) - {"next_state", "reason"}:
-        raise ValueError("expected next_state and optional reason")
+    if not is_prediction(value):
+        raise ValueError("expected exactly one next_state field")
     if not state_ok(value.get("next_state")):
         raise ValueError("next_state must be a string of exactly nine 0/1 characters")
-    if "reason" in value and not isinstance(value["reason"], str):
-        raise ValueError("reason must be a string when supplied")
     return copy.deepcopy(value)
 
 
@@ -47,7 +30,7 @@ def read_questions(data, *, instance=None):
 
 class PredictionSession:
     def __init__(self, question, layout, instruction):
-        self.question = copy.deepcopy(question)
+        self.question = prediction_question(copy.deepcopy(question), "button")
         self.layout = copy.deepcopy(layout)
         self.instruction = instruction
         self.done = False
@@ -65,7 +48,7 @@ class PredictionSession:
     def initial(self):
         return {"instruction": self.instruction, "layout": copy.deepcopy(self.layout),
                 "question": copy.deepcopy(self.question), "submission_budget": 1,
-                "response_schema": {"next_state": "nine binary characters in A-I order", "reason": "optional string"}}
+                "response_schema": {"next_state": "nine binary characters in A-I order"}}
 
     def submit_text(self, text):
         if self.done:

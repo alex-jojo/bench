@@ -6,6 +6,8 @@ from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
 
+from state_transition_protocol import STATE_DEPENDENCE_HINT, is_prediction, prediction_question, strict_json
+
 
 DATA = Path(__file__).resolve().parent / "data"
 COLORS = {"K1": "R", "K2": "B", "K3": "G"}
@@ -15,7 +17,8 @@ INSTANCES = tuple(f"Q{i:02}" for i in range(1, 13))
 PROTOCOL = (
     "The queue lists six distinct cards from front to back. Each color occurs twice. "
     "R, B and G mean red, blue and green. The digits identify a card and do not affect its behavior. "
-    "The available keys are K1, K2 and K3. The same key can have different effects in different queue states. "
+    "The inspection_colors map gives the color inspected by each of K1, K2 and K3. "
+    f"{STATE_DEPENDENCE_HINT} "
     "The queue keeps the same six card IDs. A press that leaves the queue unchanged still costs one action."
 )
 LEARNING = (
@@ -47,9 +50,7 @@ def inspection_colors(instance):
 
 
 def public_context(instance):
-    if instance not in INSTANCES:
-        raise ValueError(f"Unknown instance: {instance}")
-    return {"protocol": PROTOCOL}
+    return {"protocol": PROTOCOL, "inspection_colors": dict(inspection_colors(instance))}
 
 
 def get_record(rows, ident):
@@ -73,21 +74,8 @@ def branch(queue, key, instance="Q01"):
     return ("BOTH_RIGHT", "SPLIT", "BOTH_LEFT")[count]
 
 
-def strict_json(line):
-    def unique(pairs):
-        obj = dict(pairs)
-        if len(obj) != len(pairs):
-            raise ValueError("Duplicate JSON key")
-        return obj
-
-    def invalid_constant(token):
-        raise ValueError(f"Invalid JSON constant: {token}")
-
-    return json.loads(line, object_pairs_hook=unique, parse_constant=invalid_constant)
-
-
 def valid_submission(value, before):
-    if not isinstance(value, dict) or set(value) != {"next_state"}:
+    if not is_prediction(value):
         return False
     state = value["next_state"]
     return isinstance(state, list) and valid_queue(state) and set(state) == set(before)
@@ -95,13 +83,14 @@ def valid_submission(value, before):
 
 class PredictionSession:
     def __init__(self, question):
-        self.question = question
+        self.question = prediction_question(question, "key")
         self.done = False
 
     def initial(self):
         return {**public_context(self.question.get("instance_id", "Q01")), **self.question, "submission_budget": 1,
-                "instruction": 'Predict the complete queue after one press. Return only '
-                               '{"next_state":[...]} using the six original card IDs in order.'}
+                "instruction": 'Start with the queue in "before" and press the key in "action" once. '
+                               'Return exactly one JSON object with the single key "next_state". '
+                               'Its value is an array of the six original card IDs in order from front to back.'}
 
     def submit(self, line):
         if self.done:

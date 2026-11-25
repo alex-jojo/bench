@@ -9,6 +9,10 @@ from .session import read_questions, validate_prediction
 def grade_submission(data, case, prediction, *, instance=None):
     """Author-side grade of a completed attempt; never returned by the session."""
     answer = PuzzleDataset(data, instance=instance).answers()[case]
+    try:
+        prediction = validate_prediction(prediction)
+    except ValueError:
+        prediction = None
     return {'success': bool(prediction and prediction['next_state'] == answer['next_state']),
             'prediction': deepcopy(prediction), 'expected': answer['next_state'],
             'transition': answer['diagnostics'].get('transition'),
@@ -42,8 +46,6 @@ def score(data, predictions, source="provided_predictions", *, instance=None):
             status = "missing"
         else:
             try:
-                if set(row) - {"id", "next_state", "reason"}:
-                    raise ValueError("unexpected prediction fields")
                 predicted = validate_prediction({k: v for k, v in row.items() if k != "id"})["next_state"]
                 submitted += 1
                 status = "submitted"

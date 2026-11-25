@@ -16,11 +16,11 @@ All twelve instances use the [same prompt template](system_prompt.txt). The rend
 
 Each instance has twelve [public questions](data/R01/public/questions.json). Give the model the current instance's button assignments and histories, and present one question at a time with this instruction:
 
-> Start with the tracks listed in `before`. Press the button in `key` exactly once. Return the complete resulting track map as a JSON array of two-letter track names. Include every track that remains present. Use `[]` for an empty map.
+> Start with the tracks listed in `before`. Press the button in `action` once. Return one JSON object with the single field `next_state` containing every track present after the press. For example, `{"next_state":["AB","CE"]}` describes two tracks. Use `{"next_state":[]}` for an empty map.
 
 The evaluator's [answer key](data/R01/private/answers.json) maps each question ID to its complete resulting track set. Compare sets of undirected tracks. The order of tracks and the order of the two endpoints do not affect correctness.
 
-Report format compliance (the complete response is a valid JSON track array), strict accuracy (that array also matches the answer key), and semantic accuracy (the submitted final track set matches the key). Semantic scoring also accepts a fenced array or an array following an explicit final-answer label. Unfinished reasoning and missing final maps receive zero credit. All three rates use all evaluated items as their denominator. To regrade saved responses, run `python -m rail_junction_env.scoring RUN_DIRECTORY` on a run containing `scored.jsonl`. See `answer_metrics.json` for rates and `answer_grades.jsonl` for item-level decisions.
+Strict accuracy is the fraction of questions with a valid `next_state` object and the correct track set. Format compliance counts valid objects regardless of correctness. The separate semantic diagnostic also recognizes a prediction object inside a code fence or following an explicit final-answer label. Unfinished reasoning and missing final maps receive zero credit. All three rates use all evaluated items as their denominator. To regrade saved responses, run `python -m rail_junction_env.scoring RUN_DIRECTORY` on a run containing `scored.jsonl`. See `answer_metrics.json` for rates and `answer_grades.jsonl` for item-level decisions.
 
 All 144 starting maps are distinct. They are held out from the initial maps, goals, and every observed map before and after each training press across all twelve instances.
 

@@ -132,7 +132,7 @@ def questions(rules, rows):
         if tuple(before) in seen or tuple(after) in seen:
             raise ValueError(f"{case} reuses a history state, target or earlier test state")
         seen.update((tuple(before), tuple(after)))
-        cases.append({"id": case, "before": before.copy(), "valve": valve})
+        cases.append({"id": case, "before": before.copy(), "action": valve})
         gold[case] = after
     return cases, gold
 

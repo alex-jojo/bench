@@ -3,9 +3,11 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from state_transition_protocol import prediction_question
+
 from state_prediction_env import puzzle_prompts
-from state_prediction_env.session import PredictionSession
-from .adapters import read, jsonl
+from state_prediction_env.session import PredictionSession, read_questions
+from .adapters import read
 
 
 class PuzzleAdapter:
@@ -53,7 +55,7 @@ class PuzzleAdapter:
         return reward == 1
 
     def questions(self, instance):
-        questions = jsonl(self.root(instance) / "public/test/questions.jsonl")
+        questions = read_questions(self.root(instance))
         if len(questions) != 12 or {q["id"] for q in questions} != {f"T{i:02d}" for i in range(1, 13)}:
             raise ValueError("expected twelve frozen puzzle questions")
         return questions
@@ -85,38 +87,7 @@ class PuzzleAdapter:
         return puzzle_prompts.render_log(self.pack(instance))
 
     def complete_rules(self, instance):
-        # Author rules are read only by the explicit given-rules branch.
-        config = read(self.root(instance) / "private/author_config.json")
-        descriptions = {"self": "no other cells", "right": "the right neighbor", "left": "the left neighbor",
-                        "down": "the lower neighbor", "down_right": "the right and lower neighbors",
-                        "up_left": "the left and upper neighbors"}
-        text = ["The complete transition rules for this instance are provided.",
-                "Flip means 0 becomes 1 and 1 becomes 0. Read all values from the board before the click."]
-        for glyph in ["g1", "g2", "g3"]:
-            rule = config["rules"][glyph]
-            if rule["clicked_update"] != "flip" or rule["boundary"] != "clip":
-                raise ValueError("unsupported frozen puzzle rules")
-            scope, table = rule["stencil"], rule["neighbor_table_00_01_10_11"]
-            target = descriptions[scope]
-            if scope == "self":
-                action = "Flip the clicked cell and leave every other cell unchanged."
-            elif table == [0, 1, 1, 0]:
-                action = f"Flip the clicked cell. If its value before the click was 1, also flip {target}."
-            elif table == [1, 0, 1, 0]:
-                action = f"Flip the clicked cell and {target} on every click."
-            elif table in ([0, 0, 0, 0], [1, 1, 1, 1]):
-                action = f"Flip the clicked cell and set {target} to {table[0]}."
-            elif table == [0, 0, 1, 1]:
-                action = f"Flip the clicked cell and set {target} to the clicked cell's value BEFORE the click."
-            elif table == [1, 1, 0, 0]:
-                action = f"Flip the clicked cell and set {target} to the opposite of the clicked cell's value BEFORE the click."
-            else:
-                raise ValueError("unsupported frozen neighbor truth table")
-            text.append(glyph + ": " + action)
-        text += ["All changes occur simultaneously. Ignore neighbors outside the board; do not wrap or trigger chained clicks.",
-                 "Right and lower neighbors mean two adjacent cells, not the diagonal cell. Unmentioned cells stay unchanged.",
-                 "The rules do not depend on goals, history or remaining clicks."]
-        return "\n".join(text) + "\n"
+        return json.dumps(puzzle_prompts.rule_context(self.root(instance)), indent=2)
 
     def session(self, instance, question):
         return PuzzleEpisode(self, instance, question)
@@ -133,23 +104,16 @@ class PuzzleEpisode:
     max_calls = 1
 
     def __init__(self, adapter, instance, question):
-        self.adapter, self.instance, self.question = adapter, instance, deepcopy(question)
+        self.adapter, self.instance = adapter, instance
+        self.question = prediction_question(deepcopy(question), "button")
         initial = PredictionSession.load(adapter.root(instance), question["id"])
-        if initial.question != question:
+        if initial.question != self.question:
             raise ValueError("question differs from frozen dataset")
         self.env, self.done, self.error = initial, False, None
 
     def messages(self, kind, context):
-        if kind == "none":
-            if context:
-                raise ValueError("direct condition must have no reference")
-            reference = ""
-        elif kind in ("rules", "experiences", "skill") and context.strip():
-            reference = ("\nUse the following " + {"rules": "complete rules", "experiences": "recorded attempts", "skill": "learned skill"}[kind]
-                         + ".\n" + context + "\n")
-        else:
-            raise ValueError("invalid puzzle reference context")
-        return puzzle_prompts.messages_for(self.adapter.root(self.instance), self.question["id"], reference)
+        return puzzle_prompts.messages_with_reference(
+            self.adapter.root(self.instance), self.question["id"], kind, context)
 
     def step(self, final, usable=True):
         if self.done:

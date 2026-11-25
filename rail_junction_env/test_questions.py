@@ -67,12 +67,12 @@ class PredictionTests(unittest.TestCase):
             keys, covered = Counter(), set()
             for q in questions:
                 with self.subTest(instance=instance, question=q["id"]):
-                    self.assertEqual(set(q), {"id", "instance_id", "before", "key"})
+                    self.assertEqual(set(q), {"id", "instance_id", "before", "action"})
                     self.assertEqual(q["instance_id"], instance)
                     before = self.track_set(q["before"])
                     self.assertNotIn(before, test_maps)
                     test_maps.add(before)
-                    key = q["key"]
+                    key = q["action"]
                     condition = key, relationship(before, pairs[key])
                     keys[key] += 1
                     covered.add(condition)

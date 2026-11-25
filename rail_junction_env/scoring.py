@@ -5,14 +5,18 @@ import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from state_transition_protocol import is_prediction, strict_json
 from .build_histories import TRACKS
 
 
 def parse_map(content):
     try:
-        values = json.loads(content)
+        submission = strict_json(content)
     except (ValueError, TypeError):
         return None
+    if not is_prediction(submission):
+        return None
+    values = submission["next_state"]
     if not isinstance(values, list) or not all(isinstance(v, str) and len(v) == 2 for v in values):
         return None
     tracks = sorted("".join(sorted(v)) for v in values)
@@ -30,7 +34,7 @@ FINAL_MAP = re.compile(
 
 
 def submitted_map(content):
-    """Accept a bare array or a fenced array occupying the full answer span."""
+    """Read a prediction object occupying the full answer span, optionally fenced."""
     fenced = FENCE.fullmatch(content.strip())
     return parse_map(fenced[1] if fenced else content)
 

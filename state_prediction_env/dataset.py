@@ -4,6 +4,14 @@ import hashlib
 import json
 from pathlib import Path
 
+from state_transition_protocol import STATE_DEPENDENCE_HINT, prediction_question
+
+
+CLICK_VALUE_GUIDE = (
+    "Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, "
+    "clicking a 0 can affect neighboring cells differently from clicking a 1."
+)
+
 
 def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
@@ -40,7 +48,8 @@ class PuzzleDataset:
 
     def questions(self):
         path = self.root / 'public/test/questions.jsonl'
-        return [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines() if line.strip()]
+        lines = path.read_text(encoding='utf-8').splitlines()
+        return [prediction_question(json.loads(line), 'button') for line in lines if line.strip()]
 
     def layout(self):
         return read_json(self.root / 'public/layout.json')
@@ -50,7 +59,13 @@ class PuzzleDataset:
         if hashlib.sha256(raw).hexdigest() == '096dbfe565c8e9cfa7db10bbba541b53e42e5da193ff4b041f9a6b2f79be6c83':
             from .legacy_english import INSTRUCTION
             return INSTRUCTION
-        return raw.decode('utf-8')
+        # Older suites include the explicit rule-selection hint in their public instructions.
+        text = raw.decode('utf-8').replace(CLICK_VALUE_GUIDE, STATE_DEPENDENCE_HINT)
+        if STATE_DEPENDENCE_HINT not in text:
+            text = STATE_DEPENDENCE_HINT + "\n" + text
+        for old in ("You may include an optional string reason.", "An optional string reason is allowed."):
+            text = text.replace(old, "Use only the next_state field.")
+        return text
 
     def training(self):
         raw = (self.root / 'public/training/learner_pack.json').read_bytes()

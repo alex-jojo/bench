@@ -47,7 +47,7 @@ def given_rules_context(instance):
             for end in ("front", "back"):
                 entries[f"{side}_to_{end}"] = {"operation": "move", "card": card, "to": end}
         guide = (
-            "Read one action = rules[key][branch]. Match only the inspected color in before. "
+            "Read the operation in rules[action][branch]. Match only the inspected color in before. "
             "For swap, exchange the two listed cards "
             "in place. For move, remove the specified card and insert it at the specified end, "
             "keeping the other five cards in order."
@@ -55,14 +55,14 @@ def given_rules_context(instance):
     else:
         entries = {name: [i + 1 for i in order] for name, order in SLOT_ORDERS.items()}
         guide = (
-            "Read one order = rules[key][branch]. Its six numbers are source positions in before, "
+            "Read one order = rules[action][branch]. Its six numbers are source positions in before, "
             "numbered 1 through 6 from front to back. To form next_state, copy the cards "
             "from before in exactly that order: [before[p - 1] for p in order] in Python."
         )
     return {
         "inspection_colors": dict(inspection_colors(instance)),
         "branch_guide": (
-            "Find the two cards of inspection_colors[key] in before. Choose the branch once: "
+            "Find the two cards of inspection_colors[action] in before. Choose the branch once: "
             "BOTH_LEFT if both are in positions 1 through 3, BOTH_RIGHT if both are in "
             "positions 4 through 6, or SPLIT if one is in each half."
         ),

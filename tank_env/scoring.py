@@ -23,7 +23,7 @@ def score(lines, instance="TK01"):
                  for v in PAIRS}
     correct = 0
     for q in questions:
-        case, valve = q["id"], q["valve"]
+        case, valve = q["id"], q["action"]
         hit = int(predictions.get(case) == gold[case])
         stats = by_branch[valve][comparison(q["before"], valve)]
         stats["correct"] += hit
