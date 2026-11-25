@@ -10,6 +10,7 @@ from .model import save
 ROOT = Path(__file__).resolve().parents[1]
 MAIL_PROFILE = ROOT / "email_classification_env/prompts/mail_mixed_english_v4_trace2skill"
 METHODS = ("qwen_one", "qwen_twenty", "trace2skill")
+DOWNSTREAM_METHODS = ("qwen_merge20", "bge_top5", "skillpyramid")
 
 
 class RoutingHotelEvidence:
@@ -131,7 +132,8 @@ def main():
     run.add_argument("--config", type=Path, required=True, help="Benchmark config with an extraction endpoint")
     run.add_argument("--out", type=Path, required=True)
     downstream = commands.add_parser("downstream", help="Use one freshly extracted qwen_twenty set")
-    downstream.add_argument("--method", required=True, choices=("qwen_merge20", "skillpyramid", "bge_top5"))
+    downstream.add_argument("--method", required=True, choices=(*DOWNSTREAM_METHODS, "all"),
+                            help="Use all to prepare all three methods from the same frozen skills")
     downstream.add_argument("--seeds", type=Path, required=True, help="Output directory of this instance's qwen_twenty extraction")
     downstream.add_argument("--out", type=Path, required=True)
     downstream.add_argument("--config", type=Path, help="Extraction endpoint config for merge or SkillPyramid")

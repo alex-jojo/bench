@@ -70,12 +70,14 @@ or HT. Each output directory must be new.
 
 ```sh
 python -m skill_experiments.bool_skills CO01 extract --method qwen_twenty --config run-config.json --out runs/CO01/seeds
-python -m skill_experiments.bool_skills CO01 downstream --method qwen_merge20 --seeds runs/CO01/seeds --config run-config.json --out runs/CO01/merge
-python -m skill_experiments.bool_skills CO01 downstream --method bge_top5 --seeds runs/CO01/seeds --out runs/CO01/top5
-python -m skill_experiments.bool_skills CO01 downstream --method skillpyramid --seeds runs/CO01/seeds --config run-config.json --out runs/CO01/pyramid
+python -m skill_experiments.bool_skills CO01 downstream --method all --seeds runs/CO01/seeds --config run-config.json --out runs/CO01/organized
 ```
 
-Each consumer verifies H01 through H20 against the instance's current induction prompts, the
+The group command checks the collection once and writes separate `qwen_merge20`, `bge_top5` and
+`skillpyramid` subdirectories. Its top-level `COMPLETE.json` records the shared collection hash
+after all three finish. To run a single method, pass its name and a fresh method output directory.
+
+The input check verifies H01 through H20 against the instance's current induction prompts, the
 saved first model responses and the frozen combined skill. Its `SOURCE.json` records the same
 twenty individual skill hashes. The merge makes one model call and saves a shared `SKILL.md`.
 Top-five retrieval ranks the twenty texts for each question. It defaults to the existing

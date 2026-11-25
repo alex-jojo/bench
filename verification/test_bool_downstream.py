@@ -112,6 +112,26 @@ class BooleanDownstreamTest(unittest.TestCase):
                         self.assertTrue(all(text in body for text in expected))
                     self.check_cases(top, lambda q: (top / "cases" / q / "TASK_SKILL.md").read_bytes().decode())
 
+    def test_group_uses_one_collection_for_all_three_methods(self):
+        seeds = self.seeds("CO01")
+        with patch.object(bool_downstream, "read_seeds", wraps=bool_downstream.read_seeds) as load, \
+             patch("skill_experiments.bge_top5.QwenEncoder", FixtureEncoder), \
+             patch.object(bool_downstream, "pyramid_skills",
+                          side_effect=lambda iid, cases, *rest: dict.fromkeys(cases, "Fixture task skill")):
+            folder = self.downstream("CO01", "all", seeds, "--config", "fixture")
+        load.assert_called_once()
+        group = json.loads((folder / "COMPLETE.json").read_bytes())
+        self.assertEqual(group["methods"], ["qwen_merge20", "bge_top5", "skillpyramid"])
+        sources = []
+        for method in group["methods"]:
+            source = json.loads((folder / method / "SOURCE.json").read_bytes())
+            self.assertEqual(source["qwen_twenty"], str(seeds.resolve()))
+            self.assertEqual(source["source_combined_sha256"], group["source_combined_sha256"])
+            sources.append(source["skills"])
+            self.assertEqual(len(list((folder / method / "cases").glob("*/messages.json"))), 12)
+        self.assertEqual(len(sources[0]), 20)
+        self.assertEqual(sources, [sources[0]] * 3)
+
     def test_all_held_out_prompts_match_the_native_skill_condition(self):
         from code_review_routing_pilot.episode import mixed_messages
         from hotel_booking_env import messages as hotel_messages, questions as hotel_questions

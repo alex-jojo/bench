@@ -6,7 +6,7 @@ from unittest.mock import patch
 from offline_skill_pyramid.core import inspect_finals, load_calls, read, require, tree, upstream, wrap
 from . import bool_protocol
 from .adapters import jsonl
-from .bool_skills import extraction_runtime
+from .bool_skills import DOWNSTREAM_METHODS, extraction_runtime
 from .model import RecordedModel, save
 
 
@@ -113,17 +113,29 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model):
 
 
 def run_downstream(args, adapter):
-    from . import bge_top5, qwen_merge20
     iid, out = args.instance, args.out.resolve()
     seeds = read_seeds(args.seeds, iid, adapter)
     cases = public_cases(iid, adapter)
     require(len(cases) == 12, f"Expected twelve distinct public questions for {iid}")
+    if args.method == "all":
+        out.mkdir(parents=True, exist_ok=False)
+        for method in DOWNSTREAM_METHODS:
+            prepare_method(args, adapter, seeds, cases, method, out / method)
+        save(out / "COMPLETE.json", {"instance": iid, "methods": list(DOWNSTREAM_METHODS),
+                                     "source_combined_sha256": seeds["source_combined_sha256"]})
+    else:
+        prepare_method(args, adapter, seeds, cases, args.method, out)
+
+
+def prepare_method(args, adapter, seeds, cases, method, out):
+    from . import bge_top5, qwen_merge20
+    iid = args.instance
     out.mkdir(parents=True, exist_ok=False)
-    source = {"instance": iid, "method": args.method, "qwen_twenty": str(args.seeds.resolve()),
+    source = {"instance": iid, "method": method, "qwen_twenty": str(args.seeds.resolve()),
               "source_combined_sha256": seeds["source_combined_sha256"],
               "skills": {r["id"]: r["sha256"] for r in seeds["records"]}}
     save(out / "SOURCE.json", source)
-    if args.method == "bge_top5":
+    if method == "bge_top5":
         if args.encoder == "bge":
             weights, encoder_type = args.weights or bge_top5.BGE, bge_top5.DenseEncoder
         else:
@@ -131,20 +143,20 @@ def run_downstream(args, adapter):
         save(out / "RETRIEVAL.json", {"encoder": args.encoder, "weights": str(weights.resolve()), "match": args.match})
         skills = top_five(iid, adapter, cases, seeds, encoder_type(weights, 2), args.match, out)
     else:
-        config, settings, counter, transport = extraction_runtime(args.config, args.method)
+        config, settings, counter, transport = extraction_runtime(args.config, method)
         model = RecordedModel(out, settings, counter, transport, actual=True, endpoints=config["endpoints"])
-        if args.method == "qwen_merge20":
+        if method == "qwen_merge20":
             prompt = qwen_merge20.merge_messages(iid, seeds["parts"], qwen_merge20.PROMPT.read_text(encoding="utf-8"))
             merged = model.generate(prompt, settings.extraction_tokens,
-                                    {"condition": args.method, "phase": "merge", "instance": iid, "endpoint": "extraction"}).skill()
+                                    {"condition": method, "phase": "merge", "instance": iid, "endpoint": "extraction"}).skill()
             save(out / "SKILL.md", merged)
             skills = dict.fromkeys(cases, merged)
         else:
             skills = pyramid_skills(iid, cases, seeds, args.pyramid_root, out, model)
     for qid, obs in cases.items():
         case = out / "cases" / qid
-        if args.method != "qwen_merge20":
+        if method != "qwen_merge20":
             save(case / "TASK_SKILL.md", skills[qid])
         save(case / "messages.json", bool_protocol.messages(iid[:2], obs, "skill", skills[qid]))
-    save(out / "COMPLETE.json", {"instance": iid, "method": args.method, "cases": list(cases),
+    save(out / "COMPLETE.json", {"instance": iid, "method": method, "cases": list(cases),
                                  "source_combined_sha256": seeds["source_combined_sha256"]})
