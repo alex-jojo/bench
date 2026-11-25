@@ -23,6 +23,7 @@ from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 from gift_box_env import core as gift, dataset as gd
 from meeting_room_env import core as room
 from onboarding_letter_env import core as letter
+from experiments.four_systems.action_protocol import PROTOCOL, TURN_REMINDER, tool_catalog
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
 from skill_experiments.history_rewards import reward_guide
@@ -53,9 +54,7 @@ class Model:
         from transformers import AutoTokenizer
         self.inst, self.group = inst, group
         self.tokenizer = AutoTokenizer.from_pretrained(str(BENCH / "storage/models/Qwen3-4B"), local_files_only=True)
-        self.settings = Settings()
-        if inst.startswith("GB"):
-            self.settings.test_tokens = action_generation.TEST_TOKENS
+        self.settings = Settings(test_tokens=8192)
         self.calls = []
         self.lock = threading.Lock()
         self.http = build_opener(ProxyHandler({}))
@@ -113,7 +112,7 @@ class Env:
     allow_grouped_success_reports = True
     def __init__(self, inst):
         self.inst = inst
-        self.system = SYSTEMS[NAMES[inst]]
+        self.system = SYSTEMS[NAMES[inst]].replace("{{tool_catalog}}", tool_catalog(inst))
         self.base = ROOT / "results" / inst
         if inst.startswith("PR"):
             self.train = PR.training(inst)
@@ -208,22 +207,24 @@ class Env:
             return saved
         session,user=self.start(q)
         scorer = None if self.inst.startswith("PR") else ProcessScore.for_case(self.inst, q, DATA[self.inst])
-        system=self.system
+        system=self.system.replace("### Completion", PROTOCOL + "\n\n### Completion", 1)
         if method=="given_rules": system+="\n\n"+context
         elif method == "direct20": system += "\n\nHistorical trajectories\n" + self.reference_histories()
         elif context: system+="\n\n<learned_skill>\n"+context+"\n</learned_skill>"
-        if protocol:
-            system += "\n\nFor this turn, send one tool-call object. Stop at its closing brace and wait."
+        system += "\n\n" + TURN_REMINDER
         messages=[block("system",system),user]
-        budget = model.settings.test_tokens if protocol else 4096
         log=[]
         for turn in range(12):
-            output=model.generate(messages,budget,{"phase":f"{method}/test/{q['id']}/{turn}",
+            output=model.generate(messages,model.settings.test_tokens,{"phase":f"{method}/test/{q['id']}/{turn}",
                 "paired_seed":stable_seed(f"{self.inst}/{q['id']}/{turn}"), **protocol})
             usable=output.closed and output.finish=="stop"
             event,following,done=self.step(session,output.final,usable)
             row = dict(action=output.final,usable=usable,event=event)
-            log.append(scorer.annotate(row) if scorer else row)
+            if scorer:
+                row = scorer.annotate(row)
+            else:
+                row.update(reward=session.env._last_reward, points=session.env.points)
+            log.append(row)
             save(folder/"episode.json",log)
             messages.extend([block("assistant",output.final),block("user",following)])
             if done: break
@@ -237,7 +238,7 @@ class Env:
             result.update(scorer.summary())
         result.update(**protocol,case=q["id"],instance=self.inst,method=method,calls=len(log),
                       exact=result.get("task_success",result.get("success")),
-                      system_sha256=hashlib.sha256((system if protocol else self.system).encode()).hexdigest())
+                      system_sha256=hashlib.sha256(system.encode()).hexdigest())
         save(folder/"RESULT.json",result)
         print(self.inst,method,q["id"],result["exact"],flush=True)
         return result

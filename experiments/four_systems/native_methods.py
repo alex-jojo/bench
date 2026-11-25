@@ -6,6 +6,7 @@ from pathlib import Path
 import time
 
 from experiment import BENCH, DATA, METHODS, NAMES, PR, block, compact, read, save, work
+from experiments.four_systems.action_protocol import tool_catalog
 from experiments.gift_methods import action_generation
 from gift_inputs import GiftInputs
 from skill_experiments.history_rewards import reward_guide
@@ -62,7 +63,7 @@ class CreationInputs:
         system = self.env.system
         return {"query":system.split("### Task\n\n",1)[1].split("\n\n",1)[0],
                 "context":system, "initial_observation":user["content"],
-                "action_space":system.split("```jsonl\n",1)[1].split("\n```",1)[0]}
+                "action_space":tool_catalog(self.env.inst)}
 
 
 def next_attempt(root):
