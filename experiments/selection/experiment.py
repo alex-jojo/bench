@@ -20,8 +20,9 @@ from skill_experiments.model import Generation, Settings, save
 from skill_experiments.pipeline import concatenate
 from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 import multi_select
+from gift_box_env.dataset import format_records as gift_records
+from skill_experiments.induction_prompts import induction_system
 from skill_experiments.history_rewards import reward_guide
-from gift_box_env import dataset as gd
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
             "MR": "Meeting-room setup", "OL": "Onboarding letter"}
@@ -98,7 +99,7 @@ class Env:
     allow_grouped_success_reports = True
     def __init__(self, inst):
         self.inst = inst
-        self.system = (multi_select.PACKAGE / inst[:2] / "system.txt").read_text(encoding="utf-8").strip()
+        self.system = multi_select.system_message(inst)
         self.base = ROOT / "results" / inst
         if inst.startswith("PR"):
             self.train = PR.training(inst)
@@ -122,26 +123,19 @@ class Env:
                                 for s in row["steps"]], "final_draft":row["steps"][-1]["observation"]["draft"]}
     def induction(self, rid=None):
         if len(self.train)!=20: raise ValueError("Twenty public training trajectories are required")
+        records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
+        if rid is not None and len(records) != 1:
+            raise ValueError(f"Unknown or duplicate training trajectory: {rid}")
+        public = multi_select.public_task(self.inst)
         if self.inst.startswith("PR"):
-            evidence = PR.induction_messages(self.inst, rid)[1]
+            evidence = PR.prompts.render_log(records)
         elif self.inst.startswith("GB"):
-            evidence = gd.induction_messages(DATA[self.inst], rid)[1]
+            evidence = gift_records(records)
         else:
-            records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
-            evidence = block("user", reward_guide(self.inst) + "\n\nRecorded attempts\n"
-                             + "\n".join(compact(row) for row in records))
-        return [block("system", self.learning_goal(single_trajectory=rid is not None)), evidence]
-
-    def learning_goal(self, *, single_trajectory=False):
-        if single_trajectory:
-            objective = ("State what this trajectory establishes for the observed profile. "
-                         "A single profile cannot establish that a candidate always or never applies. "
-                         "Distinguish an untested candidate from one that the observed outcome rules out for this profile. ")
-        else:
-            objective = "Infer the inclusion condition for each candidate using only the supplied training records. "
-        return (objective + "Cite evidence and preserve unresolved alternatives. Return one concise English Markdown "
-                "skill for selecting the complete set of applicable IDs for a new profile.\n\n"
-                + self.system.split("### Answer")[0].strip())
+            public += "\n\n" + reward_guide(self.inst)
+            evidence = "\n".join(compact(row) for row in records)
+        return [block("system", induction_system(public, single=rid is not None)),
+                block("user", evidence)]
 
     def rules(self):
         return multi_select.policy(self.inst)

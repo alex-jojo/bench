@@ -27,6 +27,7 @@ from experiments.four_systems.action_protocol import PROTOCOL, TURN_REMINDER, to
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
 from skill_experiments.history_rewards import reward_guide
+from skill_experiments.induction_prompts import induction_system
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
             "MR": "Meeting-room setup", "OL": "Onboarding letter"}
@@ -137,15 +138,13 @@ class Env:
     def induction(self, rid=None):
         if len(self.train)!=20: raise ValueError("Twenty public training trajectories are required")
         if self.inst.startswith("GB"): return gd.induction_messages(DATA[self.inst], rid)
-        if self.inst.startswith("PR"): return PR.induction_messages(self.inst,rid)
-        records=[self.history(r) for r in self.train if rid is None or r["id"]==rid]
-        return [block("system",self.learning_goal() + "\n\n" + reward_guide(self.inst)),
-                block("user","Learn one reusable skill from the following recorded attempts.\n"+
-                      "\n".join(compact(r) for r in records))]
-    def learning_goal(self):
-        return ("Infer a reusable policy from this instance's public records. Use only the records supplied. "
-                "Cite evidence for inclusion, exclusion and unresolved alternatives. A single record only supports "
-                "profile-specific evidence. Return one concise English Markdown skill. The execution protocol is:\n\n"+self.system)
+        if self.inst.startswith("PR"): return PR.induction_messages(self.inst, rid)
+        records = [self.history(r) for r in self.train if rid is None or r["id"] == rid]
+        if rid is not None and len(records) != 1:
+            raise ValueError(f"Unknown or duplicate training trajectory: {rid}")
+        public = self.system + "\n\n" + reward_guide(self.inst)
+        return [block("system", induction_system(public, single=rid is not None)),
+                block("user", "\n".join(compact(r) for r in records))]
 
     def reference_histories(self):
         if len(self.train) != 20:

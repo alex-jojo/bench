@@ -10,7 +10,8 @@ from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_inst
 from order_checkout_env.public_structure import with_public_structure
 from order_checkout_env.mail_style import checkout_messages, score_submission
 from skill_experiments.model import HttpTransport, RecordedModel, Settings, save
-from skill_experiments.bool_protocol import SKILL_SCHEMA, SKILL_SOURCE, skill_trajectory
+from skill_experiments import bool_protocol
+from skill_experiments.bool_protocol import SKILL_SCHEMA, skill_trajectory
 from skill_experiments.pipeline import concatenate
 from skill_experiments.qwen_merge20 import PROMPT as MERGE_PROMPT, merge_input
 from skill_experiments.tokenization import input_tokens
@@ -18,11 +19,6 @@ from skill_experiments.tokenization import input_tokens
 BASE = Path(__file__).resolve().parents[1]
 REPLAYS = DATA_DIR / "instances"
 SETTINGS = Settings(timeout=7200)
-SINGLE_SCOPE = "This call contains exactly one training trajectory. Write only the partial skill supported by that trajectory. An observed combination and its correctness feedback do not establish which individual fact was decisive. Cite the trajectory ID. Do not refer to other trajectories."
-INDUCTION = """Learn a reusable checkout-promotion skill from the supplied training trajectory for one store.
-A true observation.correct confirms the submitted option for the observed order. A false value excludes only that option for this order and leaves the actual outcome unknown. Preserve the synthetic replay provenance.
-Use order facts and the recorded feedback. Distinguish an observation from an inferred decision condition, and state relevant uncertainty. Avoid assuming a generic promotion policy or inventing rules for other orders.
-Write one concise, actionable Markdown skill in English for an agent handling future orders at the same store. Preserve the observed facts, the submitted option, and the feedback needed to use the evidence."""
 
 
 def digest(data):
@@ -38,19 +34,8 @@ def history(store):
 
 
 def induction_messages(rows):
-    if len(rows) == 1:
-        instruction = INDUCTION
-        scope = SINGLE_SCOPE
-    elif len(rows) == 20:
-        instruction = INDUCTION.replace("training trajectory", "training trajectories")
-        scope = (BASE / "email_classification_env/prompts/mail_mixed_english_v4_trace2skill/qwen_all20_scope.txt").read_text(encoding="utf-8")
-    else:
-        raise ValueError("Select one trajectory or all twenty from the same store.")
     records = [skill_trajectory("OD", row) if "synthetic" in row else row for row in rows]
-    return with_public_structure([
-        {"role": "system", "content": instruction + "\n" + scope},
-        {"role": "user", "content": SKILL_SOURCE + "\n" + "\n".join(json.dumps(row, ensure_ascii=False) for row in records)},
-    ])
+    return bool_protocol.induction_messages("OD", records)
 
 
 def single_messages(trace):

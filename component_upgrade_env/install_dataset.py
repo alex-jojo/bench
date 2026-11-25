@@ -4,6 +4,8 @@ from collections import deque
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from skill_experiments.induction_prompts import induction_system
+
 from .core import probe
 from .dataset import dump
 from .install_profiles import GRAPHS, INSTANCES, LOCKFILE, PARENTS, instance_of
@@ -93,11 +95,10 @@ def training(instance="CU01"):
 def induction_messages(trajectories):
     if len({r["id"].split("-", 1)[0] for r in trajectories}) > 1:
         raise ValueError("A skill-writing prompt must use histories from one instance")
-    system = ("Infer reusable installation dependencies and delivery acceptance rules from the supplied histories. "
-              "Preserve necessary inputs, independent operations and goal scope. Explain the rules as a skill "
-              "in English. Omit work-order IDs and use only evidence from the histories.")
+    public = ("Infer installation dependencies and delivery acceptance conditions. Preserve necessary inputs, "
+              "independent operations and goal scope. Work-order IDs identify evidence only.")
     body = {"shared": {"tools": TOOLS, "common_instructions": COMMON_INSTRUCTIONS}, "trajectories": trajectories}
-    return [{"role": "system", "content": system},
+    return [{"role": "system", "content": induction_system(public, single=len(trajectories) == 1)},
             {"role": "user", "content": json.dumps(body, separators=(",", ":"))}]
 
 

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from skill_experiments.induction_prompts import induction_system
 from .core import clauses
 
 
@@ -80,8 +81,12 @@ def induction_messages(root, trace=None):
     records = histories(root)
     if trace is not None:
         records = [record for record in records if record["id"] == trace]
-        if not records:
-            raise ValueError(f"Unknown trajectory: {trace}")
-    return [{"role": "system", "content": prompt("induction") + "\n\n" + prompt("interface")},
-            {"role": "user", "content": "Learn one reusable skill from the following complete recorded "
-             f"attempt(s) from the same store ({len(records)} in total).\n\n" + format_records(records)}]
+        if len(records) != 1:
+            raise ValueError(f"Unknown or duplicate trajectory: {trace}")
+    public = ("Describe the inclusion evidence for each shelf item and a packing and sealing procedure. "
+              "A successful pack call confirms placement. Its reward separately labels the step. "
+              "A correctly sealed box establishes the exact contents for that profile. When a failed "
+              "box differs by one unit from a correctly sealed box on the same profile, record that "
+              "difference. Each episode starts with a fresh box.\n\n" + prompt("interface"))
+    return [{"role": "system", "content": induction_system(public, single=trace is not None)},
+            {"role": "user", "content": format_records(records)}]

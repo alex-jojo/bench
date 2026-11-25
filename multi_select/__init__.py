@@ -60,9 +60,18 @@ def policy(instance):
     return (private / "policy.txt").read_text(encoding="utf-8").strip()
 
 
+def public_task(instance):
+    return (PACKAGE / instance[:2] / "system.txt").read_text(encoding="utf-8").strip()
+
+
+def system_message(instance):
+    answer = (PACKAGE / "answer_format.txt").read_text(encoding="utf-8").strip()
+    return f"{public_task(instance)}\n\n### Answer\n\n{answer}"
+
+
 def messages(instance, case, condition="direct", *, skill=None):
     body = compact(question(instance, case))
-    system = (PACKAGE / instance[:2] / "system.txt").read_text(encoding="utf-8").strip()
+    system = system_message(instance)
     if skill is not None and condition != "skill":
         raise ValueError("Use condition=skill to supply a learned skill")
     if condition == "given_rules":

@@ -15,7 +15,7 @@ Each case gives one complete observation. Six Boolean facts and the instance's o
 
 ## [Multi-select rule learning](multi_select/README.md)
 
-Each case gives five profile attributes and a candidate catalog. The model submits all applicable IDs in one JSON response. The score is one for an exact match, in any order.
+Each case gives five profile attributes and a candidate catalog. All four environments use the [same answer format](multi_select/answer_format.txt). The model submits all applicable IDs in one JSON response. The score is one for an exact match, in any order.
 
 | Environment | Instances | Select |
 | --- | --- | --- |

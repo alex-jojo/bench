@@ -1,10 +1,16 @@
 # Shared skill experiments
 
+## Shared Qwen prompts
+
+[The induction template](induction_prompts.py) defines how Qwen interprets one trajectory (`qwen_twenty`) or compares all twenty together (`qwen_one`). The balanced Boolean classifiers, multi-select tasks, interactive gift packing, supplier review, room setup and letters, board prediction, workshop and component installation use it with their own public task and feedback descriptions. Each call reads evidence from one instance. A single-trajectory skill sees only its selected record, including the recorded intermediate feedback.
+
+Each execution protocol owns its answer format. For example, Boolean classification expects one `label`, multi-select expects a `selected` array, and board prediction expects `next_state`. Within the balanced Boolean and multi-select protocols, baselines share the executor system message. The user message carries the current case and the condition's reference material. For comparisons using the new induction prompts, generate fresh skills in a new run directory and use the same frozen set of twenty for each downstream method being compared.
+
 ## Mixed mail and Trace2Skill
 
 `MixedMailAdapter` validates twenty synthetic records per instance (ten correct, ten incorrect), their `LABEL_CONTRACT.json` hash and explicit `label_correct` and `task_success` fields. It sends them to the corresponding success and failure analyzers and the pinned Combined evolver. `mail` and `mail_mixed` select the same MX suite.
 
-The `email_classification_env/prompts/mail_mixed_english_v4_trace2skill` profile includes the common public structure, induction, test and analysis prompts. `profile_manifest.json` documents template origins and hashes. Only given-rules calls and grading use the private policies or answers.
+The `email_classification_env/prompts/mail_mixed_english_v4_trace2skill` profile includes the historical induction templates and the mail test and analysis prompts. Balanced MX induction uses the shared Qwen template and the public Boolean structure. `profile_manifest.json` documents template origins and hashes. Only given-rules calls and grading use the private policies or answers.
 
 `configs/mail_mixed.json` selects MX01–MX12 with twelve tests and twenty histories per instance. It enables six conditions by default. Use `--conditions` to select a subset. This configuration assigns 16K to analysis and verification, 8K to evolution and 4K to testing.
 

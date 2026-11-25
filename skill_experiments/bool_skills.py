@@ -68,27 +68,12 @@ class RoutingHotelEvidence:
                 {"role": "user", "content": bool_protocol.SKILL_SOURCE + "\n" + body}]
 
     def induction_messages(self, instance, trace_id=None):
-        from order_checkout_env.run_skill20 import SINGLE_SCOPE
         rows = self.training(instance)
         if trace_id is not None:
             rows = [r for r in rows if r["id"] == trace_id]
             if len(rows) != 1:
                 raise ValueError("Unknown training record.")
-        scope = SINGLE_SCOPE if trace_id else (MAIL_PROFILE / "qwen_all20_scope.txt").read_text(encoding="utf-8")
-        if self.environment == "CO":
-            task = ("Learn a reusable CODEOWNERS review-routing skill from the supplied training evidence for one "
-                    "repository. A correct submission confirms that team for the recorded path. An incorrect submission "
-                    "excludes only that team. Use the observed path, the submitted team and the explicit feedback. "
-                    "Separate established observations from inferred conditions. Write one concise actionable Markdown "
-                    "skill in English for future paths in this repository.")
-        else:
-            task = ("Learn a reusable hotel selection skill from the supplied training evidence for one company. "
-                    "Correct feedback confirms the hotel for that trip. Incorrect feedback excludes only the submitted "
-                    "hotel for that trip. Write a concise actionable Markdown skill in English for future trips. "
-                    "Distinguish observations from inferred travel policy.")
-        return [{"role": "system", "content": (task + "\n" + scope + "\n\n" + self.structure).rstrip()},
-                {"role": "user", "content": bool_protocol.SKILL_SOURCE + "\n" +
-                 "\n".join(json.dumps(r, ensure_ascii=False) for r in rows)}]
+        return bool_protocol.induction_messages(self.environment, rows)
 
 
 def evidence(instance):

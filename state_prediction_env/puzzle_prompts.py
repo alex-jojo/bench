@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from skill_experiments.induction_prompts import induction_system
 from state_transition_protocol import STATE_DEPENDENCE_HINT
 from .dataset import CLICK_VALUE_GUIDE, PuzzleDataset
 from .session import PredictionSession
@@ -19,12 +20,8 @@ Observed transitions in an unsuccessful attempt are evidence of the environment'
 Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
 Write the skill in English."""
 
-INDUCTION_SYSTEM = (
-    "You are learning a reusable state-prediction skill from recorded puzzle interactions.\n\n"
-    + RULE_OBJECTIVE
-    + "\n\nReturn one concise, executable Markdown skill. Include a section for each glyph, "
-      "an application procedure, and any unresolved uncertainty."
-)
+INDUCTION_CONTEXT = RULE_OBJECTIVE + "\nInclude the supported evidence for each glyph and an application procedure."
+INDUCTION_SYSTEM = induction_system(INDUCTION_CONTEXT, single=False)
 
 SEED = """---
 name: p01-next-state
@@ -77,7 +74,8 @@ def induction_messages(data, ident=None, *, instance=None):
     pack = json.loads((Path(data) / "public/training/learner_pack.json").read_bytes())
     trace = None if ident is None else next(trace for trace in pack["trajectories"] if trace["id"] == ident)
     user = render_log(pack, trace)
-    return [{"role": "system", "content": INDUCTION_SYSTEM}, {"role": "user", "content": user}]
+    system = induction_system(INDUCTION_CONTEXT, single=ident is not None)
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def skill_context(skill):

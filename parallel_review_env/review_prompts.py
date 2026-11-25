@@ -5,6 +5,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from skill_experiments.induction_prompts import induction_system
+
 PROFILE = "pr01_english_applicability_v2_format"
 PROMPTS = Path(__file__).resolve().parent / "prompts" / PROFILE
 
@@ -39,24 +41,10 @@ Each episode allows 12 tool calls, including submission and invalid calls. The 1
 The records are synthetic action scripts replayed through a deterministic environment. They contain no native thinking or private reasoning. Different trajectories may revisit the same application in fresh, independent sessions; reward and repetition state reset for each trajectory.
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill."""
 
-INDUCTION_SYSTEM = (
-    "You are learning a reusable supplier-review skill from recorded PR01 tool interactions.\n\n"
-    + RULE_OBJECTIVE
-    + "\n\nReturn one concise Markdown skill, not a review of a particular supplier and not a tool call. "
-      "Include an applicability entry for each check, a procedure for applying the rules and submitting a report, "
-      "and any unresolved uncertainty. Group related evidence compactly without dropping counterexamples. "
-      "Do not copy application-specific IDs as reusable rules or invent evidence that is absent from the input."
+INDUCTION_CONTEXT = RULE_OBJECTIVE + "\n\n" + (
+    "Include one applicability entry per check and a procedure for submitting the report. "
+    "Application and evidence IDs identify specific observations. They do not determine applicability."
 )
-
-INDUCTION_USER_TEMPLATE = """Learn one reusable PR01 skill from the complete recorded attempt(s) below.
-This request contains {trace_count} trajectory/trajectories. Use only these supplied records; another trajectory's evidence is not available unless it appears here.
-Keep observations from unsuccessful attempts and zero-reward inspections. Do not execute tools, simulate unseen material results, or answer a test application during skill induction.
-
-<recorded_experience>
-{agent_log}
-</recorded_experience>
-
-Return only the Markdown skill in English."""
 
 SEED = """---
 name: pr01-parallel-review
@@ -192,8 +180,8 @@ def induction_messages(data, ident=None):
         episodes = [e for e in episodes if e["id"] == ident]
         if len(episodes) != 1:
             raise ValueError("unknown trajectory ID")
-    user = INDUCTION_USER_TEMPLATE.replace("{trace_count}", str(len(episodes))).replace("{agent_log}", render_log(episodes))
-    return [{"role": "system", "content": INDUCTION_SYSTEM}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": induction_system(INDUCTION_CONTEXT, single=ident is not None)},
+            {"role": "user", "content": render_log(episodes)}]
 
 
 def analysis_messages(episode, prompt_dir=None):

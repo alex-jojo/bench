@@ -16,7 +16,7 @@ from pathlib import Path
 from .evaluate import score
 from .legacy_english import english_trajectories, require_english
 from .session import PredictionSession, read_questions
-from .puzzle_prompts import RULE_GUIDE, given_rules_instruction, rule_context
+from .puzzle_prompts import INDUCTION_SYSTEM, RULE_GUIDE, given_rules_instruction, rule_context
 
 GPU_INDEX = 1
 GPU_UUID = "GPU-0a3e49a3-5130-66cd-7ba8-d10acd9d7521"
@@ -30,14 +30,6 @@ SYSTEM = (
 CONFIG = {"enable_thinking": True, "temperature": 0.6, "top_p": 0.95, "top_k": 20,
           "max_new_tokens": 4096, "do_sample": True, "use_cache": True, "seed": None}
 TRAINING_TRACES = Path("public/training/TRAJECTORIES_20.md")
-INDUCTION_SYSTEM = (
-    "Infer a reusable state-prediction skill from the complete recorded trajectories. "
-    "The same action can have different effects in different states. "
-    "Compare the board before and after each click and identify which cells changed. "
-    "Describe each glyph's rule, its conditions, its behavior at the edges, and how to apply it to the layout. "
-    "State any uncertainty if the evidence does not identify a rule. "
-    "Return only one concise, actionable English Markdown skill for another model to predict the next board."
-)
 
 
 def write(path, value):
@@ -327,6 +319,13 @@ def run(args):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
             code_hashes[relative.as_posix()] = digest(path)
+    from skill_experiments import induction_prompts
+    shared_prompt = Path(induction_prompts.__file__).resolve()
+    relative = shared_prompt.relative_to(REPO_ROOT)
+    target = out / "provenance/code" / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(shared_prompt, target)
+    code_hashes[relative.as_posix()] = digest(shared_prompt)
     frozen_data = {p.relative_to(data).as_posix(): digest(p) for p in sorted(data.rglob("*")) if p.is_file()}
     given_rules = rule_context(out / "provenance/data") if args.given_rules else ""
     if given_rules:

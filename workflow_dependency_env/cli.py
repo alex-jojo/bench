@@ -107,6 +107,8 @@ def manifest(config, config_path, data_files):
     import skill_experiments.tokenization as tokenization
     package = Path(__file__).resolve().parent
     files = list(package.glob("*.py")) + list((package / "configs").glob("*.json"))
+    from skill_experiments import induction_prompts
+    files.append(Path(induction_prompts.__file__))
     files += [Path(model.__file__), Path(tokenization.__file__), Path(model.__file__).parent / "__init__.py", Path(config_path)]
     if "trace2skill" in config["conditions"]:
         from .trace2skill import runtime_sources

@@ -1,0 +1,72 @@
+"""Check that live induction entry points use the common scope and the selected instance's evidence."""
+import json
+from pathlib import Path
+import unittest
+
+import multi_select
+from component_upgrade_env import install_dataset
+from experiments.four_systems.experiment import Env as Interactive
+from experiments.selection.experiment import Env as Selection
+from skill_experiments.bool_skills import evidence
+from skill_experiments.induction_prompts import POOLED, SINGLE
+from skill_experiments.workflow_suite_adapter import WorkflowAdapter
+from state_prediction_env import puzzle_prompts
+from workflow_dependency_env.adapter import SuiteAdapter
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class SharedInductionTests(unittest.TestCase):
+    def check_scope(self, messages, scope):
+        system, user = messages
+        self.assertEqual([system["role"], user["role"]], ["system", "user"])
+        self.assertTrue(system["content"].startswith(scope))
+        self.assertNotIn(scope, user["content"])
+        return user["content"]
+
+    def test_selection_and_interactive_protocols(self):
+        for family in multi_select.DATA:
+            instance = family + "01"
+            for runner in (Selection, Interactive):
+                with self.subTest(instance=instance, runner=runner.__module__):
+                    env = runner(instance)
+                    first, second = [row["id"] for row in env.train[:2]]
+                    pooled = self.check_scope(env.induction(), POOLED)
+                    single = self.check_scope(env.induction(second), SINGLE)
+                    self.assertIn(f'"id":"{first}"', pooled)
+                    self.assertNotIn(f'"id":"{first}"', single)
+                    self.assertIn(f'"id":"{second}"', single)
+            env = Selection(instance)
+            self.assertEqual(env.system, multi_select.system_message(family + "12"))
+            for method in ("direct", "given_rules", "direct20", "qwen_twenty"):
+                self.assertEqual(env.messages(env.tests[0], method, "sample skill")[0]["content"], env.system)
+            self.assertEqual(env.system.count("### Answer"), 1)
+            self.assertNotIn("### Answer", env.induction()[0]["content"])
+
+    def test_balanced_boolean_protocols(self):
+        for family in ("MX", "OD", "CO", "HT"):
+            with self.subTest(family=family):
+                instance = family + "02"
+                adapter = evidence(instance)
+                rows = adapter.training(instance)
+                pooled = self.check_scope(adapter.induction_messages(instance), POOLED)
+                single = self.check_scope(adapter.induction_messages(instance, rows[1]["id"]), SINGLE)
+                self.assertEqual([json.loads(line) for line in pooled.splitlines()], rows)
+                self.assertEqual(json.loads(single), rows[1])
+
+    def test_state_and_dependency_protocols(self):
+        data = ROOT / "storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data"
+        for adapter in (WorkflowAdapter(data), SuiteAdapter(data)):
+            rows = adapter.training("W02")
+            for trace, scope, expected in ((None, POOLED, rows), (rows[1]["id"], SINGLE, rows[1:2])):
+                body = self.check_scope(adapter.induction_messages("W02", trace), scope)
+                self.assertEqual(json.loads(body)["trajectories"], expected)
+        data = ROOT / "data/puzzle12_repaired_v4/P02"
+        rows = json.loads((data / "public/training/learner_pack.json").read_bytes())["trajectories"]
+        for trace, scope, expected in ((None, POOLED, rows), (rows[1]["id"], SINGLE, rows[1:2])):
+            body = self.check_scope(puzzle_prompts.induction_messages(data, trace), scope)
+            self.assertEqual(json.loads(body)["trajectories"], expected)
+        rows = install_dataset.training("CU02")
+        for subset, scope in ((rows, POOLED), (rows[1:2], SINGLE)):
+            body = self.check_scope(install_dataset.induction_messages(subset), scope)
+            self.assertEqual(json.loads(body)["trajectories"], subset)

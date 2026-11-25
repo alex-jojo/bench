@@ -2,12 +2,14 @@
 
 Each instance represents one store, organization, venue or company with a fixed policy. For each candidate, the learner must determine whether it always applies, never applies, or applies under a condition on at most two of five profile attributes. A held-out case asks for the complete set of applicable IDs.
 
-| Environment | System prompt | Dataset with training records and test cases | Selection target |
+| Environment | Public task context | Dataset with training records and test cases | Selection target |
 | --- | --- | --- | --- |
 | Gift-box packing | [GB](GB/system.txt) | [GB01–GB12](../gift_box_env/data/) | Which shelf items belong in the box? |
 | Supplier review | [PR](PR/system.txt) | [PR01–PR12](../storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data/instances/) | Which of the six checks apply? |
 | Meeting-room setup | [MR](MR/system.txt) | [MR01–MR12](../meeting_room_env/data/) | Which devices should be on at the end? |
 | Onboarding letters | [OL](OL/system.txt) | [OL01–OL12](../onboarding_letter_env/data/) | Which sections belong in the letter? |
+
+The [message builder](__init__.py) combines each environment’s public task context with the [shared answer format](answer_format.txt). Every instance and every execution baseline in that environment receives the same system message.
 
 Each of the 48 instances contains 20 labeled historical trajectories and 12 test cases, giving 960 trajectories and 576 held-out cases. The histories record the original interactive tasks. Each system prompt explains how to interpret their outcomes. At test time the model sees a profile and a catalog and responds once.
 

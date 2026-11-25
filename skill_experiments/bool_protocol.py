@@ -2,6 +2,8 @@
 
 import json
 
+from .induction_prompts import induction_system
+
 PROTOCOL = "bool_six_sections_v2"
 PRIORITIES = ("P0", "P1", "P2", "P3")
 
@@ -188,8 +190,34 @@ def history_jsonl(environment, records, options):
     return "\n".join(lines)
 
 
+def public_structure(environment, *, compact=False):
+    _, facts, syntax = TASKS[environment]
+    definitions = "\n".join(f"{key} = {fact}" for key, fact in zip("abcdef", facts))
+    if environment == "CO":
+        definitions = (
+            "Path Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\n"
+            + definitions
+            + "\n\nFor c, d, and e, a matching directory may occur at any depth. "
+            "It does not have to be the file's immediate parent.\n"
+            "For example, `generated/models/file.py` satisfies both c and e, "
+            "while `generated_models/file.py` satisfies neither."
+        )
+    structure = ("First matching condition wins. Use the default if none matches. The three ordered conditions "
+                 "and the default select four distinct options. Use each fact exactly once across the conditions."
+                 if compact else STRUCTURE)
+    return f"{definitions}\n\n{structure}\nCondition syntax: {syntax}"
+
+
+def induction_messages(environment, rows):
+    if len(rows) not in (1, 20):
+        raise ValueError("Select one training trajectory or all twenty from the same instance.")
+    task = TASKS[environment][0]
+    public = "\n\n".join((task, public_structure(environment), FEEDBACK, SKILL_SOURCE))
+    return [{"role": "system", "content": induction_system(public, single=len(rows) == 1)},
+            {"role": "user", "content": "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)}]
+
+
 def messages(environment, observation, kind="none", reference=None, *, compact=False):
-    task, facts, syntax = TASKS[environment]
     options = observation["options"]
     if len(options) != 4 or len(set(options)) != 4 or not all(isinstance(x, str) for x in options):
         raise ValueError("A Boolean decision requires four distinct option strings.")
@@ -207,21 +235,10 @@ def messages(environment, observation, kind="none", reference=None, *, compact=F
         else:
             body = json.dumps(reference, ensure_ascii=False, indent=2)
         context = REFERENCE_TITLES[kind] + "\n" + body
-    definitions = "\n".join(f"{key} = {fact}" for key, fact in zip("abcdef", facts))
-    if environment == "CO":
-        definitions = (
-            "Path Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\n"
-            + definitions
-            + "\n\nFor c, d, and e, a matching directory may occur at any depth. "
-            "It does not have to be the file's immediate parent.\n"
-            "For example, `generated/models/file.py` satisfies both c and e, "
-            "while `generated_models/file.py` satisfies neither."
-        )
-    structure = ("First matching condition wins. Use the default if none matches. The three ordered conditions "
-                 "and the default select four distinct options. Use each fact exactly once across the conditions."
-                 if compact else STRUCTURE)
+    task, _, _ = TASKS[environment]
+    public = public_structure(environment, compact=compact)
     system = (f"1. Task Definition\n{task}\n\n2. Output Contract\n{OUTPUT}\n\n"
-              f"3. Shared Public Task Structure\n{definitions}\n\n{structure}\nCondition syntax: {syntax}\n\n"
+              f"3. Shared Public Task Structure\n{public}\n\n"
               f"4. Feedback Semantics\n{FEEDBACK}")
     user = ("5. Reference Context\n" + context + "\n\n6. Initial Observation\n"
             + json.dumps(observation, ensure_ascii=False, indent=2))

@@ -3,6 +3,8 @@ import itertools
 import json
 from pathlib import Path
 
+from skill_experiments.induction_prompts import induction_system
+
 from .core import (CALL_LIMIT, COMMON_INSTRUCTIONS, FEATURES, PUBLIC_RELEASES, REQUIRES,
                    SYSTEM, TOOLS, Episode, feasible_states, messages, optimal, permitted,
                    probe, public_order, rank, rule_card)
@@ -125,12 +127,11 @@ def public_trajectory(record):
 
 
 def induction_messages(trajectories):
-    system = ("Infer reusable release compatibility and installation acceptance rules from the supplied histories. "
-              "Preserve release alternatives, shared dependencies and the scope of each objective. "
-              "Write the skill in English. Omit work-order IDs and use only evidence from the histories.")
+    public = ("Infer release compatibility and installation acceptance conditions. Preserve release alternatives, "
+              "shared dependencies and the scope of each objective. Work-order IDs identify evidence only.")
     body = {"shared": {"tools": TOOLS, "common_instructions": COMMON_INSTRUCTIONS},
             "trajectories": trajectories}
-    return [{"role": "system", "content": system},
+    return [{"role": "system", "content": induction_system(public, single=len(trajectories) == 1)},
             {"role": "user", "content": json.dumps(body, separators=(",", ":"))}]
 
 

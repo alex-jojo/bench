@@ -2,6 +2,7 @@
 from pathlib import Path
 import hashlib
 import json
+from skill_experiments.induction_prompts import induction_system
 from .core import COMMON_INSTRUCTIONS, Episode, public_tools
 from .instances import load_mechanism
 from .history_protocol import report_history
@@ -9,6 +10,13 @@ from .history_protocol import report_history
 
 def read(path):
     return json.loads(Path(path).read_text(encoding='utf-8'))
+
+
+def workshop_induction(history, *, single):
+    public = ("Infer processing dependencies and product acceptance conditions. Preserve required inputs, "
+              "independent operations and the goal scope. Work-order IDs identify episodes.")
+    return [{"role": "system", "content": induction_system(public, single=single)},
+            {"role": "user", "content": history}]
 
 
 class SuiteAdapter:
@@ -77,10 +85,7 @@ class SuiteAdapter:
         if trace_id is not None:
             rows = [r for r in rows if r['id'] == trace_id]
             if len(rows) != 1: raise ValueError('Unknown training record')
-        system = ('Infer reusable processing dependencies and product acceptance rules from the supplied histories. '
-                  'Preserve necessary inputs, independence and goal scope. Explain the rules as a skill in English; '
-                  'do not copy work-order IDs or invent unobserved model reasoning.')
-        return [{'role': 'system', 'content': system}, {'role': 'user', 'content': self.render(rows)}]
+        return workshop_induction(self.render(rows), single=trace_id is not None)
 
     def questions(self, instance):
         return read(self.data / 'evaluation' / instance / 'QUESTIONS_12.json')

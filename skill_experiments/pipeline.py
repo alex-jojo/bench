@@ -65,7 +65,8 @@ class Pipeline:
         # model messages, and private keys are first read only by rules/grade APIs.
         shutil.copytree(self.adapter.data, self.out / "provenance/data", ignore=shutil.ignore_patterns("__pycache__"))
         self.adapter = create_adapter(self.adapter.name, self.out / "provenance/data", getattr(self.adapter, "prompt_dir", None))
-        sources = list(self.adapter.prompt_sources())
+        from . import induction_prompts
+        sources = [*self.adapter.prompt_sources(), Path(induction_prompts.__file__)]
         for path in sources:
             target = self.out / "provenance/prompts" / path.name
             save(target, path.read_bytes())
