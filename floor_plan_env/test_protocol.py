@@ -80,7 +80,7 @@ class ProtocolTest(unittest.TestCase):
         for case in cases_for("FP01"):
             per_sheet = ProtocolOrder("FP01", case).messages()
             mosaic = ProtocolOrder("FP02", case).messages()
-            self.assertEqual(per_sheet == mosaic, case in {"T01", "T08", "T10"})
+            self.assertEqual(per_sheet == mosaic, case not in {"T06", "T07", "T09"})
             sheet_order = json.loads(per_sheet[1]["content"])
             mosaic_order = json.loads(mosaic[1]["content"])
             sheet_order.pop("starting_stock")
@@ -101,16 +101,12 @@ class ProtocolTest(unittest.TestCase):
                     if case == "T01":
                         self.assertEqual(ep.minimum_calls, 13 if int(office[2:]) % 2 else 12)
 
-    def test_opening_and_inspection_include_prerequisites_of_supplied_outputs(self):
+    def test_opening_and_inspection_show_only_supplied_outputs(self):
         for office in OFFICES:
             for case, (_, supplied) in cases_for(office).items():
                 with self.subTest(office=office, case=case):
                     ep = ProtocolOrder(office, case)
                     expected = {"source_sheets", *supplied}
-                    for _ in range(len(ep.rules)):
-                        for rule in ep.rules.values():
-                            if expected.intersection(rule["produces"]):
-                                expected.update(rule["requires_all"])
                     self.assertEqual(ep.order["starting_stock"],
                                      "The supplied drawing contains " + ", ".join(sorted(expected)) + ".")
                     _, receipt = send(ep, "inspect")
