@@ -123,18 +123,24 @@ def rule_card():
     return "\n".join(lines)
 
 
+def public_interface():
+    return {"system": SYSTEM, "available_releases": PUBLIC_RELEASES, "call_budget": CALL_LIMIT,
+            "submission_tool": "submit_upgrade", "tools": TOOLS}
+
+
 def messages(case, condition):
+    interface = public_interface()
     body = {
         "work_order_id": case["work_order_id"], "target": case["request"],
         "installed": case["installed"], "required": case["required"], "pinned": case["pinned"],
-        "objective": case["objective"], "available_releases": PUBLIC_RELEASES,
-        "submission_tool": "submit_upgrade", "remaining_calls": CALL_LIMIT, "tools": TOOLS,
+        "objective": case["objective"], "available_releases": interface["available_releases"],
+        "submission_tool": interface["submission_tool"], "remaining_calls": interface["call_budget"], "tools": interface["tools"],
     }
     if condition == "given_rules":
         body["reference_context"] = {"kind": "rules", "content": rule_card()}
     elif condition != "direct":
         raise ValueError(condition)
-    return [{"role": "system", "content": SYSTEM},
+    return [{"role": "system", "content": interface["system"]},
             {"role": "user", "content": json.dumps(body, ensure_ascii=False, separators=(",", ":"))}]
 
 

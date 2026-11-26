@@ -4,8 +4,8 @@ import json
 import re
 from pathlib import Path
 
-from .core import (CALL_LIMIT, FEATURES, PUBLIC_RELEASES, REQUIRES, TOOLS, Episode, feasible_states,
-                   messages, optimal, permitted, probe, rank, rule_card)
+from .core import (CALL_LIMIT, FEATURES, PUBLIC_RELEASES, REQUIRES, Episode, feasible_states,
+                   messages, optimal, permitted, probe, public_interface, rank, rule_card)
 from .fixtures import CASES, FEWEST, HIGHEST
 
 
@@ -204,9 +204,7 @@ def build(out):
     answers, records, certificate = verify()
     out.mkdir(parents=True, exist_ok=False)
     dump(out / "public/questions.json", CASES)
-    dump(out / "public/interface.json", {"system": messages(CASES[0],"direct")[0]["content"],
-                                         "available_releases": PUBLIC_RELEASES, "call_budget": CALL_LIMIT,
-                                         "submission_tool": "submit_upgrade", "tools": TOOLS})
+    dump(out / "public/interface.json", public_interface())
     path = out / "public/training.jsonl"
     path.write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
     dump(out / "private/mechanism.json", REQUIRES)

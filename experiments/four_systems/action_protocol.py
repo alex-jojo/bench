@@ -94,7 +94,9 @@ Read the latest observation and choose exactly one action from the tool catalog.
 Your entire final response must be one valid JSON object with exactly two keys, "tool" and "arguments". Use one listed tool name as a string and put its named parameters in the arguments object. Copy IDs exactly as supplied in the current episode. For a tool without parameters, use an empty arguments object.
 Start the response with { and stop at its matching }. Never send a second object, a JSON array of calls, a Markdown fence, comments, or explanatory text.
 
-Wait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work.
-The budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. Send the final action on its own turn once the completion conditions are met."""
+Wait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work."""
+
+CALL_BUDGET = ("The budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. "
+               "Send the final action on its own turn once the completion conditions are met.")
 
 TURN_REMINDER = "For this turn, send one tool-call object. Stop at its closing brace and wait."

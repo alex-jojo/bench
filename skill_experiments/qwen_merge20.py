@@ -91,10 +91,36 @@ def merge_input(prepared, hashes, group, system):
             raise ValueError(f"Frozen skill is empty or differs from its receipt: {path}")
         parts.append((path.stem, body.decode("utf-8")))
         sources.append({"id": path.stem, "path": str(path), "sha256": sha})
-    return merge_messages(key, parts, system), sources
+    # Retrieval uses only the verified source paths and never sends this message.
+    public = frozen_group_context(group) if system else ""
+    return merge_messages(key, parts, system, public_context=public), sources
 
 
-def merge_messages(key, parts, system):
+def frozen_group_context(group):
+    from . import bool_protocol
+    env, instance = group["environment"], group["instance"]
+    if env == "order_checkout":
+        from order_checkout_env.environment import LABELS
+        return bool_protocol.learning_context("OD", options=LABELS)
+    adapter = evaluation_adapter(group)
+    if env == "mail_mixed":
+        if adapter.bool_protocol:
+            return bool_protocol.learning_context("MX", options=bool_protocol.PRIORITIES)
+        return adapter.text("test_system_direct.txt").split("# Shared public task structure and feedback semantics", 1)[1].strip()
+    if env == "puzzle":
+        from state_prediction_env.puzzle_prompts import merge_context
+        return merge_context(adapter.root(instance))
+    if env == "workflow_dependency":
+        return json.dumps(adapter.public_interface(), ensure_ascii=False, indent=2)
+    if env == "pr01_suite":
+        return adapter.prompts.EXECUTION_INTERFACE
+    raise ValueError(f"Unknown frozen group: {env}")
+
+
+def merge_messages(key, parts, system, *, public_context):
+    if public_context:
+        system = (system.rstrip() + "\n\n### Public task rules\n\n" + public_context
+                  + "\n\nThese rules describe the task the skill will guide. Return one Markdown skill.")
     sections = [f"## Source {ident}\n\n{text}" for ident, text in parts]
     return [
         {"role": "system", "content": system},

@@ -1,6 +1,6 @@
 # System prompts for four rule-learning environments
 
-Each section provides the environment-specific text. The runner fills the tool catalog and inserts the shared single-action protocol before the completion conditions for live execution.
+Each section provides the environment-specific text. The runner fills the tool catalog and appends the shared single-action protocol for live execution.
 
 ## Gift-box packing
 
@@ -44,7 +44,7 @@ This organization uses one fixed review policy. The five application attributes 
 
 {{tool_catalog}}
 
-Use the current application ID. Checks are independent and may be inspected in any order. Each successful inspection returns material facts, a finding, and an evidence ID. The live observation omits process rewards. An extra inspection consumes a call.
+Use the current application ID. Checks are independent and may be inspected in any order. Each successful inspection returns material facts, a finding, and an evidence ID. An extra inspection consumes a call.
 
 ### Completion
 

@@ -53,12 +53,15 @@ class SuiteAdapter:
             raise ValueError('Training task_success must be an explicit boolean')
         return value
 
-    def render(self, rows):
+    def public_interface(self):
         shared = read(self.data / 'public/TRAINING_SHARED.json')
         if 'tool_schemas' in shared:
             names = [schema['function']['name'] for schema in shared['tool_schemas']]
             shared = {'tools': public_tools(names), 'common_instructions': COMMON_INSTRUCTIONS}
-        return json.dumps({'shared': shared, 'trajectories': rows},
+        return shared
+
+    def render(self, rows):
+        return json.dumps({'shared': self.public_interface(), 'trajectories': rows},
                           ensure_ascii=False, separators=(',', ':'))
 
     def experiences(self, instance): return self.render(self.training(instance))

@@ -55,7 +55,7 @@ def chat(system, payload):
 
 
 class FamilyInputs:
-    def __init__(self, family, instance):
+    def __init__(self, family, instance, *, protocol=None):
         match = re.fullmatch(r"([A-Z]+)(0[1-9]|1[0-2])", instance)
         if family == "dependency" and instance == "CU01S":
             self.prefix = "CU01S"
@@ -64,7 +64,12 @@ class FamilyInputs:
         else:
             raise ValueError(f"Unknown {family} instance: {instance}")
         self.family, self.instance = family, instance
+        if protocol is not None and (family != "multi_select" or protocol not in ("interactive", "selection")):
+            raise ValueError("Choose interactive or selection for a multi-select family")
+        self.protocol = (protocol or "interactive") if family == "multi_select" else None
         self.skill_schema = f"{family}/{self.prefix}/qwen-trajectories-v1"
+        if self.protocol:
+            self.skill_schema += "/" + self.protocol
 
     def instances(self):
         return (self.instance,)
@@ -125,12 +130,21 @@ class FamilyInputs:
 
     @cached_property
     def selection(self):
-        from experiments.selection.experiment import Env
+        if self.protocol == "interactive":
+            from experiments.four_systems.experiment import Env
+        else:
+            from experiments.selection.experiment import Env
         return Env(self.instance)
 
     @cached_property
     def instructions(self):
         if self.family == "dependency":
+            if self.prefix == "W":
+                from workflow_dependency_env.adapter import SuiteAdapter
+                return SuiteAdapter(WORKSHOP).public_interface()
+            if self.prefix == "CU":
+                from component_upgrade_env.installation import COMMON_INSTRUCTIONS, TOOLS
+                return {"tools": TOOLS, "common_instructions": COMMON_INSTRUCTIONS}
             if self.prefix == "R":
                 public = self.ledger
                 return {key: public[key] for key in ("common_instructions", "tools")}
@@ -138,7 +152,8 @@ class FamilyInputs:
                 from floor_plan_env.protocol import INSTRUCTIONS, TOOLS
                 return {"common_instructions": INSTRUCTIONS, "tools": TOOLS}
             if self.prefix == "CU01S":
-                return read(self.history_path.with_name("interface.json"))
+                from component_upgrade_single_env.core import public_interface
+                return public_interface()
         if self.prefix == "TK":
             from tank_env.public import PROTOCOL
             return {"protocol": PROTOCOL}
@@ -146,12 +161,23 @@ class FamilyInputs:
             from queue_editor_env.public import public_context
             return public_context(self.instance)
         if self.family == "state_prediction" and self.prefix == "R":
-            from rail_junction_env.prompts import BRANCH_GUIDE
+            from rail_junction_env.prompts import BRANCH_GUIDE, map_rules
             pairs = read(self.history_path.with_name("inspection_pairs.json"))
-            return {"task": "Infer how one button press changes the undirected track map from the recorded before "
-                            "and after maps. Each button has a pair of stations. Its effect can depend on the state.",
+            return {"task": map_rules(),
                     "inspection_pairs": pairs, "branch_guide": BRANCH_GUIDE}
         raise ValueError(f"No public training interface for {self.family}/{self.instance}")
+
+    def merge_context(self):
+        if self.family == "multi_select":
+            if self.protocol == "interactive":
+                from experiments.four_systems.experiment import public_rules
+            else:
+                from multi_select import public_rules
+            return public_rules(self.instance)
+        if self.prefix == "P":
+            from state_prediction_env.puzzle_prompts import merge_context
+            return merge_context(self.history_path.parents[2])
+        return json.dumps(self.instructions, ensure_ascii=False, indent=2)
 
     def induction_messages(self, instance, trace_id=None):
         rows = self.training(instance)
@@ -170,20 +196,22 @@ class FamilyInputs:
         if self.prefix == "P":
             from state_prediction_env.puzzle_prompts import induction_messages
             return induction_messages(self.history_path.parents[2], trace_id)
-        context = INDUCTION_CONTEXT.get((self.family, self.prefix))
-        if context is not None:
-            return chat(induction_system(context, single=trace_id is not None),
-                        {"interface": self.instructions, "trajectories": rows})
-        return chat("Write one concise English Markdown skill for future tasks in this instance. "
-                    "Use only the supplied public trajectories and feedback. Distinguish observed behavior "
-                    "from uncertain inferences.", {"interface": self.instructions, "trajectories": rows})
+        objective = INDUCTION_CONTEXT.get((self.family, self.prefix),
+                                          "Use the public tools, work orders and recorded feedback to infer the instance rules.")
+        return chat(induction_system(objective, single=trace_id is not None),
+                    {"interface": self.instructions, "trajectories": rows})
 
     @cached_property
     def ledger(self):
-        return read(ROOT / "report_refresh_env/data/grouped/evaluation/WORK_ORDERS.json")
+        from report_refresh_env.grouped import public_interface
+        return public_interface()
 
     def public_cases(self):
         iid = self.instance
+        if self.protocol == "interactive":
+            env = self.selection
+            return {q["id"]: env.opening_messages(env.first_user(q), "direct", "", show_step_rewards=False)
+                    for q in env.tests}
         if self.family == "multi_select":
             import multi_select
             rows = jsonl(multi_select.instance_dir(iid) / "public/test/questions.jsonl")
@@ -210,6 +238,27 @@ class FamilyInputs:
             prompt = PredictionSession(q).initial()
             result[q["id"]] = chat(prompt.pop("protocol"), prompt)
         return result
+
+    def history_messages(self, case):
+        if self.protocol == "interactive":
+            env = self.selection
+            question = next((q for q in env.tests if q["id"] == case), None)
+            if question is None:
+                raise ValueError(f"Unknown case {self.instance}/{case}")
+            return env.opening_messages(env.first_user(question), "direct20", "", show_step_rewards=False)
+        if self.protocol == "selection":
+            from multi_select import messages
+            return messages(self.instance, case, "direct20")
+        cases = self.public_cases()
+        if case not in cases:
+            raise ValueError(f"Unknown case {self.instance}/{case}")
+        system, user = cases[case]
+        payload = json.loads(user["content"])
+        if self.family == "state_prediction" and self.prefix == "R":
+            from rail_junction_env.prompts import prediction_messages
+            return prediction_messages({**payload, "histories": self.histories})
+        evidence = self.induction_messages(self.instance)[1]["content"]
+        return chat(system["content"], with_reference(payload, "experiences", evidence))
 
     def dependency_cases(self):
         from report_refresh_env.protocol import messages
@@ -249,7 +298,7 @@ class FamilyInputs:
                 "action_space": json.dumps(case["tools"]) if "tools" in case else ""}
 
     def skill_messages(self, case, neutral, skill):
-        if self.family == "multi_select":
+        if self.protocol == "selection":
             from multi_select import messages
             return messages(self.instance, case, "skill", skill=skill)
         if self.prefix == "P":

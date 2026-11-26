@@ -210,6 +210,18 @@ def public_structure(environment, *, compact=False):
     return f"{definitions}\n\n{structure}\nCondition syntax: {syntax}"
 
 
+def public_rules(environment, *, compact=False):
+    return (f"3. Shared Public Task Structure\n{public_structure(environment, compact=compact)}\n\n"
+            f"4. Feedback Semantics\n{FEEDBACK}")
+
+
+def learning_context(environment, *, options=None):
+    context = TASKS[environment][0] + "\n\n" + public_rules(environment)
+    if options is not None:
+        context += "\nAllowed labels: " + json.dumps(options, ensure_ascii=False)
+    return context
+
+
 def induction_messages(environment, rows, *, mail_profile=None):
     if len(rows) not in (1, 20):
         raise ValueError("Select one training trajectory or all twenty from the same instance.")
@@ -217,17 +229,12 @@ def induction_messages(environment, rows, *, mail_profile=None):
     profile = (Path(mail_profile) if mail_profile is not None else Path(__file__).resolve().parents[1]
                / "email_classification_env/prompts/mail_mixed_english_v4_trace2skill")
     if environment == "MX":
-        public = (profile / "qwen_induction_system.txt").read_text(encoding="utf-8").strip()
+        public = (profile / "qwen_induction_system.txt").read_text(encoding="utf-8").partition(
+            "# Shared public task structure and feedback semantics")[0].strip()
     elif environment == "OD":
-        from order_checkout_env.public_structure import PUBLIC_STRUCTURE
-        public = ("Use the order facts, submitted promotion and recorded feedback to infer this store's policy. "
-                  "Preserve the synthetic replay provenance. Distinguish observed facts from inferred conditions. "
-                  "Do not assume a generic promotion policy or invent rules for other orders.\n\n" + PUBLIC_STRUCTURE)
+        public = "Infer this store's promotion policy from submitted orders and correctness feedback."
     elif environment == "CO":
-        from code_review_routing_pilot.episode import PUBLIC_STRUCTURE
-        public = ("Infer this repository's CODEOWNERS review-routing policy from the observed paths, submitted "
-                  "teams and explicit feedback. Distinguish observations from inferred conditions.\n\n"
-                  + PUBLIC_STRUCTURE)
+        public = "Infer this repository's routing policy from the recorded paths, teams and feedback."
     elif environment == "HT":
         public = ("Infer a hotel selection skill for future trips under this company's policy. Correct feedback "
                   "confirms the hotel for that trip. Incorrect feedback excludes only the submitted hotel "
@@ -240,7 +247,7 @@ def induction_messages(environment, rows, *, mail_profile=None):
     else:
         scope_file = "qwen_single_trace_scope.txt" if single else "qwen_all20_scope.txt"
         scope = (profile / scope_file).read_text(encoding="utf-8").strip()
-    public = "\n\n".join((public, scope, SKILL_SOURCE))
+    public = "\n\n".join((learning_context(environment), public, scope, SKILL_SOURCE))
     return [{"role": "system", "content": induction_system(public, single=single)},
             {"role": "user", "content": "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)}]
 
@@ -250,10 +257,8 @@ def messages(environment, observation, kind="none", reference=None, *, compact=F
     if len(options) != 4 or len(set(options)) != 4 or not all(isinstance(x, str) for x in options):
         raise ValueError("A Boolean decision requires four distinct option strings.")
     task, _, _ = TASKS[environment]
-    public = public_structure(environment, compact=compact)
     system = (f"1. Task Definition\n{task}\n\n2. Output Contract\n{OUTPUT}\n\n"
-              f"3. Shared Public Task Structure\n{public}\n\n"
-              f"4. Feedback Semantics\n{FEEDBACK}")
+              + public_rules(environment, compact=compact))
     if kind == "skill":
         user = json.dumps(with_reference(observation, kind, reference), ensure_ascii=False)
     else:

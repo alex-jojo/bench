@@ -154,7 +154,13 @@ def prepare_method(args, adapter, seeds, cases, method, out):
         config, settings, counter, transport = extraction_runtime(args.config, method)
         model = RecordedModel(out, settings, counter, transport, actual=True, endpoints=config["endpoints"])
         if method == "qwen_merge20":
-            prompt = qwen_merge20.merge_messages(iid, seeds["parts"], qwen_merge20.PROMPT.read_text(encoding="utf-8"))
+            if hasattr(adapter, "merge_context"):
+                public = adapter.merge_context()
+            else:
+                options = adapter.training(iid)[0]["initial_observation"]["options"]
+                public = bool_protocol.learning_context(iid[:2], options=options)
+            prompt = qwen_merge20.merge_messages(iid, seeds["parts"], qwen_merge20.PROMPT.read_text(encoding="utf-8"),
+                                                 public_context=public)
             merged = model.generate(prompt, settings.extraction_tokens,
                                     {"condition": method, "phase": "merge", "instance": iid, "endpoint": "extraction"}).skill()
             save(out / "SKILL.md", merged)

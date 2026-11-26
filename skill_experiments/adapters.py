@@ -90,6 +90,15 @@ class PR01Adapter:
         return [Path(core.__file__), Path(catalog.__file__)]
 
 
+def review_observation(question, tools):
+    initial = deepcopy(question["initial"])
+    # Neutral instruction is identical across all six conditions; prevents the old
+    # contradictory 'policy not provided' sentence in the given-policy condition.
+    initial["request"] = ("Complete all applicable checks for the current supplier application using any supplied reference context. "
+        "Submit findings and evidence from this episode. If any applicable material is inconsistent use request_changes; otherwise approve.")
+    return {"initial_observation": initial, "tools": tools}
+
+
 class PR01Episode:
     max_calls = 12
 
@@ -102,12 +111,7 @@ class PR01Episode:
 
     def messages(self, kind, context):
         p = self.adapter.prompts
-        initial = deepcopy(self.question["initial"])
-        # Neutral instruction is identical across all six conditions; prevents the old
-        # contradictory 'policy not provided' sentence in the given-policy condition.
-        initial["request"] = ("Complete all applicable checks for the current supplier application using any supplied reference context. "
-            "Submit findings and evidence from this episode. If any applicable material is inconsistent use request_changes; otherwise approve.")
-        payload = {"initial_observation": initial, "tools": read(getattr(self, "data_root", self.adapter.data) / "public/tools.json")}
+        payload = review_observation(self.question, read(getattr(self, "data_root", self.adapter.data) / "public/tools.json"))
         return [{"role": "system", "content": p.TEST_SYSTEM},
                 {"role": "user", "content": json.dumps(with_reference(payload, kind, context), ensure_ascii=False, separators=(",", ":"))}]
 
