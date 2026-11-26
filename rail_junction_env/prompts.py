@@ -20,14 +20,19 @@ def public_rules():
     return map_rules() + "\n\n" + BRANCH_GUIDE
 
 
-def prediction_messages(question):
+def map_context(pairs):
+    return public_rules() + "\n\n" + STATE_DEPENDENCE_HINT + "\n\ninspection_pairs: " + json.dumps(pairs, sort_keys=True)
+
+
+def prediction_messages(question, *, environment=None):
     question = prediction_question(question, "key")
+    hint = "" if environment else STATE_DEPENDENCE_HINT + " "
     if "rules" in question:
         instruction = "Read rules[action][relationship] to get the operation and its exact target track. Apply that edit once."
     elif "histories" in question:
-        instruction = STATE_DEPENDENCE_HINT + " Use the supplied histories to infer the edit for each button and relationship from the observed presses."
+        instruction = hint + "Use the supplied histories to infer the edit for each button and relationship from the observed presses."
     else:
-        instruction = STATE_DEPENDENCE_HINT + " Use the starting map and button assignments to make your best prediction."
+        instruction = hint + "Use the starting map and button assignments to make your best prediction."
     template = (ROOT / "system_prompt.txt").read_text(encoding="utf-8").strip()
-    return [{"role": "system", "content": template.replace("{public_rules}", public_rules()).replace("{evidence_instruction}", instruction)},
+    return [{"role": "system", "content": template.replace("{public_rules}", environment or public_rules()).replace("{evidence_instruction}", instruction)},
             {"role": "user", "content": json.dumps(question)}]

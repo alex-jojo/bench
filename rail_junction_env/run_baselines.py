@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from .build_histories import KEYS, ROOT, read_rules
-from .prompts import prediction_messages
+from .prompts import map_context, prediction_messages
 from .scoring import parse_map, rescore
 
 
@@ -14,25 +14,32 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def instance_rules(instance, pairs, table=None):
+    if table is None:
+        table = read_rules()[instance]
+    rules = {}
+    for key, (pair, *edits) in zip(KEYS, table):
+        assert pairs[key] == pair
+        rules[key] = {relation: ("add " if edit[0] == "+" else "remove ") + edit[1:]
+                      for relation, edit in zip(("direct", "indirect", "disconnected"), edits)}
+    return rules
+
+
 def build_cases():
     jobs = []
     for instance, table in read_rules().items():
         folder = ROOT / "data" / instance
         pairs = read(folder / "public/inspection_pairs.json")
-        rules = {}
-        for key, (pair, *edits) in zip(KEYS, table):
-            assert pairs[key] == pair
-            rules[key] = {relation: ("add " if edit[0] == "+" else "remove ") + edit[1:]
-                          for relation, edit in zip(("direct", "indirect", "disconnected"), edits)}
+        rules = instance_rules(instance, pairs, table)
         answers = read(folder / "private/answers.json")
         for q in read(folder / "public/questions.json"):
             seed = int.from_bytes(hashlib.sha256(f"{instance}/{q['id']}".encode()).digest()[:4], "big") % (2**31-1)
             for condition in ("direct", "given_rules"):
-                user = {"inspection_pairs": pairs}
+                user = {}
                 if condition == "given_rules":
                     user["rules"] = rules
                 user.update(before=q["before"], action=q["action"])
-                messages = prediction_messages(user)
+                messages = prediction_messages(user, environment=map_context(pairs))
                 jobs.append((condition, instance, q["id"], messages, seed, answers[q["id"]]))
     return jobs
 

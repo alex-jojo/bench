@@ -30,8 +30,9 @@ Observed transitions in an unsuccessful attempt are evidence of the environment'
 Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
 Write the skill in English."""
 
-INDUCTION_CONTEXT = PUBLIC_RULES + "\n\n" + RULE_OBJECTIVE + "\nInclude a section for each glyph with supporting evidence and an application procedure."
-INDUCTION_SYSTEM = induction_system(INDUCTION_CONTEXT, single=False)
+INDUCTION_OBJECTIVE = (RULE_OBJECTIVE.replace(CLICK_VALUE_GUIDE + "\n", "")
+                       + "\nInclude a section for each glyph with supporting evidence and an application procedure.")
+INDUCTION_SYSTEM = PUBLIC_RULES + "\n\n" + induction_system(INDUCTION_OBJECTIVE, single=False)
 
 SEED = """---
 name: p01-next-state
@@ -49,10 +50,11 @@ Return one JSON object with a nine-character binary next_state string.
 
 """ + RULE_OBJECTIVE + "\n"
 
-TEST_INSTRUCTION = PUBLIC_RULES + """\nRead the complete board from "before". Click the button named in "action" once and predict the complete resulting board.
+PREDICT = """Read the complete board from "before". Click the button named in "action" once and predict the complete resulting board.
 This question asks for one next state. It provides no goal board or exploration interface.
 Return exactly one JSON object with the single key "next_state". Its value is a nine-character binary string, for example {"next_state":"000000000"}.
 Each question has one independent submission."""
+TEST_INSTRUCTION = PUBLIC_RULES + "\n" + PREDICT
 
 
 def merge_context(data):
@@ -77,19 +79,18 @@ def public_context(pack):
     }
 
 
-def render_log(pack, trace=None):
+def render_log(pack, trace=None, *, include_context=True):
     traces = pack["trajectories"] if trace is None else [trace]
-    return json.dumps({"task_context": public_context(pack), "provenance": "synthetic environment replay",
-                       "trajectories": traces}, ensure_ascii=True)
+    context = {"task_context": public_context(pack), "provenance": "synthetic environment replay"} if include_context else {}
+    return json.dumps({**context, "trajectories": traces}, ensure_ascii=True)
 
 
 def induction_messages(data, ident=None, *, instance=None):
     data = PuzzleDataset(data, instance=instance).root
     pack = json.loads((Path(data) / "public/training/learner_pack.json").read_bytes())
     trace = None if ident is None else next(trace for trace in pack["trajectories"] if trace["id"] == ident)
-    user = render_log(pack, trace)
-    public = INDUCTION_CONTEXT.replace(PUBLIC_RULES, merge_context(data), 1)
-    system = induction_system(public, single=ident is not None)
+    user = render_log(pack, trace, include_context=False)
+    system = merge_context(data) + "\n\n" + induction_system(INDUCTION_OBJECTIVE, single=ident is not None)
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
@@ -128,17 +129,17 @@ def initial_for(session, data, condition, *, instance=None):
 
 def messages_for(data, case, context="", *, instance=None, kind="skill"):
     initial = PredictionSession.load(data, case, instance=instance).initial()
-    payload = {"layout": initial["layout"], "question": initial["question"]}
-    instruction = TEST_INSTRUCTION.replace(PUBLIC_RULES, layout_rules(initial["layout"]), 1)
+    payload = {"question": initial["question"]}
+    instruction = PREDICT
     if isinstance(context, dict) and "reference_context" in context:
         ref = context["reference_context"]
         payload = with_reference(payload, ref["kind"], ref["content"])
     elif isinstance(context, dict):
         payload["rules"] = context
-        instruction = RULE_GUIDE + "\n\n" + given_rules_instruction(instruction)
+        instruction = RULE_GUIDE + "\n\n" + instruction
     elif context:
         payload = with_reference(payload, kind, context)
-    return [{"role": "system", "content": "Predict the complete board after one specified click.\n" + instruction},
+    return [{"role": "system", "content": layout_rules(initial["layout"]) + "\n\n" + instruction},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=True)}]
 
 

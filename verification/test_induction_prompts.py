@@ -18,10 +18,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SharedInductionTests(unittest.TestCase):
-    def check_scope(self, messages, scope):
+    def check_scope(self, messages, scope, public_prefix=""):
         system, user = messages
         self.assertEqual([system["role"], user["role"]], ["system", "user"])
-        self.assertTrue(system["content"].startswith(scope))
+        self.assertTrue(system["content"].startswith(public_prefix + scope))
         self.assertNotIn(scope, user["content"])
         return user["content"]
 
@@ -65,13 +65,16 @@ class SharedInductionTests(unittest.TestCase):
                             self.assertIn(case, guide)
                     pooled = adapter.induction_messages(instance)
                     self.assertIn(context_field, pooled[0]["content"])
-                    self.assertEqual(json.loads(self.check_scope(pooled, POOLED)),
-                                     {"interface": adapter.instructions, "trajectories": rows})
+                    state = family == "state_prediction"
+                    prefix_text = adapter.merge_context() + "\n\n" if state else ""
+                    interface = {} if state else {"interface": adapter.instructions}
+                    self.assertEqual(json.loads(self.check_scope(pooled, POOLED, prefix_text)),
+                                     {**interface, "trajectories": rows})
                     for row in rows:
                         single = adapter.induction_messages(instance, row["id"])
                         self.assertIn(context_field, single[0]["content"])
-                        self.assertEqual(json.loads(self.check_scope(single, SINGLE)),
-                                         {"interface": adapter.instructions, "trajectories": [row]})
+                        self.assertEqual(json.loads(self.check_scope(single, SINGLE, prefix_text)),
+                                         {**interface, "trajectories": [row]})
 
     def test_balanced_boolean_protocols(self):
         from skill_experiments.bool_protocol import public_rules
@@ -115,7 +118,7 @@ class SharedInductionTests(unittest.TestCase):
         data = ROOT / "data/puzzle12_repaired_v4/P02"
         rows = json.loads((data / "public/training/learner_pack.json").read_bytes())["trajectories"]
         for trace, scope, expected in ((None, POOLED, rows), (rows[1]["id"], SINGLE, rows[1:2])):
-            body = self.check_scope(puzzle_prompts.induction_messages(data, trace), scope)
+            body = self.check_scope(puzzle_prompts.induction_messages(data, trace), scope, puzzle_prompts.merge_context(data) + "\n\n")
             self.assertEqual(json.loads(body)["trajectories"], expected)
             self.assertIn("a section for each glyph", puzzle_prompts.induction_messages(data, trace)[0]["content"])
         rows = install_dataset.training("CU02")

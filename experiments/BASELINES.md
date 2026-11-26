@@ -50,6 +50,8 @@ protocol change. Pooled induction, individual induction and merging read the pub
 used by the corresponding executor. The merge takes the twenty frozen texts as evidence.
 Top-five retrieval attaches its five texts to the same public opening.
 
+For the four state prediction environments, the system message starts with the instance's public environment description and any board layout or button assignments. The family runner uses the same prefix for pooled induction, individual induction, merging, and all five test conditions. The user message carries the trajectories, source skills, or held-out question. Use `FamilyInputs.prediction_cases(given_rules=True)` for the explicit-rule test openings.
+
 For example, check the public inputs for a gift-box instance, extract its twenty Qwen skills once, and prepare all three conditions. Replace both the family and the instance in the commands and output paths for another run. Use a fresh output directory for each extraction and downstream run.
 
 ```sh

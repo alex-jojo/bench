@@ -178,6 +178,16 @@ class FamilyInputs:
         if self.prefix == "W":
             from workflow_dependency_env.core import workshop_rules
             return workshop_rules()
+        if self.family == "state_prediction" and self.prefix == "R":
+            from rail_junction_env.prompts import map_context
+            return map_context(self.instructions["inspection_pairs"])
+        if self.family == "state_prediction" and self.prefix in ("TK", "Q"):
+            interface = self.instructions
+            paragraphs = [interface["protocol"]]
+            if "branch_guide" in interface:
+                paragraphs.append(interface["branch_guide"])
+                paragraphs.append("inspection_colors: " + json.dumps(interface["inspection_colors"], sort_keys=True))
+            return "\n\n".join(paragraphs)
         if self.prefix == "P":
             from state_prediction_env.puzzle_prompts import merge_context
             return merge_context(self.history_path.parents[2])
@@ -211,8 +221,10 @@ class FamilyInputs:
             return induction_messages(self.history_path.parents[2], trace_id)
         objective = INDUCTION_CONTEXT.get((self.family, self.prefix),
                                           "Use the public tools, work orders and recorded feedback to infer the instance rules.")
-        return chat(induction_system(objective, single=trace_id is not None),
-                    {"interface": self.instructions, "trajectories": rows})
+        system = induction_system(objective, single=trace_id is not None)
+        if self.family == "state_prediction":
+            return chat(self.merge_context() + "\n\n" + system, {"trajectories": rows})
+        return chat(system, {"interface": self.instructions, "trajectories": rows})
 
     @cached_property
     def ledger(self):
@@ -239,25 +251,52 @@ class FamilyInputs:
             return {q["id"]: multi_select.messages(iid, q["id"]) for q in rows}
         if self.family == "dependency":
             return self.dependency_cases()
+        return self.prediction_cases()
+
+    def prediction_cases(self, *, given_rules=False):
+        """Render the state suite opening; instance metadata lives only in the system prefix."""
+        if self.family != "state_prediction":
+            raise ValueError("Expected a state prediction instance")
+        iid = self.instance
         if self.prefix == "P":
             from state_prediction_env import puzzle_prompts
             from state_prediction_env.dataset import PuzzleDataset
             data = self.history_path.parents[2]
-            return {q["id"]: puzzle_prompts.messages_for(data, q["id"]) for q in PuzzleDataset(data).questions()}
+            rules = puzzle_prompts.rule_context(data) if given_rules else ""
+            return {q["id"]: puzzle_prompts.messages_for(data, q["id"], rules) for q in PuzzleDataset(data).questions()}
         rows = read(self.history_path.with_name("questions.json"))
+        public = self.merge_context()
         if self.prefix == "R":
             from rail_junction_env.prompts import prediction_messages
-            pairs = read(self.history_path.with_name("inspection_pairs.json"))
-            return {q["id"]: prediction_messages({"inspection_pairs": pairs, "before": q["before"], "action": q["action"]})
-                    for q in rows}
+            pairs = self.instructions["inspection_pairs"]
+            extra = {}
+            if given_rules:
+                from rail_junction_env.run_baselines import instance_rules
+                extra["rules"] = instance_rules(iid, pairs)
+            return {q["id"]: prediction_messages({"before": q["before"], "action": q["action"], **extra},
+                                                  environment=public) for q in rows}
         if self.prefix == "TK":
             from tank_env.public import PredictionSession
-        else:
-            from queue_editor_env.public import PredictionSession
+            condition = "given_rules" if given_rules else "direct"
+            result = {}
+            for q in rows:
+                prompt = PredictionSession(q).initial(condition)
+                system = prompt.pop("protocol")
+                result[q["id"]] = chat(system + "\n\n" + prompt.pop("instruction"), prompt)
+            return result
+        from queue_editor_env.public import PredictionSession
+        extra = {}
+        if given_rules:
+            from queue_editor_env.engine import given_rules_context
+            context = given_rules_context(iid)
+            extra["rules"] = context["rules"]
+            public += "\n\n" + context["effect_guide"]
         result = {}
         for q in rows:
             prompt = PredictionSession(q).initial()
-            result[q["id"]] = chat(prompt.pop("protocol"), prompt)
+            for field in self.instructions:
+                del prompt[field]
+            result[q["id"]] = chat(public + "\n\n" + prompt.pop("instruction"), {**prompt, **extra})
         return result
 
     def history_messages(self, case):
@@ -275,10 +314,6 @@ class FamilyInputs:
             raise ValueError(f"Unknown case {self.instance}/{case}")
         system, user = cases[case]
         payload = json.loads(user["content"])
-        if self.family == "state_prediction" and self.prefix == "R":
-            from rail_junction_env.prompts import prediction_messages
-            return with_public_rules(prediction_messages({**payload, "histories": self.histories}),
-                                     self.public_rules(self.instance))
         evidence = self.induction_messages(self.instance)[1]["content"]
         return chat(system["content"], with_reference(payload, "experiences", evidence))
 

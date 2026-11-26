@@ -46,7 +46,7 @@ class PuzzleAdapter:
         return puzzle_prompts.induction_messages(self.root(instance), trace_id)
 
     def experiences(self, instance):
-        return puzzle_prompts.render_log(self.pack(instance))
+        return puzzle_prompts.render_log(self.pack(instance), include_context=False)
 
     def complete_rules(self, instance):
         return json.dumps(puzzle_prompts.rule_context(self.root(instance)), indent=2)

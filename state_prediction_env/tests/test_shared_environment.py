@@ -162,7 +162,12 @@ class SharedPuzzleTests(unittest.TestCase):
             self.assertIn(CLICK_VALUE_GUIDE, system['content'])
             payload = json.loads(user['content'])
             self.assertNotIn('rules', payload)
-            self.assertEqual(payload['layout'], PuzzleDataset(root).layout())
+            layout = PuzzleDataset(root).layout()
+            if render == puzzle_prompts.messages_for:
+                self.assertTrue(system['content'].startswith(puzzle_prompts.layout_rules(layout)))
+                self.assertNotIn('layout', payload)
+            else:
+                self.assertEqual(payload['layout'], layout)
             given, _ = render(root, 'T01', puzzle_prompts.rule_context(root))
             self.assertIn(CLICK_VALUE_GUIDE, given['content'])
         for kind, context in [('experiences', 'recorded moves'), ('skill', 'learned notes')]:

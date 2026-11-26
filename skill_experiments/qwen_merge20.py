@@ -93,7 +93,7 @@ def merge_input(prepared, hashes, group, system):
         sources.append({"id": path.stem, "path": str(path), "sha256": sha})
     # Retrieval uses only the verified source paths and never sends this message.
     public = frozen_group_context(group) if system else ""
-    return merge_messages(key, parts, system, public_context=public), sources
+    return merge_messages(key, parts, system, public_context=public, public_first=bool(public) and env == "puzzle"), sources
 
 
 def frozen_group_context(group):
@@ -108,8 +108,10 @@ def frozen_group_context(group):
     return adapter.public_rules(instance)
 
 
-def merge_messages(key, parts, system, *, public_context):
-    if public_context:
+def merge_messages(key, parts, system, *, public_context, public_first=False):
+    if public_first:
+        system = public_context + "\n\n" + system.strip()
+    elif public_context:
         system = (system.rstrip() + "\n\n### Public task rules\n\n" + public_context
                   + "\n\nThese rules describe the task the skill will guide. Return one Markdown skill.")
     sections = [f"## Source {ident}\n\n{text}" for ident, text in parts]
