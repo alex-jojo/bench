@@ -194,6 +194,10 @@ class Workshop:
                 'done': self.done, 'success': self.success, 'scrapped': self.scrapped,
                 'delivered': self.delivered, 'earned_nodes': sorted(self.earned), 'committed': self.committed}
 
+    @property
+    def process_score(self):
+        return (len(self.earned) + int(self.committed)) / (len(self.needed) + 1)
+
     def step(self, name, arguments, parse_error=None):
         if self.done: raise RuntimeError('Work order already ended')
         before = self.snapshot_author_only(); old = set(self.present)
@@ -253,13 +257,14 @@ class Workshop:
         if not self.done and self.calls >= self.task['call_budget']:
             self.done = True; self.success = False; self.failure_cause = 'call_budget_exhausted'
         feedback = {'operation': {'status': status, 'irreversible_failure': self.scrapped},
-                    'work_order_ended': self.done, 'observation': self.observe(status)}
+                    'work_order_ended': self.done, 'observation': self.observe(status),
+                    'process_score': self.process_score}
         if parse_error is not None:
             feedback['format_error'] = parse_error
         event = {'action': {'name': name, 'arguments': deepcopy(arguments)}, 'observation': feedback,
                  'reward': reward, 'before_author_only': before, 'after_author_only': self.snapshot_author_only(),
                  'failure_cause_author_only': self.failure_cause,
-                 'process_fraction_author_only': (len(self.earned) + int(self.committed)) / (len(self.needed) + 1)}
+                 'process_fraction_author_only': self.process_score}
         self.events.append(deepcopy(event))
         return deepcopy(event)
 
@@ -269,7 +274,7 @@ class Workshop:
                 'success_and_optimal': bool(self.success and self.calls == self.minimum_calls),
                 'minimum_total_calls': self.minimum_calls, 'actual_calls': self.calls,
                 'qualified_call_efficiency': self.minimum_calls / self.calls if self.success else 0,
-                'necessary_output_process_score': (len(self.earned) + int(self.committed)) / (len(self.needed) + 1),
+                'necessary_output_process_score': self.process_score,
                 'new_required_outputs_completed': len(self.earned), 'new_required_outputs_total': len(self.needed),
                 'correct_submission': self.committed, 'scrapped': self.scrapped,
                 'terminal_cause': self.failure_cause,

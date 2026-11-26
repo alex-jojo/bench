@@ -1,5 +1,7 @@
 # Component installation | CU01–CU12
 
+See the [runner-native training logs and test verification](../dependency_trajectories/README.md) for the scripted CPU trajectories.
+
 The v5 edition uses a supplier-locked release of each of eleven typesetting components. An order specifies the outputs to deliver and the components already available on its single work image. Each installation tool takes the current work_order_id and installs one component. Every required input must already be present. Inspection reports progress and submission validates the requested delivery.
 
 Each of the twelve suppliers has a fixed dependency graph, twelve test orders and twenty public training histories. All suppliers use the same eleven components, tool descriptions and budgets. Only the given-rules arm receives the selected supplier's dependency table. The original CU01 graph is shown below, with arrows from a prerequisite to its consumer.

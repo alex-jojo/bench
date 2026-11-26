@@ -1,5 +1,7 @@
 # Workflow dependencies
 
+See the [runner-native training logs and test verification](../dependency_trajectories/README.md) for the scripted CPU trajectories.
+
 W01–W12 are twelve manufacturing environments. Each has independent training and test episodes and a fixed dependency graph.
 
 `core.py` defines actions, workpiece state, AND prerequisites, irreversible scrap, public feedback and grading. `configs/W01.json` through `W12.json` define twelve different dependency graphs with paired acceptance criteria. `instances.py` validates the configuration. `adapter.py` binds explicitly selected, version-matched data. `runner.py` separates induction and execution, logs steps and replays them offline. `trace2skill.py` adapts the shared extractor and pinned Combined evolver. The CLI and `runtime_guard.py` check inputs, service identity and physical GPU before serial dispatch. Tests cover state, grading, feedback isolation, budget and evidence integrity.

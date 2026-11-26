@@ -171,7 +171,7 @@ def release(mode, dest):
     held_out = {(frozenset(inventory(q["initial"])), q["initial"]["required_output"])
                 for world in worlds for q in suite.questions(world)}
     tools = {k: v["produces"] for k, v in suite.public["tools"].items() if "produces" in v}
-    files, evidence = {}, {}
+    files, evidence, histories = {}, {}, {}
     for world in worlds:
         directory = dest / "public" / "instances" / world
         path = directory / "TRAINING20.jsonl"
@@ -181,6 +181,7 @@ def release(mode, dest):
         else:
             raw = path.read_bytes()
             records = [json.loads(line) for line in raw.splitlines()]
+        histories[world] = records
         proof = audit_world(suite, world, records, held_out, tools)
         evidence[world] = proof
         contract = {"schema": "grouped_ledger_cpu_trajectory_v1", "instance": world, "count": 20,
@@ -197,6 +198,10 @@ def release(mode, dest):
                "held_out_orders_with_multiple_optima": sum(a["shortest_plans"] > 1 for a in answers),
                "alternative_instances_ruled_out": sum(len(w["ruled_out_instances"]) for w in evidence.values())}
     files[dest / "author" / "VERIFICATION.json"] = as_json({"summary": summary, "instances": evidence})
+    native = dest / "native_training.zip"
+    if mode == "build" or native.exists():
+        from dependency_trajectories.release import generate
+        files[native] = generate("ledger", worlds, histories)
     # Finish all replay and identifiability checks before writing a release.
     for path, content in files.items():
         if mode == "build":

@@ -14,7 +14,9 @@ def report_history(record):
              if label + " is already present" in initial["starting_stock"]}
     completed = []
     cause = None
+    earned = 0
     for step in row["steps"]:
+        earned += step["reward"]
         old = step["observation"]
         status = old["operation"]["status"]
         state = old["observation"]
@@ -40,7 +42,8 @@ def report_history(record):
                   "invalid_arguments_no_processing": "invalid_action_format" if "format_error" in old else "invalid_arguments",
                   "resource_limit_no_processing": "no_work_units", "invalid_tool_no_processing": "unavailable_tool"}[status]
         receipt = {"operation": {"status": status, "irreversible_failure": public["candidate_voided"]},
-                   "work_order_ended": old["work_order_ended"], "observation": public}
+                   "work_order_ended": old["work_order_ended"], "observation": public,
+                   "process_score": earned / (row["terminal"]["new_required_outputs_total"] + 1)}
         if "format_error" in old:
             receipt["format_error"] = old["format_error"]
         step["observation"] = receipt

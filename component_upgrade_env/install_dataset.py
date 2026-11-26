@@ -199,6 +199,8 @@ def build(out, instance="CU01"):
     dump(out / "private/answer_key.json", answers)
     dump(out / "private/verification.json", certificate)
     (out / "private/given_rules.txt").write_text(rule_card(instance) + "\n", encoding="utf-8")
+    from dependency_trajectories.release import generate
+    (out / "native_training.zip").write_bytes(generate("component", [instance], {instance: records}))
     return certificate
 
 

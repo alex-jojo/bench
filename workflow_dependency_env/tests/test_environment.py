@@ -91,7 +91,7 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(ep.grade()["actual_calls"], 4)
         for out in outputs:
             feedback = out["observation"]
-            self.assertEqual(set(feedback), {"operation", "observation", "work_order_ended"})
+            self.assertEqual(set(feedback), {"operation", "observation", "work_order_ended", "process_score"})
             self.assertNotIn("completed_nodes", feedback["observation"])
             self.assertNotIn("reward", feedback)
 
@@ -100,7 +100,8 @@ class EnvironmentTests(unittest.TestCase):
         self.assertTrue(ep.grade()["success_and_optimal"])
 
     def test_process_credit_survives_later_scrap(self):
-        ep, _ = self.run_case("W12", "CDF", "local:G", "AAG")
+        ep, outputs = self.run_case("W12", "CDF", "local:G", "AAG")
+        self.assertEqual([out["observation"]["process_score"] for out in outputs], [1 / 4, 1 / 4])
         self.assertTrue(ep.grade()["scrapped"])
         self.assertEqual(ep.grade()["necessary_output_process_score"], 1 / 4)
 
