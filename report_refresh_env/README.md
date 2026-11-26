@@ -1,5 +1,7 @@
 # Report preparation
 
+See the [runner-native training logs and test verification](../dependency_trajectories/README.md) for the scripted CPU trajectories.
+
 The grouped ledger v10 benchmark covers 12 ledger instances and 144 evaluation orders. Each instance also has 20 training histories. To inspect one evaluation order or verify a complete run, use Python 3.10 or later from the repository root.
 
 ```sh

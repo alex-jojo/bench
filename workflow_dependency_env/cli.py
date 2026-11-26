@@ -250,10 +250,25 @@ def main(argv=None):
         child.add_argument("--receipt", required=True, type=Path)
     child = sub.add_parser("audit")
     child.add_argument("--out", required=True, type=Path)
+    training = sub.add_parser("build-training", help="Export runner-native scripted training logs")
+    training.add_argument("--out", required=True, type=Path, help="Destination ZIP file")
+    training.add_argument("--edition", choices=("released", "revised-w12"), default="released")
     args = parser.parse_args(argv)
     try:
-        result = audit_output(args.out) if args.command == "audit" else (
-            preflight(args.config, args.receipt) if args.command == "preflight" else execute(args.config, args.receipt))
+        if args.command == "build-training":
+            from dependency_trajectories.release import FAMILIES, generate
+            family = "workshop" if args.edition == "released" else "workshop_revised"
+            content = generate(family, FAMILIES[family])
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            with args.out.open("xb") as archive:
+                archive.write(content)
+            result = {"file": str(args.out), "instances": FAMILIES[family]}
+        elif args.command == "audit":
+            result = audit_output(args.out)
+        elif args.command == "preflight":
+            result = preflight(args.config, args.receipt)
+        else:
+            result = execute(args.config, args.receipt)
         print(json.dumps(result, ensure_ascii=False), flush=True)
         return 0
     except Exception as exc:

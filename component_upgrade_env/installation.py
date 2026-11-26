@@ -102,7 +102,7 @@ class Episode(GroupedOrder):
         self.task = {"work_order_id": case["work_order_id"], "initial_work_units": self.work}
         self.minimum_calls = len(self.needed) + 1
         self.completed = []
-        self._start_scoring()
+        self._start_scoring(show_process_score=True)
 
     def _available_outputs(self):
         return sorted(output(c) for c in self.ready)

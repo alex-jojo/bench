@@ -138,7 +138,7 @@ class GroupedOrder(ScoredOrder):
         self.max_calls = order["remaining_calls"]
         self.needed = required_operations(rules, self._available_outputs(), self.required_output)
         self.minimum_calls = len(self.needed) + 1
-        self._start_scoring()
+        self._start_scoring(show_process_score=True)
 
     def messages(self, kind="none", context="", *, rules_format="workshop"):
         return work_order_messages(self.public["common_instructions"], self.order,

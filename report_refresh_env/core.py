@@ -106,7 +106,8 @@ def parse_action(final, usable):
 class ScoredOrder:
     """Shared action protocol, budgets and grading for reporting orders."""
 
-    def _start_scoring(self):
+    def _start_scoring(self, *, show_process_score=False):
+        self.show_process_score = show_process_score
         self.calls = 0
         self.earned = set()
         self.done = self.success = self.scrapped = False
@@ -118,6 +119,10 @@ class ScoredOrder:
     @staticmethod
     def observation_message(observation):
         return json.dumps(observation, separators=(",", ":"))
+
+    @property
+    def process_score(self):
+        return (len(self.earned) + int(self.success)) / self.minimum_calls
 
     def _public_state(self, status):
         return {"work_order_id": self.task["work_order_id"], "candidate_voided": self.scrapped,
@@ -149,6 +154,8 @@ class ScoredOrder:
             operation["sheet"] = action["arguments"]["sheet"]
         observation = {"operation": operation, "work_order_ended": self.done,
                        "observation": self._public_state(status)}
+        if self.show_process_score:
+            observation["process_score"] = self.process_score
         if error:
             observation["format_error"] = error
         event = {"action": deepcopy(action), "observation": deepcopy(observation), "reward": reward,
@@ -166,7 +173,7 @@ class ScoredOrder:
                 "success_and_optimal": self.success and self.calls == self.minimum_calls,
                 "minimum_total_calls": self.minimum_calls, "actual_calls": self.calls,
                 "qualified_call_efficiency": self.minimum_calls / self.calls if self.success else 0,
-                "necessary_output_process_score": (len(self.earned) + int(self.success)) / self.minimum_calls,
+                "necessary_output_process_score": self.process_score,
                 "new_required_outputs_completed": len(self.earned), "new_required_outputs_total": len(self.needed),
                 "correct_submission": self.success, "scrapped": self.scrapped, "terminal_cause": self.failure,
                 "work_units_spent": self.task["initial_work_units"] - self.work,
