@@ -4,6 +4,7 @@ import json
 
 from report_refresh_env.grouped import GroupedOrder
 from report_refresh_env.grouped_ledger import required_operations
+from report_refresh_env.protocol import INSPECT_DESCRIPTION
 
 
 FORMATS = ("report",)
@@ -67,11 +68,11 @@ STAGES = {
 TOOLS = dict(sorted({
     **{name: {"description": description, "produces": output}
        for name, (output, description) in STAGES.items()},
-    "inspect": {"description": "Inspect the current candidate and remaining resources."},
+    "inspect": {"description": INSPECT_DESCRIPTION},
     "publish": {"description": "Export the requested deliverable and end this work order."},
 }.items()))
 
-INSTRUCTIONS = """Complete the work order using the fewest calls, including submission. Begin with the inventory listed in starting_stock. For each supplied processed output, its producing operation and all upstream operations needed to make it have already run. Their single use is spent even when their intermediate outputs are absent from the inventory.
+INSTRUCTIONS = """Complete the work order using the fewest calls, including submission. All outputs listed in starting_stock are available before your first action. The inventory includes every intermediate output used to prepare the supplied drawing. Each processing operation that produced a listed output has already run and cannot be repeated.
 
 Each processing tool names the output it produces. Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.
 
@@ -116,6 +117,8 @@ class ProtocolOrder(GroupedOrder):
         for output in supplied:
             self.initial_spent_operations.update(required_operations(self.rules, {"source_sheets"}, output))
         self.available = {"source_sheets", *supplied}
+        for name in self.initial_spent_operations:
+            self.available.update(self.rules[name]["produces"])
         self.work, self.max_calls = 12, 14
         order_id = "floor-plan-" + case[1:]
         self.task = {"work_order_id": order_id, "initial_work_units": self.work}
