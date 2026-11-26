@@ -6,7 +6,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = (
-    "bool", "skill_experiments", "order_checkout_env", "email_classification_env",
+    "bool", "skill_experiments", "skillopt_bench", "order_checkout_env", "email_classification_env",
     "code_review_routing_pilot", "hotel_booking_env", "offline_skill_pyramid",
     "qwen3_runtime", "storage", "experiments", "workflow_dependency_env",
     "state_prediction_env", "pr01_xy_english", "parallel_review_env",
