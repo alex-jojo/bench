@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from .adapters import jsonl
+from .induction_prompts import induction_system
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +14,29 @@ FAMILIES = {
     "multi_select": ("GB", "PR", "MR", "OL"),
     "dependency": ("W", "R", "CU", "FP"),
     "state_prediction": ("P", "TK", "Q", "R"),
+}
+
+
+# Both the ledger and the railway use R01-R12. Route by family as well as prefix.
+INDUCTION_CONTEXT = {
+    ("dependency", "R"): (
+        "Use the work order and tool descriptions in the public interface to infer processing "
+        "dependencies and publication requirements. Read each action with its receipt and step reward. "
+        "Use terminal.task_success to identify an accepted report. A failed publication can follow "
+        "successful processing steps."
+    ),
+    ("state_prediction", "Q"): (
+        "Use inspection_colors and the ordered card IDs in the public interface and histories. "
+        "Compare each queue before and after the recorded key press, including unchanged queues. "
+        "The terminal reward records whether the queue reached the goal within the budget. "
+        "Transitions in failed episodes are also evidence of the key's effect."
+    ),
+    ("state_prediction", "R"): (
+        "Use inspection_pairs in the public interface. Compare the sets of undirected tracks before "
+        "and after each recorded key press, including unchanged maps. The terminal reward records "
+        "whether the map reached the goal within the budget. Transitions in failed episodes are "
+        "also evidence of the button's effect."
+    ),
 }
 
 
@@ -140,6 +164,10 @@ class FamilyInputs:
         if self.prefix == "P":
             from state_prediction_env.puzzle_prompts import induction_messages
             return induction_messages(self.history_path.parents[2], trace_id)
+        context = INDUCTION_CONTEXT.get((self.family, self.prefix))
+        if context is not None:
+            return chat(induction_system(context, single=trace_id is not None),
+                        {"interface": self.instructions, "trajectories": rows})
         return chat("Write one concise English Markdown skill for future tasks in this instance. "
                     "Use only the supplied public trajectories and feedback. Distinguish observed behavior "
                     "from uncertain inferences.", {"interface": self.instructions, "trajectories": rows})

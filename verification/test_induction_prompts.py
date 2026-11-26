@@ -8,6 +8,7 @@ from component_upgrade_env import install_dataset
 from experiments.four_systems.experiment import Env as Interactive
 from experiments.selection.experiment import Env as Selection
 from skill_experiments.bool_skills import evidence
+from skill_experiments.family_inputs import FamilyInputs
 from skill_experiments.induction_prompts import POOLED, SINGLE
 from skill_experiments.workflow_suite_adapter import WorkflowAdapter
 from state_prediction_env import puzzle_prompts
@@ -42,6 +43,29 @@ class SharedInductionTests(unittest.TestCase):
                 self.assertEqual(env.messages(env.tests[0], method, "sample skill")[0]["content"], env.system)
             self.assertEqual(env.system.count("### Answer"), 1)
             self.assertNotIn("### Answer", env.induction()[0]["content"])
+
+    def test_ledger_queue_and_rail_use_shared_scope_and_public_evidence(self):
+        for family, prefix, interface_keys, context_field in (
+            ("dependency", "R", {"common_instructions", "tools"}, "terminal.task_success"),
+            ("state_prediction", "Q", {"protocol", "inspection_colors"}, "inspection_colors"),
+            ("state_prediction", "R", {"task", "inspection_pairs"}, "inspection_pairs"),
+        ):
+            for number in range(1, 13):
+                instance = f"{prefix}{number:02}"
+                with self.subTest(family=family, instance=instance):
+                    adapter = FamilyInputs(family, instance)
+                    rows = adapter.training(instance)
+                    self.assertEqual(len(rows), 20)
+                    self.assertEqual(set(adapter.instructions), interface_keys)
+                    pooled = adapter.induction_messages(instance)
+                    self.assertIn(context_field, pooled[0]["content"])
+                    self.assertEqual(json.loads(self.check_scope(pooled, POOLED)),
+                                     {"interface": adapter.instructions, "trajectories": rows})
+                    for row in rows:
+                        single = adapter.induction_messages(instance, row["id"])
+                        self.assertIn(context_field, single[0]["content"])
+                        self.assertEqual(json.loads(self.check_scope(single, SINGLE)),
+                                         {"interface": adapter.instructions, "trajectories": [row]})
 
     def test_balanced_boolean_protocols(self):
         from code_review_routing_pilot.episode import PUBLIC_STRUCTURE as routing_structure
