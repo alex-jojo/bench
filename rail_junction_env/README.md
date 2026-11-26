@@ -12,7 +12,7 @@ The 20 histories per instance include ten successes and ten failures. Each recor
 
 ## One-press prediction
 
-All twelve instances use the [same prompt template](system_prompt.txt). The renderer selects its evidence instruction from the fields actually sent. A request with `rules` asks the model to apply the table directly. A request with `histories` asks it to infer the applicable edit from the examples. A request with neither field asks for its best prediction from the visible map and button assignments.
+All twelve instances use the [same prompt template](system_prompt.txt). All conditions describe the three connectivity cases for the assigned pair. The renderer selects its evidence instruction from the fields actually sent. A request with `rules` asks the model to apply the table directly. A request with `histories` asks it to infer the applicable edit from the examples. A request with neither field asks for its best prediction from the visible map and button assignments.
 
 Each instance has twelve [public questions](data/R01/public/questions.json). Give the model the current instance's button assignments and histories, and present one question at a time with this instruction:
 

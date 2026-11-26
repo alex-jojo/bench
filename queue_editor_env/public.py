@@ -14,6 +14,11 @@ COLORS = {"K1": "R", "K2": "B", "K3": "G"}
 KEYS = tuple(COLORS)
 BRANCHES = ("BOTH_LEFT", "SPLIT", "BOTH_RIGHT")
 INSTANCES = tuple(f"Q{i:02}" for i in range(1, 13))
+BRANCH_GUIDE = (
+    "Before each press, find both cards of the color assigned to the chosen key. "
+    "Use BOTH_LEFT when both are in positions 1 through 3, BOTH_RIGHT when both are in positions 4 through 6, "
+    "and SPLIT when one is in each half. Within this instance, the same key and case always use the same rearrangement rule."
+)
 PROTOCOL = (
     "The queue lists six distinct cards from front to back. Each color occurs twice. "
     "R, B and G mean red, blue and green. The digits identify a card and do not affect its behavior. "
@@ -22,7 +27,7 @@ PROTOCOL = (
     "The queue keeps the same six card IDs. A press that leaves the queue unchanged still costs one action."
 )
 LEARNING = (
-    "Compare the queues before and after each recorded press to infer how the keys work. "
+    "Compare the queues before and after presses with the same key and case to infer their rearrangement rule. "
     "Each history has its own target and budget. Reaching the exact target ends the episode "
     "immediately with reward 1. Running out of actions elsewhere gives reward 0. "
     "Both successful and failed histories contain evidence."
@@ -50,7 +55,7 @@ def inspection_colors(instance):
 
 
 def public_context(instance):
-    return {"protocol": PROTOCOL, "inspection_colors": dict(inspection_colors(instance))}
+    return {"protocol": PROTOCOL, "inspection_colors": dict(inspection_colors(instance)), "branch_guide": BRANCH_GUIDE}
 
 
 def get_record(rows, ident):

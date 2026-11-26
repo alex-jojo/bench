@@ -141,10 +141,11 @@ class FamilyInputs:
             from queue_editor_env.public import public_context
             return public_context(self.instance)
         if self.family == "state_prediction" and self.prefix == "R":
+            from rail_junction_env.prompts import BRANCH_GUIDE
             pairs = read(self.history_path.with_name("inspection_pairs.json"))
             return {"task": "Infer how one button press changes the undirected track map from the recorded before "
                             "and after maps. Each button has a pair of stations. Its effect can depend on the state.",
-                    "inspection_pairs": pairs}
+                    "inspection_pairs": pairs, "branch_guide": BRANCH_GUIDE}
         raise ValueError(f"No public training interface for {self.family}/{self.instance}")
 
     def induction_messages(self, instance, trace_id=None):

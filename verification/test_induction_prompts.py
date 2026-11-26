@@ -47,8 +47,8 @@ class SharedInductionTests(unittest.TestCase):
     def test_ledger_queue_and_rail_use_shared_scope_and_public_evidence(self):
         for family, prefix, interface_keys, context_field in (
             ("dependency", "R", {"common_instructions", "tools"}, "terminal.task_success"),
-            ("state_prediction", "Q", {"protocol", "inspection_colors"}, "inspection_colors"),
-            ("state_prediction", "R", {"task", "inspection_pairs"}, "inspection_pairs"),
+            ("state_prediction", "Q", {"protocol", "inspection_colors", "branch_guide"}, "inspection_colors"),
+            ("state_prediction", "R", {"task", "inspection_pairs", "branch_guide"}, "inspection_pairs"),
         ):
             for number in range(1, 13):
                 instance = f"{prefix}{number:02}"
@@ -57,6 +57,12 @@ class SharedInductionTests(unittest.TestCase):
                     rows = adapter.training(instance)
                     self.assertEqual(len(rows), 20)
                     self.assertEqual(set(adapter.instructions), interface_keys)
+                    if family == "state_prediction":
+                        guide = adapter.instructions["branch_guide"]
+                        cases = (("BOTH_LEFT", "SPLIT", "BOTH_RIGHT") if prefix == "Q"
+                                 else ("direct:", "indirect:", "disconnected:"))
+                        for case in cases:
+                            self.assertIn(case, guide)
                     pooled = adapter.induction_messages(instance)
                     self.assertIn(context_field, pooled[0]["content"])
                     self.assertEqual(json.loads(self.check_scope(pooled, POOLED)),

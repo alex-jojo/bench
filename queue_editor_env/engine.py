@@ -3,7 +3,7 @@ import json
 
 from itertools import combinations
 
-from .public import KEYS, branch, inspection_colors, instance_path, valid_queue
+from .public import BRANCH_GUIDE, KEYS, branch, inspection_colors, instance_path, valid_queue
 
 
 EFFECTS = ("swap", "left_to_front", "left_to_back", "right_to_front", "right_to_back")
@@ -61,11 +61,7 @@ def given_rules_context(instance):
         )
     return {
         "inspection_colors": dict(inspection_colors(instance)),
-        "branch_guide": (
-            "Find the two cards of inspection_colors[action] in before. Choose the branch once: "
-            "BOTH_LEFT if both are in positions 1 through 3, BOTH_RIGHT if both are in "
-            "positions 4 through 6, or SPLIT if one is in each half."
-        ),
+        "branch_guide": BRANCH_GUIDE,
         "rules": {key: {case: entries[name] for case, name in row.items()}
                   for key, row in load_rules(instance).items()},
         "effect_guide": guide,

@@ -220,13 +220,13 @@ class QueueSuite(unittest.TestCase):
         payload = json.dumps({"next_state": question["before"]})
         session = PredictionSession(question)
         prompt = session.initial()
-        for field in ("rules", "branch_guide", "effect_guide"):
+        for field in ("rules", "effect_guide"):
             self.assertNotIn(field, prompt)
         for case in BRANCHES:
-            self.assertNotIn(case, prompt["protocol"])
+            self.assertIn(case, prompt["branch_guide"])
         self.assertIn("The same action can have different effects in different states.", prompt["protocol"])
         for name in (*EFFECTS, "exchange", "leftmost", "rightmost"):
-            self.assertNotIn(name, prompt["protocol"].lower())
+            self.assertNotIn(name, json.dumps(prompt).lower())
         self.assertEqual(session.submit(payload), {"recorded": True, "terminal": True})
         with self.assertRaises(ValueError):
             session.submit(payload)
