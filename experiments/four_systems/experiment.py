@@ -29,6 +29,7 @@ from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
 from experiments.constrained_actions import PR_PROTOCOL, generate_pr_action
 from skill_experiments.history_rewards import reward_guide
+from skill_experiments.execution_reference import with_reference
 from skill_experiments.induction_prompts import induction_system
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
@@ -197,36 +198,46 @@ class Env:
         answer=read(key)[q["id"]]
         return {"GB":gift.grade,"MR":room.grade,"OL":letter.grade}[self.inst[:2]](s,answer)
 
-    def execution_system(self, method, context, *, show_step_rewards):
+    def execution_system(self, *, show_step_rewards):
         live_protocol = observation_protocol(self.inst, show_step_rewards=show_step_rewards) + "\n\n" + PROTOCOL
         system = self.system.replace("### Completion", live_protocol + "\n\n### Completion", 1)
         if show_step_rewards:
             system = system.replace(" The live observation omits process rewards.", "")
             guide = reward_guide(self.inst).removesuffix(" Live test observations hide step rewards.")
             system += "\n\n" + guide
-        if method=="given_rules": system+="\n\n"+context
-        elif method == "direct20":
-            history = self.reference_histories()
-            if show_step_rewards:
-                history = history.replace(" Live test observations hide step rewards.", "").replace(
-                    "scoring annotations, hidden during current execution.", "scoring annotations.")
-            system += "\n\nHistorical trajectories\n" + history
-        elif context: system+="\n\n<learned_skill>\n"+context+"\n</learned_skill>"
         return system + "\n\n" + TURN_REMINDER
+
+    def opening_messages(self, user, method, context, *, show_step_rewards):
+        system = self.execution_system(show_step_rewards=show_step_rewards)
+        if method == "direct20":
+            kind, context = "experiences", self.reference_histories()
+            if show_step_rewards:
+                context = context.replace(" Live test observations hide step rewards.", "").replace(
+                    "scoring annotations, hidden during current execution.", "scoring annotations.")
+        elif method == "given_rules":
+            kind = "rules"
+        elif context:
+            kind = "skill"
+        else:
+            return [block("system", system), user]
+        payload = with_reference(json.loads(user["content"]), kind, context)
+        return [block("system", system), block("user", compact(payload))]
 
     def play(self,method,q,context,model, *, show_step_rewards=False):
         folder=self.base/method/"cases"/q["id"]
         action_protocol = ACTION_PROTOCOLS.get(self.inst[:2])
         protocol = {"action_protocol": action_protocol} if action_protocol else {}
-        system = self.execution_system(method, context, show_step_rewards=show_step_rewards)
-        system_sha = hashlib.sha256(system.encode()).hexdigest()
+        session,user=self.start(q)
+        messages = self.opening_messages(user, method, context, show_step_rewards=show_step_rewards)
+        system_sha = hashlib.sha256(messages[0]["content"].encode()).hexdigest()
+        prompt_sha = hashlib.sha256(compact(messages).encode()).hexdigest()
         if (folder/"RESULT.json").exists():
             saved = read(folder/"RESULT.json")
             if saved.get("show_step_rewards", False) != show_step_rewards:
                 raise ValueError("Cached result uses different step feedback. Use a new output directory.")
             if model is not None and protocol and saved.get("action_protocol") != action_protocol:
                 raise ValueError(f"Existing {self.inst} results use a different decoding protocol. Set a new BENCH_RUN_DIR.")
-            if model is not None and saved.get("system_sha256") != system_sha:
+            if model is not None and saved.get("prompt_sha256") != prompt_sha:
                 raise ValueError("Cached result uses a different executor prompt. Use a new output directory.")
             if not self.inst.startswith("PR") and "process_points" not in saved:
                 scores = score_archive(self.inst, q, DATA[self.inst], folder/"episode.json")
@@ -235,11 +246,9 @@ class Env:
                     saved.update(scores)
                     save(folder/"RESULT.json", saved)
             return saved
-        session,user=self.start(q)
         scorer = None if self.inst.startswith("PR") else ProcessScore.for_case(self.inst, q, DATA[self.inst])
         if show_step_rewards and scorer and scorer.reward_for is None:
             raise ValueError("Live step feedback requires the case's grading key.")
-        messages=[block("system",system),user]
         log=[]
         for turn in range(12):
             output=model.generate(messages,model.settings.test_tokens,{"phase":f"{method}/test/{q['id']}/{turn}",
@@ -267,7 +276,7 @@ class Env:
             result.update(scorer.summary())
         result.update(**protocol,show_step_rewards=show_step_rewards,case=q["id"],instance=self.inst,method=method,calls=len(log),
                       exact=result.get("task_success",result.get("success")),
-                      system_sha256=system_sha)
+                      system_sha256=system_sha, prompt_sha256=prompt_sha)
         if type(result["exact"]) is bool and all("reward" in row for row in log):
             save(folder / "trajectory.json", trajectory(self.inst, q, user, log, result))
         save(folder/"RESULT.json",result)

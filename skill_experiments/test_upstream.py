@@ -72,10 +72,20 @@ class ActualUpstreamChecks(unittest.TestCase):
         self.assertEqual(sum(row["mode"] == "grouped_compatible" for row in audits), errors)
         self.assertEqual(len(list(reports.glob("*.normalized.md"))), errors)
         self.assertEqual(read(folder / "trace2skill/ANALYSIS_PARSER_POLICY.json")["policy"], POLICY)
+        seen_test = False
         for path in (pipeline.out / "calls").glob("*/request.json"):
-            request = read(path)
-            if "reference_context kind=\"skill\"" in request["messages"][0]["content"]:
-                self.assertIn("Deterministic integration fixture", request["messages"][0]["content"])
+            messages = read(path)["messages"]
+            try:
+                observation = json.loads(messages[1]["content"])
+            except ValueError:
+                continue
+            if isinstance(observation, dict) and "reference_context" in observation:
+                reference = observation["reference_context"]
+                self.assertEqual(reference["kind"], "skill")
+                self.assertIn("Deterministic integration fixture", reference["content"])
+                self.assertNotIn("Deterministic integration fixture", messages[0]["content"])
+                seen_test = True
+        self.assertTrue(seen_test)
 
     def test_mixed_mail_upstream_pipeline(self):
         self.check_environment("mail")

@@ -127,9 +127,9 @@ class RefinerTest(unittest.TestCase):
             args = SimpleNamespace(store="OD01", case=None, condition="skillrefiner", source=root, show=True)
             seen = set()
             for _, case, episode, messages in cases(args):
-                reference, current = messages[1]["content"].split("\n\n6. Initial Observation\n")
-                self.assertTrue(reference.endswith(skill))
-                answer = {"label": json.loads(current)["options"][0]}
+                current = json.loads(messages[1]["content"])
+                self.assertEqual(current["reference_context"], {"kind": "skill", "content": skill})
+                answer = {"label": current["options"][0]}
                 grade = score_submission(episode, SimpleNamespace(final=json.dumps(answer), closed=True, finish="stop"))
                 self.assertTrue(grade["valid"])
                 self.assertIs(type(grade["correct"]), bool)

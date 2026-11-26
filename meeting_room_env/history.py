@@ -92,11 +92,16 @@ def verify_history(instance="MR01"):
         assert row == {"id": history["id"], "task_success": history["task_success"]}
         path = directory / (row["id"] + ".jsonl")
         steps = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
-        initial = json.loads(steps[0]["request"]["messages"][1]["content"].split("\n", 1)[1])
+        opening = steps[0]["request"]["messages"][1]["content"]
+        # Older frozen replays introduced the same JSON observation with this sentence.
+        legacy_prefix = "Prepare this room for the booked meeting.\n"
+        initial = json.loads(opening.removeprefix(legacy_prefix))
         case = {"booking": initial["booking"], "initial_on": initial["on"]}
         assert case == {key: history[key] for key in case}
         assert tuple(case["booking"][k] for k in FIELDS) not in tests
         conversation = messages(case, "direct", instance)
+        if opening.startswith(legacy_prefix):
+            conversation[1]["content"] = legacy_prefix + conversation[1]["content"]
         room = Room(case["initial_on"])
         target = target_for(case["booking"], instance)
         corrected = set()

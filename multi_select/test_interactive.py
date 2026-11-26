@@ -99,6 +99,25 @@ class InteractiveTests(unittest.TestCase):
                             self.assertEqual(live, expected)
                             self.assertFalse({'task_success', 'max_points', 'cumulative_reward'} & live.keys())
 
+    def test_cached_episode_is_bound_to_the_skill_in_the_user_message(self):
+        env = Env('GB01')
+        case = env.tests[0]
+        skill = 'Inspect the gift before packing.'
+        target = json.loads((instance_dir('GB01') / 'private/answers.json').read_bytes())[case['id']]
+        with TemporaryDirectory() as tmp:
+            env.base = Path(tmp)
+            model = ScriptedModel(map(json.dumps, successful_actions('GB01', case, target)))
+            result = env.play('skill', case, skill, model)
+            system, user = model.first_messages
+            self.assertNotIn(skill, system['content'])
+            self.assertEqual(json.loads(user['content'])['reference_context'], {'kind': 'skill', 'content': skill})
+            self.assertTrue(model.observations)
+            self.assertTrue(all('reference_context' not in row for row in model.observations))
+            cached = env.play('skill', case, skill, ScriptedModel([]))
+            self.assertEqual(cached, result)
+            with self.assertRaisesRegex(ValueError, 'different executor prompt'):
+                env.play('skill', case, 'A different frozen skill.', ScriptedModel([]))
+
     def test_pr_extra_brace_allows_a_counted_retry(self):
         env = Env('PR01')
         case = next(q for q in env.tests if q['id'] == 'Q12')

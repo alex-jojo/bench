@@ -13,6 +13,7 @@ import traceback
 import zipfile
 from pathlib import Path
 
+from skill_experiments.execution_reference import with_reference
 from .evaluate import score
 from .legacy_english import english_trajectories, require_english
 from .session import PredictionSession, read_questions
@@ -26,7 +27,7 @@ MODEL = str(REPO_ROOT / "storage/models/Qwen3-4B")
 NO_RULES_NOTICE = "No hidden transition rules, skill, or historical examples are provided. Use the public information in this question."
 SYSTEM = (
     "Predict the complete board after one operation. Submit exactly one JSON object as requested. "
-    + NO_RULES_NOTICE + " Do not return tool calls or multiple answers.\n"
+    "Do not return tool calls or multiple answers.\n"
 )
 CONFIG = {"enable_thinking": True, "temperature": 0.6, "top_p": 0.95, "top_k": 20,
           "max_new_tokens": 4096, "do_sample": True, "use_cache": True, "seed": None}
@@ -57,25 +58,21 @@ def induction_messages(data):
 
 
 def skill_context(skill):
-    return "\nUse this skill learned from the training trajectories:\n" + skill + "\n"
+    return skill
 
 
 def with_context(messages, context):
-    if not context:
-        return messages
     system, user = messages
-    instruction = system["content"]
+    instruction = system["content"].replace(NO_RULES_NOTICE + " ", "")
+    if not context:
+        return [{**system, "content": instruction}, user]
+    payload = json.loads(user["content"])
     if isinstance(context, dict):
-        instruction = given_rules_instruction(instruction)
-        payload = json.loads(user["content"])
+        instruction = RULE_GUIDE + "\n\n" + given_rules_instruction(instruction)
         payload["rules"] = context
-        user = {**user, "content": json.dumps(payload, ensure_ascii=False)}
-        reference = RULE_GUIDE
     else:
-        reference = context
-    if instruction.count(NO_RULES_NOTICE) != 1:
-        raise ValueError("Expected the direct prompt before adding a reference")
-    return [{**system, "content": instruction.replace(NO_RULES_NOTICE, reference, 1)}, user]
+        payload = with_reference(payload, "skill", context)
+    return [{**system, "content": instruction}, {**user, "content": json.dumps(payload, ensure_ascii=False)}]
 
 
 def messages_for(data, case, context=""):

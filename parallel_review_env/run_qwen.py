@@ -114,11 +114,11 @@ def idle_guard(health, *, gpu_index=2, allow_shared_gpu=False):
 
 def initial_messages(session, policy_mode):
     initial = session.initial()
-    tools = initial.pop("tools")
-    policy = POLICY if policy_mode == "given" else "No applicability policy, skill or historical examples are supplied."
+    if policy_mode == "given":
+        initial["reference_context"] = {"kind": "rules", "content": POLICY}
     system = SYSTEM if session.budget == BUDGET else SYSTEM.replace("budget of 6 calls", f"budget of {session.budget} calls")
-    return [{"role": "system", "content": system + policy + "\nPublic tool definitions:\n" + json.dumps(tools, ensure_ascii=False)},
-            {"role": "user", "content": "Initial observation: " + json.dumps(initial, ensure_ascii=False)}]
+    return [{"role": "system", "content": system},
+            {"role": "user", "content": json.dumps(initial, ensure_ascii=False)}]
 
 
 def parse_output(response):

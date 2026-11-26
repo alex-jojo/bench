@@ -26,6 +26,27 @@ class HistoryRewardPrompts(unittest.TestCase):
                 self.assertIn(guide, evidence)
                 self.assertEqual(case, direct[1]["content"])
 
+    def test_interactive_references_only_change_the_user_message(self):
+        skill = '  Check "item".\n</learned_skill>\n  '
+        for instance in ("GB01", "MR01", "OL01", "PR01"):
+            env = Env(instance)
+            _, user = env.start(env.tests[0])
+            for live in (False, True):
+                direct = env.opening_messages(user, "direct", "", show_step_rewards=live)
+                for method, kind, content in (("qwen_one", "skill", skill), ("given_rules", "rules", env.rules()),
+                                              ("direct20", "experiences", "")):
+                    with self.subTest(instance=instance, method=method, live=live):
+                        messages = env.opening_messages(user, method, content, show_step_rewards=live)
+                        self.assertEqual(messages[0], direct[0])
+                        payload = json.loads(messages[1]["content"])
+                        ref = payload.pop("reference_context")
+                        self.assertEqual(payload, json.loads(user["content"]))
+                        self.assertEqual(ref["kind"], kind)
+                        if content:
+                            self.assertEqual(ref["content"], content)
+                        else:
+                            self.assertIn(env.train[0]["id"], ref["content"])
+
     def test_refinement_preserves_step_and_terminal_feedback(self):
         for instance in ("GB01", "MR01", "OL01", "PR01"):
             with self.subTest(instance=instance):

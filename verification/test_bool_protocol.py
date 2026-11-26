@@ -81,6 +81,22 @@ class BooleanProtocolTest(unittest.TestCase):
                     self.assertEqual(record["messages"], expected.pop(key), key)
                 self.assertFalse(expected)
 
+    def test_learned_skill_is_user_reference(self):
+        from skill_experiments.bool_downstream import public_cases
+        from skill_experiments.bool_protocol import messages
+        from skill_experiments.bool_skills import evidence
+
+        skill = '  Apply "first match".\nPreserve spacing.  '
+        for family in ("MX", "OD", "CO", "HT"):
+            for number in range(1, 13):
+                instance = f"{family}{number:02}"
+                for observation in public_cases(instance, evidence(instance)).values():
+                    system, user = messages(family, observation, "skill", skill)
+                    self.assertEqual(system, messages(family, observation)[0])
+                    body = json.loads(user["content"])
+                    self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": skill})
+                    self.assertEqual(body, observation)
+
     def test_exact_json_contract(self):
         options = ["P0", "P1", "P2", "P3"]
         self.assertEqual(parse_label(' { "label": "P3" } ', options), "P3")

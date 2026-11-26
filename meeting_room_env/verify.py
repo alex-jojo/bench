@@ -31,9 +31,11 @@ def verify(instance="MR01"):
         direct, given = (messages(case, c, instance) for c in ("direct", "given_rules"))
         base = (ROOT / "interface.txt").read_text(encoding="utf-8").strip()
         assert direct[0]["content"] == base + "\n\n" + protocol
-        assert given[1] == direct[1] and given[0]["content"] == (
-            base + "\n\n" + policy.strip() + "\n\n" + protocol)
-        assert json.loads(direct[1]["content"].split("\n", 1)[1]) == {
+        assert given[0] == direct[0]
+        observation = json.loads(direct[1]["content"])
+        assert json.loads(given[1]["content"]) == {
+            **observation, "reference_context": {"kind": "rules", "content": policy.strip()}}
+        assert observation == {
             "venue": instance, "booking": case["booking"], "on": case["initial_on"],
             "devices": DEVICES, "calls_left": BUDGET}
         for mask in range(256):

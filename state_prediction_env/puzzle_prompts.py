@@ -7,6 +7,7 @@ from pathlib import Path
 
 from skill_experiments.induction_prompts import induction_system
 from state_transition_protocol import STATE_DEPENDENCE_HINT
+from skill_experiments.execution_reference import with_reference
 from .dataset import CLICK_VALUE_GUIDE, PuzzleDataset
 from .session import PredictionSession
 
@@ -79,7 +80,7 @@ def induction_messages(data, ident=None, *, instance=None):
 
 
 def skill_context(skill):
-    return "\nUse the following skill learned from recorded attempts.\n" + skill + "\n"
+    return skill
 
 
 RULE_GUIDE = """Find the button named in "action" in the layout and read rules[glyph] for its glyph.
@@ -111,17 +112,19 @@ def initial_for(session, data, condition, *, instance=None):
     return prompt
 
 
-def messages_for(data, case, context="", *, instance=None):
+def messages_for(data, case, context="", *, instance=None, kind="skill"):
     initial = PredictionSession.load(data, case, instance=instance).initial()
     payload = {"layout": initial["layout"], "question": initial["question"]}
     instruction = TEST_INSTRUCTION
-    if isinstance(context, dict):
+    if isinstance(context, dict) and "reference_context" in context:
+        ref = context["reference_context"]
+        payload = with_reference(payload, ref["kind"], ref["content"])
+    elif isinstance(context, dict):
         payload["rules"] = context
-        reference = RULE_GUIDE
-        instruction = given_rules_instruction(instruction)
-    else:
-        reference = context or "No transition rules, learned skill, or historical examples are provided.\n"
-    return [{"role": "system", "content": "Predict the complete board after one specified click.\n" + reference + "\n" + instruction},
+        instruction = RULE_GUIDE + "\n\n" + given_rules_instruction(instruction)
+    elif context:
+        payload = with_reference(payload, kind, context)
+    return [{"role": "system", "content": "Predict the complete board after one specified click.\n" + instruction},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=True)}]
 
 
@@ -135,8 +138,7 @@ def messages_with_reference(data, case, kind, context):
     if kind == "none" and not context:
         return messages_for(data, case)
     if kind in ("experiences", "skill") and context.strip():
-        label = "recorded attempts" if kind == "experiences" else "learned skill"
-        return messages_for(data, case, "\nUse the following " + label + ".\n" + context + "\n")
+        return messages_for(data, case, context, kind=kind)
     raise ValueError("invalid puzzle reference context")
 
 
@@ -146,7 +148,7 @@ def context_for(data, condition, *, instance=None):
     if condition == "given_rules":
         return rule_context(data, instance=instance)
     if condition == "direct20":
-        return "\nRecorded training attempts follow.\n" + induction_messages(data, instance=instance)[1]["content"] + "\n"
+        return with_reference({}, "experiences", induction_messages(data, instance=instance)[1]["content"])
     raise ValueError(condition)
 
 

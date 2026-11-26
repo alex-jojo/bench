@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from .execution_reference import with_reference
 from .model import json_object
 
 
@@ -101,11 +102,9 @@ class PR01Episode:
         # contradictory 'policy not provided' sentence in the given-policy condition.
         initial["request"] = ("Complete all applicable checks for the current supplier application using any supplied reference context. "
             "Submit findings and evidence from this episode. If any applicable material is inconsistent use request_changes; otherwise approve.")
-        system = p.TEST_SYSTEM.replace("The complete applicability policy is not supplied.",
-                                      "Use any policy, experience or skill supplied in the reference context.")
-        return [{"role": "system", "content": system + reference_block(kind, context)},
-                {"role": "user", "content": json.dumps({"initial_observation": initial,
-                    "tools": read(getattr(self, "data_root", self.adapter.data) / "public/tools.json")}, ensure_ascii=False, separators=(",", ":"))}]
+        payload = {"initial_observation": initial, "tools": read(getattr(self, "data_root", self.adapter.data) / "public/tools.json")}
+        return [{"role": "system", "content": p.TEST_SYSTEM},
+                {"role": "user", "content": json.dumps(with_reference(payload, kind, context), ensure_ascii=False, separators=(",", ":"))}]
 
     def step(self, final, usable=True):
         error, call = None, None
@@ -245,8 +244,8 @@ class MailEpisode:
         # JSON contract after it; splitting here would silently discard it.
         base = self.adapter.text("test_system_direct.txt").replace(
             "\nNo organization policy, learned skill, or historical examples are provided.", "", 1)
-        return [{"role": "system", "content": base + reference_block(kind, context)},
-                {"role": "user", "content": "Initial Observation:\n" + json.dumps(self.question["initial_observation"], ensure_ascii=False)}]
+        return [{"role": "system", "content": base},
+                {"role": "user", "content": json.dumps(with_reference(self.question["initial_observation"], kind, context), ensure_ascii=False)}]
 
     def step(self, final, usable=True):
         error, action = None, None

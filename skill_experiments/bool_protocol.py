@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from .execution_reference import with_reference
 from .induction_prompts import induction_system
 
 PROTOCOL = "bool_six_sections_v2"
@@ -248,27 +249,30 @@ def messages(environment, observation, kind="none", reference=None, *, compact=F
     options = observation["options"]
     if len(options) != 4 or len(set(options)) != 4 or not all(isinstance(x, str) for x in options):
         raise ValueError("A Boolean decision requires four distinct option strings.")
-    if kind == "none":
-        if reference not in ("", None):
-            raise ValueError("Direct takes no reference.")
-        context = "No additional reference is provided."
-    else:
-        if kind not in REFERENCE_TITLES or not reference:
-            raise ValueError("The selected reference kind requires content.")
-        if kind == "experiences":
-            body = history_jsonl(environment, reference, options)
-        elif isinstance(reference, str):
-            body = reference
-        else:
-            body = json.dumps(reference, ensure_ascii=False, indent=2)
-        context = REFERENCE_TITLES[kind] + "\n" + body
     task, _, _ = TASKS[environment]
     public = public_structure(environment, compact=compact)
     system = (f"1. Task Definition\n{task}\n\n2. Output Contract\n{OUTPUT}\n\n"
               f"3. Shared Public Task Structure\n{public}\n\n"
               f"4. Feedback Semantics\n{FEEDBACK}")
-    user = ("5. Reference Context\n" + context + "\n\n6. Initial Observation\n"
-            + json.dumps(observation, ensure_ascii=False, indent=2))
+    if kind == "skill":
+        user = json.dumps(with_reference(observation, kind, reference), ensure_ascii=False)
+    else:
+        if kind == "none":
+            if reference not in ("", None):
+                raise ValueError("Direct takes no reference.")
+            context = "No additional reference is provided."
+        else:
+            if kind not in REFERENCE_TITLES or not reference:
+                raise ValueError("The selected reference kind requires content.")
+            if kind == "experiences":
+                body = history_jsonl(environment, reference, options)
+            elif isinstance(reference, str):
+                body = reference
+            else:
+                body = json.dumps(reference, ensure_ascii=False, indent=2)
+            context = REFERENCE_TITLES[kind] + "\n" + body
+        user = ("5. Reference Context\n" + context + "\n\n6. Initial Observation\n"
+                + json.dumps(observation, ensure_ascii=False, indent=2))
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 

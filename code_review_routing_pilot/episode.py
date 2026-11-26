@@ -8,6 +8,7 @@ import sys
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from skill_experiments import bool_protocol
+from skill_experiments.execution_reference import with_reference
 
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -103,28 +104,21 @@ def mixed_messages(repository, case_id, condition="direct", *, profile=DEFAULT_P
     instructions = [SYSTEM_TASK]
     if profile == "public-structure":
         instructions.append(PUBLIC_STRUCTURE)
+    current = {key: source[key] for key in ("task", "path", "options")}
     if condition == "direct20":
         history = "\n".join(json.dumps(row, ensure_ascii=False) for row in source["history"])
         guidance = HISTORY_GUIDANCE
         if profile == "minimal":
             guidance += " For each path, correct=true confirms the submitted team. correct=false rules out only that team for that path."
-        instructions.extend([guidance, f'<reference_context kind="experiences">\n{history}\n</reference_context>'])
-    elif condition == "given_rules" and balanced:
-        instructions.append(f'<reference_context kind="rules">\n{source["rules"]}\n</reference_context>')
+        current = with_reference(current, "experiences", guidance + "\n" + history)
     elif condition == "given_rules":
-        rules = source["CODEOWNERS"].rstrip("\n")
-        instructions.extend([RULES_GUIDANCE, f'<reference_context kind="rules">\n{rules}\n</reference_context>'])
+        current = with_reference(current, "rules", RULES_GUIDANCE + "\n" + source["CODEOWNERS"])
     elif is_skill:
-        instructions.extend(["Use the skill learned from historical submissions for this repository.",
-                             f'<reference_context kind="skill">\n{skill}\n</reference_context>'])
-    elif profile == "minimal":
-        instructions.append("Use only the current path and options.")
-    else:
-        instructions.append("Use the public structure and the current path to choose one of the listed teams.")
-    current = {key: source[key] for key in ("task", "path", "options")}
+        current = with_reference(current, "skill", skill)
+    instructions.append("Use the current path, options and any supplied reference to choose one of the listed teams.")
     return [
         {"role": "system", "content": "\n\n".join(instructions)},
-        {"role": "user", "content": "Initial Observation:\n" + json.dumps(current, ensure_ascii=False)},
+        {"role": "user", "content": json.dumps(current, ensure_ascii=False)},
     ]
 
 

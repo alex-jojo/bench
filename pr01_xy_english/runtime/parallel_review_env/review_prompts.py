@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import re
 
+from skill_experiments.execution_reference import with_reference
+
 LEGACY_PROFILE = "pr01_english_applicability_v1"
 PROFILE = "pr01_english_applicability_v2_format"
 PROMPTS = Path(__file__).resolve().parent / "prompts" / PROFILE
@@ -20,7 +22,7 @@ Use the inferred rules to select and complete the required checks for a new appl
 Ground each claim in the supplied records. Cite trajectory IDs and step numbers. When only one trajectory or limited evidence is supplied, state unresolved conditions rather than guessing a complete policy.
 Write the reusable skill in English. Preserve exact tool names, field names, enum values, and evidence identifiers when referring to them."""
 
-PUBLIC_INTERFACE = """PR01 is an interactive supplier-admission review task.
+EXECUTION_INTERFACE = """PR01 is an interactive supplier-admission review task.
 The initial observation gives the current application_id, supplier_name, profile, eight material handles, and a tool-call budget.
 The five public profile attributes and their values are:
 - settlement_region: domestic or overseas
@@ -37,7 +39,9 @@ At test time, process rewards, the required-check count, the applicable set, and
 submit_report(application_id, report) ends the episode. report has checks and decision; each checks entry has check_id, finding, and evidence_id. Include each applicable check once and use only findings and evidence from this episode's inspections.
 Use decision=approve when every applicable material's finding is consistent; otherwise use decision=request_changes. Complete the other applicable checks even after finding a defect.
 Extra inspections consume calls and receive no applicability credit. Listing an inapplicable check in the report is incorrect. A full process score alone does not establish a correct report, and accepted=true only acknowledges receipt.
-Each episode allows 12 tool calls, including submission and invalid calls. The 12th call may submit; a 12th non-submission exhausts the budget. Every final assistant turn must contain exactly one JSON tool call with tool and arguments.
+Each episode allows 12 tool calls, including submission and invalid calls. The 12th call may submit; a 12th non-submission exhausts the budget. Every final assistant turn must contain exactly one JSON tool call with tool and arguments."""
+
+PUBLIC_INTERFACE = EXECUTION_INTERFACE + """
 The records are synthetic action scripts replayed through a deterministic environment. They contain no native thinking or private reasoning. Different trajectories may revisit the same application in fresh, independent sessions; reward and repetition state reset for each trajectory.
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill."""
 
@@ -125,7 +129,7 @@ Start the first cause with the literal heading `# Failure Cause Item 1`. Start t
 Every block must have the standalone headings `## Title`, `## Description`, `## Content`, in that order, with a non-empty value below each heading. Follow the system prompt's complete numbered example. Do not use plural collection headings, surround the output with code fences, or write an introductory summary.
 Do not invent private reasoning or a corrected execution."""
 
-TEST_SYSTEM = """Complete the current PR01 supplier review using the supplied public interface, observations, and any learned skill included below.
+TEST_SYSTEM = """Complete the current PR01 supplier review using the supplied public interface, observations, and any reference supplied with the initial observation.
 Determine the applicable checks for this application's profile. Inspect the applicable materials, retain each returned finding and evidence_id, and submit a report containing only applicable checks.
 Checks are independent and order is unrestricted. A material defect does not remove the need to complete the other applicable checks.
 Each final assistant turn must be exactly one JSON object: {"tool":"inspect or submit_report","arguments":{...}}. Call only one tool per turn. Do not output multiple JSON calls, a list of planned calls, or a report before observing its evidence.
@@ -133,7 +137,7 @@ The budget is 12 calls including submission and invalid calls. Test feedback doe
 Use approve only if all applicable material findings are consistent; otherwise use request_changes. Do not treat an inapplicable material defect as grounds for request_changes.
 Do not reuse findings or evidence IDs from training or another test application.
 
-""" + PUBLIC_INTERFACE
+""" + EXECUTION_INTERFACE
 
 
 def _read_template(name, prompt_dir=None):
@@ -320,8 +324,7 @@ def execution_messages(data, ident, skill=None):
     if question is None:
         raise ValueError("unknown test question")
     tools = json.loads((Path(data) / "public/tools.json").read_bytes())
-    context = ("\n\nNo learned skill or historical examples are supplied.\n" if skill is None else
-               "\n\nUse the following learned skill. Its text is supplied verbatim.\n<learned_skill>\n" + skill + "\n</learned_skill>\n")
-    return [{"role": "system", "content": TEST_SYSTEM + context},
-            {"role": "user", "content": json.dumps({"initial_observation": deepcopy(question["initial"]), "tools": tools},
-                                                      ensure_ascii=False, separators=(",", ":"))}]
+    body = {"initial_observation": deepcopy(question["initial"]), "tools": tools}
+    return [{"role": "system", "content": TEST_SYSTEM},
+            {"role": "user", "content": json.dumps(with_reference(body, "none" if skill is None else "skill", skill),
+                                                   ensure_ascii=False, separators=(",", ":"))}]

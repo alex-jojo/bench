@@ -6,6 +6,7 @@ from meeting_room_env.core import DEVICES
 from onboarding_letter_env.core import CATALOG
 from parallel_review_env.catalog import CHECKS
 from parallel_review_env.suite import applicability_rules
+from skill_experiments.execution_reference import with_reference
 from skill_experiments.model import json_object
 from skill_experiments.history_rewards import reward_guide
 
@@ -70,20 +71,18 @@ def system_message(instance):
 
 
 def messages(instance, case, condition="direct", *, skill=None):
-    body = compact(question(instance, case))
+    current = question(instance, case)
+    body = compact(current)
     system = system_message(instance)
     if skill is not None and condition != "skill":
         raise ValueError("Use condition=skill to supply a learned skill")
     if condition == "given_rules":
         body = "Complete policy for this instance\n" + policy(instance) + "\n\nCurrent case\n" + body
-    elif condition in {"skill", "direct20"}:
-        if condition == "direct20":
-            evidence = "\n".join(compact(row) for row in histories(instance))
-            evidence = reward_guide(instance) + "\n\n" + evidence
-        elif skill and skill.strip():
-            evidence = skill
-        else:
-            raise ValueError("Expected a nonempty learned skill")
+    elif condition == "skill":
+        body = compact(with_reference(current, "skill", skill))
+    elif condition == "direct20":
+        evidence = "\n".join(compact(row) for row in histories(instance))
+        evidence = reward_guide(instance) + "\n\n" + evidence
         body = ("Reference material from this instance. Use it to determine membership. "
                 "The answer format is defined in the system message.\n<reference>\n"
                 + evidence + "\n</reference>\n\nCurrent case\n" + body)

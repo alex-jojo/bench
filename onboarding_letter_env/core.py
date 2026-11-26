@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 from string import Formatter
 
+from skill_experiments.execution_reference import with_reference
+
 
 ROOT = Path(__file__).resolve().parent
 COMPANIES = tuple(f"OL{i:02d}" for i in range(1, 13))
@@ -36,14 +38,14 @@ def data_for(company):
 def messages(case, condition, company="OL01"):
     data = data_for(company)
     parts = [(ROOT / "interface.txt").read_text(encoding="utf-8").strip()]
-    if condition == "given_rules":
-        parts.append((data / "private/policy.txt").read_text(encoding="utf-8").strip())
-    elif condition != "direct":
+    if condition not in ("direct", "given_rules"):
         raise ValueError(condition)
     parts.append((ROOT / "single_step.txt").read_text(encoding="utf-8").strip())
     initial = dict(company=company, work_order=case, catalog=CATALOG, draft=[], calls_left=BUDGET)
+    if condition == "given_rules":
+        initial = with_reference(initial, "rules", (data / "private/policy.txt").read_text(encoding="utf-8").strip())
     return [{"role": "system", "content": "\n\n".join(parts)},
-            {"role": "user", "content": "Prepare the onboarding letter.\n" + json.dumps(initial)}]
+            {"role": "user", "content": json.dumps(initial)}]
 
 
 class Letter:

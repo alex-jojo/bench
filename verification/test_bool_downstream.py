@@ -86,9 +86,11 @@ class BooleanDownstreamTest(unittest.TestCase):
         self.assertEqual(len(set(ids)), 12)
         for qid in ids:
             msg = json.loads((folder / "cases" / qid / "messages.json").read_bytes())[1]["content"]
-            context, observation = msg.split("\n\n6. Initial Observation\n")
-            self.assertIn(texts(qid), context)
-            self.assertEqual(len(json.loads(observation)["options"]), 4)
+            observation = json.loads(msg)
+            reference = observation["reference_context"]
+            self.assertEqual(reference["kind"], "skill")
+            self.assertIn(texts(qid), reference["content"])
+            self.assertEqual(len(observation["options"]), 4)
 
     def test_merge_and_retrieval_share_exact_originals(self):
         for iid in ("MX01", "OD01", "CO01", "HT01"):

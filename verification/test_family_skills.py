@@ -24,7 +24,10 @@ class FamilySkillsTest(unittest.TestCase):
                 self.assertEqual(len(cases), 12)
                 for qid, direct in cases.items():
                     skill = adapter.skill_messages(qid, direct, "fixture skill")
-                    self.assertIn("fixture skill", str(skill))
+                    self.assertEqual(skill[0], direct[0])
+                    body = json.loads(skill[1]["content"])
+                    self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})
+                    self.assertEqual(body, json.loads(direct[1]["content"]))
                     self.assertNotIn("fixture skill", str(direct))
                     self.assertTrue(adapter.creation_inputs(direct)["query"].strip())
                 # Floor-plan histories can be added independently per instance.

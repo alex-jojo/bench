@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from skill_experiments.execution_reference import with_reference
+
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "MR01"
@@ -27,16 +29,16 @@ def questions(instance="MR01"):
 def messages(case, condition, instance="MR01", *, single_step=True):
     data = data_for(instance)
     system = (ROOT / "interface.txt").read_text(encoding="utf-8").strip()
-    if condition == "given_rules":
-        system += "\n\n" + (data / "private/policy.txt").read_text(encoding="utf-8").strip()
-    elif condition != "direct":
+    if condition not in ("direct", "given_rules"):
         raise ValueError(condition)
     if single_step:
         system += "\n\n" + (ROOT / "single_step.txt").read_text(encoding="utf-8").strip()
     initial = {"venue": instance, "booking": case["booking"], "devices": DEVICES,
                "on": case["initial_on"], "calls_left": BUDGET}
+    if condition == "given_rules":
+        initial = with_reference(initial, "rules", (data / "private/policy.txt").read_text(encoding="utf-8").strip())
     return [{"role": "system", "content": system},
-            {"role": "user", "content": "Prepare this room for the booked meeting.\n" + json.dumps(initial)}]
+            {"role": "user", "content": json.dumps(initial)}]
 
 
 class Room:

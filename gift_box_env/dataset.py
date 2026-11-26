@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from skill_experiments.execution_reference import with_reference
 from skill_experiments.induction_prompts import induction_system
 from .core import clauses
 
@@ -63,18 +64,16 @@ def format_rules(policy):
 
 def execution_messages(root, ident, condition="direct", skill=None):
     system = prompt("execution") + "\n\n" + prompt("interface")
+    body = question(root, ident)
     if condition == "direct20":
-        system += "\n\nReference trajectories from this store:\n" + format_records(histories(root))
+        body = with_reference(body, "experiences", format_records(histories(root)))
     elif condition == "given_rules":
-        system += "\n\n" + format_rules(read_json(root / "private/policy.json"))
+        body = with_reference(body, "rules", format_rules(read_json(root / "private/policy.json")))
     elif condition == "skill":
-        if not skill or not skill.strip():
-            raise ValueError("The skill condition requires a nonempty skill.")
-        system += "\n\n<learned_skill>\n" + skill.strip() + "\n</learned_skill>"
+        body = with_reference(body, "skill", skill)
     elif condition != "direct":
         raise ValueError(f"Unknown condition: {condition}")
-    return [{"role": "system", "content": system},
-            {"role": "user", "content": "Initial Observation\n" + compact(question(root, ident))}]
+    return [{"role": "system", "content": system}, {"role": "user", "content": compact(body)}]
 
 
 def induction_messages(root, trace=None):

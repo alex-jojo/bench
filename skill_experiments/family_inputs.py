@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 
+from .execution_reference import with_reference
 from .adapters import jsonl
 from .induction_prompts import induction_system
 
@@ -258,5 +259,4 @@ class FamilyInputs:
             from workflow_dependency_env.english import skill_text
             skill = skill_text(skill)
         payload = json.loads(self.retrieval_query(neutral))
-        payload["reference_context"] = {"kind": "skill", "content": skill}
-        return chat(neutral[0]["content"], payload)
+        return chat(neutral[0]["content"], with_reference(payload, "skill", skill))
