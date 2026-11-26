@@ -14,8 +14,9 @@ def read(path):
 
 def workshop_induction(history, *, single):
     public = ("Infer processing dependencies and product acceptance conditions. Preserve required inputs, "
-              "independent operations and the goal scope. Work-order IDs identify episodes.")
-    return [{"role": "system", "content": induction_system(public, single=single)},
+              "independent operations and the goal scope. Do not invent unobserved model reasoning.")
+    system = induction_system(public, single=single, citation="Cite observed steps without copying work-order IDs.")
+    return [{"role": "system", "content": system},
             {"role": "user", "content": history}]
 
 

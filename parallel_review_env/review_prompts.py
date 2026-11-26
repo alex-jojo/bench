@@ -41,9 +41,14 @@ Each episode allows 12 tool calls, including submission and invalid calls. The 1
 The records are synthetic action scripts replayed through a deterministic environment. They contain no native thinking or private reasoning. Different trajectories may revisit the same application in fresh, independent sessions; reward and repetition state reset for each trajectory.
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill."""
 
-INDUCTION_CONTEXT = RULE_OBJECTIVE + "\n\n" + (
-    "Include one applicability entry per check and a procedure for submitting the report. "
-    "Application and evidence IDs identify specific observations. They do not determine applicability."
+INSPECTION_EVIDENCE = (
+    "Keep observations from unsuccessful attempts and zero-reward inspections. "
+    "Do not simulate unseen material results."
+)
+INDUCTION_CONTEXT = RULE_OBJECTIVE + "\n\n" + INSPECTION_EVIDENCE + "\n\n" + (
+    "Include one applicability entry per check and a procedure for applying the rules and submitting the report. "
+    "Group related evidence without dropping counterexamples. Application and evidence IDs identify specific "
+    "observations. Do not copy application-specific IDs as reusable rules."
 )
 
 SEED = """---

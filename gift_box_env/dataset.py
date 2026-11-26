@@ -83,10 +83,6 @@ def induction_messages(root, trace=None):
         records = [record for record in records if record["id"] == trace]
         if len(records) != 1:
             raise ValueError(f"Unknown or duplicate trajectory: {trace}")
-    public = ("Describe the inclusion evidence for each shelf item and a packing and sealing procedure. "
-              "A successful pack call confirms placement. Its reward separately labels the step. "
-              "A correctly sealed box establishes the exact contents for that profile. When a failed "
-              "box differs by one unit from a correctly sealed box on the same profile, record that "
-              "difference. Each episode starts with a fresh box.\n\n" + prompt("interface"))
+    public = prompt("induction") + "\n\n" + prompt("interface")
     return [{"role": "system", "content": induction_system(public, single=trace is not None)},
             {"role": "user", "content": format_records(records)}]

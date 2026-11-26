@@ -20,7 +20,7 @@ Observed transitions in an unsuccessful attempt are evidence of the environment'
 Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
 Write the skill in English."""
 
-INDUCTION_CONTEXT = RULE_OBJECTIVE + "\nInclude the supported evidence for each glyph and an application procedure."
+INDUCTION_CONTEXT = RULE_OBJECTIVE + "\nInclude a section for each glyph with supporting evidence and an application procedure."
 INDUCTION_SYSTEM = induction_system(INDUCTION_CONTEXT, single=False)
 
 SEED = """---

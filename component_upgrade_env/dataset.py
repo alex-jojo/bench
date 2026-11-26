@@ -128,10 +128,12 @@ def public_trajectory(record):
 
 def induction_messages(trajectories):
     public = ("Infer release compatibility and installation acceptance conditions. Preserve release alternatives, "
-              "shared dependencies and the scope of each objective. Work-order IDs identify evidence only.")
+              "shared dependencies and the scope of each objective.")
     body = {"shared": {"tools": TOOLS, "common_instructions": COMMON_INSTRUCTIONS},
             "trajectories": trajectories}
-    return [{"role": "system", "content": induction_system(public, single=len(trajectories) == 1)},
+    system = induction_system(public, single=len(trajectories) == 1,
+                              citation="Cite observed steps without copying work-order IDs.")
+    return [{"role": "system", "content": system},
             {"role": "user", "content": json.dumps(body, separators=(",", ":"))}]
 
 

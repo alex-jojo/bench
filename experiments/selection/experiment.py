@@ -126,8 +126,12 @@ class Env:
         records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
         if rid is not None and len(records) != 1:
             raise ValueError(f"Unknown or duplicate training trajectory: {rid}")
-        public = multi_select.public_task(self.inst)
+        public = ("Use the recorded profile and evidence for each candidate to select the complete set of "
+                  "applicable IDs for a new profile. With one record, keep inclusion and exclusion evidence "
+                  "specific to that profile. Across records, infer the inclusion condition for each candidate.\n\n"
+                  + multi_select.public_task(self.inst))
         if self.inst.startswith("PR"):
+            public += "\n\n" + PR.prompts.INSPECTION_EVIDENCE
             evidence = PR.prompts.render_log(records)
         elif self.inst.startswith("GB"):
             evidence = gift_records(records)

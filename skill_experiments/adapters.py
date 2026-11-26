@@ -255,7 +255,7 @@ class MailAdapter:
             if len(rows) != 1:
                 raise ValueError("Unknown mixed mail training record")
         if self.bool_protocol:
-            return bool_protocol.induction_messages("MX", rows)
+            return bool_protocol.induction_messages("MX", rows, mail_profile=self.prompt_dir)
         scope = "qwen_single_trace_scope.txt" if trace_id else "qwen_all20_scope.txt"
         source = "Synthetic training trajectories with explicit correctness feedback (JSONL), preserved as recorded:"
         return [{"role": "system", "content": self.text("qwen_induction_system.txt") + "\n" + self.text(scope)},

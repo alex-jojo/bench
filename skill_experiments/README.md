@@ -10,7 +10,7 @@ Each execution protocol owns its answer format. For example, Boolean classificat
 
 `MixedMailAdapter` validates twenty synthetic records per instance (ten correct, ten incorrect), their `LABEL_CONTRACT.json` hash and explicit `label_correct` and `task_success` fields. It sends them to the corresponding success and failure analyzers and the pinned Combined evolver. `mail` and `mail_mixed` select the same MX suite.
 
-The `email_classification_env/prompts/mail_mixed_english_v4_trace2skill` profile includes the historical induction templates and the mail test and analysis prompts. Balanced MX induction uses the shared Qwen template and the public Boolean structure. `profile_manifest.json` documents template origins and hashes. Only given-rules calls and grading use the private policies or answers.
+The `email_classification_env/prompts/mail_mixed_english_v4_trace2skill` profile supplies the email-specific induction guidance, test prompts and analysis prompts. Balanced MX induction combines that guidance with the shared Qwen template. Each Boolean environment retains the information provided by its original induction protocol. For example, the hotel executor defines time thresholds while hotel induction draws on the recorded trips and correctness feedback. `profile_manifest.json` documents template origins and hashes. Only given-rules calls and grading use the private policies or answers.
 
 `configs/mail_mixed.json` selects MX01–MX12 with twelve tests and twenty histories per instance. It enables six conditions by default. Use `--conditions` to select a subset. This configuration assigns 16K to analysis and verification, 8K to evolution and 4K to testing.
 

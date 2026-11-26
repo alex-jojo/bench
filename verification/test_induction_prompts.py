@@ -44,6 +44,9 @@ class SharedInductionTests(unittest.TestCase):
             self.assertNotIn("### Answer", env.induction()[0]["content"])
 
     def test_balanced_boolean_protocols(self):
+        from code_review_routing_pilot.episode import PUBLIC_STRUCTURE as routing_structure
+        from order_checkout_env.public_structure import PUBLIC_STRUCTURE as checkout_structure
+
         for family in ("MX", "OD", "CO", "HT"):
             with self.subTest(family=family):
                 instance = family + "02"
@@ -53,6 +56,32 @@ class SharedInductionTests(unittest.TestCase):
                 single = self.check_scope(adapter.induction_messages(instance, rows[1]["id"]), SINGLE)
                 self.assertEqual([json.loads(line) for line in pooled.splitlines()], rows)
                 self.assertEqual(json.loads(single), rows[1])
+                for trace in (None, rows[1]["id"]):
+                    system = adapter.induction_messages(instance, trace)[0]["content"]
+                    if family == "HT":
+                        self.assertIn("excludes only the submitted hotel", system)
+                        for execution_hint in ("09:00", "22:00", "default"):
+                            self.assertNotIn(execution_hint, system)
+                    elif family == "CO":
+                        self.assertIn(routing_structure, system)
+                        self.assertNotIn("generated_models/file.py", system)
+                    elif family == "OD":
+                        self.assertIn(checkout_structure, system)
+                    else:
+                        self.assertIn(adapter.text("qwen_induction_system.txt").strip(), system)
+
+    def test_environment_specific_skill_requirements(self):
+        from gift_box_env.dataset import prompt
+
+        gift = Interactive("GB01")
+        for trace in (None, gift.train[0]["id"]):
+            system = gift.induction(trace)[0]["content"]
+            self.assertIn(prompt("induction"), system)
+            self.assertIn(prompt("interface"), system)
+        for family in multi_select.DATA:
+            selection = Selection(family + "01")
+            self.assertIn("complete set of applicable IDs", selection.induction()[0]["content"]
+                          .replace("\n", " "))
 
     def test_state_and_dependency_protocols(self):
         data = ROOT / "storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data"
@@ -61,12 +90,17 @@ class SharedInductionTests(unittest.TestCase):
             for trace, scope, expected in ((None, POOLED, rows), (rows[1]["id"], SINGLE, rows[1:2])):
                 body = self.check_scope(adapter.induction_messages("W02", trace), scope)
                 self.assertEqual(json.loads(body)["trajectories"], expected)
+                system = adapter.induction_messages("W02", trace)[0]["content"]
+                self.assertIn("without copying work-order IDs", system)
+                self.assertNotIn("Cite trajectory IDs", system)
         data = ROOT / "data/puzzle12_repaired_v4/P02"
         rows = json.loads((data / "public/training/learner_pack.json").read_bytes())["trajectories"]
         for trace, scope, expected in ((None, POOLED, rows), (rows[1]["id"], SINGLE, rows[1:2])):
             body = self.check_scope(puzzle_prompts.induction_messages(data, trace), scope)
             self.assertEqual(json.loads(body)["trajectories"], expected)
+            self.assertIn("a section for each glyph", puzzle_prompts.induction_messages(data, trace)[0]["content"])
         rows = install_dataset.training("CU02")
         for subset, scope in ((rows, POOLED), (rows[1:2], SINGLE)):
             body = self.check_scope(install_dataset.induction_messages(subset), scope)
             self.assertEqual(json.loads(body)["trajectories"], subset)
+            self.assertIn("without copying work-order IDs", install_dataset.induction_messages(subset)[0]["content"])

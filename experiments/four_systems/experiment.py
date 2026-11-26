@@ -142,7 +142,8 @@ class Env:
         records = [self.history(r) for r in self.train if rid is None or r["id"] == rid]
         if rid is not None and len(records) != 1:
             raise ValueError(f"Unknown or duplicate training trajectory: {rid}")
-        public = self.system + "\n\n" + reward_guide(self.inst)
+        public = ("Cite evidence for inclusion, exclusion and unresolved alternatives. A single record only "
+                  "supports profile-specific evidence.\n\n" + self.system + "\n\n" + reward_guide(self.inst))
         return [block("system", induction_system(public, single=rid is not None)),
                 block("user", "\n".join(compact(r) for r in records))]
 

@@ -14,7 +14,7 @@ POOLED = (
 )
 
 
-def induction_system(public_context, *, single):
+def induction_system(public_context, *, single, citation="Cite trajectory IDs and observations."):
     scope = SINGLE if single else POOLED
     return (
         f"{scope}\n\n### Public task context\n\n{public_context.strip()}\n\n"
@@ -22,6 +22,6 @@ def induction_system(public_context, *, single):
         "intermediate observations and the terminal outcome according to the public feedback "
         "semantics. A failed episode can contain correct individual steps. Return one concise "
         "English Markdown skill for future tasks in the same instance. Describe the supported "
-        "rules, their applicability and any unresolved cases. Cite trajectory IDs and observations. "
+        f"rules, their applicability and any unresolved cases. {citation} "
         "Write the skill without executing a tool or answering a test question."
     )

@@ -96,9 +96,11 @@ def induction_messages(trajectories):
     if len({r["id"].split("-", 1)[0] for r in trajectories}) > 1:
         raise ValueError("A skill-writing prompt must use histories from one instance")
     public = ("Infer installation dependencies and delivery acceptance conditions. Preserve necessary inputs, "
-              "independent operations and goal scope. Work-order IDs identify evidence only.")
+              "independent operations and goal scope.")
     body = {"shared": {"tools": TOOLS, "common_instructions": COMMON_INSTRUCTIONS}, "trajectories": trajectories}
-    return [{"role": "system", "content": induction_system(public, single=len(trajectories) == 1)},
+    system = induction_system(public, single=len(trajectories) == 1,
+                              citation="Cite observed steps without copying work-order IDs.")
+    return [{"role": "system", "content": system},
             {"role": "user", "content": json.dumps(body, separators=(",", ":"))}]
 
 
