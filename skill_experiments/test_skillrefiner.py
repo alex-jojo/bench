@@ -18,7 +18,7 @@ from .skillrefiner import SkillRefiner, inputs, load_skill
 class RefinerTest(unittest.TestCase):
     def fixture_transport(self, counts, truncate_proposal=False):
         def transport(payload, meta):
-            prompt = payload["messages"][0]["content"]
+            prompt = "\n".join(m["content"] for m in payload["messages"])
             if meta["endpoint"] == "test":
                 answer = {"thought": "Offline fixture.", "action": {"name": "submit_priority",
                           "arguments": {"email_id": meta["case"], "priority": "P1"}}}
@@ -46,8 +46,7 @@ class RefinerTest(unittest.TestCase):
                 self.assertNotIn("answer_key", prompt)
                 answer = {"supported": "false" if truncate_proposal else False, "reason": "Fixture verdict."}
             elif '"proposed_content"' in prompt:
-                self.assertEqual(len(payload["messages"]), 1)
-                self.assertEqual(payload["messages"][0]["role"], "user")
+                self.assertEqual([m["role"] for m in payload["messages"]], ["system", "user"])
                 answer = {"proposed_content": "# Frozen offline fixture\n", "confidence": 1}
             else:
                 if truncate_proposal and not counts.get("truncated"):

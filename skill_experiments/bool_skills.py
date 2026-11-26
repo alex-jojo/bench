@@ -58,6 +58,9 @@ class RoutingHotelEvidence:
 
     success = staticmethod(bool_protocol.skill_outcome)
 
+    def public_rules(self, instance):
+        return bool_protocol.public_rules(self.environment)
+
     def seed(self):
         return self.profile["initial_SKILL.md"]
 
@@ -170,8 +173,11 @@ def main(*, families=False):
             parser.error("Pooled induction uses all twenty trajectories.")
         if args.method != "qwen_one" and args.trace not in by_id:
             parser.error("Select one historical ID with --trace, for example H01.")
-        msgs = (adapter.analysis_messages(by_id[args.trace]) if args.method == "trace2skill"
-                else adapter.induction_messages(args.instance, args.trace))
+        from .public_rules import with_public_rules
+        if args.method == "trace2skill":
+            msgs = with_public_rules(adapter.analysis_messages(by_id[args.trace]), adapter.public_rules(args.instance))
+        else:
+            msgs = adapter.induction_messages(args.instance, args.trace)
         print(json.dumps(msgs, ensure_ascii=False, indent=2))
         return
 

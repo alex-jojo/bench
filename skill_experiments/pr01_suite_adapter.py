@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 
+from .public_rules import with_public_rules
 from .adapters import PR01Adapter, PR01Episode, read, jsonl
 from parallel_review_env.suite import PolicySession, complete_rules
 
@@ -21,6 +22,10 @@ class PR01SuiteAdapter(PR01Adapter):
     def instances(self):
         return sorted(p.name for p in (self.data / "instances").iterdir() if (p / "public/training/trajectories.jsonl").is_file())
 
+    def public_rules(self, instance):
+        from experiments.four_systems.public_rules import public_rules
+        return public_rules(instance)
+
     def root(self, instance):
         if instance not in self.instances(): raise ValueError("unknown PR01 organization")
         return self.data / "instances" / instance
@@ -35,7 +40,7 @@ class PR01SuiteAdapter(PR01Adapter):
         return jsonl(self.root(instance) / "public/test/questions.jsonl")
 
     def induction_messages(self, instance, trace_id=None):
-        return self.prompts.induction_messages(self.root(instance), trace_id)
+        return with_public_rules(self.prompts.induction_messages(self.root(instance), trace_id), self.public_rules(instance))
 
     def complete_rules(self, instance):
         return complete_rules(read(self.root(instance) / "private/policy.json"))
@@ -45,7 +50,8 @@ class PR01SuiteAdapter(PR01Adapter):
 
     def prompt_sources(self):
         guide = Path(__file__).resolve().parents[1] / 'parallel_review_env/prompts/pr01_history_scored_hidden_test_v3.txt'
-        return super().prompt_sources() + [guide]
+        from experiments.four_systems import public_rules
+        return super().prompt_sources() + [guide, Path(public_rules.__file__).with_name("systems.md")]
 
     def runtime_sources(self):
         from parallel_review_env import suite
@@ -54,7 +60,7 @@ class PR01SuiteAdapter(PR01Adapter):
 
 class SuiteEpisode(PR01Episode):
     def __init__(self, adapter, instance, question):
-        self.adapter, self.question = adapter, question
+        self.adapter, self.question, self.instance = adapter, question, instance
         root = adapter.root(instance)
         self.data_root = root
         self.env = PolicySession(read(root / "private/cases" / (question["id"] + ".json")), read(root / "private/policy.json"), budget=12)

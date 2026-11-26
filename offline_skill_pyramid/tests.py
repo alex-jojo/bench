@@ -170,7 +170,8 @@ class OfflineTests(unittest.TestCase):
                 content = "name: common-workflow\ndescription: Reuse a shared procedure.\n\n# Common workflow\nApply the original instance-local procedure.\n"
             return raw_response(content)
         recorded = RecordedModel(output, Settings(), lambda messages: 100, transport, actual=False)
-        return NativeModel(recorded, {"instance": "MX01", "condition": "skill_pyramid_offline"}, lambda: None, 100)
+        return NativeModel(recorded, {"instance": "MX01", "condition": "skill_pyramid_offline"}, lambda: None, 100,
+                           public_rules="Fixture public task rules.")
 
     def test_real_native_builder_prompts_and_complete_context_without_online_creation(self):
         spec = self.source()
@@ -182,9 +183,10 @@ class OfflineTests(unittest.TestCase):
         self.assertGreaterEqual(result["group_relation"]["final_skill_count"], 20)
         self.assertGreaterEqual(len(self.payloads), 2)
         from skill_pyramid.prompts.loader import load_prompt
-        self.assertEqual(self.payloads[0]["messages"][0]["content"], load_prompt("relation_analyzer.md"))
-        self.assertEqual(self.payloads[1]["messages"][0]["content"], load_prompt("relation_builder.md"))
+        self.assertTrue(self.payloads[0]["messages"][0]["content"].endswith(load_prompt("relation_analyzer.md")))
+        self.assertTrue(self.payloads[1]["messages"][0]["content"].endswith(load_prompt("relation_builder.md")))
         for payload in self.payloads:
+            self.assertIn("Fixture public task rules.", payload["messages"][0]["content"])
             self.assertEqual(payload["max_tokens"], 16384)
             self.assertTrue(payload["chat_template_kwargs"]["enable_thinking"])
             self.assertNotIn("AUTHOR_ONLY_SECRET", json.dumps(payload))

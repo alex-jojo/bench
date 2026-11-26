@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import shutil
 
+from .public_rules import with_public_rules
 from .adapters import create_adapter
 from .model import ContextLimit, IncompleteSkill, RecordedModel, Settings, hashes, save
 from . import skillrefiner
@@ -133,7 +134,7 @@ class Pipeline:
                         save(self.out / "prepared" / instance / condition / ((ident or "all20") + ".json"), messages)
                 else:
                     for record in rows:
-                        messages = self.adapter.analysis_messages(record)
+                        messages = with_public_rules(self.adapter.analysis_messages(record), self.adapter.public_rules(instance))
                         row = self.model.preflight(messages, self.settings.trace_budget("analysis/" + self.adapter.training_id(record)))
                         ident = self.adapter.training_id(record)
                         fixed.append({"instance": instance, "condition": condition, "trace": ident, **row})

@@ -9,6 +9,7 @@ from experiment import BENCH, DATA, METHODS, NAMES, PR, block, compact, read, sa
 from experiments.four_systems.action_protocol import tool_catalog
 from experiments.gift_methods import action_generation
 from gift_inputs import GiftInputs
+from experiments.four_systems.public_rules import public_rules
 from skill_experiments.history_rewards import reward_guide
 
 
@@ -21,6 +22,9 @@ class PolicyInputs:
         self.training = env.training
         self.training_id = env.training_id
         self.success = env.success
+
+    def public_rules(self, instance):
+        return public_rules(instance)
 
     def analysis_messages(self, row):
         name = "success" if self.success(row) else "error"
@@ -55,6 +59,9 @@ class PolicyInputs:
 class CreationInputs:
     def __init__(self, env):
         self.env = env
+
+    def public_rules(self, instance):
+        return public_rules(instance)
 
     def creation_inputs(self, question):
         if self.env.inst.startswith("GB"):
@@ -110,20 +117,20 @@ def wait_for_seeds(env):
 
 def pyramid(env, model, group):
     from build_native import build, tree_hashes
-    from run_pair import PyramidModel, task_skill
+    from run_pair import PyramidModel, task_skill, verified_leaf
     receipt_file = group / "receipt.json"
     if receipt_file.is_file():
         receipt = read(receipt_file)
     else:
         source = group / "seeds"
         for rid, path in wait_for_seeds(env).items():
-            body = path.read_text()
+            body = verified_leaf(env, rid, path, compact)
             ident = env.inst.lower() + "-" + rid.lower()
             heading = next((line.strip("# ") for line in body.splitlines() if line.startswith("#")), rid)
             save(source/"L0"/ident/"SKILL.md",
                  f"---\nname: {ident}\ndescription: {json.dumps(heading)}\n---\n" + body)
         attempt = next_attempt(group/"builds")
-        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build"), BENCH/"skill_pyramid")
+        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build", public_rules(env.inst)), BENCH/"skill_pyramid")
         save(receipt_file, receipt)
     attempt = Path(receipt["receipt_path"]).parent.parent
     adapter = CreationInputs(env)
@@ -148,6 +155,15 @@ def native(env, model, mode):
     if len(env.train)!=20:
         raise ValueError("Twenty training records required")
     group = env.base / mode
+    rules = public_rules(env.inst)
+    marker = group / "public_rules.txt"
+    if marker.is_file():
+        if marker.read_text(encoding="utf-8") != rules:
+            raise ValueError("Public rules changed. Use a fresh BENCH_RUN_DIR.")
+    elif group.exists() and any(group.iterdir()):
+        raise ValueError("Unversioned native extraction. Use a fresh BENCH_RUN_DIR.")
+    else:
+        save(marker, rules)
     if mode=="trace2skill": trace(env, model, group)
     elif mode=="skillpyramid_offline": pyramid(env, model, group)
     else: raise ValueError(mode)

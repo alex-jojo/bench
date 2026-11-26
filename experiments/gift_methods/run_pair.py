@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from skill_experiments.public_rules import with_public_rules
 from gift_box_env.core import Box
 from experiments.gift_methods import action_generation
 from experiments.process_rewards import ProcessScore
@@ -33,6 +34,21 @@ def save(path, value):
 
 def seed_for(label):
     return int.from_bytes(hashlib.sha256(label.encode()).digest()[:4], "big") % (2**31)
+
+
+def verified_leaf(env, ident, path, serialize):
+    messages = env.induction(ident)
+    phase = "induction/" + ident
+    seed = seed_for(env.inst + "/" + phase + "/" + serialize(messages))
+    key = hashlib.sha256(serialize([phase, messages, 16384, seed]).encode()).hexdigest()
+    call = env.base / "calls" / key
+    request = call / "request.json"
+    if not request.is_file() or json.loads(request.read_bytes())["messages"] != messages:
+        raise ValueError(f"Regenerate {env.inst}/{ident} with the current induction prompt.")
+    text = path.read_bytes().decode("utf-8")
+    if decode(json.loads((call / "response.json").read_bytes())).skill() != text:
+        raise ValueError(f"Frozen leaf differs from the recorded response: {env.inst}/{ident}")
+    return text
 
 
 def decode(raw):
@@ -90,8 +106,9 @@ class Qwen:
 class PyramidModel:
     model_name = "Qwen3-4B"
 
-    def __init__(self, qwen, phase):
+    def __init__(self, qwen, phase, public_rules):
         self.qwen, self.phase = qwen, phase
+        self.public_rules = public_rules
         self.last_error = None
         self.stages = []
 
@@ -103,7 +120,7 @@ class PyramidModel:
 
     def generate_messages(self, messages):
         try:
-            return self.qwen.generate(messages, self.qwen.settings.extraction_tokens,
+            return self.qwen.generate(with_public_rules(messages, self.public_rules), self.qwen.settings.extraction_tokens,
                                       {"phase": self.phase}).skill()
         except Exception as error:
             self.last_error = str(error)
@@ -127,7 +144,7 @@ def pyramid(args, store, group, adapter, model):
                        f"Gift-packing skill from {rid}")
         save(source / "L0" / ident / "SKILL.md",
              f"---\nname: {ident}\ndescription: {json.dumps(heading)}\n---\n" + context)
-    return build(store, source, group, PyramidModel(model, "offline_build"), args.pyramid)
+    return build(store, source, group, PyramidModel(model, "offline_build", adapter.public_rules(store)), args.pyramid)
 
 
 def task_skill(group, adapter, question, receipt, model):
@@ -140,7 +157,7 @@ def task_skill(group, adapter, question, receipt, model):
     folder = group / "cases" / question["id"]
     inputs = adapter.creation_inputs(question)
     save(folder / "creation_input.json", inputs)
-    phase = PyramidModel(model, "create/" + question["id"])
+    phase = PyramidModel(model, "create/" + question["id"], adapter.public_rules(receipt["instance"]))
     with patch.object(api, "_build_prompt_model", return_value=phase):
         result = api.skill_create(**inputs, output_root=folder, pyramid_root=root, retrieval_backend="bm25",
                                   top_k=5, config=api.load_config(group / "build/config.yaml"), save=False)

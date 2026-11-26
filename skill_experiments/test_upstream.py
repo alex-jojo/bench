@@ -28,6 +28,7 @@ class ActualUpstreamChecks(unittest.TestCase):
         phases = Counter()
 
         def transport(payload, metadata):
+            self.assertIn(adapter.public_rules(instance), payload["messages"][0]["content"])
             phase = metadata["phase"]
             phases[phase.split("/", 1)[0]] += 1
             if phase.startswith("analysis/"):

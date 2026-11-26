@@ -36,7 +36,8 @@ class PuzzleChecks(unittest.TestCase):
             self.assertEqual(len(adapter.questions(instance)), 12)
             original = read(self.data / instance / 'public/training/learner_pack.json')
             self.assertEqual([row['trace'] for row in records], sorted(original['trajectories'], key=lambda row: row['id']))
-            self.assertEqual(adapter.induction_messages(instance)[0]['content'], puzzle_prompts.INDUCTION_SYSTEM)
+            expected = puzzle_prompts.INDUCTION_SYSTEM.replace(puzzle_prompts.PUBLIC_RULES, adapter.public_rules(instance), 1)
+            self.assertEqual(adapter.induction_messages(instance)[0]['content'], expected)
             self.assertEqual(json.loads(adapter.induction_messages(instance)[1]['content'])['trajectories'], original['trajectories'])
             for row in records:
                 analysis = adapter.analysis_messages(row)

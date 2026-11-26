@@ -135,6 +135,7 @@ def real_counter(model_path):
 
 
 def token_checks(adapter, config, counter):
+    from skill_experiments.public_rules import with_public_rules
     settings, report = config["settings"], {}
     trace_settings = Settings(**settings)
     def record(kind, messages, budget):
@@ -144,7 +145,7 @@ def token_checks(adapter, config, counter):
     for iid in config["instances"]:
         if "trace2skill" in config["conditions"]:
             for row in adapter.training(iid):
-                record("trace2skill_analysis", adapter.analysis_messages(row),
+                record("trace2skill_analysis", with_public_rules(adapter.analysis_messages(row), adapter.public_rules(iid)),
                        trace_settings.trace_budget("analysis/" + adapter.training_id(row)))
         if "qwen_one" in config["conditions"]:
             record("whole_induction", adapter.induction_messages(iid), settings["extraction_tokens"])

@@ -72,6 +72,9 @@ class PuzzleAdapter:
                 {"role": "user", "content": self.text(label + "_analysis_user.txt").replace(
                     "{agent_log}", puzzle_prompts.render_log(pack, row["trace"]))}]
 
+    def public_rules(self, instance):
+        return puzzle_prompts.merge_context(self.root(instance))
+
     def seed(self):
         return self.text("initial_SKILL.md")
 

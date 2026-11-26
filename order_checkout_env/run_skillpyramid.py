@@ -1,7 +1,6 @@
 """Run the English checkout benchmark with the pinned official SkillPyramid pipeline."""
 import argparse
 from dataclasses import asdict
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -107,18 +106,14 @@ class NativeCalls:
 
 
 def freeze_seeds(iid, source, out):
-    from skill_experiments.bool_protocol import SKILL_SCHEMA
+    from order_checkout_env.run_skill20 import frozen_skills
     frozen = read(source / "FROZEN.json")
-    if frozen.get("skill_schema") != SKILL_SCHEMA:
-        raise ValueError("Use checkout seeds extracted with the current Boolean trajectory format.")
-    expected = frozen["sha256"]
-    if frozen["instance"] != iid or set(expected) != set(HIDS):
+    if frozen["instance"] != iid or set(frozen["sha256"]) != set(HIDS):
         raise ValueError("Seed receipt differs from expected store and history IDs")
-    for hid in HIDS:
-        path = source / (hid + ".md")
-        raw = path.read_bytes()
-        if not english_text(raw.decode()).strip() or hashlib.sha256(raw).hexdigest() != expected[hid]:
-            raise ValueError(f"Seed content differs: {iid}/{hid}")
+    for hid, text in frozen_skills(source.parent, iid):
+        if not english_text(text).strip():
+            raise ValueError(f"Empty seed: {iid}/{hid}")
+        raw = text.encode("utf-8")
         data = wrap({"environment": "order_checkout", "instance": iid}, hid, raw)
         save(out / "L0" / ("order-checkout-" + iid.lower() + "-" + hid.lower()) / "SKILL.md", data)
     save(out.parent / "SOURCE.json", frozen)

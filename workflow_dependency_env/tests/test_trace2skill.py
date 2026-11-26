@@ -73,6 +73,7 @@ class Trace2SkillTests(unittest.TestCase):
                   'settings': asdict(settings), 'upstream': str(source), 'trace_max_calls': 200}
         phases_seen = Counter()
         def transport(payload, meta):
+            self.assertIn(self.adapter.public_rules('W12'), payload['messages'][0]['content'])
             phase = meta['phase']
             phases_seen[phase.split('/')[0]] += 1
             if meta['endpoint'] == 'test':

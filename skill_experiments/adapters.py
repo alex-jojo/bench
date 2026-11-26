@@ -9,6 +9,7 @@ from pathlib import Path
 
 from email_classification_env import MailDataset
 
+from .public_rules import with_public_rules
 from . import bool_protocol
 from .execution_reference import with_reference
 from .model import json_object
@@ -46,6 +47,9 @@ class PR01Adapter:
     def instances(self):
         return ["PR01"]
 
+    def public_rules(self, instance):
+        return self.prompts.PUBLIC_INTERFACE
+
     def training(self, instance):
         return self.prompts.public_episodes(self.data)
 
@@ -59,7 +63,7 @@ class PR01Adapter:
         return jsonl(self.data / "public/test/questions.jsonl")
 
     def induction_messages(self, instance, trace_id=None):
-        return self.prompts.induction_messages(self.data, trace_id)
+        return with_public_rules(self.prompts.induction_messages(self.data, trace_id), self.public_rules(instance))
 
     def analysis_messages(self, row):
         return self.prompts.analysis_messages(row, self.prompt_dir)
@@ -112,8 +116,9 @@ class PR01Episode:
     def messages(self, kind, context):
         p = self.adapter.prompts
         payload = review_observation(self.question, read(getattr(self, "data_root", self.adapter.data) / "public/tools.json"))
-        return [{"role": "system", "content": p.TEST_SYSTEM},
-                {"role": "user", "content": json.dumps(with_reference(payload, kind, context), ensure_ascii=False, separators=(",", ":"))}]
+        return with_public_rules([{"role": "system", "content": p.TEST_SYSTEM},
+                {"role": "user", "content": json.dumps(with_reference(payload, kind, context), ensure_ascii=False, separators=(",", ":"))}],
+            self.adapter.public_rules(getattr(self, "instance", "PR01")))
 
     def step(self, final, usable=True):
         error, call = None, None
@@ -212,6 +217,11 @@ class MailAdapter:
             return [bool_protocol.skill_trajectory("MX", row) for row in rows]
         return rows
 
+    def public_rules(self, instance):
+        if self.bool_protocol:
+            return bool_protocol.public_rules("MX", compact=self.compact_bool_prompt)
+        return self.text("shared_public_semantics.txt").strip()
+
     def raw_training(self, instance):
         path = self.root(instance) / "training20/trajectories.jsonl"
         rows = jsonl(path)
@@ -275,9 +285,9 @@ class MailAdapter:
             return bool_protocol.induction_messages("MX", rows, mail_profile=self.prompt_dir)
         scope = "qwen_single_trace_scope.txt" if trace_id else "qwen_all20_scope.txt"
         source = "Synthetic training trajectories with explicit correctness feedback (JSONL), preserved as recorded:"
-        return [{"role": "system", "content": self.text("qwen_induction_system.txt") + "\n" + self.text(scope)},
+        return with_public_rules([{"role": "system", "content": self.text("qwen_induction_system.txt") + "\n" + self.text(scope)},
                 {"role": "user", "content": source + "\n" +
-                 "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)}]
+                 "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)}], self.public_rules(instance))
 
     def experiences(self, instance):
         if self.bool_protocol:
@@ -352,8 +362,9 @@ class MailEpisode:
         # JSON contract after it; splitting here would silently discard it.
         base = self.adapter.text("test_system_direct.txt").replace(
             "\nNo organization policy, learned skill, or historical examples are provided.", "", 1)
-        return [{"role": "system", "content": base},
-                {"role": "user", "content": json.dumps(with_reference(self.question["initial_observation"], kind, context), ensure_ascii=False)}]
+        return with_public_rules([{"role": "system", "content": base},
+                {"role": "user", "content": json.dumps(with_reference(self.question["initial_observation"], kind, context), ensure_ascii=False)}],
+            self.adapter.public_rules(self.instance))
 
     def step(self, final, usable=True):
         error, action = None, None

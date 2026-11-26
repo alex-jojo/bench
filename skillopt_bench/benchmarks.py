@@ -45,6 +45,9 @@ class BooleanSuite:
             return jsonl(self.data / "instances" / instance / "training20/trajectories.jsonl")
         return jsonl(self.data / instance / "public/training20.jsonl")
 
+    def public_rules(self, instance):
+        return bool_protocol.public_rules(self.family)
+
     def questions(self, instance):
         if self.family == "HT":
             from hotel_booking_env import questions
@@ -97,18 +100,6 @@ def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def public_context(env, adapter, instance):
-    if env == "mail":
-        return adapter.text("shared_public_semantics.txt")
-    if env == "pr":
-        tools = json.loads((adapter.root(instance) / "public/tools.json").read_bytes())
-        return adapter.prompts.PUBLIC_INTERFACE + "\n" + adapter.prompts.RULE_OBJECTIVE + "\n" + compact(tools)
-    if env == "puzzle":
-        from state_prediction_env.puzzle_prompts import public_context as board_context, RULE_OBJECTIVE
-        return RULE_OBJECTIVE + "\n" + compact(board_context(adapter.pack(instance)))
-    return compact(json.loads((adapter.data / "public/TRAINING_SHARED.json").read_bytes()))
-
-
 def history(env, adapter, instance):
     if env in BOOL and (env != "mail" or adapter.bool_protocol):
         for row in sorted(adapter.training(instance), key=lambda r: r["id"]):
@@ -121,7 +112,7 @@ def history(env, adapter, instance):
                    [{"role": "user", "content": compact(initial)},
                     {"step": 1, "action": compact(step["action"]), "env_feedback": compact(step["observation"])}])
         return
-    context = public_context(env, adapter, instance)
+    context = adapter.public_rules(instance)
     for row in sorted(adapter.training(instance), key=adapter.training_id):
         ident = adapter.training_id(row)
         hard = int(adapter.success(row))

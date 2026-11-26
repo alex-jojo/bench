@@ -115,10 +115,9 @@ def split_training_rounds(rows, rounds, seed):
     return [ordered[offset::rounds] for offset in range(rounds)]
 
 
-def patch_step(args, predictions, stage, rows, current_skill, history_note, budget):
+def patch_step(args, predictions, stage, rows, current_skill, history_note, budget, rules):
     from skillopt.engine.trainer import _normalise_patches
-    from skillopt.optimizer.clip import rank_and_select
-    from .reflection_batches import apply_skill_edits, merge_for_skill, reflect
+    from .reflection_batches import apply_skill_edits, merge_for_skill, rank_for_skill, reflect
 
     receipt = stage / "update.json"
     skill_file = stage / "SKILL.md"
@@ -132,8 +131,8 @@ def patch_step(args, predictions, stage, rows, current_skill, history_note, budg
     patches = reflect(rows, predictions, stage, history_note, current_skill, workers=args.workers,
                       minibatch_size=args.minibatch, edit_budget=args.edit_budget, seed=args.seed)
     failures, successes = _normalise_patches(patches)
-    merged = merge_for_skill(current_skill, failures, successes, workers=args.workers)
-    ranked = rank_and_select(current_skill, merged, max_edits=budget)
+    merged = merge_for_skill(current_skill, failures, successes, workers=args.workers, public_rules=rules)
+    ranked = rank_for_skill(current_skill, merged, budget, rules)
     skill, report = apply_skill_edits(current_skill, ranked)
     content = skill.encode("utf-8")
     skill_file.write_bytes(content)
@@ -143,7 +142,7 @@ def patch_step(args, predictions, stage, rows, current_skill, history_note, budg
 
 
 def train(args, prepared, destination, fingerprint, *, initial_skill="", history_note=HISTORY_NOTE,
-          mode="offline_patch", rounds=1, min_edit_budget=2):
+          mode="offline_patch", rounds=1, min_edit_budget=2, public_rules=None):
     import skillopt
     from skillopt.model import configure_openai_compatible, set_optimizer_backend
     from skillopt.model.openai_compatible_backend import reset_token_tracker
@@ -175,6 +174,15 @@ def train(args, prepared, destination, fingerprint, *, initial_skill="", history
                                 optimizer_api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY", "dummy"),
                                 optimizer_max_tokens=16384, optimizer_temperature=0, optimizer_timeout_seconds=1800)
     rows = json.loads((prepared / "rollouts.json").read_bytes())
+    if public_rules is None:
+        # Programmatic callers can train directly on already-prepared rollouts.
+        contexts = {row["target_system_prompt"] for row in rows}
+        if len(contexts) != 1:
+            raise ValueError("Prepared histories must share one public task context")
+        public_rules, = contexts
+    if not all(public_rules in row["target_system_prompt"] for row in rows):
+        raise ValueError("Prepared histories do not contain the current public rules")
+    settings["public_rules"] = public_rules
     batches = split_training_rounds(rows, rounds, args.seed)
     scheduler = build_scheduler(mode="cosine", max_lr=args.edit_budget, min_lr=min_edit_budget, total_steps=rounds)
     with training_stage(destination, settings) as stage:
@@ -188,7 +196,7 @@ def train(args, prepared, destination, fingerprint, *, initial_skill="", history
             previous_hash = digest(skill.encode("utf-8"))
             if rounds > 1:
                 print(f"Round {number}/{rounds}: {len(batch)} histories, at most {budget} edits", flush=True)
-            skill, report = patch_step(args, prepared / "predictions", step_dir, batch, skill, history_note, budget)
+            skill, report = patch_step(args, prepared / "predictions", step_dir, batch, skill, history_note, budget, public_rules)
             if rounds > 1:
                 history_log.append({"round": number, "training_ids": [row["id"] for row in batch],
                                     "successes": sum(row["hard"] for row in batch), "edit_budget": budget,
@@ -211,6 +219,8 @@ def evaluate(args, adapter, instance, folder):
     skill = (folder / "frozen/SKILL.md").read_bytes()
     if digest(skill) != frozen["sha256"]:
         raise ValueError(f"Frozen skill changed for {instance}")
+    if frozen["settings"].get("public_rules") != adapter.public_rules(instance):
+        raise ValueError("Frozen skill predates the current public rules; train in a fresh output directory")
     source = json.loads((folder / "prepared/manifest.json").read_bytes())
     if (source["environment"], source["instance"], source["fingerprint"]) != (
             args.env, instance, frozen["settings"]["training_fingerprint"]):
@@ -323,7 +333,7 @@ def main():
             fingerprint = prepare(args.env, adapter, instance, folder / "prepared")
             if args.stage == "train":
                 train(args, folder / "prepared", folder / "frozen", fingerprint,
-                      rounds=args.rounds, min_edit_budget=args.min_edit_budget)
+                      rounds=args.rounds, min_edit_budget=args.min_edit_budget, public_rules=adapter.public_rules(instance))
         print(f"{args.stage} {args.env}/{instance} OK", flush=True)
 
 

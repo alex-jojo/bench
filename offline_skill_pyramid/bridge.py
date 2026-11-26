@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
+from skill_experiments.public_rules import with_public_rules
 from .core import read, require, sha, tree, upstream, verify_prepared, write
 
 
@@ -27,8 +28,9 @@ def make_config(api, native_root, source, output, max_rounds):
 
 class NativeModel:
     """No SDK retries; every dispatch goes through the existing RecordedModel."""
-    def __init__(self, recorded, metadata, check_inputs, max_calls, *, phase=None):
+    def __init__(self, recorded, metadata, check_inputs, max_calls, *, public_rules, phase=None):
         self.recorded, self.metadata, self.check_inputs = recorded, metadata, check_inputs
+        self.public_rules = public_rules
         self.max_calls, self.error, self.phase = max_calls, None, phase
         self.model_name, self.last_error = recorded.settings.model, None
 
@@ -44,7 +46,7 @@ class NativeModel:
             require(len(self.recorded.calls) < self.max_calls, "Consolidation call limit reached")
             label = "relation_analyzer" if messages and "RELATION ANALYZER SYSTEM PROMPT" in messages[0]["content"] else "relation_builder_or_repair"
             phase = self.phase(messages) if self.phase else "offline_consolidation/" + label
-            result = self.recorded.generate(messages, self.recorded.settings.extraction_tokens,
+            result = self.recorded.generate(with_public_rules(messages, self.public_rules), self.recorded.settings.extraction_tokens,
                 {"endpoint": "extraction", **self.metadata, "phase": phase})
             final = result.skill()
             write(self.recorded.root / "CALL_LEDGER.json", self.recorded.calls)
@@ -93,6 +95,24 @@ def select_groups(receipt, keys=None, include_legacy=False):
     return [g for g in known.values() if g["status"] == "ready" or include_legacy and g["status"] == "ready_legacy"]
 
 
+def group_rules(prepared, group):
+    # Archived mail runs can use the earlier submit_priority protocol.
+    from skill_experiments.bool_skills import MAIL_PROFILE
+    from skill_experiments import bool_protocol
+    from skill_experiments.family_inputs import FamilyInputs
+    environment, instance = group["environment"], group["instance"]
+    if environment == "mail_mixed":
+        audit = read(Path(prepared) / group["group_path"] / "SOURCE_AUDIT.json")
+        profile = audit["source_metadata"]["prompt_profile"]
+        if bool_protocol.PROTOCOL in profile:
+            return bool_protocol.public_rules("MX")
+        return (MAIL_PROFILE / "shared_public_semantics.txt").read_text(encoding="utf-8").strip()
+    if environment == "pr01_suite":
+        return FamilyInputs("multi_select", instance).merge_context()
+    family = {"workflow_dependency": "dependency", "puzzle": "state_prediction"}[environment]
+    return FamilyInputs(family, instance).merge_context()
+
+
 def preflight(prepared, tokenizer_path, receipt_path):
     """Count exact initial Analyzer inputs; later generated inputs are dynamic."""
     prepared = Path(prepared).resolve()
@@ -107,10 +127,11 @@ def preflight(prepared, tokenizer_path, receipt_path):
         if group["status"] not in ("ready", "ready_legacy"):
             continue
         skills = SkillCollectionRepository(prepared / group["group_path"] / "collection").load_skills()
+        rules = group_rules(prepared, group)
         class Capture:
             def generate(self, prompt, system_prompt=None):
                 messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": prompt}]
-                tokens = input_tokens(tokenizer, messages)
+                tokens = input_tokens(tokenizer, with_public_rules(messages, rules))
                 rows.append({"key": group["key"], "status": group["status"], "input_tokens": tokens,
                              "output_budget": 16384, "context_window": 32768, "fits": tokens + 16384 <= 32768,
                              "skill_count": len(json.loads(prompt)["candidate"]["skills"])})
@@ -166,7 +187,7 @@ def run(prepared, out, runtime, keys=None, include_legacy=False):
                                      transport, actual=True, endpoints=endpoints)
             bridge = NativeModel(recorded, {"environment": group["environment"], "instance": group["instance"],
                                            "condition": "skill_pyramid_offline"}, check_inputs,
-                                 runtime.get("max_calls_per_instance", 200))
+                                 runtime.get("max_calls_per_instance", 200), public_rules=group_rules(prepared, group))
             consolidate_group(api, receipt["upstream"], prepared, group, destination, bridge,
                               runtime.get("max_rounds", 3))
             states.append({"key": group["key"], "status": "complete", "model_calls": len(recorded.calls)})

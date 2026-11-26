@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import sys
 import threading
 import time
@@ -23,7 +22,8 @@ from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 from gift_box_env import core as gift, dataset as gd
 from meeting_room_env import core as room
 from onboarding_letter_env import core as letter
-from experiments.four_systems.action_protocol import CALL_BUDGET, PROTOCOL, TURN_REMINDER, observation_protocol, tool_catalog
+from experiments.four_systems.action_protocol import PROTOCOL, TURN_REMINDER
+from experiments.four_systems.public_rules import FAMILIES, NAMES, SYSTEMS, public_rules
 from experiments.four_systems.trajectories import trajectory
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
@@ -32,16 +32,11 @@ from skill_experiments.history_rewards import reward_guide
 from skill_experiments.execution_reference import with_reference
 from skill_experiments.induction_prompts import induction_system
 
-FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
-            "MR": "Meeting-room setup", "OL": "Onboarding letter"}
-NAMES = {f"{prefix}{n:02d}":name for prefix,name in FAMILIES.items() for n in range(1,13)}
 PORTS = {i:18820+(list(FAMILIES).index(i[:2])+int(i[2:])-1)%3 for i in NAMES}
 DATA = {i:BENCH/{"GB":"gift_box_env","MR":"meeting_room_env","OL":"onboarding_letter_env"}[i[:2]]/"data"/i
         for i in NAMES if not i.startswith("PR")}
 PR = PR01SuiteAdapter(BENCH / "storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data")
-PARTS = re.split(r"^## (.+)$", (HERE / "systems.md").read_text(encoding="utf-8"), flags=re.M)
-SYSTEMS = dict(zip(PARTS[1::2], (part.strip() for part in PARTS[2::2])))
-assert set(NAMES.values()) == set(SYSTEMS)
+
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 def rows(path):
@@ -115,10 +110,6 @@ class Model:
         reasoning, sep, final = choice["text"].partition("</think>")
         return Generation(raw, final.strip(), reasoning, bool(sep) and "</think>" not in final, choice["finish_reason"])
 
-def public_rules(instance, *, show_step_rewards=False):
-    task = SYSTEMS[NAMES[instance]].replace("{{tool_catalog}}", tool_catalog(instance))
-    guide = reward_guide(instance).removesuffix(" Live test observations hide step rewards.")
-    return "\n\n".join((task, guide, observation_protocol(instance, show_step_rewards=show_step_rewards), CALL_BUDGET))
 
 
 class Env:

@@ -24,6 +24,7 @@ class FamilySkillsTest(unittest.TestCase):
                 self.assertEqual(len(cases), 12)
                 for qid, direct in cases.items():
                     skill = adapter.skill_messages(qid, direct, "fixture skill")
+                    self.assertIn(adapter.public_rules(iid), skill[0]["content"])
                     self.assertEqual(skill[0], direct[0])
                     body = json.loads(skill[1]["content"])
                     self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})
@@ -39,8 +40,10 @@ class FamilySkillsTest(unittest.TestCase):
                         continue
                 ids = [r["id"] for r in adapter.training(iid)]
                 self.assertEqual(len(set(ids)), 20)
-                prompt = adapter.induction_messages(iid, ids[0])[1]["content"]
-                self.assertIn(ids[0], prompt)
+                for ident in ids:
+                    system, user = adapter.induction_messages(iid, ident)
+                    self.assertIn(adapter.public_rules(iid), system["content"])
+                    self.assertIn(ident, user["content"])
 
     def test_interactive_opening_matches_executor_and_selection_is_explicit(self):
         from experiments.four_systems.experiment import Env
@@ -153,6 +156,9 @@ class FamilySkillsTest(unittest.TestCase):
                             bool_downstream.read_seeds(Path(tmp) / "dependency/seeds", iid, FamilyInputs(family, iid))
                     command(family, iid, "downstream", "--method", "all", "--config", "fixture", "--seeds", seeds,
                             "--pyramid-root", NATIVE, "--out", organized)
+                    rules = FamilyInputs(family, iid).public_rules(iid)
+                    for path in (organized / "skillpyramid/calls").glob("*/request.json"):
+                        self.assertIn(rules, json.loads(path.read_bytes())["messages"][0]["content"])
                     group = json.loads((organized / "COMPLETE.json").read_bytes())
                     sources = []
                     for method in group["methods"]:

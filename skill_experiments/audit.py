@@ -5,6 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from .public_rules import with_public_rules
+
 from .adapters import create_adapter, read
 from .model import Settings, configured_response, hashes, save
 from .pipeline import concatenate, observation_message
@@ -52,7 +54,7 @@ def audit_run(root, counter):
         elif row["phase"].startswith("analysis/"):
             ident = row["phase"].split("/", 1)[1]
             record = next(e for e in adapter.training(row["instance"]) if adapter.training_id(e) == ident)
-            assert request["messages"] == adapter.analysis_messages(record)
+            assert request["messages"] == with_public_rules(adapter.analysis_messages(record), adapter.public_rules(row["instance"]))
     results = read(root / "RESULTS.json")
     case_count = 0
     for instance, conditions in results.items():

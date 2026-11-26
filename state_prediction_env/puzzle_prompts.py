@@ -56,7 +56,10 @@ Each question has one independent submission."""
 
 
 def merge_context(data):
-    layout = PuzzleDataset(data).layout()
+    return layout_rules(PuzzleDataset(data).layout())
+
+
+def layout_rules(layout):
     return PUBLIC_RULES + "\n\n" + json.dumps(layout, ensure_ascii=False)
 
 
@@ -85,7 +88,8 @@ def induction_messages(data, ident=None, *, instance=None):
     pack = json.loads((Path(data) / "public/training/learner_pack.json").read_bytes())
     trace = None if ident is None else next(trace for trace in pack["trajectories"] if trace["id"] == ident)
     user = render_log(pack, trace)
-    system = induction_system(INDUCTION_CONTEXT, single=ident is not None)
+    public = INDUCTION_CONTEXT.replace(PUBLIC_RULES, merge_context(data), 1)
+    system = induction_system(public, single=ident is not None)
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
@@ -125,7 +129,7 @@ def initial_for(session, data, condition, *, instance=None):
 def messages_for(data, case, context="", *, instance=None, kind="skill"):
     initial = PredictionSession.load(data, case, instance=instance).initial()
     payload = {"layout": initial["layout"], "question": initial["question"]}
-    instruction = TEST_INSTRUCTION
+    instruction = TEST_INSTRUCTION.replace(PUBLIC_RULES, layout_rules(initial["layout"]), 1)
     if isinstance(context, dict) and "reference_context" in context:
         ref = context["reference_context"]
         payload = with_reference(payload, ref["kind"], ref["content"])

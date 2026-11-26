@@ -30,6 +30,10 @@ class GiftInputs:
     def __init__(self, data):
         self.data = Path(data)
 
+    def public_rules(self, instance):
+        from experiments.four_systems.public_rules import public_rules
+        return public_rules(instance)
+
     def training(self, instance):
         return histories(self.data / instance)
 

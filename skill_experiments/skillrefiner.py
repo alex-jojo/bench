@@ -5,12 +5,13 @@ import os
 from pathlib import Path
 import subprocess
 
+from .public_rules import with_public_rules
 from .model import IncompleteSkill, save, validate_english
 from .history_rewards import reward_guide
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
-PROTOCOL = "upstream_skillrefiner_v1"
+PROTOCOL = "upstream_skillrefiner_public_rules_v2"
 
 
 def digest(data):
@@ -66,7 +67,14 @@ def inputs(adapter, instance):
         traces.append(json.dumps({"trace_id": trace_id, "spans": spans}, ensure_ascii=False))
     if len(rewards) != 20 or sum(rewards.values()) != 10:
         raise ValueError("Expected twenty histories with ten successes for this instance")
-    return {"seed_skill.md": adapter.seed().encode(),
+    if hasattr(adapter, "public_rules"):
+        rules = adapter.public_rules(instance)
+    else:
+        # Historical multi-select integrations supply just the training callbacks and seed.
+        from .family_inputs import FamilyInputs
+        rules = FamilyInputs("multi_select", instance, protocol=getattr(adapter, "protocol", None)).merge_context()
+    return {"public_rules.txt": rules.encode(),
+            "seed_skill.md": adapter.seed().encode(),
             "traces.jsonl": ("\n".join(traces) + "\n").encode(),
             "binary_rewards.json": (json.dumps(rewards) + "\n").encode()}
 
@@ -84,13 +92,15 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
     run = json.loads((folder / "run.json").read_bytes())
     protocol = run.get("protocol")
     known_protocol = protocol in {"synthetic_binary_feedback_v2", "synthetic_binary_feedback_v3",
-                                  "synthetic_binary_feedback_v4", PROTOCOL}
+                                  "synthetic_binary_feedback_v4", "upstream_skillrefiner_v1", PROTOCOL}
     if protocol is None:
         known_protocol = run.get("synthetic_summary_prompt") == "synthetic_correctness_only_v1"
     if expected_protocol is not None and protocol != expected_protocol:
         raise ValueError(f"Expected SkillRefiner protocol {expected_protocol}, found {protocol!r}")
     raw = (folder / "SKILL.md").read_bytes()
     evidence = {name: digest(value) for name, value in inputs(adapter, instance).items()}
+    if protocol != PROTOCOL:
+        evidence.pop("public_rules.txt")
     archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
     if require_actual and receipt.get("source") != "actual_model_api":
         raise ValueError("A live evaluation requires a skill built from recorded model responses")
@@ -128,6 +138,7 @@ class SkillRefiner:
         folder = folder.resolve()
         folder.mkdir(parents=True, exist_ok=False)
         evidence = prepare(adapter, instance, folder)
+        rules = (folder / "inputs/public_rules.txt").read_text(encoding="utf-8")
         config = {key: self.runtime[key] for key in ("python", "upstream", "cache_dir", "embedding_model", "embedding_base_url")}
         if self.runtime.get("packages"):
             config["packages"] = self.runtime["packages"]
@@ -156,7 +167,7 @@ class SkillRefiner:
                             self.encoder = QwenEncoder()
                         reply = self.encoder.encode([request["text"]])[0].tolist()
                     elif request["kind"] == "completion":
-                        generation = model.generate(request["messages"], model.settings.extraction_tokens,
+                        generation = model.generate(with_public_rules(request["messages"], rules), model.settings.extraction_tokens,
                             {"endpoint": "extraction", "instance": instance, "condition": "skillrefiner",
                              "phase": "skillrefiner/completion"}, language_messages=())
                         # Upstream owns parsing, including its handling of malformed and truncated text.

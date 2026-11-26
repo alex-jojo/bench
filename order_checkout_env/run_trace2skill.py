@@ -38,6 +38,9 @@ class CheckoutEvidence:
     def instances(self):
         return sorted(path.name for path in self.evidence_root.glob("OD[0-9][0-9]") if path.is_dir())
 
+    def public_rules(self, instance):
+        return PUBLIC_STRUCTURE
+
     def seed(self):
         return self.profile["initial_SKILL.md"]
 

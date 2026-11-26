@@ -63,6 +63,8 @@ def format_rules(policy):
 
 
 def execution_messages(root, ident, condition="direct", skill=None):
+    from experiments.four_systems.public_rules import public_rules
+    from skill_experiments.public_rules import with_public_rules
     system = prompt("execution") + "\n\n" + prompt("interface")
     body = question(root, ident)
     if condition == "direct20":
@@ -73,7 +75,8 @@ def execution_messages(root, ident, condition="direct", skill=None):
         body = with_reference(body, "skill", skill)
     elif condition != "direct":
         raise ValueError(f"Unknown condition: {condition}")
-    return [{"role": "system", "content": system}, {"role": "user", "content": compact(body)}]
+    return with_public_rules([{"role": "system", "content": system}, {"role": "user", "content": compact(body)}],
+                             public_rules(Path(root).name))
 
 
 def induction_messages(root, trace=None):
@@ -82,6 +85,7 @@ def induction_messages(root, trace=None):
         records = [record for record in records if record["id"] == trace]
         if len(records) != 1:
             raise ValueError(f"Unknown or duplicate trajectory: {trace}")
-    public = prompt("induction") + "\n\n" + prompt("interface")
+    from experiments.four_systems.public_rules import public_rules
+    public = public_rules(Path(root).name) + "\n\n" + prompt("induction") + "\n\n" + prompt("interface")
     return [{"role": "system", "content": induction_system(public, single=trace is not None)},
             {"role": "user", "content": format_records(records)}]

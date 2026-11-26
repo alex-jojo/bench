@@ -2,6 +2,8 @@
 
 Compare ten conditions within each environment, instance and evaluation protocol. Use the same held-out questions, evaluator, model settings and scoring procedure for all ten. The inventory below specifies the planned comparisons. Runner support varies by environment.
 
+SkillOpt, SkillRefiner, Trace2Skill and SkillPyramid use the public rules of the selected environment and protocol at each generative stage. This includes conditional calls such as ranking excess SkillOpt edits, auditing a negative SkillRefiner proposal, repairing a Trace2Skill patch, and building a parent skill in SkillPyramid. The model retains its stage-specific response format. For a new comparison, generate the leaves with the current induction prompts and use a fresh output directory. Published frozen leaves and historical scores retain their original training conditions.
+
 ## General baselines
 
 | Condition | Evidence available at test time |

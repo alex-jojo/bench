@@ -25,7 +25,11 @@ TOOLS = {
 
 
 def tool_catalog(instance):
-    return "\n".join("- " + entry for entry in TOOLS[instance[:2]])
+    catalog = "\n".join("- " + entry for entry in TOOLS[instance[:2]])
+    if instance.startswith("PR"):
+        from parallel_review_env.catalog import CHECKS
+        catalog += "\n" + "\n".join(f"{key}: {meaning}" for key, meaning in CHECKS.items())
+    return catalog
 
 
 # These fields describe live user messages, including task-specific nesting.

@@ -1,6 +1,7 @@
 """Use the shared pinned Trace2Skill engine; keep workflow execution and scoring."""
 from pathlib import Path
 
+from skill_experiments.public_rules import with_public_rules
 from skill_experiments.model import hashes
 from skill_experiments.trace2skill import UpstreamTrace2Skill
 from .runner import read, require
@@ -28,6 +29,9 @@ def audit_extraction(adapter, instance, base, calls, status, config):
     from analysis.report_parsing import parse_error_items, parse_success_items
 
     require(len(calls) <= config.get("trace_max_calls", 200), "Trace2Skill call cap exceeded")
+    rules = adapter.public_rules(instance)
+    require(all(rules in request["messages"][0]["content"] for _, _, request, _ in calls),
+            "Missing public rules in a Trace2Skill request")
     rows = adapter.training(instance)
     analyses = [c for c in calls if c[0]["phase"].startswith("analysis/")]
     expected = [adapter.training_id(r) for r in rows]
@@ -47,7 +51,7 @@ def audit_extraction(adapter, instance, base, calls, status, config):
     parse_complete = len(analyses) == len(rows)
     for row, (meta, state, request, final) in zip(rows, analyses):
         ident = adapter.training_id(row)
-        require(request["messages"] == adapter.analysis_messages(row), "Trace2Skill analysis input differs")
+        require(request["messages"] == with_public_rules(adapter.analysis_messages(row), rules), "Trace2Skill analysis input differs")
         report = base / "trace2skill/analysis" / (ident + ".md")
         usable = state["thinking_closed"] and state["finish_reason"] == "stop" and final.strip()
         if not usable:

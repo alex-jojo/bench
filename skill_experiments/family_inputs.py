@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 
+from .public_rules import with_public_rules
 from .execution_reference import with_reference
 from .adapters import jsonl
 from .induction_prompts import induction_system
@@ -170,16 +171,28 @@ class FamilyInputs:
     def merge_context(self):
         if self.family == "multi_select":
             if self.protocol == "interactive":
-                from experiments.four_systems.experiment import public_rules
+                from experiments.four_systems.public_rules import public_rules
             else:
                 from multi_select import public_rules
             return public_rules(self.instance)
+        if self.prefix == "W":
+            from workflow_dependency_env.core import workshop_rules
+            return workshop_rules()
         if self.prefix == "P":
             from state_prediction_env.puzzle_prompts import merge_context
             return merge_context(self.history_path.parents[2])
-        return json.dumps(self.instructions, ensure_ascii=False, indent=2)
+        return json.dumps(self.instructions, ensure_ascii=False, indent=2, sort_keys=True)
+
+    def public_rules(self, instance):
+        if instance != self.instance:
+            raise ValueError(f"Expected {self.family}/{self.instance}")
+        return self.merge_context()
 
     def induction_messages(self, instance, trace_id=None):
+        messages = self._induction_messages(instance, trace_id)
+        return with_public_rules(messages, self.public_rules(instance))
+
+    def _induction_messages(self, instance, trace_id):
         rows = self.training(instance)
         if trace_id is not None:
             rows = [row for row in rows if row["id"] == trace_id]
@@ -207,6 +220,10 @@ class FamilyInputs:
         return public_interface()
 
     def public_cases(self):
+        rules = self.public_rules(self.instance)
+        return {qid: with_public_rules(messages, rules) for qid, messages in self._public_cases().items()}
+
+    def _public_cases(self):
         iid = self.instance
         if self.protocol == "interactive":
             env = self.selection
@@ -256,7 +273,8 @@ class FamilyInputs:
         payload = json.loads(user["content"])
         if self.family == "state_prediction" and self.prefix == "R":
             from rail_junction_env.prompts import prediction_messages
-            return prediction_messages({**payload, "histories": self.histories})
+            return with_public_rules(prediction_messages({**payload, "histories": self.histories}),
+                                     self.public_rules(self.instance))
         evidence = self.induction_messages(self.instance)[1]["content"]
         return chat(system["content"], with_reference(payload, "experiences", evidence))
 

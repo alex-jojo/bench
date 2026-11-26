@@ -87,7 +87,8 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
         require(tree(collection) == frozen_seeds, "Frozen Qwen seed collection changed")
 
     meta = {"condition": "skillpyramid", "instance": instance}
-    builder = NativeModel(model, meta, check_seeds, 200)
+    rules = adapter.public_rules(instance) if adapter is not None else bool_protocol.public_rules(instance[:2])
+    builder = NativeModel(model, meta, check_seeds, 200, public_rules=rules)
     build = out / "build"
     consolidate_group(api, native_root, out, {"group_path": "."}, build, builder, per_question=True)
     check_seeds()
@@ -104,7 +105,7 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
                       "context": neutral["content"], "action_space": json.dumps({"allowed_values_for_label": obs["options"]})}
         case = out / "cases" / qid
         save(case / "CREATION_INPUT.json", inputs)
-        creator = NativeModel(model, {**meta, "case": qid}, check_seeds, 300,
+        creator = NativeModel(model, {**meta, "case": qid}, check_seeds, 300, public_rules=rules,
                               phase=lambda msgs: "create/" + json.loads(msgs[-1]["content"])["stage"])
         before = len(model.calls)
         with patch.object(api, "_build_prompt_model", return_value=creator):

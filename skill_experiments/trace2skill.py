@@ -5,6 +5,7 @@ import contextlib
 from pathlib import Path
 import shutil
 
+from .public_rules import with_public_rules
 from .model import IncompleteSkill, hashes, save
 from .analysis_reports import GROUPED_SUCCESS_POLICY, POLICY, parse_analysis_report
 
@@ -29,6 +30,7 @@ class UpstreamTrace2Skill:
         from analysis.report_parsing import parse_error_items, parse_success_items
         folder = Path(folder)
         calls_start = len(model.calls)
+        rules = adapter.public_rules(instance)
 
         class Bridge:
             phase = "analysis"
@@ -51,7 +53,7 @@ class UpstreamTrace2Skill:
                     requested = settings.to_dict()
                     if requested.get("max_tokens", model.settings.extraction_tokens) != model.settings.extraction_tokens:
                         raise RuntimeError("upstream requested a different extraction budget")
-                result = model.generate(messages, model.settings.trace_budget(self.phase),
+                result = model.generate(with_public_rules(messages, rules), model.settings.trace_budget(self.phase),
                     {"endpoint": "extraction", "condition": "trace2skill", "instance": instance, "phase": self.phase})
                 return result.skill()
 
@@ -93,7 +95,8 @@ class UpstreamTrace2Skill:
             output_dir=folder / "evolution", parse_failure_dir=folder / "parse_failures", verbose=False,
             max_skill_lines=500, max_references=5)
         for stage in getattr(adapter, "evolution_stages", ("map", "merge", "translation", "verification")):
-            text = adapter.evolution_system(stage)
+            template = {"role": "system", "content": adapter.evolution_system(stage)}
+            text = with_public_rules([template], rules)[0]["content"]
             setattr(evolver, "_" + stage + "_system_prompt", text)
             save(folder / "prompts" / (stage + "_system.txt"), text)
         try:

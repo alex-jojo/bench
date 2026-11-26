@@ -30,7 +30,7 @@ TASKS = {
         "Read one order and choose the promotion applied by the current store.",
         (
             "This is the customer's first order (zero prior completed orders).",
-            'Membership status is "Member".',
+            'Membership status is "Member". "Regular customer" makes this fact false.',
             "The customer placed the order through the app.",
             "The merchandise subtotal before discounts and excluding shipping is at least CNY 200.",
             "The order includes a store-brand item.",

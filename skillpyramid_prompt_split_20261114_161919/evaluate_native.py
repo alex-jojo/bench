@@ -1,6 +1,5 @@
 """Score a frozen Puzzle, PR, or Workflow pyramid on its twelve official test episodes."""
 import english_driver as driver
-from english_inputs import english_messages
 import hashlib
 import json
 from pathlib import Path
@@ -26,7 +25,7 @@ class LocalCalls:
         self.stages = []
 
     def request(self, name, messages, infer):
-        messages = english_messages(messages, authoring=not name.startswith("test_"))
+        messages = self.model.prepare_messages(messages, authoring=not name.startswith("test_"))
         path = self.folder / "local_calls" / (name + ".json")
         if path.is_file():
             record = self.read(path)

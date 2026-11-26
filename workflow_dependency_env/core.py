@@ -128,6 +128,10 @@ def output_code(node):
     return 'output:' + TOOLS[node]
 
 
+def workshop_rules():
+    return json.dumps({"tools": public_tools(ALL_TOOLS), "common_instructions": COMMON_INSTRUCTIONS}, ensure_ascii=False, indent=2, sort_keys=True)
+
+
 def public_tools(names):
     tools = {}
     for name in names:
@@ -297,8 +301,10 @@ class Episode:
     def messages(self, kind='none', context=''):
         body = expand_initial(public_initial(self.task))
         tools = body.pop('tools')
-        return work_order_messages(COMMON_INSTRUCTIONS, body, tools, kind,
-                                   skill_text(context) if kind == 'skill' and context else context)
+        from skill_experiments.public_rules import with_public_rules
+        messages = work_order_messages(COMMON_INSTRUCTIONS, body, tools, kind,
+                                       skill_text(context) if kind == 'skill' and context else context)
+        return with_public_rules(messages, workshop_rules())
 
     @staticmethod
     def observation_message(observation):

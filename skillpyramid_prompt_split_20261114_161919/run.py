@@ -133,6 +133,7 @@ def main(args):
     results = {}
     for task in tasks:
         iid = task["item"]["instance"]
+        model.public_rules = driver.adapter_for(task["item"]).public_rules(iid)
         folder = root / "groups" / iid
         folder.mkdir(parents=True, exist_ok=True)
         result_path = folder / "INSTANCE_RESULT.json"

@@ -15,9 +15,9 @@ if sys.path[0] != str(ROOT):
 from english_inputs import english_text
 from offline_skill_pyramid.core import read, require, sha, tree, write
 
-PROTOCOL = 'native_public_inputs_english_v2'
+PROTOCOL = 'native_public_inputs_shared_rules_v3'
 PUBLIC = STAGE / 'english_public_inputs.json.gz'
-PUBLIC_SHA = '44cb03f9dd04b7694cd92a5937bd118af4a2dbc1ba6e525986de14e7d91ae863'
+PUBLIC_SHA = 'd2651f1378ed4c408edba2bddd4205bdbd14181f4b3d80e5267fc993888e5cd3'
 SEED_HASHES = STAGE / 'english_seed_hashes.json'
 SEED_SHA = 'd3e50b162d24c66cba122ac37641c306108e99dccfa8cde4fc3963ce0837aa77'
 PREFIX = {'pr01_suite': 'PR', 'puzzle': 'P', 'workflow_dependency': 'W'}
@@ -62,7 +62,7 @@ def item_for(env,iid):
     require(env in PREFIX and iid in {f'{PREFIX[env]}{i:02}' for i in range(1,13)}, f'Unknown instance: {env}/{iid}')
     out = {'environment':env, 'instance':iid, 'key':f'{env}/{iid}'}
     if env == 'workflow_dependency':
-        out['data'] = str(local(ROOT / 'workshop_suite12_gpu6_20261109_v1/data'))
+        out['data'] = str(local(ROOT / 'storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data'))
     else:
         from skill_experiments.__main__ import load_config
         config_name = 'pr01_af_twelve.example' if env == 'pr01_suite' else 'puzzle'
@@ -75,19 +75,8 @@ def item_for(env,iid):
 def adapter_for(item):
     env = item['environment']
     require(item_for(env,item['instance']) == item, 'Only canonical English edition inputs are accepted')
-    if env != 'workflow_dependency':
-        from skill_experiments.adapters import create_adapter
-        return create_adapter(env, item['data'], item['prompt_dir'])
-    runtime = local(ROOT / 'workshop_suite12_gpu6_20261109_v1/runtime')
-    sys.path.insert(0, str(runtime))
-    try:
-        from suite_adapter import SuiteAdapter
-        from workshop import Episode
-        for name in ('suite_adapter','workshop'):
-            require(Path(sys.modules[name].__file__).resolve() == runtime / f'{name}.py', f'Wrong English workflow runtime: {name}')
-        return SuiteAdapter(item['data'])
-    finally:
-        sys.path.pop(0)
+    from skill_experiments.adapters import create_adapter
+    return create_adapter(env, item["data"], item.get("prompt_dir"))
 
 
 def frozen_public(item, qid):

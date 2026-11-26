@@ -38,12 +38,20 @@ def prepare_seeds(adapter, source, destination):
     if adapter.bool_protocol:
         require(manifest["prompt_profile"] == adapter.prompt_profile,
                 "Frozen seeds use a different Boolean skill trajectory format")
+    from .core import load_calls
+    calls = load_calls(source)
     specs = []
     for iid in INSTANCES:
         rel = f"instances/{iid}/training20/trajectories.jsonl"
         digest = sha(adapter.data / rel)
         require(sha(source / "provenance/data" / rel) == manifest["data_sha256"][rel] == digest,
                 "Frozen Qwen20 training inputs differ for " + iid)
+        for row in adapter.training(iid):
+            ident = adapter.training_id(row)
+            state_path, _ = calls[iid][ident]
+            saved = read(state_path.parent / "request.json")
+            require(saved["messages"] == adapter.induction_messages(iid, ident),
+                    f"Frozen seed {iid}/{ident} uses a different induction prompt.")
         specs.append({"environment": "mail_mixed", "instance": iid, "source_run": str(source),
                       "version": manifest["prompt_profile"], "current_environment_compatible": True,
                       "training_sha256": digest})
@@ -116,7 +124,7 @@ def optimizer_seeds(adapter, iid, out, model, metadata):
                        {"role": "assistant", "content": json.dumps({"action": step["action"]}, ensure_ascii=False)},
                        {"role": "user", "content": "Observation:\n" + json.dumps(step["observation"], ensure_ascii=False)}]
         write(out / "inputs" / (ident + ".json"), {"instruction": instruction, "history": history, "success": correct})
-        bridge = NativeModel(model, {**metadata, "trace": ident}, lambda: None, 200, phase=lambda _: "seed/" + ident)
+        bridge = NativeModel(model, {**metadata, "trace": ident}, lambda: None, 200, public_rules=adapter.public_rules(iid), phase=lambda _: "seed/" + ident)
         with native_optimizer_format_guard():
             skill = SkillOptimizer(model=bridge).optimize(task=task, draft=draft, history=history, success=correct, steps=1)
         if bridge.error:
@@ -146,7 +154,7 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
         source = prepared / group["group_path"] / "collection"
         source_hashes = group.get("collection_hashes") or tree(source)
         check_source()
-        builder = NativeModel(model, metadata, check_source, 200)
+        builder = NativeModel(model, metadata, check_source, 200, public_rules=adapter.public_rules(iid))
         consolidate_group(api, native_root, prepared, group, out / "build", builder, per_question=True)
         pyramid = out / "build/pyramid"
         frozen = read(out / "build/FROZEN.json")["pyramid_hashes"]
@@ -165,7 +173,7 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
                 inputs.update(query="Classify this email and return one JSON label.",
                               action_space=json.dumps({"allowed_values_for_label": ["P0", "P1", "P2", "P3"]}))
             write(case / "CREATION_INPUT.json", inputs)
-            creator = NativeModel(model, {**metadata, "case": question["id"]}, check_source, 300,
+            creator = NativeModel(model, {**metadata, "case": question["id"]}, check_source, 300, public_rules=adapter.public_rules(iid),
                 phase=lambda messages: "create/" + json.loads(messages[-1]["content"])["stage"])
             before = len(model.calls)
             with patch.object(api, "_build_prompt_model", return_value=creator):

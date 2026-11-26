@@ -175,9 +175,13 @@ class LocalModel:
             )
         return out[0, len(input_ids):].cpu().tolist()
 
+    def prepare_messages(self, messages, *, authoring):
+        from skill_experiments.public_rules import with_public_rules
+        return with_public_rules(english_messages(messages, authoring=authoring), self.public_rules)
+
     def generate_raw(self, messages, budget):
         """Return the raw response and native thinking split for recorded transports."""
-        messages = english_messages(messages, authoring=budget == 16384)
+        messages = self.prepare_messages(messages, authoring=budget == 16384)
         if budget not in (16384, 4096):
             raise ValueError(f"Unexpected generation budget: {budget}")
         with self.lock:

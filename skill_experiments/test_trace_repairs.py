@@ -248,6 +248,7 @@ class PuzzleRepairIntegration(unittest.TestCase):
         phases = Counter()
 
         def transport(payload, metadata):
+            self.assertIn(adapter.public_rules('P01'), payload['messages'][0]['content'])
             phase = metadata['phase']
             phases[phase.split('/')[0]] += 1
             if metadata['endpoint'] == 'test':

@@ -7,12 +7,13 @@ from unittest.mock import patch
 from skillopt.gradient import aggregate
 from skillopt.gradient import reflect as upstream_reflect
 from skillopt.model import openai_compatible_backend as backend
+from skillopt.optimizer import clip
 from skillopt.optimizer.skill import apply_patch_with_report
 from skillopt.prompts import load_prompt
 from skillopt.utils.json_utils import extract_json
 
 
-EDIT_PROTOCOL = "current_skill_only_v1"
+EDIT_PROTOCOL = "current_skill_public_rules_v2"
 
 
 def edit_instructions(current_skill):
@@ -133,12 +134,12 @@ def reflect(items, predictions, folder, note, current_skill="", *, minibatch_siz
     return patches
 
 
-def merge_for_skill(current_skill, failures, successes, *, workers=1):
+def merge_for_skill(current_skill, failures, successes, *, workers=1, public_rules):
     # The pinned merger issues its own model calls and can introduce new edit operations.
     # Reject an unusable reply inside that call so its native concatenation fallback
     # can preserve the already validated input patches.
     chat = aggregate.chat_optimizer
-    instruction = edit_instructions(current_skill)
+    instruction = "Public rules of the benchmark task:\n" + public_rules + "\n\n" + edit_instructions(current_skill)
 
     def scoped_chat(*, system, **kwargs):
         text, usage = chat(system=system + "\n" + instruction, **kwargs)
@@ -153,6 +154,16 @@ def merge_for_skill(current_skill, failures, successes, *, workers=1):
     if problem:
         raise ValueError(f"Invalid merged skill edit: {problem}")
     return merged
+
+
+def rank_for_skill(skill, merged, budget, rules):
+    chat = clip.chat_optimizer
+
+    def rank_chat(*, system, **kwargs):
+        return chat(system="Public rules of the benchmark task:\n" + rules + "\n\n" + system, **kwargs)
+
+    with patch.object(clip, "chat_optimizer", rank_chat):
+        return clip.rank_and_select(skill, merged, max_edits=budget)
 
 
 def apply_skill_edits(current_skill, ranked):

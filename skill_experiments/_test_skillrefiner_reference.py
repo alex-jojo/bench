@@ -15,13 +15,19 @@ def main(run, folder, out):
     ledger = json.loads((run / "CALL_LEDGER.json").read_bytes())
     calls = iter(run / entry["folder"] for entry in ledger if entry["endpoint"] == "extraction")
 
+    rules = (folder / "inputs/public_rules.txt").read_text(encoding="utf-8")
+
     async def complete(messages):
         call = next(calls)
         # Compare the native pipeline's messages with what the benchmark actually sent.
         expected = json.loads((call / "request.json").read_bytes())["messages"]
-        assert [(m.role, [b.text for b in m.content]) for m in messages] == [
-            (m["role"], [m["content"]]) for m in expected
-        ]
+        native = [{"role": m.role, "content": "".join(b.text for b in m.content)} for m in messages]
+        assert rules in expected[0]["content"]
+        if native[0]["role"] == "system":
+            assert expected[0]["content"].endswith(native[0]["content"])
+            assert expected[1:] == native[1:]
+        else:
+            assert expected[1:] == native
         raw = json.loads((call / "raw_response.json").read_bytes())
         text = raw["choices"][0]["message"]["content"]
         return SimpleNamespace(message=SimpleNamespace(content=[SimpleNamespace(text=text)]))

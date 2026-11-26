@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib
 import json
 from skill_experiments.induction_prompts import induction_system
-from .core import COMMON_INSTRUCTIONS, Episode, public_tools
+from .core import COMMON_INSTRUCTIONS, Episode, public_tools, workshop_rules
 from .instances import load_mechanism
 from .history_protocol import report_history
 
@@ -60,6 +60,9 @@ class SuiteAdapter:
             shared = {'tools': public_tools(names), 'common_instructions': COMMON_INSTRUCTIONS}
         return shared
 
+    def public_rules(self, instance):
+        return workshop_rules()
+
     def render(self, rows):
         return json.dumps({'shared': self.public_interface(), 'trajectories': rows},
                           ensure_ascii=False, separators=(',', ':'))
@@ -89,7 +92,9 @@ class SuiteAdapter:
         if trace_id is not None:
             rows = [r for r in rows if r['id'] == trace_id]
             if len(rows) != 1: raise ValueError('Unknown training record')
-        return workshop_induction(self.render(rows), single=trace_id is not None)
+        from skill_experiments.public_rules import with_public_rules
+        return with_public_rules(workshop_induction(self.render(rows), single=trace_id is not None),
+                                 self.public_rules(instance))
 
     def questions(self, instance):
         return read(self.data / 'evaluation' / instance / 'QUESTIONS_12.json')

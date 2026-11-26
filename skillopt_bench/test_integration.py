@@ -18,6 +18,11 @@ from .benchmarks import BOOL, DATA, ROOT
 def response(client, request, **kwargs):
     payload = json.loads(request.content)
     system, user = (m["content"] for m in payload["messages"][:2])
+    from .benchmarks import load_adapter
+    env = sys.argv[2]
+    instance = sys.argv[sys.argv.index("--instance") + 1]
+    rules = load_adapter(env, DATA[env]).public_rules(instance)
+    assert rules in system or rules in user, f"Missing {instance} public rules on {sys.argv[1]} call"
     edits = [{"op": "append", "content": f"Transport fixture {i}."} for i in range(5)]
     if "analyst" in system.lower() or "failure-analysis" in system.lower():
         assert "recorded benchmark task" in user and "[step " in user

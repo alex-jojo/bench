@@ -41,7 +41,9 @@ The single-organization supplier benchmark uses `skill_experiments/configs/pr01.
 
 ## Frozen skills and verification
 
-For native SkillPyramid runs, use `skillpyramid_prompt_split_20261114_161919/run.py` with a fresh output directory. The runner checks the public input snapshot and seed hashes before inference. To replay the published baselines, supply the server's `storage/skill_pyramid/mail_core12_english_v1/` and `storage/skill_pyramid/english_seeds_v1/` at those paths. Then run:
+For new shared-rule comparisons, generate fresh Qwen leaves and build SkillPyramid with the [baseline comparison runners](experiments/BASELINES.md). The snapshot runner below reuses hash-locked historical leaves. Its build, per-question creation and answer requests use the current public rules.
+
+For native runs with the published leaves, use `skillpyramid_prompt_split_20261114_161919/run.py` with a fresh output directory. The runner checks the public input snapshot and seed hashes before inference. To replay the published baselines, supply the server's `storage/skill_pyramid/mail_core12_english_v1/` and `storage/skill_pyramid/english_seeds_v1/` at those paths. Then run:
 
 ```sh
 python -B skillpyramid_prompt_split_20261114_161919/check_creation.py
