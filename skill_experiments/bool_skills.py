@@ -23,7 +23,7 @@ class RoutingHotelEvidence:
         self.environment = environment
         folder = episode.DATA.parent if environment == "CO" else hotel_root
         self.profile = json.loads((folder / "skill_profile.json").read_bytes())
-        self.structure = episode.PUBLIC_STRUCTURE if environment == "CO" else ""
+        self.structure = bool_protocol.public_structure(environment)
 
     def instances(self):
         from code_review_routing_pilot.episode import FULL_REPOSITORIES

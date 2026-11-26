@@ -196,6 +196,8 @@ class MailAdapter:
         return self.text("initial_SKILL.md")
 
     def evolution_system(self, stage):
+        if self.bool_protocol and stage in ("translation", "verification"):
+            return self.text(stage + "_system.txt").rstrip() + "\n\n" + bool_protocol.public_structure("MX")
         return self.text(stage + "_system.txt")
 
     def complete_rules(self, instance):

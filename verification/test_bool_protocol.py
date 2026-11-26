@@ -13,6 +13,26 @@ HEADINGS = ("1. Task Definition", "2. Output Contract", "3. Shared Public Task S
 
 
 class BooleanProtocolTest(unittest.TestCase):
+    def test_trace2skill_public_structure(self):
+        from skill_experiments.bool_protocol import public_structure
+        from skill_experiments.bool_skills import evidence
+        from order_checkout_env.public_structure import PUBLIC_STRUCTURE as checkout
+
+        for family in ("MX", "OD", "CO", "HT"):
+            instance = family + "01"
+            adapter = evidence(instance)
+            structure = checkout if family == "OD" else public_structure(family)
+            prompts = [(row["id"], adapter.analysis_messages(row)[0]["content"])
+                       for row in adapter.training(instance)]
+            prompts.extend((stage, adapter.evolution_system(stage))
+                           for stage in ("map", "merge", "translation", "verification"))
+            for stage, prompt in prompts:
+                with self.subTest(instance=instance, stage=stage):
+                    expected = (adapter.text("shared_public_semantics.txt").strip()
+                                if family == "MX" and stage not in ("translation", "verification")
+                                else structure)
+                    self.assertIn(expected, prompt)
+
     def test_stored_trajectories_are_the_skill_inputs(self):
         from skill_experiments.bool_skills import evidence
         from skill_experiments.bool_protocol import INPUT_FIELDS, skill_outcome

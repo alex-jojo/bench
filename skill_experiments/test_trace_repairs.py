@@ -70,17 +70,31 @@ class ReferenceRepairChecks(unittest.TestCase):
         self.assertTrue(self.stage(self.pair('x.md', 'x.md'))[0])
         self.assertEqual((self.skill / 'x.md').read_text(), '# Exact original evidence\n')
 
-    def test_original_upstream_message_builders_are_inherited(self):
+    def test_upstream_map_merge_and_default_verification_prompts(self):
         from skill_evolver.parallel_success_evolving_agent import CombinedParallelSkillEvolver
         from skill_evolver.parallel_evolving_agent import ParallelSkillEvolver
         wrapper = type(self.evolver)
         for name in ('_build_map_user_message', '_build_merge_user_message'):
             self.assertNotIn(name, wrapper.__dict__)
             self.assertIs(getattr(wrapper, name), getattr(CombinedParallelSkillEvolver, name))
-        self.assertNotIn('_build_verification_user_message', wrapper.__dict__)
-        self.assertIs(wrapper._build_verification_user_message,
-                      ParallelSkillEvolver._build_verification_user_message)
+        state = self.evolver.read_skill_state()
+        error = 'Local reference validation failed: []'
+        self.assertEqual(self.evolver._build_verification_user_message(state, error),
+                         ParallelSkillEvolver._build_verification_user_message(self.evolver, state, error))
         self.assertFalse(hasattr(wrapper, '_with_evidence'))
+
+    def test_reference_verification_examples_use_current_draft(self):
+        self.evolver._verification_system_prompt = 'Reference validation repairs'
+        state = {'SKILL.md': SEED + 'See [Guide](references/gone.md).',
+                 'references/notes.md': 'Notes'}
+        issues = reference_issues(state, {'references/notes.md'})
+        message = self.evolver._build_verification_user_message(
+            state, 'Local reference validation failed: ' + json.dumps(issues))
+        examples = json.loads(message.split('Check all reported occurrences:\n')[1])
+        self.assertEqual(examples, [
+            dict(file='SKILL.md', op='replace_in_section', old_text='[Guide](references/gone.md)', content='Guide'),
+            dict(file='SKILL.md', op='append_to_section', target_section='## Rules',
+                 content='- [notes](references/notes.md)')])
 
     def apply_translation(self, map_patches, final_edits):
         state = self.evolver.read_skill_state()
