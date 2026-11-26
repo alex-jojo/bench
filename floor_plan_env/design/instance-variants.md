@@ -102,11 +102,11 @@ Every order has a string target. A public receipt carries `operation`, `work_ord
 
 Each office has three orders for each of the four delivery targets. The [public orders](../data/evaluation) and [evaluator keys](../data/private) are indexed by office and case ID. Each key records the minimum number of calls including publication, the number of shortest legal sequences and one such sequence.
 
-The v3 prompt lists the artifacts handed over with the drawing. All operations used to prepare those artifacts have spent their single use. For example, FP12-T06 supplies the calibrated mosaic and source sheets. The stitching operation has already run.
+Every work order lists the supplied artifacts and all intermediate outputs used to prepare them. The same inventory is available for processing and appears in the opening inspection. For example, FP12-T06 supplies the calibrated mosaic together with the stitched plan and source sheets.
 
-T01, T08 and T10 start with raw sheets and have identical direct prompts across all twelve offices. T02–T05, T11 and T12 also use the same handoff across offices. T02 always supplies the welded wall network and requests the door-position table. FP01 can resolve the positions immediately and publish in two calls. FP03 must trace rooms first and needs three calls. FP07 also needs the footprints before tracing rooms and needs four calls.
+T01, T08 and T10 start with raw sheets and have identical direct prompts across all twelve offices. The other nine orders include the outputs of the applicable registration convention. T02 always supplies the welded wall network and requests the door-position table. FP01 can resolve the positions immediately and publish in two calls. FP03 must trace rooms first and needs three calls. FP07 also needs the footprints before tracing rooms and needs four calls.
 
-Three IDs also adapt the handoff itself to the registration convention. The table names the handoff artifacts. The opening inventory lists the handoff artifacts together with the source sheets. The six offices within each column use identical direct prompts for that ID. Across columns only `starting_stock` changes.
+Three IDs also adapt the handoff itself to the registration convention. The table names the handoff artifacts. Starting stock includes their upstream outputs. The six offices within each column use identical direct prompts for that ID. Across columns only `starting_stock` changes.
 
 | Case | Target | Per-sheet registration (odd offices) | Mosaic registration (even offices) |
 | --- | --- | --- | --- |
