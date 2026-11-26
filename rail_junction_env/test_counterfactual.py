@@ -3,11 +3,21 @@ import json
 import unittest
 from collections import defaultdict
 
-from .counterfactual import OUT, WORLD, messages, read
+from .counterfactual import OUT, ROOT, WORLD, messages, native_test_maps, read, encode
 from .test_questions import relationship
 
 
 class CounterfactualTests(unittest.TestCase):
+    def test_native_inputs_exclude_training_and_regular_test_maps(self):
+        from .build_questions import training_maps
+        training = training_maps(WORLD)
+        displayed = read(OUT / "public/questions.json")
+        self.assertTrue(training.isdisjoint(encode(q["before"]) for q in displayed.values()))
+        for instance, maps in native_test_maps().items():
+            questions = read(ROOT / "data" / instance / "public/questions.json")
+            self.assertTrue(maps.isdisjoint(training))
+            self.assertTrue(maps.isdisjoint(encode(q["before"]) for q in questions))
+
     def test_public_inputs_and_training_evidence(self):
         questions = read(OUT / "public/questions.json")
         cases = read(OUT / "private/cases.json")

@@ -22,7 +22,9 @@ The evaluator's [answer key](data/R01/private/answers.json) maps each question I
 
 Strict accuracy is the fraction of questions with a valid `next_state` object and the correct track set. Format compliance counts valid objects regardless of correctness. The separate semantic diagnostic also recognizes a prediction object inside a code fence or following an explicit final-answer label. Unfinished reasoning and missing final maps receive zero credit. All three rates use all evaluated items as their denominator. To regrade saved responses, run `python -m rail_junction_env.scoring RUN_DIRECTORY` on a run containing `scored.jsonl`. See `answer_metrics.json` for rates and `answer_grades.jsonl` for item-level decisions.
 
-All 144 starting maps are distinct. They are held out from the initial maps, goals, and every observed map before and after each training press across all twelve instances.
+All 144 starting maps are distinct. Both endpoints of every question are held out from the initial maps, goals and maps before and after every training press across all twelve instances. Each button has four questions per instance. All nine button/relationship branches include an observable edit.
+
+The endpoint-isolated edition replaces 61 question inputs and answers from the original split. Each replacement keeps its question ID, button and connectivity branch. Three five-press histories were revised to release maps needed by the held-out questions (R04/H08, R05/H17 and R06/H02). Each reward group still uniquely determines all nine edits within an instance. Use the matching data revision when comparing saved predictions.
 
 From the project root, run `python -m rail_junction_env.build_questions` to regenerate the questions from the current histories and approved rules. Run `python -m unittest rail_junction_env.test_questions` to check the stored split and answers against the public learning evidence.
 

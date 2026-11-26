@@ -5,7 +5,6 @@ from collections import defaultdict
 from itertools import combinations, permutations
 
 from .build_histories import BITS, KEYS, MAPS, ROOT, branch, read_rules, track_list, transitions
-from .build_questions import training_maps
 from .prompts import prediction_messages
 
 
@@ -29,7 +28,7 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def world_data(instance, table):
+def alignment(instance, table):
     # Align the public layouts: two inspected tracks share an endpoint and
     # the third is disjoint. Preserve the original transitions under renaming.
     maps = []
@@ -38,7 +37,26 @@ def world_data(instance, table):
         by_pair = {edge(row[0], aliases): row for row in table}
         if set(by_pair) == set(PAIRS.values()):
             maps.append((aliases, by_pair))
-    aliases, by_pair = maps[ALIGNMENTS[int(instance[1:]) - 1]]
+    return maps[ALIGNMENTS[int(instance[1:]) - 1]]
+
+
+def native_test_maps():
+    """Published diagnostic inputs expressed in each instance's original station names."""
+    public = read(OUT / "public/questions.json")
+    cases = read(OUT / "private/cases.json")
+    reserved = {}
+    for instance, table in read_rules().items():
+        aliases, _ = alignment(instance, table)
+        inverse = {v: k for k, v in aliases.items()}
+        reserved[instance] = {
+            encode(edge(t, inverse) for t in public[row["stimulus"]]["before"])
+            for row in cases[instance]
+        }
+    return reserved
+
+
+def world_data(instance, table):
+    aliases, by_pair = alignment(instance, table)
     keys = {key: KEYS[list(PAIRS.values()).index(edge(row[0], aliases))]
             for key, row in zip(KEYS, table)}
     rules = [[pair, *(edit[0] + edge(edit[1:], aliases) for edit in by_pair[pair][1:])]
@@ -58,6 +76,8 @@ def world_data(instance, table):
 
 
 def build():
+    from .build_questions import training_maps
+
     original = read_rules()
     worlds = {inst: world_data(inst, rules) for inst, rules in original.items()}
     native_seen = training_maps(original)

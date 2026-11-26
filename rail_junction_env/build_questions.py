@@ -3,14 +3,22 @@ import json
 import random
 from itertools import permutations
 
-from .build_histories import BITS, KEYS, MAPS, ROOT, read_rules, track_list, transitions
+from .build_histories import (
+    BITS, KEYS, MAPS, REPLACEMENTS, ROOT, original_histories, read_rules, track_list, transitions,
+)
+from .counterfactual import native_test_maps
 
 
-def training_maps(instances):
+def training_maps(instances, *, original=False):
     seen = set()
     for instance in instances:
         file = ROOT / "data" / instance / "public" / "histories.json"
-        for history in json.loads(file.read_text(encoding="utf-8")):
+        if original and instance in REPLACEMENTS:
+            graph, branches = transitions(instances[instance])
+            histories = original_histories(instance, graph, branches)
+        else:
+            histories = json.loads(file.read_bytes())
+        for history in histories:
             maps = [history["initial"], history["goal"]]
             for step in history["steps"]:
                 maps.extend((step["before"], step["after"]))
@@ -70,28 +78,68 @@ def assign_distinct_maps(options):
     return {slot: state for state, slot in owner.items()}
 
 
-def build():
-    rules = read_rules()
-    fresh = set(MAPS) - training_maps(rules)
+def original_questions(rules, graphs, fresh):
+    """Reproduce the published IDs, actions and starting maps before endpoint isolation."""
     rng = random.Random(30197)
-    graphs, options = {}, {}
-    for index, (instance, table) in enumerate(rules.items()):
-        graph, branches = transitions(table)
-        graphs[instance] = graph
+    options = {}
+    for index, instance in enumerate(rules):
+        graph, branches = graphs[instance]
         options.update(question_slots(instance, graph, branches, fresh, index, rng))
     assigned = assign_distinct_maps(options)
 
-    for instance, graph in graphs.items():
+    questions = {}
+    for instance in rules:
         cases = [(key, state) for (name, _, key), state in assigned.items() if name == instance]
         rng.shuffle(cases)
-        questions, answers = [], {}
         for number, (key, state) in enumerate(cases, 1):
-            identifier = f"T{number:02}"
-            questions.append({"id": identifier, "instance_id": instance,
+            questions[instance, f"T{number:02}", key] = state
+    return questions
+
+
+def build():
+    rules = read_rules()
+    graphs = {instance: transitions(table) for instance, table in rules.items()}
+    original_seen = training_maps(rules, original=True)
+    questions = original_questions(rules, graphs, set(MAPS) - original_seen)
+    fresh = set(MAPS) - training_maps(rules)
+    diagnostic = native_test_maps()
+
+    # Lock the 83 clean questions before matching the remaining 61 distinct starts.
+    retained = set()
+    replace = []
+    for slot, state in questions.items():
+        instance, _, key = slot
+        after = graphs[instance][0][state][key]
+        if after in original_seen:
+            replace.append(slot)
+        elif state in fresh and after in fresh:
+            retained.add(state)
+        else:
+            raise ValueError(f"Training overlaps a previously clean question: {slot}")
+
+    options = {}
+    for slot in replace:
+        instance, _, key = slot
+        graph, branches = graphs[instance]
+        old = questions[slot]
+        eligible = fresh - retained - diagnostic[instance]
+        options[slot] = [
+            state for state in sorted(eligible)
+            if state != old and branches[state][key] == branches[old][key]
+            and graph[state][key] in fresh and graph[state][key] != state
+        ]
+    questions.update(assign_distinct_maps(options))
+
+    for instance in rules:
+        graph, _ = graphs[instance]
+        cases, answers = [], {}
+        for (name, identifier, key), state in questions.items():
+            if name == instance:
+                cases.append({"id": identifier, "instance_id": instance,
                               "before": track_list(state), "action": KEYS[key]})
-            answers[identifier] = track_list(graph[state][key])
+                answers[identifier] = track_list(graph[state][key])
         directory = ROOT / "data" / instance
-        for path, content in (("public/questions.json", questions), ("private/answers.json", answers)):
+        for path, content in (("public/questions.json", cases), ("private/answers.json", answers)):
             target = directory / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((json.dumps(content, indent=2) + "\n").encode("utf-8"))

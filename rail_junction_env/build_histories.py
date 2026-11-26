@@ -135,12 +135,35 @@ def select_histories(instance, pools, rng):
     return [{"id": f"H{i:02}", **row} for i, row in enumerate(selected, 1)]
 
 
+# Three five-press replacements make every question branch available on unseen endpoints.
+# Keep the IDs, budgets and terminal rewards from the original seeded design.
+REPLACEMENTS = {
+    "R04": ("H08", "AE BC BE CD DE", "AB BC BD BE CD DE", "K3 K3 K2 K2 K2"),
+    "R05": ("H17", "AC BC BE CD DE", "AB AD BE CD DE", "K2 K2 K3 K1 K3"),
+    "R06": ("H02", "AB BC CD", "AC BC BE CE", "K3 K1 K3 K2 K1"),
+}
+
+
+def original_histories(instance, graph, branches):
+    seed = 7420 + int(instance[1:])
+    return select_histories(instance, candidates(graph, branches), random.Random(seed))
+
+
 def build():
     packs = {}
-    for index, (instance, rules) in enumerate(read_rules().items()):
+    for instance, rules in read_rules().items():
         graph, branches = transitions(rules)
-        pools = candidates(graph, branches)
-        histories = select_histories(instance, pools, random.Random(7421 + index))
+        histories = original_histories(instance, graph, branches)
+        if instance in REPLACEMENTS:
+            identifier, initial, goal, keys = REPLACEMENTS[instance]
+            row = next(h for h in histories if h["id"] == identifier)
+            state = sum(BITS[track] for track in initial.split())
+            steps = []
+            for key in keys.split():
+                following = graph[state][KEYS.index(key)]
+                steps.append({"before": track_list(state), "key": key, "after": track_list(following)})
+                state = following
+            row.update(initial=initial.split(), goal=goal.split(), steps=steps)
         packs[instance] = {"histories.json": histories,
                            "inspection_pairs.json": dict(zip(KEYS, (rule[0] for rule in rules)))}
     for instance, files in packs.items():
