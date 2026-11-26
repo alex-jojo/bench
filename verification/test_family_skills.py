@@ -1,0 +1,106 @@
+"""Exercise the shared-seed handoff using public fixtures and offline model responses."""
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from skill_experiments import bool_downstream, bool_skills, family_skills
+from skill_experiments.family_inputs import FAMILIES, FamilyInputs
+from skill_experiments.model import Settings
+from skill_experiments.pipeline_test_support import offline
+from verification.test_bool_downstream import FixtureEncoder, NATIVE, fixture_runtime
+
+
+class FamilySkillsTest(unittest.TestCase):
+    def test_all_public_cases_and_frozen_inputs(self):
+        suites = [(family, f"{prefix}{n:02}") for family, prefixes in FAMILIES.items()
+                  for prefix in prefixes for n in range(1, 13)] + [("dependency", "CU01S")]
+        for family, iid in suites:
+            with self.subTest(family=family, instance=iid):
+                adapter = FamilyInputs(family, iid)
+                cases = adapter.public_cases()
+                self.assertEqual(len(cases), 12)
+                for qid, direct in cases.items():
+                    skill = adapter.skill_messages(qid, direct, "fixture skill")
+                    self.assertIn("fixture skill", str(skill))
+                    self.assertNotIn("fixture skill", str(direct))
+                    self.assertTrue(adapter.creation_inputs(direct)["query"].strip())
+                # The two pending datasets can be added independently per instance.
+                if adapter.prefix in ("TK", "FP"):
+                    path = adapter.history_path
+                    if not path.exists() or (path.suffix == ".json" and len(json.loads(path.read_bytes())) != 20):
+                        with self.assertRaisesRegex(ValueError, "needs 20 public trajectories"):
+                            adapter.training(iid)
+                        continue
+                ids = [r["id"] for r in adapter.training(iid)]
+                self.assertEqual(len(set(ids)), 20)
+                prompt = adapter.induction_messages(iid, ids[0])[1]["content"]
+                self.assertIn(ids[0], prompt)
+
+    def test_pending_histories_validate_before_model_access(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for family, iid, filename in [("dependency", "FP01", "TRAINING20.jsonl"),
+                                          ("state_prediction", "TK01", "histories.json")]:
+                with self.subTest(instance=iid):
+                    adapter = FamilyInputs(family, iid)
+                    path = Path(tmp) / filename
+                    adapter.history_path = path
+                    with self.assertRaisesRegex(ValueError, "Missing"):
+                        adapter.training(iid)
+                    rows = [{"id": f"H{i:02}", "instance_id": iid, "steps": []} for i in range(1, 21)]
+
+                    def write(values):
+                        path.write_text(json.dumps(values) if path.suffix == ".json" else
+                                        "\n".join(map(json.dumps, values)), encoding="utf-8")
+
+                    write(rows[:12])
+                    with self.assertRaisesRegex(ValueError, "found 12"):
+                        adapter.training(iid)
+                    write(rows[:19] + rows[:1])
+                    with self.assertRaisesRegex(ValueError, "distinct"):
+                        adapter.training(iid)
+                    write(rows)
+                    selected = json.loads(adapter.induction_messages(iid, "H03")[1]["content"])
+                    self.assertEqual(selected["trajectories"], rows[2:3])
+
+    @unittest.skipUnless((NATIVE / "skill_pyramid/api.py").is_file(), "Requires the pinned SkillPyramid checkout")
+    def test_all_methods_share_the_same_twenty_sources(self):
+        runtime = fixture_runtime(Settings())
+
+        def command(family, iid, *args):
+            with patch.object(sys, "argv", ["family_skills", family, iid, *map(str, args)]):
+                family_skills.main()
+
+        with tempfile.TemporaryDirectory() as tmp, offline(), \
+             patch.object(bool_skills, "extraction_runtime", return_value=runtime), \
+             patch.object(bool_downstream, "extraction_runtime", return_value=runtime), \
+             patch("skill_experiments.bge_top5.QwenEncoder", FixtureEncoder):
+            for family, iid in [("multi_select", "GB01"), ("dependency", "R01"), ("state_prediction", "R01")]:
+                with self.subTest(family=family):
+                    base = Path(tmp) / family
+                    seeds, organized = base / "seeds", base / "organized"
+                    command(family, iid, "extract", "--method", "qwen_twenty", "--config", "fixture", "--out", seeds)
+                    self.assertEqual(len(list((seeds / "calls").glob("*/raw_response.json"))), 20)
+                    if family == "state_prediction":
+                        with self.assertRaisesRegex(ValueError, "matching qwen_twenty"):
+                            bool_downstream.read_seeds(Path(tmp) / "dependency/seeds", iid, FamilyInputs(family, iid))
+                    command(family, iid, "downstream", "--method", "all", "--config", "fixture", "--seeds", seeds,
+                            "--pyramid-root", NATIVE, "--out", organized)
+                    group = json.loads((organized / "COMPLETE.json").read_bytes())
+                    sources = []
+                    for method in group["methods"]:
+                        out = organized / method
+                        source = json.loads((out / "SOURCE.json").read_bytes())
+                        self.assertEqual(source["family"], family)
+                        self.assertEqual(source["source_combined_sha256"], group["source_combined_sha256"])
+                        sources.append(source["skills"])
+                        self.assertEqual(len(list((out / "cases").glob("*/messages.json"))), 12)
+                    self.assertEqual(len(sources[0]), 20)
+                    self.assertEqual(sources, [sources[0]] * 3)
+                    for ranks in json.loads((organized / "bge_top5/RANKINGS.json").read_bytes()).values():
+                        self.assertEqual(len({r["id"] for r in ranks}), 5)
+                    for path in (seeds / "individual_skills").glob("*.md"):
+                        leaf = organized / "skillpyramid/collection/L0" / path.stem / "SKILL.md"
+                        self.assertTrue(leaf.read_bytes().endswith(path.read_bytes()))

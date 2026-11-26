@@ -119,16 +119,23 @@ def extraction_runtime(config_path, method):
     return config, settings, token_counter(config["tokenizer"]), transport
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(*, families=False):
+    if families:
+        from .family_inputs import FAMILIES, FamilyInputs
+    parser = argparse.ArgumentParser(description="Prepare shared Qwen skills for benchmark instances." if families else __doc__)
+    if families:
+        parser.add_argument("family", choices=FAMILIES)
     parser.add_argument("instance")
     commands = parser.add_subparsers(dest="command", required=True)
+    if families:
+        commands.add_parser("check", help="Validate local training and test inputs without a model")
     commands.add_parser("trajectories")
     prompts = commands.add_parser("messages")
-    prompts.add_argument("--method", choices=METHODS, required=True)
+    methods = ("qwen_one", "qwen_twenty") if families else METHODS
+    prompts.add_argument("--method", choices=methods, required=True)
     prompts.add_argument("--trace")
     run = commands.add_parser("extract")
-    run.add_argument("--method", choices=METHODS, required=True)
+    run.add_argument("--method", choices=methods, required=True)
     run.add_argument("--config", type=Path, required=True, help="Benchmark config with an extraction endpoint")
     run.add_argument("--out", type=Path, required=True)
     downstream = commands.add_parser("downstream", help="Use one freshly extracted qwen_twenty set")
@@ -140,9 +147,9 @@ def main():
     downstream.add_argument("--pyramid-root", type=Path, default=ROOT / "skill_pyramid", help="Pinned SkillPyramid checkout")
     downstream.add_argument("--encoder", choices=("qwen", "bge"), default="qwen")
     downstream.add_argument("--weights", type=Path, help="Local embedding checkpoint for top-five retrieval")
-    downstream.add_argument("--match", choices=("skill", "situation"), default="skill")
+    downstream.add_argument("--match", choices=("skill",) if families else ("skill", "situation"), default="skill")
     args = parser.parse_args()
-    adapter = evidence(args.instance)
+    adapter = FamilyInputs(args.family, args.instance) if families else evidence(args.instance)
     if args.command == "downstream":
         from .bool_downstream import run_downstream
         if args.method != "bge_top5" and args.config is None:
@@ -150,6 +157,14 @@ def main():
         run_downstream(args, adapter)
         return
     rows = adapter.training(args.instance)
+    if args.command == "check":
+        cases = adapter.public_cases()
+        if len(cases) != 12:
+            raise ValueError(f"Expected twelve distinct public questions for {args.instance}")
+        for row in rows:
+            adapter.induction_messages(args.instance, row["id"])
+        print(json.dumps({"family": args.family, "instance": args.instance, "trajectories": len(rows), "cases": len(cases)}))
+        return
     if args.command == "trajectories":
         for row in rows:
             print(json.dumps(row, ensure_ascii=False))
@@ -177,7 +192,8 @@ def main():
                         endpoints=config["endpoints"], trace_extractor=extractor)
     args.out.mkdir(parents=True, exist_ok=False)
     save(args.out / "manifest.json", {"instance": args.instance, "method": args.method, "settings": asdict(settings),
-                                      "skill_schema": bool_protocol.SKILL_SCHEMA, "source": "actual_model_api"})
+                                      "skill_schema": adapter.skill_schema if families else bool_protocol.SKILL_SCHEMA,
+                                      "source": "actual_model_api"})
     save(args.out / "training.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     pipeline.extract(args.instance, args.method, args.out)
 

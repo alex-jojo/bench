@@ -15,13 +15,13 @@ def read_seeds(run, instance, adapter):
     manifest = read(run / "manifest.json")
     require(manifest.get("instance") == instance and manifest.get("method") == "qwen_twenty"
             and manifest.get("source") == "actual_model_api"
-            and manifest.get("skill_schema") == bool_protocol.SKILL_SCHEMA,
-            f"Expected a Boolean qwen_twenty extraction for {instance}")
+            and manifest.get("skill_schema") == getattr(adapter, "skill_schema", bool_protocol.SKILL_SCHEMA),
+            f"Expected a matching qwen_twenty extraction for {instance}")
     rows = adapter.training(instance)
     require(jsonl(run / "training.jsonl") == rows, "Source training trajectories differ from the current instance")
     ids = [row["id"] for row in rows]
     calls = load_calls(run).get(instance, {})
-    require(set(calls) == set(ids), "Expected one Qwen induction call for each of H01 through H20")
+    require(len(set(ids)) == 20 and set(calls) == set(ids), "Expected one Qwen induction call per training trajectory")
     for ident in ids:
         state_path, _ = calls[ident]
         request = read(state_path.parent / "request.json")
@@ -33,6 +33,8 @@ def read_seeds(run, instance, adapter):
 
 def public_cases(instance, adapter):
     """Load only the native public observations used by the twelve held-out cases."""
+    if hasattr(adapter, "public_cases"):
+        return adapter.public_cases()
     family = instance[:2]
     if family == "MX":
         return {q["id"]: dict(q["initial_observation"], options=list(bool_protocol.PRIORITIES))
@@ -60,7 +62,8 @@ def retrieval_text(family, observation):
 def top_five(instance, adapter, cases, seeds, encoder, match, out):
     from .bge_top5 import context, rank_top5
     family = instance[:2]
-    queries = [retrieval_text(family, obs) for obs in cases.values()]
+    queries = ([adapter.retrieval_query(obs) for obs in cases.values()] if hasattr(adapter, "retrieval_query")
+               else [retrieval_text(family, obs) for obs in cases.values()])
     if match == "situation":
         keys = {r["id"]: [retrieval_text(family, r["initial_observation"])] for r in adapter.training(instance)}
     else:
@@ -71,10 +74,10 @@ def top_five(instance, adapter, cases, seeds, encoder, match, out):
     return {qid: context(family, [r["id"] for r in ranks], sources) for qid, ranks in rankings.items()}
 
 
-def pyramid_skills(instance, cases, seeds, native_root, out, model):
+def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None):
     from offline_skill_pyramid.bridge import NativeModel, consolidate_group
     api = upstream(native_root)
-    spec = {"environment": instance[:2], "instance": instance}
+    spec = {"environment": getattr(adapter, "family", instance[:2]), "instance": instance}
     collection = out / "collection"
     for ident, text in seeds["parts"]:
         save(collection / "L0" / ident / "SKILL.md", wrap(spec, ident, text.encode()))
@@ -93,9 +96,12 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model):
     config = api.load_config(build / "native_config.yaml")
     skills = {}
     for qid, obs in cases.items():
-        neutral, _ = bool_protocol.messages(instance[:2], obs)
-        inputs = {"query": obs["task"], "initial_observation": json.dumps(obs, ensure_ascii=False),
-                  "context": neutral["content"], "action_space": json.dumps({"allowed_values_for_label": obs["options"]})}
+        if hasattr(adapter, "creation_inputs"):
+            inputs = adapter.creation_inputs(obs)
+        else:
+            neutral, _ = bool_protocol.messages(instance[:2], obs)
+            inputs = {"query": obs["task"], "initial_observation": json.dumps(obs, ensure_ascii=False),
+                      "context": neutral["content"], "action_space": json.dumps({"allowed_values_for_label": obs["options"]})}
         case = out / "cases" / qid
         save(case / "CREATION_INPUT.json", inputs)
         creator = NativeModel(model, {**meta, "case": qid}, check_seeds, 300,
@@ -134,6 +140,8 @@ def prepare_method(args, adapter, seeds, cases, method, out):
     source = {"instance": iid, "method": method, "qwen_twenty": str(args.seeds.resolve()),
               "source_combined_sha256": seeds["source_combined_sha256"],
               "skills": {r["id"]: r["sha256"] for r in seeds["records"]}}
+    if hasattr(adapter, "family"):
+        source["family"] = adapter.family
     save(out / "SOURCE.json", source)
     if method == "bge_top5":
         if args.encoder == "bge":
@@ -152,11 +160,13 @@ def prepare_method(args, adapter, seeds, cases, method, out):
             save(out / "SKILL.md", merged)
             skills = dict.fromkeys(cases, merged)
         else:
-            skills = pyramid_skills(iid, cases, seeds, args.pyramid_root, out, model)
+            skills = pyramid_skills(iid, cases, seeds, args.pyramid_root, out, model, adapter)
     for qid, obs in cases.items():
         case = out / "cases" / qid
         if method != "qwen_merge20":
             save(case / "TASK_SKILL.md", skills[qid])
-        save(case / "messages.json", bool_protocol.messages(iid[:2], obs, "skill", skills[qid]))
+        messages = (adapter.skill_messages(qid, obs, skills[qid]) if hasattr(adapter, "skill_messages")
+                    else bool_protocol.messages(iid[:2], obs, "skill", skills[qid]))
+        save(case / "messages.json", messages)
     save(out / "COMPLETE.json", {"instance": iid, "method": method, "cases": list(cases),
                                  "source_combined_sha256": seeds["source_combined_sha256"]})

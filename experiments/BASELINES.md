@@ -30,3 +30,25 @@ For each instance, run `qwen_twenty` once. Each of the twenty Qwen induction pro
 | SkillPyramid | Use the twenty skills as the leaves of the offline pyramid. Build it once per instance and use it to create a task skill for each test question. |
 
 The [Boolean runner](../bool/README.md#reuse-the-twenty-new-skills) prepares the three sets of test prompts from one seed directory with `downstream --method all`. Its retrieval method ID is `bge_top5`; the default encoder is Qwen. The [four-family runners](README.md) also have a legacy `qwen_twenty` evaluation that attaches all twenty skills directly. Omit that extra score when reporting this ten-condition comparison. The offline SkillOpt adapter currently lives in the authoring workspace outside this repository.
+
+### Run the shared-skill conditions in the other three families
+
+Run the commands from the repository root. Select the family explicitly because both Grouped Ledger and Rail Junction use R01–R12.
+
+| Family argument | Supported instances |
+| --- | --- |
+| `multi_select` | GB01–GB12, PR01–PR12, MR01–MR12, OL01–OL12 |
+| `dependency` | W01–W12 (released workshop edition), R01–R12 (grouped ledger), CU01–CU12, FP01–FP12, and the CU01S export-only variant |
+| `state_prediction` | P01–P12, TK01–TK12, Q01–Q12, R01–R12 (rail junction) |
+
+For example, check the public inputs for a gift-box instance, extract its twenty Qwen skills once, and prepare all three conditions. Replace both the family and the instance in the commands and output paths for another run. Use a fresh output directory for each extraction and downstream run.
+
+```sh
+python -m skill_experiments.family_skills multi_select GB01 check
+python -m skill_experiments.family_skills multi_select GB01 extract --method qwen_twenty --config run-config.json --out runs/multi_select/GB01/seeds
+python -m skill_experiments.family_skills multi_select GB01 downstream --method all --config run-config.json --seeds runs/multi_select/GB01/seeds --out runs/multi_select/GB01/organized
+```
+
+`check` exercises the twenty individual induction prompts and the twelve public test openings on CPU. `messages --method qwen_twenty --trace ID` prints a single induction prompt. Use an extraction endpoint configuration, local embedding weights and the pinned SkillPyramid checkout for the downstream run. The extraction manifest identifies the family and environment in `skill_schema`. The three method directories each contain the same twenty source hashes in `SOURCE.json` and twelve model-ready `cases/<case>/messages.json` files. For dependency tasks these messages start the interactive episode. Continue it with the environment's native tool and scoring loop.
+
+Floor Plan reads `floor_plan_env/data/public/instances/<instance>/TRAINING20.jsonl` (one public trajectory per line). Tank reads `tank_env/data/<instance>/public/histories.json` (a JSON array). Each file must supply twenty distinct trajectory IDs for its own instance. Extraction reports a missing file or an incorrect count before contacting a model. Once the public data are in place, use the same commands for these instances.

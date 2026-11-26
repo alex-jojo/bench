@@ -1,0 +1,229 @@
+"""Public induction evidence and held-out prompts for the non-Boolean suites."""
+from functools import cached_property
+import json
+from pathlib import Path
+import re
+
+from .adapters import jsonl
+
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKSHOP = ROOT / "storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data"
+FAMILIES = {
+    "multi_select": ("GB", "PR", "MR", "OL"),
+    "dependency": ("W", "R", "CU", "FP"),
+    "state_prediction": ("P", "TK", "Q", "R"),
+}
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def chat(system, payload):
+    return [{"role": "system", "content": system},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False, separators=(",", ":"))}]
+
+
+class FamilyInputs:
+    def __init__(self, family, instance):
+        match = re.fullmatch(r"([A-Z]+)(0[1-9]|1[0-2])", instance)
+        if family == "dependency" and instance == "CU01S":
+            self.prefix = "CU01S"
+        elif match and match[1] in FAMILIES[family]:
+            self.prefix = match[1]
+        else:
+            raise ValueError(f"Unknown {family} instance: {instance}")
+        self.family, self.instance = family, instance
+        self.skill_schema = f"{family}/{self.prefix}/qwen-trajectories-v1"
+
+    def instances(self):
+        return (self.instance,)
+
+    @staticmethod
+    def training_id(row):
+        return row["id"]
+
+    @cached_property
+    def history_path(self):
+        iid = self.instance
+        if self.family == "multi_select":
+            from multi_select import instance_dir
+            return instance_dir(iid) / "public/training/trajectories.jsonl"
+        if self.family == "dependency":
+            if self.prefix == "W":
+                return WORKSHOP / "public/instances" / iid / "TRAINING20.jsonl"
+            if self.prefix == "R":
+                return ROOT / "report_refresh_env/data/grouped_training_v10/public/instances" / iid / "TRAINING20.jsonl"
+            if self.prefix == "FP":
+                return ROOT / "floor_plan_env/data/public/instances" / iid / "TRAINING20.jsonl"
+            if self.prefix == "CU01S":
+                return ROOT / "component_upgrade_single_env/data/fixtures_v6/public/training.jsonl"
+            # The current CU runner generates deterministic public CPU replays.
+            return None
+        if self.prefix == "P":
+            return ROOT / "data/puzzle12_repaired_v4" / iid / "public/training/learner_pack.json"
+        package = {"TK": "tank_env", "Q": "queue_editor_env", "R": "rail_junction_env"}[self.prefix]
+        return ROOT / package / "data" / iid / "public/histories.json"
+
+    @cached_property
+    def histories(self):
+        path = self.history_path
+        if path is None:
+            from component_upgrade_env.install_dataset import training
+            rows = training(self.instance)
+        elif not path.is_file():
+            raise ValueError(f"{self.family}/{self.instance} needs 20 public trajectories. Missing {path}")
+        elif self.prefix == "P":
+            rows = read(path)["trajectories"]
+        elif self.prefix == "W":
+            from workflow_dependency_env.adapter import SuiteAdapter
+            rows = SuiteAdapter(WORKSHOP).training(self.instance)
+        else:
+            rows = jsonl(path) if path.suffix == ".jsonl" else read(path)
+        if len(rows) != 20:
+            raise ValueError(f"{self.family}/{self.instance} needs 20 public trajectories, found {len(rows)} in {path}")
+        ids = [row["id"] for row in rows]
+        if (len(set(ids)) != 20 or any(not re.fullmatch(r"[A-Za-z0-9_-]+", ident) for ident in ids)
+                or any(row.get("instance_id", self.instance) != self.instance for row in rows)):
+            raise ValueError(f"Expected distinct instance-local trajectory IDs for {self.instance}")
+        return sorted(rows, key=self.training_id)
+
+    def training(self, instance):
+        if instance != self.instance:
+            raise ValueError(f"Expected {self.family}/{self.instance}")
+        return self.histories
+
+    @cached_property
+    def selection(self):
+        from experiments.selection.experiment import Env
+        return Env(self.instance)
+
+    @cached_property
+    def instructions(self):
+        if self.family == "dependency":
+            if self.prefix == "R":
+                public = self.ledger
+                return {key: public[key] for key in ("common_instructions", "tools")}
+            if self.prefix == "FP":
+                from floor_plan_env.protocol import INSTRUCTIONS, TOOLS
+                return {"common_instructions": INSTRUCTIONS, "tools": TOOLS}
+            if self.prefix == "CU01S":
+                return read(self.history_path.with_name("interface.json"))
+        if self.prefix == "TK":
+            from tank_env.public import PROTOCOL
+            return {"protocol": PROTOCOL}
+        if self.prefix == "Q":
+            from queue_editor_env.public import public_context
+            return public_context(self.instance)
+        if self.family == "state_prediction" and self.prefix == "R":
+            pairs = read(self.history_path.with_name("inspection_pairs.json"))
+            return {"task": "Infer how one button press changes the undirected track map from the recorded before "
+                            "and after maps. Each button has a pair of stations. Its effect can depend on the state.",
+                    "inspection_pairs": pairs}
+        raise ValueError(f"No public training interface for {self.family}/{self.instance}")
+
+    def induction_messages(self, instance, trace_id=None):
+        rows = self.training(instance)
+        if trace_id is not None:
+            rows = [row for row in rows if row["id"] == trace_id]
+            if not rows:
+                raise ValueError(f"Unknown training trajectory: {trace_id}")
+        if self.family == "multi_select":
+            return self.selection.induction(trace_id)
+        if self.prefix == "W":
+            from workflow_dependency_env.adapter import SuiteAdapter
+            return SuiteAdapter(WORKSHOP).induction_messages(instance, trace_id)
+        if self.prefix == "CU":
+            from component_upgrade_env.install_dataset import induction_messages
+            return induction_messages(rows)
+        if self.prefix == "P":
+            from state_prediction_env.puzzle_prompts import induction_messages
+            return induction_messages(self.history_path.parents[2], trace_id)
+        return chat("Write one concise English Markdown skill for future tasks in this instance. "
+                    "Use only the supplied public trajectories and feedback. Distinguish observed behavior "
+                    "from uncertain inferences.", {"interface": self.instructions, "trajectories": rows})
+
+    @cached_property
+    def ledger(self):
+        return read(ROOT / "report_refresh_env/data/grouped/evaluation/WORK_ORDERS.json")
+
+    def public_cases(self):
+        iid = self.instance
+        if self.family == "multi_select":
+            import multi_select
+            rows = jsonl(multi_select.instance_dir(iid) / "public/test/questions.jsonl")
+            return {q["id"]: multi_select.messages(iid, q["id"]) for q in rows}
+        if self.family == "dependency":
+            return self.dependency_cases()
+        if self.prefix == "P":
+            from state_prediction_env import puzzle_prompts
+            from state_prediction_env.dataset import PuzzleDataset
+            data = self.history_path.parents[2]
+            return {q["id"]: puzzle_prompts.messages_for(data, q["id"]) for q in PuzzleDataset(data).questions()}
+        rows = read(self.history_path.with_name("questions.json"))
+        if self.prefix == "R":
+            from rail_junction_env.prompts import prediction_messages
+            pairs = read(self.history_path.with_name("inspection_pairs.json"))
+            return {q["id"]: prediction_messages({"inspection_pairs": pairs, "before": q["before"], "action": q["action"]})
+                    for q in rows}
+        if self.prefix == "TK":
+            from tank_env.public import PredictionSession
+        else:
+            from queue_editor_env.public import PredictionSession
+        result = {}
+        for q in rows:
+            prompt = PredictionSession(q).initial()
+            result[q["id"]] = chat(prompt.pop("protocol"), prompt)
+        return result
+
+    def dependency_cases(self):
+        from report_refresh_env.protocol import messages
+        iid = self.instance
+        if self.prefix == "CU":
+            from component_upgrade_env import install_dataset, installation
+            return {q["work_order_id"]: installation.messages(q) for q in install_dataset.ORDERS[iid]}
+        if self.prefix == "CU01S":
+            from component_upgrade_single_env.core import messages as single_messages
+            return {q["work_order_id"]: single_messages(q, "direct") for q in read(self.history_path.with_name("questions.json"))}
+        if self.prefix == "W":
+            from workflow_dependency_env.core import COMMON_INSTRUCTIONS, expand_initial
+            cases = {}
+            for q in read(WORKSHOP / "evaluation" / iid / "QUESTIONS_12.json"):
+                order = expand_initial(q["initial"])
+                tools = order.pop("tools")
+                cases[q["id"]] = messages(COMMON_INSTRUCTIONS, order, tools)
+            return cases
+        if self.prefix == "FP":
+            orders = read(ROOT / "floor_plan_env/data/evaluation" / iid / "QUESTIONS_12.json")
+        else:
+            orders, = [rows for pair, rows in self.ledger["orders_by_pair"].items() if iid in pair.split("-")]
+        interface = self.instructions
+        return {q["id"]: messages(interface["common_instructions"], q["initial"], interface["tools"]) for q in orders}
+
+    @staticmethod
+    def retrieval_query(messages):
+        return messages[1]["content"]
+
+    def creation_inputs(self, messages):
+        observation = self.retrieval_query(messages)
+        case = json.loads(observation)
+        system = messages[0]["content"]
+        task = system.partition("### Task\n")[2].strip().split("\n", 1)[0]
+        return {"query": case.get("target") or case.get("instruction") or task or system.split("\n", 1)[0],
+                "initial_observation": observation, "context": system,
+                "action_space": json.dumps(case["tools"]) if "tools" in case else ""}
+
+    def skill_messages(self, case, neutral, skill):
+        if self.family == "multi_select":
+            from multi_select import messages
+            return messages(self.instance, case, "skill", skill=skill)
+        if self.prefix == "P":
+            from state_prediction_env.puzzle_prompts import messages_with_reference
+            return messages_with_reference(self.history_path.parents[2], case, "skill", skill)
+        if self.prefix == "W":
+            from workflow_dependency_env.english import skill_text
+            skill = skill_text(skill)
+        payload = json.loads(self.retrieval_query(neutral))
+        payload["reference_context"] = {"kind": "skill", "content": skill}
+        return chat(neutral[0]["content"], payload)
