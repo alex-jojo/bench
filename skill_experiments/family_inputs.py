@@ -25,6 +25,10 @@ INDUCTION_CONTEXT = {
         "Use terminal.task_success to identify an accepted report. A failed publication can follow "
         "successful processing steps."
     ),
+    ("state_prediction", "TK"): (
+        "Use the public valve assignments and comparison criteria. Infer the four simultaneous level changes "
+        "for each valve and comparison from the recorded before and after levels."
+    ),
     ("state_prediction", "Q"): (
         "Use inspection_colors and the ordered card IDs in the public interface and histories. "
         "Compare each queue before and after the recorded key press, including unchanged queues. "
@@ -86,7 +90,7 @@ class FamilyInputs:
             # The current CU runner generates deterministic public CPU replays.
             return None
         if self.prefix == "P":
-            return ROOT / "data/puzzle12_repaired_v4" / iid / "public/training/learner_pack.json"
+            return ROOT / "data/puzzle12_short_v5" / iid / "public/training/learner_pack.json"
         package = {"TK": "tank_env", "Q": "queue_editor_env", "R": "rail_junction_env"}[self.prefix]
         return ROOT / package / "data" / iid / "public/histories.json"
 

@@ -65,7 +65,8 @@ def build_suite():
     seen = {tuple(q["before"]) for q in load_public("questions.json")}
     original_key = json.loads((DATA / "private" / "answers.json").read_text(encoding="utf-8"))
     seen.update(tuple(state) for state in original_key.values())
-    for history in load_public("histories.json"):
+    # The original twelve histories define the frozen test split.
+    for history in load_public("histories.json")[:12]:
         seen.update((tuple(history["initial"]), tuple(history["goal"])))
         for step in history["steps"]:
             seen.update((tuple(step["before"]), tuple(step["after"])))

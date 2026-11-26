@@ -32,7 +32,7 @@ CONFIG = {"enable_thinking": True, "temperature": 0.6, "top_p": 0.95, "top_k": 2
           "max_new_tokens": 4096, "do_sample": True, "use_cache": True, "seed": None}
 TRAINING_TRACES = Path("public/training/TRAJECTORIES_20.md")
 INDUCTION_SYSTEM = induction_system(
-    "The same action can have different effects in different states. Compare the board before and after each "
+    "Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1. Compare the board before and after each "
     "click and identify which cells changed. Describe each glyph's rule, its conditions, its behavior at the "
     "edges, and how to apply it to a new layout to predict the next board.",
     single=False,

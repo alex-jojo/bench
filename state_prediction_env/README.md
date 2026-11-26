@@ -2,7 +2,11 @@
 
 The early P01 and twelve-instance P01–P12 suite share a parameterized transition engine, dataset reader, single-submission protocol and whole-board grader. Layouts, rules and training goals live in instance configurations. Python 3.10+ and the standard library suffice.
 
-Use `data/puzzle12_repaired_v4` for the twelve-instance benchmark. Its 96 frozen data files are included in the repository.
+Use `data/puzzle12_short_v5` for the twelve-instance benchmark. Each instance has twenty recorded attempts of four to eight clicks, ten successful and ten budget exhaustions. All five lengths occur in each instance. Read the starting budget from each attempt.
+
+Prediction and induction prompts tell the learner to classify the clicked cell by its pre-click value. For each glyph, the author check enumerates all clicked-cell modes, stencils, clip/wrap boundaries and four-bit neighbor tables supported by the engine. Exactly one distinct transition function on the public layout fits the twenty trajectories. Different encodings that produce identical outputs for every legal input count as one function. Both endpoints of every held-out question are excluded from all training boards and goals across the suite.
+
+Rebuild with `python -B -m state_prediction_env.short_histories`. The builder uses the frozen v4 layouts, questions, answers and hidden transition rules. V5 supplies new training histories, starting boards and goals. The v4 files remain available for historical runs.
 
 ## Implementation
 
@@ -47,10 +51,10 @@ Repaired v4 contains 240 learning trajectories and 144 single-step test question
 Point `--data` at the suite:
 
 ```bash
-python -m state_prediction_env --data data/puzzle12_repaired_v4 instances
-python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 show
-python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 show --condition given_rules
-python -m state_prediction_env --data data/puzzle12_repaired_v4 --instance P02 --case T01 serve
+python -m state_prediction_env --data data/puzzle12_short_v5 instances
+python -m state_prediction_env --data data/puzzle12_short_v5 --instance P02 --case T01 show
+python -m state_prediction_env --data data/puzzle12_short_v5 --instance P02 --case T01 show --condition given_rules
+python -m state_prediction_env --data data/puzzle12_short_v5 --instance P02 --case T01 serve
 ```
 
 With `--condition given_rules`, `show` and `serve` include a top-level `rules` object indexed by glyph. Each entry gives the clicked-cell update, neighbor positions, boundary behavior, four possible neighbor outcomes and an English description of the effect.
@@ -72,8 +76,8 @@ python -m state_prediction_env --data data/p01_state_prediction_v1 --case T01 se
 The original CLI entry points are also available:
 
 ```bash
-python -m state_prediction_env.serve --data data/puzzle12_repaired_v4 --instance P02 --case T01
-python -m state_prediction_env.evaluate --data data/puzzle12_repaired_v4 --instance P02 --predictions predictions.jsonl
+python -m state_prediction_env.serve --data data/puzzle12_short_v5 --instance P02 --case T01
+python -m state_prediction_env.evaluate --data data/puzzle12_short_v5 --instance P02 --predictions predictions.jsonl
 ```
 
 ## Python interface and scoring
@@ -108,4 +112,4 @@ The [early P01 guide](README_LEGACY.md) documents its deployment and experiments
 
 ## Experiment configuration
 
-`skill_experiments/configs/puzzle.json` selects the repaired twelve-instance dataset, tokenizer, prompt profile, six conditions and output directory. Relative paths resolve against the config file. Use a fresh directory for new experiments. `prepare` checks inputs locally and `run` dispatches model calls.
+`skill_experiments/configs/puzzle.json` selects the short-history twelve-instance dataset, tokenizer, prompt profile, six conditions and output directory. Relative paths resolve against the config file. Use a fresh directory for new experiments. `prepare` checks inputs locally and `run` dispatches model calls.

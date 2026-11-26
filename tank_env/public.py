@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from state_transition_protocol import STATE_DEPENDENCE_HINT, is_prediction, prediction_question, strict_json
+from state_transition_protocol import is_prediction, prediction_question, strict_json
 
 
 DATA = Path(__file__).resolve().parent / "data" / "TK01"
@@ -13,7 +13,9 @@ PAIRS = {"V1": (0, 1), "V2": (1, 2), "V3": (2, 3)}
 PROTOCOL = (
     "Water levels are four nonnegative integers in A, B, C, D order. "
     "V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D. "
-    f"{STATE_DEPENDENCE_HINT} All changes happen together. "
+    "Compare the assigned tanks before opening the valve. Use HIGH when the left level exceeds the right, "
+    "EQUAL when they match, and LOW when the left level is smaller. Each tank's change is -1, 0 or +1. "
+    "All changes happen together. "
     "A valve may affect any tank. Levels cannot fall below zero and have no upper limit."
 )
 

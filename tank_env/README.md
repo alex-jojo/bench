@@ -21,13 +21,13 @@ Public questions provide the initial levels in `before` and the valve to open in
 | TK11 | [Questions](data/TK11/public/questions.json) | [Rules](data/TK11/private/rules.json) | [Answers](data/TK11/private/answers.json) |
 | TK12 | [Questions](data/TK12/public/questions.json) | [Rules](data/TK12/private/rules.json) | [Answers](data/TK12/private/answers.json) |
 
-Each instance covers all nine valve/comparison branches. Across the suite, each branch appears 16 times. Every instance includes a decrease clipped at zero and an increase above ten. All 288 test endpoints are distinct, and none occur among the states and targets of the published TK01 histories.
+Each instance covers all nine valve/comparison branches. Across the suite, each branch appears 16 times. Every instance includes a decrease clipped at zero and an increase above ten. All 288 test endpoints are distinct, and none occur among the states and targets of the published histories.
 
-## TK01 learning histories
+## Learning histories
 
-The public pack contains 12 synthetic histories under the same hidden rules. Each gives the initial state, a reachable target, a budget of six valve openings, every action with its before and after states, and the terminal reward. Goal equality ends an episode immediately with reward 1. Exhausting the budget away from the goal ends it with reward 0. Six histories succeed and six exhaust their budgets. Each of the nine branches appears four times in each outcome group, for 72 observed transitions.
+TK01 through TK12 each publish twenty histories, ten successful and ten budget exhaustions. Recorded lengths span four to eight openings. Every goal is reachable. Each success group and each failure group identifies all nine valve/comparison effects. For each branch, at least one observation starts with four positive levels, allowing the signed unit changes to be read directly even when a tank ends at zero. All training states and goals are disjoint from both endpoints of all 144 held-out questions. Public training and test prompts give the HIGH, EQUAL and LOW comparison criteria.
 
-History H01 starts at `[8,4,2,3]` and targets `[8,6,2,7]`. The sequence V1, V2, V3, V1, V2, V3 reaches its target on the sixth opening. It provides two observations each of V1/HIGH, V2/HIGH and V3/LOW. The other histories supply the remaining evidence.
+In TK01, history H01 starts at `[8,4,2,3]` and targets `[8,6,2,7]`. The sequence V1, V2, V3, V1, V2, V3 reaches its target on the sixth opening. It provides two observations each of V1/HIGH, V2/HIGH and V3/LOW. The other histories supply the remaining evidence.
 
 Each of the 12 held-out questions specifies one starting state and one valve opening. The set covers all nine branches, with four questions per valve and four per comparison. All 24 test endpoints are distinct and absent from the training states and targets. The set includes a decrease at zero and an increase above ten. The learner submits four integers in A, B, C, D order. A question earns one point when all four integers match. The main metric is the number of correct predictions divided by 12. The scorer also reports results for each valve and comparison.
 
@@ -40,9 +40,9 @@ python -B -m tank_env instances
 python -B -m tank_env show --instance TK04 --case T01 --condition direct
 python -B -m tank_env show --instance TK04 --case T01 --condition given_rules
 python -B -m tank_env score --instance TK04 --predictions predictions.jsonl
-python -B -m tank_env histories --id H01
+python -B -m tank_env histories --instance TK04 --id H01
 python -B -m tank_env histories
-python -B -m tank_env play --id H01
+python -B -m tank_env play --instance TK04 --id H01
 python -B -m tank_env show --case T01
 python -B -m tank_env show --case T01 --condition given_rules
 python -B -m tank_env serve --case T01
@@ -56,8 +56,8 @@ python -B -m unittest tank_env.test_tank tank_env.test_suite -v
 
 ## Author files
 
-`show`, `serve` and `score` default to TK01. The direct prompt is shared across all instances. The given-rules condition adds the selected instance's rule table as a top-level `rules` object. The protocol explains how to look up `rules[action][comparison_case]` and apply its four changes simultaneously. The `histories` and `play` commands use the original TK01 histories. To reproduce the TK02–TK12 expansion, run `python -B -m tank_env.build_suite` from the package's parent directory.
+`show`, `serve` and `score` default to TK01. The direct prompt is shared across all instances. The given-rules condition adds the selected instance's rule table as a top-level `rules` object. The protocol explains how to look up `rules[action][comparison_case]` and apply its four changes simultaneously. Select a training instance with `histories --instance TKnn` or `play --instance TKnn`. To reproduce the TK02–TK12 expansion, run `python -B -m tank_env.build_suite` from the package's parent directory.
 
-The learner-facing records are in `data/TK01/public/`. The private rule table specifies one signed change per tank for each valve and comparison. The offline scorer reads the answer key from `data/TK01/private/`. For a model evaluation, supply the public learning pack (or a skill inferred from it) and the output of `show` for one question at a time.
+Each instance stores learner-facing records in its `public/` directory. The private rule table specifies one signed change per tank for each valve and comparison. The offline scorer reads the answer key from the selected instance’s `private/` directory. For a model evaluation, supply the public learning pack (or a skill inferred from it) and the output of `show` for one question at a time.
 
-`python -B -m tank_env.build` deterministically regenerates the published histories, questions and answer key from the private rule table. The tests replay the histories, check reachability of failed goals, check split separation and branch balance, and reconstruct the one-step predictions using only public observations.
+`python -B -m tank_env.build` regenerates TK01. Run `python -B -m tank_env.short_histories` to regenerate all training packs against the frozen test split. The tests replay the histories, check reachability of failed goals, check split separation and branch balance, and reconstruct the one-step predictions using only public observations.

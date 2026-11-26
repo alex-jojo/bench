@@ -141,6 +141,8 @@ def build():
     rules, rng = load_rules(), random.Random(421)
     rows = histories(rules, rng)
     cases, gold = questions(rules, rows)
+    from .short_histories import generate, held_out
+    rows = generate("TK01", rows, held_out())
     return {"public/histories.json": rows, "public/questions.json": cases,
             "private/answers.json": gold}
 

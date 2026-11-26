@@ -150,18 +150,16 @@ class SharedPuzzleTests(unittest.TestCase):
             ep.messages('skill','OFFLINE_ONLY')
             self.assertEqual(ep.step('{"next_state":"000000000"}')['observation'],{'recorded':True,'terminal':True})
 
-    def test_hidden_rule_prompts_keep_layout_and_omit_the_click_value_hint(self):
+    def test_hidden_rule_prompts_keep_layout_and_explain_the_click_value(self):
         from state_prediction_env import puzzle_prompts, run_qwen
         from state_prediction_env.dataset import CLICK_VALUE_GUIDE
-        from state_transition_protocol import STATE_DEPENDENCE_HINT
 
         root = self.data / 'P02'
         # Exercise a frozen instruction written before the hint changed.
         (root / 'public/test/instruction.md').write_text(CLICK_VALUE_GUIDE, encoding='utf-8')
         for render in (puzzle_prompts.messages_for, run_qwen.messages_for):
             system, user = render(root, 'T01')
-            self.assertIn(STATE_DEPENDENCE_HINT, system['content'])
-            self.assertNotIn(CLICK_VALUE_GUIDE, system['content'])
+            self.assertIn(CLICK_VALUE_GUIDE, system['content'])
             payload = json.loads(user['content'])
             self.assertNotIn('rules', payload)
             self.assertEqual(payload['layout'], PuzzleDataset(root).layout())
@@ -169,9 +167,8 @@ class SharedPuzzleTests(unittest.TestCase):
             self.assertIn(CLICK_VALUE_GUIDE, given['content'])
         for kind, context in [('experiences', 'recorded moves'), ('skill', 'learned notes')]:
             system, _ = puzzle_prompts.messages_with_reference(root, 'T01', kind, context)
-            self.assertIn(STATE_DEPENDENCE_HINT, system['content'])
-            self.assertNotIn(CLICK_VALUE_GUIDE, system['content'])
-        self.assertIn(STATE_DEPENDENCE_HINT, puzzle_prompts.INDUCTION_SYSTEM)
+            self.assertIn(CLICK_VALUE_GUIDE, system['content'])
+        self.assertIn(CLICK_VALUE_GUIDE, puzzle_prompts.INDUCTION_SYSTEM)
         self.assertNotIn("cells that were 0", puzzle_prompts.INDUCTION_SYSTEM)
 
     def test_given_rules_across_puzzle_entry_points(self):

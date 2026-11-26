@@ -10,10 +10,10 @@ def emit(value):
     print(json.dumps(value), flush=True)
 
 
-def play(history):
+def play(history, instance="TK01"):
     from .engine import GoalEpisode, load_rules
 
-    episode = GoalEpisode(load_rules(), history["initial"], history["goal"], history["budget"])
+    episode = GoalEpisode(load_rules(instance), history["initial"], history["goal"], history["budget"])
     observation = episode.observation()
     emit({"protocol": PROTOCOL, "instruction": 'Open one valve per line, e.g. {"valve":"V1"}. '
           "Reach the goal within the action budget.", **observation})
@@ -36,6 +36,8 @@ def main():
     history.add_argument("--id", help="Show a single history")
     train = sub.add_parser("play", help="Interact with a published training goal")
     train.add_argument("--id", required=True)
+    for command in (history, train):
+        command.add_argument("--instance", choices=INSTANCES, default="TK01")
     for name in ("show", "serve"):
         test = sub.add_parser(name)
         test.add_argument("--instance", choices=INSTANCES, default="TK01")
@@ -49,9 +51,9 @@ def main():
         if args.command == "instances":
             emit({"instances": INSTANCES})
         elif args.command in ("histories", "play"):
-            rows = load_public("histories.json")
+            rows = load_public("histories.json", args.instance)
             if args.command == "play":
-                play(get_record(rows, args.id))
+                play(get_record(rows, args.id), args.instance)
             else:
                 emit({"protocol": PROTOCOL, "instruction":
                       "Infer how each valve changes the water levels from the "

@@ -13,7 +13,7 @@ from .session import PredictionSession
 PROFILE = "english_transition_v2"
 RULE_OBJECTIVE = """Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
 Compare the complete board before and after each click. For each glyph, infer which cells change, the conditions under which they change, and how the rule applies at board boundaries.
-The same action can have different effects in different states.
+Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
 Use the inferred rules to predict the complete board after one specified click on a new board.
 The recorded goal explains the historical attempt. The reusable skill must describe transition rules that also apply to other boards and goals.
 Observed transitions in an unsuccessful attempt are evidence of the environment's behavior. Keep repeated clicks and other observations when they help distinguish candidate rules.
@@ -41,7 +41,7 @@ Return one JSON object with a nine-character binary next_state string.
 
 TEST_INSTRUCTION = """Buttons with the same glyph share an unknown update rule.
 Read the complete board from "before". Click the button named in "action" once and predict the complete resulting board.
-The same action can have different effects in different states.
+Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
 All cell changes belong to that one operation. Changed cells are not clicked again.
 This question asks for one next state. It provides no goal board or exploration interface.
 Read the nine cells in A B C D E F G H I order, left to right and top to bottom.
@@ -57,8 +57,8 @@ def public_context(pack):
         "public_protocol": (
             "Buttons with the same glyph share an unknown update rule. The board and remaining clicks "
             "are observed after each click. A submission receives terminal reward 1 when it exactly "
-            "matches the recorded goal, otherwise 0. The click budget is 10; exhaustion triggers an automatic "
-            "goal check. No intermediate reward is provided."
+            f"matches the recorded goal, otherwise 0. The maximum click budget is {pack['learning_task']['click_budget']}. "
+            "Each attempt records its starting budget. Exhaustion triggers an automatic goal check. No intermediate reward is provided."
         ),
     }
 

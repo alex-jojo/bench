@@ -27,8 +27,8 @@ class FamilySkillsTest(unittest.TestCase):
                     self.assertIn("fixture skill", str(skill))
                     self.assertNotIn("fixture skill", str(direct))
                     self.assertTrue(adapter.creation_inputs(direct)["query"].strip())
-                # The two pending datasets can be added independently per instance.
-                if adapter.prefix in ("TK", "FP"):
+                # Floor-plan histories can be added independently per instance.
+                if adapter.prefix == "FP":
                     path = adapter.history_path
                     if not path.exists() or (path.suffix == ".json" and len(json.loads(path.read_bytes())) != 20):
                         with self.assertRaisesRegex(ValueError, "needs 20 public trajectories"):

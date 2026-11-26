@@ -58,11 +58,11 @@ class PuzzleDataset:
         raw = (self.root / 'public/test/instruction.md').read_bytes()
         if hashlib.sha256(raw).hexdigest() == '096dbfe565c8e9cfa7db10bbba541b53e42e5da193ff4b041f9a6b2f79be6c83':
             from .legacy_english import INSTRUCTION
-            return INSTRUCTION
+            return INSTRUCTION.replace(STATE_DEPENDENCE_HINT, CLICK_VALUE_GUIDE)
         # Older suites include the explicit rule-selection hint in their public instructions.
-        text = raw.decode('utf-8').replace(CLICK_VALUE_GUIDE, STATE_DEPENDENCE_HINT)
-        if STATE_DEPENDENCE_HINT not in text:
-            text = STATE_DEPENDENCE_HINT + "\n" + text
+        text = raw.decode('utf-8').replace(STATE_DEPENDENCE_HINT, CLICK_VALUE_GUIDE)
+        if CLICK_VALUE_GUIDE not in text:
+            text = CLICK_VALUE_GUIDE + "\n" + text
         for old in ("You may include an optional string reason.", "An optional string reason is allowed."):
             text = text.replace(old, "Use only the next_state field.")
         return text
