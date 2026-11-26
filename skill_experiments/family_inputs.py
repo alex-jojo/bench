@@ -220,8 +220,12 @@ class FamilyInputs:
         return public_interface()
 
     def public_cases(self):
+        cases = self._public_cases()
+        if self.family == "dependency" and self.prefix in ("W", "R", "CU"):
+            # The native opening supplies instructions in system and the tool catalog in the work order.
+            return cases
         rules = self.public_rules(self.instance)
-        return {qid: with_public_rules(messages, rules) for qid, messages in self._public_cases().items()}
+        return {qid: with_public_rules(messages, rules) for qid, messages in cases.items()}
 
     def _public_cases(self):
         iid = self.instance
@@ -288,13 +292,9 @@ class FamilyInputs:
             from component_upgrade_single_env.core import messages as single_messages
             return {q["work_order_id"]: single_messages(q, "direct") for q in read(self.history_path.with_name("questions.json"))}
         if self.prefix == "W":
-            from workflow_dependency_env.core import COMMON_INSTRUCTIONS, expand_initial
-            cases = {}
-            for q in read(WORKSHOP / "evaluation" / iid / "QUESTIONS_12.json"):
-                order = expand_initial(q["initial"])
-                tools = order.pop("tools")
-                cases[q["id"]] = messages(COMMON_INSTRUCTIONS, order, tools)
-            return cases
+            from workflow_dependency_env.core import opening_messages
+            return {q["id"]: opening_messages(q["initial"])
+                    for q in read(WORKSHOP / "evaluation" / iid / "QUESTIONS_12.json")}
         if self.prefix == "FP":
             orders = read(ROOT / "floor_plan_env/data/evaluation" / iid / "QUESTIONS_12.json")
         else:

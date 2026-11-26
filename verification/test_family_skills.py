@@ -24,9 +24,15 @@ class FamilySkillsTest(unittest.TestCase):
                 self.assertEqual(len(cases), 12)
                 for qid, direct in cases.items():
                     skill = adapter.skill_messages(qid, direct, "fixture skill")
-                    self.assertIn(adapter.public_rules(iid), skill[0]["content"])
                     self.assertEqual(skill[0], direct[0])
                     body = json.loads(skill[1]["content"])
+                    if family == "dependency" and adapter.prefix in ("W", "R", "CU"):
+                        interface = json.loads(adapter.public_rules(iid))
+                        self.assertEqual(skill[0]["content"].count(interface["common_instructions"]), 1)
+                        self.assertNotIn('"tools":', skill[0]["content"])
+                        self.assertEqual(body["tools"], interface["tools"])
+                    else:
+                        self.assertIn(adapter.public_rules(iid), skill[0]["content"])
                     self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})
                     self.assertEqual(body, json.loads(direct[1]["content"]))
                     self.assertNotIn("fixture skill", str(direct))
@@ -44,6 +50,33 @@ class FamilySkillsTest(unittest.TestCase):
                     system, user = adapter.induction_messages(iid, ident)
                     self.assertIn(adapter.public_rules(iid), system["content"])
                     self.assertIn(ident, user["content"])
+
+    def test_dependency_references_match_native_openings(self):
+        from component_upgrade_env import install_dataset, installation
+        from report_refresh_env.grouped import GroupedSuite
+        from skill_experiments.family_inputs import WORKSHOP
+        from workflow_dependency_env.adapter import SuiteAdapter
+        from workflow_dependency_env.runner import correct_rules
+
+        workshop = SuiteAdapter(WORKSHOP)
+        workshop_case = workshop.questions("W01")[0]
+        ledger = GroupedSuite()
+        ledger_case = ledger.questions("R01")[0]
+        upgrade_case = install_dataset.ORDERS["CU01"][0]
+        for iid, qid, given in (
+            ("W01", workshop_case["id"], workshop.session("W01", workshop_case).messages("rules", correct_rules(workshop, "W01"))),
+            ("R01", ledger_case["id"], ledger.session("R01", ledger_case).messages("rules", ledger.reference("R01", "workshop"))),
+            ("CU01", upgrade_case["work_order_id"], installation.messages(upgrade_case, "given_rules")),
+        ):
+            with self.subTest(instance=iid):
+                adapter = FamilyInputs("dependency", iid)
+                direct = adapter.public_cases()[qid]
+                for kind, messages in (("rules", given), ("experiences", adapter.history_messages(qid)),
+                                       ("skill", adapter.skill_messages(qid, direct, "Reuse the supplied stock."))):
+                    self.assertEqual(messages[0], direct[0])
+                    body = json.loads(messages[1]["content"])
+                    self.assertEqual(body.pop("reference_context")["kind"], kind)
+                    self.assertEqual(json.dumps(body, separators=(",", ":")), direct[1]["content"])
 
     def test_interactive_opening_matches_executor_and_selection_is_explicit(self):
         from experiments.four_systems.experiment import Env

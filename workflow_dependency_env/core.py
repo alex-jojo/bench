@@ -161,6 +161,13 @@ def expand_initial(initial):
     }
 
 
+def opening_messages(initial, kind='none', context=''):
+    order = expand_initial(initial)
+    tools = order.pop('tools')
+    return work_order_messages(COMMON_INSTRUCTIONS, order, tools, kind,
+                               skill_text(context) if kind == 'skill' and context else context)
+
+
 def command(node, work_order_id, goal):
     name = ('deliver' if goal == 'I' else 'finish_work_order') if node == 'S' else TOOLS[node]
     return {'action': {'name': name, 'arguments': {'work_order_id': work_order_id}}}
@@ -299,12 +306,7 @@ class Episode:
         self.done = False; self.steps = []
 
     def messages(self, kind='none', context=''):
-        body = expand_initial(public_initial(self.task))
-        tools = body.pop('tools')
-        from skill_experiments.public_rules import with_public_rules
-        messages = work_order_messages(COMMON_INSTRUCTIONS, body, tools, kind,
-                                       skill_text(context) if kind == 'skill' and context else context)
-        return with_public_rules(messages, workshop_rules())
+        return opening_messages(public_initial(self.task), kind, context)
 
     @staticmethod
     def observation_message(observation):
