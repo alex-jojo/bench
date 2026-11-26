@@ -30,6 +30,11 @@ python -B -m hotel_booking_env messages HT01 Q01 --condition given_rules
 
 ## Skill extraction
 
+To stage a compact runtime on a worker, build the archive from the evaluation
+revision with `python bool/package_runtime.py release.tar.gz --ref HEAD`.
+Extract it into a fresh directory and check the downstream imports there with
+`python -B -c "from skill_experiments import bge_top5, qwen_merge20"`.
+
 Run from the release root. Every synthetic historical submission has an ID, an initial observation
 with the public task, domain input and four options, and one step. The step holds the submitted
 label in `action.label` and the environment's Boolean feedback in `observation.correct`. A false
