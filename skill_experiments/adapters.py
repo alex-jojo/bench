@@ -120,9 +120,21 @@ class PR01Episode:
             call = json_object(final)
             if set(call) != {"tool", "arguments"} or not isinstance(call["tool"], str) or not isinstance(call["arguments"], dict):
                 raise ValueError("expected exactly tool:string and arguments:object")
+        except json.JSONDecodeError as exc:
+            if exc.msg == "Extra data" and exc.doc[exc.pos:].strip() == "}":
+                error = "Extra closing brace after the JSON value. Remove the final '}'."
+            else:
+                error = f"Invalid JSON at character {exc.pos + 1}. {exc.msg}."
         except (ValueError, TypeError) as exc:
             error = str(exc)
-        event = self.env.format_error() if error else self.env.step(call["tool"], call["arguments"])
+        if error:
+            event = self.env.format_error()
+            message = f"No tool ran. {error}"
+            if not event["done"]:
+                message += " Correct the format and resend the call."
+            event["observation"]["error"] = message
+        else:
+            event = self.env.step(call["tool"], call["arguments"])
         self.done = self.env.done
         return {"call": call if not error else None, "parse_error": error, "observation": event}
 

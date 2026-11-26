@@ -42,6 +42,8 @@ python -m multi_select interactive GB01 Q01 --condition direct --feedback step -
 
 The executor receives the initial task, issues one tool call and sees the resulting state before choosing its next action. The original submission and 12-call budget end the episode. By default the executor sees tool results and the grader records step rewards privately. `--feedback step` also sends the current action's reward to the executor. The terminal grade is computed after the episode. `run.json` records which feedback the executor received.
 
+Interactive PR runs record `pr-json-object-v1` as their `action_protocol`. Each model turn shares one token budget across free-form reasoning and a final action constrained to a single JSON object. The executor validates tool names and arguments, and the original grader checks the applicable set, findings, evidence and decision. A truncated action still consumes one of the twelve calls. Use a fresh results directory when comparing decoding protocols.
+
 `trajectories.jsonl` contains one record per completed test case. Each record uses the corresponding training history's fields, including `steps[].action`, `steps[].observation.reward` and the family's terminal `task_success`. PR keeps its nested inspection observation, MR its booking and initial switches, and OL its full work order and drafts. A malformed response can appear as raw text and an incomplete generation as `null`. The raw response text and the tool error are saved in the per-case `episode.json`.
 
 ## Scoring and paired baselines

@@ -99,6 +99,31 @@ class InteractiveTests(unittest.TestCase):
                             self.assertEqual(live, expected)
                             self.assertFalse({'task_success', 'max_points', 'cumulative_reward'} & live.keys())
 
+    def test_pr_extra_brace_allows_a_counted_retry(self):
+        env = Env('PR01')
+        case = next(q for q in env.tests if q['id'] == 'Q12')
+        session, _ = env.start(case)
+        app = case['initial']['application']['application_id']
+        inspect = json.dumps(call('inspect', application_id=app, check_id='F'))
+        rejected, following, done = env.step(session, inspect + '}', True)
+        self.assertFalse(done)
+        self.assertEqual(rejected['remaining_calls'], 11)
+        self.assertIn('Extra closing brace', json.loads(following.split('\n', 1)[1])['observation']['error'])
+        self.assertEqual(session.env.points, 0)
+        self.assertNotIn('evidence_id', rejected['observation'])
+        accepted, _, _ = env.step(session, inspect, True)
+        self.assertEqual(accepted['observation']['evidence_id'], 'V1')
+        self.assertEqual(session.env.points, 1)
+        unknown, _, _ = env.step(session, json.dumps(call('missing_tool')), True)
+        self.assertEqual(unknown['observation']['error'], 'unknown tool')
+        extra_call, _, _ = env.step(session, inspect + inspect, True)
+        self.assertNotIn('Extra closing brace', extra_call['observation']['error'])
+        for _ in range(extra_call['remaining_calls']):
+            last, _, done = env.step(session, inspect + '}', True)
+        self.assertTrue(done)
+        self.assertEqual(last['remaining_calls'], 0)
+        self.assertNotIn('resend the call', last['observation']['error'])
+
     def test_budget_failure_is_a_complete_labeled_trajectory(self):
         with TemporaryDirectory() as tmp:
             for family in ('GB', 'PR', 'MR', 'OL'):

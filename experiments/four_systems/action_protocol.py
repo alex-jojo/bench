@@ -52,6 +52,7 @@ STEP_INPUT = {
     "PR": "At the top level, step is the one-based call number, remaining_calls is the number of calls left, and done is a "
           "boolean. When done is true, termination_reason is submitted or tool_call_budget_exhausted and the episode ends. "
           "Read the tool result inside observation. observation.ok is true when the call succeeds. On rejection, observation.error explains why. "
+          "A format error consumes one call. If done is false, correct the error and resend the action on your next turn. "
           "A successful inspect returns observation.check_id, observation.material_handle, observation.facts (an object), "
           "observation.finding and observation.evidence_id. Use the returned finding and evidence_id strings for that check "
           "in the report. On submission, observation.accepted acknowledges receipt. The grader evaluates the report separately.",
@@ -80,7 +81,11 @@ def observation_protocol(instance, *, show_step_rewards):
             + INITIAL_INPUT[family] + "\n\n### Subsequent user messages\n\n"
             "After a call, read the JSON object following the observation heading. " + STEP_INPUT[family] + " " + feedback
             + "\n\nExample action shape (replace placeholders with current values and supply all fields required for the chosen action)\n"
-            + ACTION_EXAMPLE[family])
+            + ACTION_EXAMPLE[family]
+            + ("\nAn inspect call ends with two closing braces: one closes arguments and one closes the outer object. "
+               "If an inspect call is rejected, the check is still pending. Verify the tool name and JSON syntax, then retry that check. "
+               "Use a finding and evidence_id in the report only after a successful inspect returns them for that check."
+               if family == "PR" else ""))
 
 
 PROTOCOL = """### Strict action protocol

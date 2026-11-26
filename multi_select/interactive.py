@@ -1,7 +1,7 @@
 """Run held-out cases through the original multi-turn environment and export JSONL."""
 import json
 
-from experiments.four_systems.experiment import Env, Model
+from experiments.four_systems.experiment import ACTION_PROTOCOLS, Env, Model
 from skill_experiments.model import save
 from . import instance_dir
 
@@ -29,6 +29,8 @@ def run(args):
     env.base = out
     metadata = {'protocol': 'interactive_trajectory_v1', 'instance': args.instance, 'condition': args.condition,
                 'model': model.settings.model, 'feedback': args.feedback, 'cases': [q['id'] for q in cases]}
+    if args.instance[:2] in ACTION_PROTOCOLS:
+        metadata['action_protocol'] = ACTION_PROTOCOLS[args.instance[:2]]
     save(out / 'run.json', metadata)
     if context:
         save(out / args.condition / 'context.md', context)

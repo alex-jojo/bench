@@ -27,6 +27,7 @@ from experiments.four_systems.action_protocol import PROTOCOL, TURN_REMINDER, ob
 from experiments.four_systems.trajectories import trajectory
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
+from experiments.constrained_actions import PR_PROTOCOL, generate_pr_action
 from skill_experiments.history_rewards import reward_guide
 from skill_experiments.induction_prompts import induction_system
 
@@ -50,6 +51,10 @@ def block(role, content):
     return {"role": role, "content": content}
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+ACTION_PROTOCOLS = {"PR": PR_PROTOCOL, "GB": action_generation.PROTOCOL}
+ACTION_GENERATORS = {PR_PROTOCOL: generate_pr_action, action_generation.PROTOCOL: action_generation.generate_action}
+
 
 class Model:
     def __init__(self, inst, group, port=None):
@@ -79,15 +84,16 @@ class Model:
     def generate(self, messages, budget, metadata):
         phase = metadata["phase"]
         seed = metadata.get("paired_seed", stable_seed(self.inst + "/" + phase + "/" + compact(messages)))
-        gb_action = metadata.get("action_protocol") == action_generation.PROTOCOL
+        protocol = metadata.get("action_protocol")
+        generator = ACTION_GENERATORS[protocol] if protocol else None
         cache_parts = [phase, messages, budget, seed]
-        if gb_action:
-            cache_parts.append(action_generation.PROTOCOL)
+        if protocol:
+            cache_parts.append(protocol)
         key = hashlib.sha256(compact(cache_parts).encode()).hexdigest()
         dest = self.group / "calls" / key
         with self.lock:
             self.calls.append(key)
-        if not gb_action and (dest / "response.json").exists():
+        if generator is None and (dest / "response.json").exists():
             raw = read(dest / "response.json")
         else:
             ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, enable_thinking=True)
@@ -96,9 +102,8 @@ class Model:
                 raise ValueError(f"{phase}: {len(ids)} input tokens exceed context")
             params = dict(model="Qwen3-4B", max_tokens=min(budget, available), seed=seed,
                           temperature=.6, top_p=.95, top_k=20, stop_token_ids=[151645,151643], n=1)
-            if gb_action:
-                return action_generation.generate_action(self.post, self.tokenizer, ids, messages,
-                                                         params, metadata, dest, self.port)
+            if generator is not None:
+                return generator(self.post, self.tokenizer, ids, messages, params, metadata, dest, self.port)
             save(dest / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),
                                              endpoint=self.port, metadata=metadata))
             raw = self.post({**params, "prompt": ids})
@@ -211,15 +216,16 @@ class Env:
 
     def play(self,method,q,context,model, *, show_step_rewards=False):
         folder=self.base/method/"cases"/q["id"]
-        protocol = {"action_protocol": action_generation.PROTOCOL} if self.inst.startswith("GB") else {}
+        action_protocol = ACTION_PROTOCOLS.get(self.inst[:2])
+        protocol = {"action_protocol": action_protocol} if action_protocol else {}
         system = self.execution_system(method, context, show_step_rewards=show_step_rewards)
         system_sha = hashlib.sha256(system.encode()).hexdigest()
         if (folder/"RESULT.json").exists():
             saved = read(folder/"RESULT.json")
             if saved.get("show_step_rewards", False) != show_step_rewards:
                 raise ValueError("Cached result uses different step feedback. Use a new output directory.")
-            if model is not None and protocol and saved.get("action_protocol") != action_generation.PROTOCOL:
-                raise ValueError("Existing GB results use a different decoding protocol. Set a new BENCH_RUN_DIR.")
+            if model is not None and protocol and saved.get("action_protocol") != action_protocol:
+                raise ValueError(f"Existing {self.inst} results use a different decoding protocol. Set a new BENCH_RUN_DIR.")
             if model is not None and saved.get("system_sha256") != system_sha:
                 raise ValueError("Cached result uses a different executor prompt. Use a new output directory.")
             if not self.inst.startswith("PR") and "process_points" not in saved:
