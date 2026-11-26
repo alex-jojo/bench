@@ -156,13 +156,13 @@ def prepare_method(args, adapter, seeds, cases, method, out):
         model = RecordedModel(out, settings, counter, transport, actual=True, endpoints=config["endpoints"])
         if method == "qwen_merge20":
             if hasattr(adapter, "merge_context"):
-                public = adapter.merge_context()
+                prompt = qwen_merge20.merge_messages(iid, seeds["parts"], qwen_merge20.PROMPT.read_text(encoding="utf-8"),
+                                                     public_context=adapter.merge_context(),
+                                                     public_first=getattr(adapter, "family", None) == "state_prediction")
             else:
                 options = adapter.training(iid)[0]["initial_observation"]["options"]
                 public = bool_protocol.learning_context(iid[:2], options=options)
-            prompt = qwen_merge20.merge_messages(iid, seeds["parts"], qwen_merge20.PROMPT.read_text(encoding="utf-8"),
-                                                 public_context=public,
-                                                 public_first=getattr(adapter, "family", None) == "state_prediction")
+                prompt = bool_protocol.merge_messages(public, seeds["parts"])
             merged = model.generate(prompt, settings.extraction_tokens,
                                     {"condition": method, "phase": "merge", "instance": iid, "endpoint": "extraction"}).skill()
             save(out / "SKILL.md", merged)

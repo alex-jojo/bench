@@ -92,20 +92,19 @@ def merge_input(prepared, hashes, group, system):
         parts.append((path.stem, body.decode("utf-8")))
         sources.append({"id": path.stem, "path": str(path), "sha256": sha})
     # Retrieval uses only the verified source paths and never sends this message.
-    public = frozen_group_context(group) if system else ""
-    return merge_messages(key, parts, system, public_context=public, public_first=bool(public) and env == "puzzle"), sources
-
-
-def frozen_group_context(group):
+    if not system:
+        return merge_messages(key, parts, system, public_context=""), sources
     from . import bool_protocol
-    env, instance = group["environment"], group["instance"]
     if env == "order_checkout":
         from order_checkout_env.environment import LABELS
-        return bool_protocol.learning_context("OD", options=LABELS)
+        public = bool_protocol.learning_context("OD", options=LABELS)
+        return bool_protocol.merge_messages(public, parts), sources
     adapter = evaluation_adapter(group)
     if env == "mail_mixed" and adapter.bool_protocol:
-        return bool_protocol.learning_context("MX", options=bool_protocol.PRIORITIES)
-    return adapter.public_rules(instance)
+        public = bool_protocol.learning_context("MX", options=bool_protocol.PRIORITIES)
+        return bool_protocol.merge_messages(public, parts), sources
+    return merge_messages(key, parts, system, public_context=adapter.public_rules(instance),
+                          public_first=env == "puzzle"), sources
 
 
 def merge_messages(key, parts, system, *, public_context, public_first=False):
@@ -128,7 +127,7 @@ def evaluation_adapter(group):
         return create_adapter(env, config["data"], config.get("prompt_dir"))
     if env == "pr01_suite":
         if group["version"] != "approved_AF_10success_10failure_short_ids_20261109":
-            raise ValueError("PR seeds must match the A–F native-ID twelve-instance suite")
+            raise ValueError("PR seeds must match the A鈥揊 native-ID twelve-instance suite")
         config = load_config(Path(__file__).with_name("configs") / "pr01_af_twelve.example.json")
         adapter = create_adapter(env, config["data"], config.get("prompt_dir"))
         if instance not in adapter.instances():

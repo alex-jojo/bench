@@ -90,7 +90,8 @@ class BooleanDownstreamTest(unittest.TestCase):
             reference = observation["reference_context"]
             self.assertEqual(reference["kind"], "skill")
             self.assertIn(texts(qid), reference["content"])
-            self.assertEqual(len(observation["options"]), 4)
+            self.assertNotIn("options", observation)
+            self.assertNotIn("task", observation)
 
     def test_merge_and_retrieval_share_exact_originals(self):
         for iid in ("MX01", "OD01", "CO01", "HT01"):

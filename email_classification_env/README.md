@@ -1,6 +1,6 @@
 # Email priority
 
-Each of MX01–MX12 has its own priority policy, 20 synthetic historical submissions (ten correct) and 12 held-out emails. Classify one full email per session. The balanced evaluation takes one response such as `{"label":"P2"}`. Use `messages --condition direct20` to see the six-section model input for an instance and case. The `serve` command exposes the historical tool API. Public feedback contains `label_correct` and `task_success`. The grader reads `test12/author/answer_key.json`.
+Each of MX01–MX12 has its own priority policy, 20 synthetic historical submissions (ten correct) and 12 held-out emails. Classify one full email per session. The balanced evaluation takes one response such as `{"label":"P2"}`. Use `messages --condition direct20` to see the evaluation prompt for an instance and case. The `serve` command exposes the historical tool API. Public feedback contains `label_correct` and `task_success`. The grader reads `test12/author/answer_key.json`.
 
 ## Run
 
@@ -18,7 +18,7 @@ python -B -m offline_skill_pyramid.mail check
 python -B -m offline_skill_pyramid.mail check --seeds optimizer
 ```
 
-The shared default conditions are `direct`, `given_rules`, `direct20`, `qwen_one`, `qwen_twenty` and `trace2skill`. Select a subset with `--conditions`. Standard direct includes the public structure. `--minimal-direct` uses a shorter policy-family description in the balanced six-section prompt. Older suites retain their historical minimal format. The dedicated one-step and Trace2Skill scripts select direct and mixed-feedback Trace2Skill respectively.
+The shared default conditions are `direct`, `given_rules`, `direct20`, `qwen_one`, `qwen_twenty` and `trace2skill`. Select a subset with `--conditions`. Standard direct includes the public structure. `--minimal-direct` uses a shorter policy-family description in the balanced prompt. Older suites retain their historical minimal format. The dedicated one-step and Trace2Skill scripts select direct and mixed-feedback Trace2Skill respectively.
 
 ### Qwen Merge20 and SkillPyramid
 

@@ -209,6 +209,10 @@ class MailAdapter:
         return self.text(stage + "_system.txt")
 
     def complete_rules(self, instance):
+        if self.bool_protocol:
+            policy = read(self.root(instance) / "author/policy.json")
+            rules = [(bool_protocol.condition_text(row["any_of"]), row["label"]) for row in policy["rules"]]
+            return bool_protocol.policy_text(rules, policy["default"])
         return (self.root(instance) / "author/policy.md").read_text(encoding="utf-8")
 
     def training(self, instance):
@@ -282,7 +286,7 @@ class MailAdapter:
             if len(rows) != 1:
                 raise ValueError("Unknown mixed mail training record")
         if self.bool_protocol:
-            return bool_protocol.induction_messages("MX", rows, mail_profile=self.prompt_dir)
+            return bool_protocol.induction_messages("MX", rows)
         scope = "qwen_single_trace_scope.txt" if trace_id else "qwen_all20_scope.txt"
         source = "Synthetic training trajectories with explicit correctness feedback (JSONL), preserved as recorded:"
         return with_public_rules([{"role": "system", "content": self.text("qwen_induction_system.txt") + "\n" + self.text(scope)},

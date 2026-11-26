@@ -112,8 +112,8 @@ def build(out, scratch, reference_run):
             episode = OrderEnvironment(store, hid, data_dir=scratch)
             messages = episode.messages()
             obs = episode.observation()
-            payload = messages[-1]["content"].split("6. Initial Observation\n")[-1]
-            assert set(obs) == {"order", "task", "options"} and json.loads(payload) == obs
+            expected = {"order": obs["order"], "reference_context": {"kind": "none", "content": None}} if episode.balanced else obs
+            assert json.loads(messages[-1]["content"]) == expected
             label = h["submitted"]
             feedback = episode.submit(label)
             assert feedback == {"label_correct": h["label_correct"], "task_success": h["label_correct"], "terminal": True}

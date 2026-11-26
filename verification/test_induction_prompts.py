@@ -77,20 +77,29 @@ class SharedInductionTests(unittest.TestCase):
                                          {**interface, "trajectories": [row]})
 
     def test_balanced_boolean_protocols(self):
-        from skill_experiments.bool_protocol import public_rules
+        from skill_experiments.bool_protocol import FEEDBACK, STRUCTURE, TASKS, learning_context, merge_messages, messages
 
         for family in ("MX", "OD", "CO", "HT"):
-            with self.subTest(family=family):
-                instance = family + "02"
-                adapter = evidence(instance)
-                rows = adapter.training(instance)
-                pooled = self.check_scope(adapter.induction_messages(instance), POOLED)
-                single = self.check_scope(adapter.induction_messages(instance, rows[1]["id"]), SINGLE)
-                self.assertEqual([json.loads(line) for line in pooled.splitlines()], rows)
-                self.assertEqual(json.loads(single), rows[1])
-                for trace in (None, rows[1]["id"]):
-                    system = adapter.induction_messages(instance, trace)[0]["content"]
-                    self.assertIn(public_rules(family), system)
+            instance = family + "02"
+            adapter = evidence(instance)
+            rows = adapter.training(instance)
+            obs = rows[0]["initial_observation"]
+            common = learning_context(family, options=obs["options"])
+            pooled, single = (adapter.induction_messages(instance, trace) for trace in (None, rows[1]["id"]))
+            for prompt in (pooled, single, messages(family, obs), merge_messages(common, [("H02", "Example")])):
+                system, user = prompt
+                self.assertTrue(system["content"].startswith(common + "\n\n"))
+                self.assertEqual(system["content"].count(common), 1)
+                self.assertNotIn(common, user["content"])
+                task, facts, syntax = TASKS[family]
+                for section in (task, *facts, syntax, STRUCTURE, FEEDBACK, json.dumps(obs["options"])):
+                    self.assertEqual(system["content"].count(section), 1)
+                    self.assertNotIn(section, user["content"])
+            self.assertIn(POOLED, pooled[0]["content"])
+            self.assertIn(SINGLE, single[0]["content"])
+            history = [json.loads(line) for line in pooled[1]["content"].splitlines()]
+            self.assertEqual(len(history), 20)
+            self.assertEqual(json.loads(single[1]["content"]), history[1])
 
     def test_environment_specific_skill_requirements(self):
         from gift_box_env.dataset import prompt

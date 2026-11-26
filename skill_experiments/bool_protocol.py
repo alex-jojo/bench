@@ -1,12 +1,10 @@
 """Shared model-facing contract for the balanced Boolean classification tasks."""
 
 import json
-from pathlib import Path
 
-from .execution_reference import with_reference
-from .induction_prompts import induction_system
+from .induction_prompts import POOLED, SINGLE
 
-PROTOCOL = "bool_six_sections_v2"
+PROTOCOL = "bool_shared_context_v3"
 PRIORITIES = ("P0", "P1", "P2", "P3")
 
 # Only public properties of the policy family belong here.
@@ -78,8 +76,7 @@ TASKS = {
 
 OUTPUT = (
     'Submit once. Return exactly one JSON object of the form {"label":"<one option>"}. '
-    'Replace the placeholder with the exact text of one of the four strings in the current observation\'s '
-    'options list. The only field is label. Omit explanations and Markdown fences.'
+    'Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences.'
 )
 STRUCTURE = (
     "Each instance has three ordered conditions and a default. Evaluate the conditions in order and use "
@@ -91,12 +88,6 @@ FEEDBACK = (
     "submitted label for that observation. Incorrect feedback rules out only the submitted label for "
     "that observation. The correct label remains unknown from that feedback alone."
 )
-REFERENCE_TITLES = {
-    "rules": "Apply this instance's rules in the order shown.",
-    "experiences": "These 20 independent historical submissions were generated synthetically offline for this "
-                   "instance without model rollouts. Feedback reports only whether the submitted label was correct.",
-    "skill": "Use this learned skill as evidence about the current instance.",
-}
 
 
 def public_replay(record):
@@ -177,19 +168,25 @@ def skill_outcome(row):
     return feedback["correct"]
 
 
-def history_jsonl(environment, records, options):
-    """Render the compact Direct20 reference independently of the skill extraction format."""
-    if isinstance(records, str):
-        records = [json.loads(line) for line in records.splitlines() if line.strip()]
-    if len(records) != 20 or len({row["id"] for row in records}) != 20:
-        raise ValueError("Direct20 requires twenty distinct historical submissions.")
+def history_evidence(environment, records, options):
     field = INPUT_FIELDS[environment]
-    lines = []
+    result = []
     for row in records:
         value, submitted, correct = historical_submission(environment, row, options)
-        record = {"id": row["id"], "input": {field: value}, "submitted": submitted, "feedback": {"correct": correct}}
-        lines.append(json.dumps(record, ensure_ascii=False))
-    return "\n".join(lines)
+        result.append({"id": row["id"], "input": {field: value}, "submitted": submitted, "feedback": {"correct": correct}})
+    return result
+
+
+def twenty_submissions(environment, records, options):
+    if isinstance(records, str):
+        records = [json.loads(line) for line in records.splitlines() if line.strip()]
+    if not records or len(records) != 20 or len({row["id"] for row in records}) != 20:
+        raise ValueError("Direct20 requires twenty distinct historical submissions.")
+    return history_evidence(environment, records, options)
+
+
+def history_jsonl(environment, records, options):
+    return "\n".join(json.dumps(row, ensure_ascii=False) for row in twenty_submissions(environment, records, options))
 
 
 def public_structure(environment, *, compact=False):
@@ -211,74 +208,66 @@ def public_structure(environment, *, compact=False):
 
 
 def public_rules(environment, *, compact=False):
-    return (f"3. Shared Public Task Structure\n{public_structure(environment, compact=compact)}\n\n"
-            f"4. Feedback Semantics\n{FEEDBACK}")
+    return (f"Shared Public Task Structure\n{public_structure(environment, compact=compact)}\n\n"
+            f"Feedback Semantics\n{FEEDBACK}")
 
 
-def learning_context(environment, *, options=None):
-    context = TASKS[environment][0] + "\n\n" + public_rules(environment)
+def policy_text(rules, default):
+    lines = [f"{condition} -> {label}" for condition, label in rules]
+    return "\n".join([*lines, f"Default -> {default}"])
+
+
+def condition_text(terms):
+    return " OR ".join(" AND ".join(term) for term in terms)
+
+
+def learning_context(environment, *, options=None, compact=False):
+    context = (f"Task Definition\n{TASKS[environment][0]}\n\n" + public_rules(environment, compact=compact)
+               + "\nThe historical submissions are synthetic offline records from the current instance.")
     if options is not None:
-        context += "\nAllowed labels: " + json.dumps(options, ensure_ascii=False)
+        if len(options) != 4 or not all(isinstance(x, str) for x in options) or len(set(options)) != 4:
+            raise ValueError("A Boolean decision requires four distinct option strings.")
+        context += "\n\nAllowed labels: " + json.dumps(options, ensure_ascii=False)
     return context
 
 
-def induction_messages(environment, rows, *, mail_profile=None):
+SKILL_OUTPUT = ("Write one concise English Markdown skill for future cases in this instance. "
+                "Give instance-specific guidance and unresolved alternatives. Omit the shared task definition, "
+                "fact glossary, label catalog and feedback instructions.")
+
+
+def induction_messages(environment, rows):
     if len(rows) not in (1, 20):
         raise ValueError("Select one training trajectory or all twenty from the same instance.")
-    single = len(rows) == 1
-    profile = (Path(mail_profile) if mail_profile is not None else Path(__file__).resolve().parents[1]
-               / "email_classification_env/prompts/mail_mixed_english_v4_trace2skill")
-    if environment == "MX":
-        public = (profile / "qwen_induction_system.txt").read_text(encoding="utf-8").partition(
-            "# Shared public task structure and feedback semantics")[0].strip()
-    elif environment == "OD":
-        public = "Infer this store's promotion policy from submitted orders and correctness feedback."
-    elif environment == "CO":
-        public = "Infer this repository's routing policy from the recorded paths, teams and feedback."
-    elif environment == "HT":
-        public = ("Infer a hotel selection skill for future trips under this company's policy. Correct feedback "
-                  "confirms the hotel for that trip. Incorrect feedback excludes only the submitted hotel "
-                  "for that trip. Distinguish observations from inferred travel policy.")
-    else:
-        raise ValueError(f"Unknown Boolean environment: {environment}")
-    if single and environment != "MX":
-        scope = ("An observed combination and its correctness feedback do not establish which individual "
-                 "fact was decisive. Use only this trajectory.")
-    else:
-        scope_file = "qwen_single_trace_scope.txt" if single else "qwen_all20_scope.txt"
-        scope = (profile / scope_file).read_text(encoding="utf-8").strip()
-    public = "\n\n".join((learning_context(environment), public, scope, SKILL_SOURCE))
-    return [{"role": "system", "content": induction_system(public, single=single)},
-            {"role": "user", "content": "\n".join(json.dumps(row, ensure_ascii=False) for row in rows)}]
+    options = rows[0]["initial_observation"]["options"]
+    scope = SINGLE if len(rows) == 1 else POOLED
+    system = (learning_context(environment, options=options)
+              + f"\n\nSkill induction\n{scope} Cite supporting trajectory IDs. {SKILL_OUTPUT}")
+    body = history_evidence(environment, rows, options)
+    return [{"role": "system", "content": system},
+            {"role": "user", "content": "\n".join(json.dumps(row, ensure_ascii=False) for row in body)}]
+
+
+def merge_messages(public_context, parts):
+    system = (public_context + "\n\nSkill merge\nCombine the supplied skills into one decision procedure. "
+              "Preserve supported conditions, precedence and exceptions. Record conflicts that the sources "
+              f"cannot resolve. {SKILL_OUTPUT}")
+    sources = "\n\n".join(f"## Source {ident}\n\n{text}" for ident, text in parts)
+    return [{"role": "system", "content": system}, {"role": "user", "content": sources}]
 
 
 def messages(environment, observation, kind="none", reference=None, *, compact=False):
     options = observation["options"]
-    if len(options) != 4 or len(set(options)) != 4 or not all(isinstance(x, str) for x in options):
-        raise ValueError("A Boolean decision requires four distinct option strings.")
-    task, _, _ = TASKS[environment]
-    system = (f"1. Task Definition\n{task}\n\n2. Output Contract\n{OUTPUT}\n\n"
-              + public_rules(environment, compact=compact))
-    if kind == "skill":
-        user = json.dumps(with_reference(observation, kind, reference), ensure_ascii=False)
-    else:
-        if kind == "none":
-            if reference not in ("", None):
-                raise ValueError("Direct takes no reference.")
-            context = "No additional reference is provided."
-        else:
-            if kind not in REFERENCE_TITLES or not reference:
-                raise ValueError("The selected reference kind requires content.")
-            if kind == "experiences":
-                body = history_jsonl(environment, reference, options)
-            elif isinstance(reference, str):
-                body = reference
-            else:
-                body = json.dumps(reference, ensure_ascii=False, indent=2)
-            context = REFERENCE_TITLES[kind] + "\n" + body
-        user = ("5. Reference Context\n" + context + "\n\n6. Initial Observation\n"
-                + json.dumps(observation, ensure_ascii=False, indent=2))
-    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    system = learning_context(environment, options=options, compact=compact) + "\n\nOutput Contract\n" + OUTPUT
+    if kind == "none" and reference in ("", None):
+        reference = None
+    elif kind == "experiences":
+        reference = twenty_submissions(environment, reference, options)
+    elif kind not in ("rules", "skill") or not isinstance(reference, str) or not reference.strip():
+        raise ValueError("Expected a nonempty rule or skill reference, twenty histories, or no reference.")
+    field = INPUT_FIELDS[environment]
+    user = {field: observation[field], "reference_context": {"kind": kind, "content": reference}}
+    return [{"role": "system", "content": system}, {"role": "user", "content": json.dumps(user, ensure_ascii=False)}]
 
 
 def parse_label(answer, options):

@@ -13,7 +13,7 @@ python -m order_checkout_env submit --instance OD01 --case Q01 --label 'Free shi
 python -B -m unittest discover -s order_checkout_env/tests -v
 ```
 
-The balanced evaluation accepts one JSON object with a single `label` field containing the exact promotion name. The `messages` CLI and `python -m order_checkout_env.run_mail_style --show --store OD01 --case Q01 --condition given_rules` both render the six-section evaluation messages.
+The balanced evaluation accepts one JSON object with a single `label` field containing the exact promotion name. The `messages` CLI and `python -m order_checkout_env.run_mail_style --show --store OD01 --case Q01 --condition given_rules` both render the shared Boolean evaluation messages.
 
 Use a fresh session for each test order, including successive orders from the same store. Pass its messages to the model and submit the exact option text it returns:
 

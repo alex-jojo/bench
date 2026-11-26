@@ -26,7 +26,10 @@ def baseline_messages(episode, condition, store, traces):
     observation = episode.observation()
     public = {key: observation[key] for key in ("task", "order", "options")}
     if condition == "given_rules":
-        return checkout_messages(public, kind="rules", reference=observation["rules"])
+        from skill_experiments.bool_protocol import condition_text, policy_text
+        policy = observation["rules"]
+        rules = [(condition_text(row["condition"].split("|")), row["label"]) for row in policy["rules"]]
+        return checkout_messages(public, kind="rules", reference=policy_text(rules, policy["default"]))
     if condition == "direct":
         return checkout_messages(public)
     if condition != "direct20":

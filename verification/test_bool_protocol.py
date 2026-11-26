@@ -8,8 +8,6 @@ from pathlib import Path
 from skill_experiments.bool_protocol import parse_label, public_replay
 
 ROOT = Path(__file__).resolve().parents[1]
-HEADINGS = ("1. Task Definition", "2. Output Contract", "3. Shared Public Task Structure",
-            "4. Feedback Semantics", "5. Reference Context", "6. Initial Observation")
 
 
 class BooleanProtocolTest(unittest.TestCase):
@@ -60,7 +58,7 @@ class BooleanProtocolTest(unittest.TestCase):
                         self.assertEqual(set(row["initial_observation"]), {"task", field, "options"})
                     self.assertEqual(stored, evidence(instance).training(instance))
 
-    def test_published_mx_extraction_inputs(self):
+    def test_archived_mx_inputs_preserve_the_training_evidence(self):
         from skill_experiments.bool_skills import evidence
 
         for number in range(1, 13):
@@ -68,22 +66,24 @@ class BooleanProtocolTest(unittest.TestCase):
             with self.subTest(instance=instance):
                 adapter = evidence(instance)
                 rows = adapter.training(instance)
-                expected = {("qwen_one", tuple(row["id"] for row in rows)): adapter.induction_messages(instance)}
-                for row in rows:
-                    trace = row["id"]
-                    expected["qwen_twenty", (trace,)] = adapter.induction_messages(instance, trace)
-                    expected["trace2skill", (trace,)] = adapter.analysis_messages(row)
+                by_id = {row["id"]: row for row in rows}
                 path = ROOT / "bool" / "skill-inputs" / "MX" / f"{instance}.jsonl"
                 records = [json.loads(line) for line in path.read_bytes().splitlines()]
-                self.assertEqual(len(records), len(expected))
+                expected = {("qwen_one", tuple(by_id))}
+                expected.update((method, (ident,)) for method in ("qwen_twenty", "trace2skill") for ident in by_id)
                 for record in records:
-                    key = (record["method"], tuple(record["history_ids"]))
-                    self.assertEqual(record["messages"], expected.pop(key), key)
+                    method, ids = record["method"], tuple(record["history_ids"])
+                    expected.remove((method, ids))
+                    if method == "trace2skill":
+                        self.assertEqual(record["messages"], adapter.analysis_messages(by_id[ids[0]]))
+                    else:
+                        evidence_rows = [json.loads(line) for line in record["messages"][1]["content"].splitlines()]
+                        self.assertEqual(evidence_rows, [by_id[ident] for ident in ids])
                 self.assertFalse(expected)
 
     def test_learned_skill_is_user_reference(self):
         from skill_experiments.bool_downstream import public_cases
-        from skill_experiments.bool_protocol import messages
+        from skill_experiments.bool_protocol import INPUT_FIELDS, messages
         from skill_experiments.bool_skills import evidence
 
         skill = '  Apply "first match".\nPreserve spacing.  '
@@ -91,11 +91,12 @@ class BooleanProtocolTest(unittest.TestCase):
             for number in range(1, 13):
                 instance = f"{family}{number:02}"
                 for observation in public_cases(instance, evidence(instance)).values():
+                    family_field = INPUT_FIELDS[family]
                     system, user = messages(family, observation, "skill", skill)
                     self.assertEqual(system, messages(family, observation)[0])
                     body = json.loads(user["content"])
                     self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": skill})
-                    self.assertEqual(body, observation)
+                    self.assertEqual(body, {family_field: observation[family_field]})
 
     def test_exact_json_contract(self):
         options = ["P0", "P1", "P2", "P3"]
@@ -133,9 +134,10 @@ class BooleanProtocolTest(unittest.TestCase):
                 self.assertEqual(len(rows), 20)
                 self.assertEqual(sum(adapter.success(row) for row in rows), 10)
                 pooled = adapter.induction_messages(instance)[1]["content"]
-                self.assertEqual([json.loads(s) for s in pooled.splitlines() if s.startswith("{")], rows)
+                compact = [json.loads(line) for line in pooled.splitlines()]
+                self.assertEqual(len(compact), 20)
                 refiner = [json.loads(line) for line in inputs(adapter, instance)["traces.jsonl"].splitlines()]
-                for row, serialized in zip(rows, refiner):
+                for row, serialized, item in zip(rows, refiner, compact, strict=True):
                     self.assertEqual(set(row), {"id", "initial_observation", "steps"})
                     self.assertEqual(set(row["initial_observation"]), {"task", field, "options"})
                     step, = row["steps"]
@@ -146,7 +148,9 @@ class BooleanProtocolTest(unittest.TestCase):
                     self.assertIn(step["action"]["label"], row["initial_observation"]["options"])
                     self.assertEqual(json.loads(serialized["spans"][0]["output_text"]), row)
                     single = adapter.induction_messages(instance, row["id"])[1]["content"]
-                    self.assertEqual(json.loads(single.splitlines()[-1]), row)
+                    self.assertEqual(json.loads(single), item)
+                    self.assertEqual(item, {"id": row["id"], "input": {field: row["initial_observation"][field]},
+                                            "submitted": step["action"]["label"], "feedback": step["observation"]})
                     analysis = adapter.analysis_messages(row)[1]["content"]
                     record = analysis.split("<agent_log>", 1)[1].split("</agent_log>", 1)[0]
                     self.assertEqual(json.loads(record), row)
@@ -165,24 +169,18 @@ class BooleanProtocolTest(unittest.TestCase):
                     system, user = json.loads(subprocess.check_output(
                         [sys.executable, "-B", *command, "--condition", condition], cwd=ROOT))
                     self.assertEqual((system["role"], user["role"]), ("system", "user"))
-                    for message, headings in ((system, HEADINGS[:4]), (user, HEADINGS[4:])):
-                        actual = [line for line in message["content"].splitlines() if line in HEADINGS]
-                        self.assertEqual(actual, list(headings))
-                    context, observation = user["content"].split("\n\n6. Initial Observation\n")
-                    self.assertEqual(len(json.loads(observation)["options"]), 4)
+                    body = json.loads(user["content"])
+                    self.assertEqual(list(body)[-1], "reference_context")
+                    ref = body.pop("reference_context")
                     if condition == "direct":
-                        self.assertEqual(context, HEADINGS[4] + "\nNo additional reference is provided.")
-                        first_system, first_observation = system["content"], observation
+                        self.assertEqual(ref, {"kind": "none", "content": None})
+                        first_system, first_observation = system["content"], body
                     else:
-                        self.assertEqual((system["content"], observation), (first_system, first_observation))
+                        self.assertEqual((system["content"], body), (first_system, first_observation))
                     if condition == "direct20":
-                        history = [json.loads(line) for line in context.splitlines() if line.startswith("{")]
-                        self.assertEqual([r["id"] for r in history], [f"H{i:02}" for i in range(1, 21)])
-                        field, = set(json.loads(observation)) & {"email", "order", "path", "trip"}
-                        self.assertIn("without model rollouts", context)
-                        for record in history:
-                            self.assertEqual(set(record), {"id", "input", "submitted", "feedback"})
-                            self.assertEqual(set(record["input"]), {field})
-                            self.assertIn(record["submitted"], json.loads(observation)["options"])
-                            self.assertEqual(set(record["feedback"]), {"correct"})
-                            self.assertIs(type(record["feedback"]["correct"]), bool)
+                        self.assertEqual(ref["kind"], "experiences")
+                        self.assertEqual([r["id"] for r in ref["content"]], [f"H{i:02}" for i in range(1, 21)])
+                    if condition == "given_rules":
+                        self.assertEqual(ref["kind"], "rules")
+                        for repeated in ("a = ", "Apply the first", "P0 is most urgent", '"factors"'):
+                            self.assertNotIn(repeated, ref["content"])

@@ -97,7 +97,7 @@ def mixed_messages(repository, case_id, condition="direct", *, profile=DEFAULT_P
         if is_skill:
             kind, reference = "skill", skill
         elif condition == "given_rules":
-            kind, reference = "rules", source["rules"]
+            kind, reference = "rules", source["rules"].removeprefix("Apply the first matching rule.\n")
         elif condition == "direct20":
             kind, reference = "experiences", source["history"]
         return bool_protocol.messages("CO", current, kind, reference, compact=profile == "minimal")
