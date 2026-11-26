@@ -57,8 +57,7 @@ def main():
             else:
                 emit({"protocol": PROTOCOL, "instruction":
                       "Infer how each valve changes the water levels from the "
-                      "recorded transitions. A history earns 1 for reaching its goal and "
-                      "0 for exhausting its budget. Both outcomes provide transition evidence.",
+                      "recorded transitions.",
                       "histories": [get_record(rows, args.id)] if args.id else rows})
         elif args.command in ("show", "serve"):
             session = PredictionSession(get_record(load_public("questions.json", args.instance), args.case))

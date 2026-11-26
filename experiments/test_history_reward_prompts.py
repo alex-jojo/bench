@@ -17,13 +17,15 @@ class HistoryRewardPrompts(unittest.TestCase):
                 env = Env(instance)
                 self.assertIn(guide, env.reference_histories())
                 for rid in (None, env.train[0]["id"]):
-                    self.assertIn(guide, "\n".join(m["content"] for m in env.induction(rid)))
+                    self.assertIn(guide.removesuffix(" Live test observations hide step rewards."),
+                                  env.induction(rid)[0]["content"])
                 direct, given, histories = (
                     multi_select.messages(instance, "Q01", mode) for mode in ("direct", "given_rules", "direct20"))
                 self.assertEqual(direct[0], given[0])
-                self.assertNotIn(guide, json.dumps(direct + given))
+                self.assertIn(guide, direct[0]["content"])
+                self.assertEqual(histories[0], direct[0])
                 evidence, case = histories[1]["content"].split("</reference>\n\nCurrent case\n")
-                self.assertIn(guide, evidence)
+                self.assertIn(env.train[0]["id"], evidence)
                 self.assertEqual(case, direct[1]["content"])
 
     def test_interactive_references_only_change_the_user_message(self):

@@ -7,7 +7,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from order_checkout_env.environment import DATA_DIR, OrderEnvironment, list_instances, training_trajectories
-from order_checkout_env.public_structure import with_public_structure
 from order_checkout_env.mail_style import checkout_messages, score_submission
 from skill_experiments.model import HttpTransport, RecordedModel, Settings, save
 from skill_experiments import bool_protocol
@@ -58,6 +57,9 @@ def frozen_skills(folder, store):
     pairs = []
     for row in history(store):
         hid = row["id"]
+        request = load(seeds / "generations" / hid / "calls/000001/request.json")
+        if request["messages"] != single_messages(row):
+            raise ValueError(f"Frozen seed {store}/{hid} uses a different induction prompt.")
         body = (seeds / (hid + ".md")).read_bytes()
         assert digest(body) == frozen["sha256"][hid]
         pairs.append((hid, body.decode()))
@@ -78,7 +80,7 @@ def merge_messages(store, pairs):
         group = {"instance": store, "environment": "order_checkout", "key": key,
                  "group_path": "groups/" + key, "skill_count": 20}
         messages, _ = merge_input(prepared, sha, group, MERGE_PROMPT.read_text(encoding="utf-8"))
-    return with_public_structure(messages)
+    return messages
 
 
 def run_stage(run, store, stage, endpoint, counter):
@@ -90,8 +92,11 @@ def run_stage(run, store, stage, endpoint, counter):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         done = dest / ("FROZEN.json" if stage == "seeds" else "METRICS.json")
         previous = dest / "RUN.json"
-        if previous.is_file() and load(previous).get("skill_schema") != SKILL_SCHEMA:
-            raise ValueError("Select a fresh run directory for the new Boolean skill trajectory format.")
+        public_hash = digest(bool_protocol.learning_context("OD").encode())
+        if previous.is_file():
+            manifest = load(previous)
+            if manifest.get("skill_schema") != SKILL_SCHEMA or manifest.get("public_rules_sha256") != public_hash:
+                raise ValueError("Select a fresh run directory for the current public rules and trajectory format.")
         if done.is_file():
             return
         eps = {k: endpoint for k in ("test", "extraction")}
@@ -100,7 +105,7 @@ def run_stage(run, store, stage, endpoint, counter):
                   "merge": {"extraction": SETTINGS.extraction_tokens, "test": SETTINGS.test_tokens},
                   "twenty": {"test": SETTINGS.test_tokens}}[stage]
         http.check(phases, phases)
-        save(dest / "RUN.json", {"stage":stage, "skill_schema":SKILL_SCHEMA, "store":store, "endpoint":endpoint, "settings":asdict(SETTINGS),
+        save(dest / "RUN.json", {"stage":stage, "skill_schema":SKILL_SCHEMA, "public_rules_sha256":public_hash, "store":store, "endpoint":endpoint, "settings":asdict(SETTINGS),
              "replays":str(REPLAYS / store), "replays_sha256":digest((REPLAYS / store / "training20/trajectories.jsonl").read_bytes()),
              "source_sha256":digest(Path(__file__).read_bytes()), "merge_prompt_sha256":digest(MERGE_PROMPT.read_bytes())})
         def generate(name, messages, budget, lane, phase):

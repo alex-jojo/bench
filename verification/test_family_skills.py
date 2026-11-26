@@ -42,6 +42,68 @@ class FamilySkillsTest(unittest.TestCase):
                 prompt = adapter.induction_messages(iid, ids[0])[1]["content"]
                 self.assertIn(ids[0], prompt)
 
+    def test_interactive_opening_matches_executor_and_selection_is_explicit(self):
+        from experiments.four_systems.experiment import Env
+        for prefix in FAMILIES["multi_select"]:
+            iid = prefix + "01"
+            env = Env(iid)
+            case = env.tests[0]
+            user = env.first_user(case)
+            interactive = FamilyInputs("multi_select", iid)
+            selection = FamilyInputs("multi_select", iid, protocol="selection")
+            self.assertNotEqual(interactive.skill_schema, selection.skill_schema)
+            self.assertIn("selected", selection.public_cases()[case["id"]][0]["content"])
+            direct = interactive.public_cases()[case["id"]]
+            given = env.opening_messages(user, "given_rules", env.rules(), show_step_rewards=False)
+            raw = interactive.history_messages(case["id"])
+            skill = interactive.skill_messages(case["id"], direct, "Learned from public histories.")
+            for messages in (direct, given, raw, skill):
+                self.assertEqual(messages[0], direct[0])
+                self.assertIn(interactive.merge_context(), messages[0]["content"])
+                body = json.loads(messages[1]["content"])
+                body.pop("reference_context", None)
+                self.assertEqual(body, json.loads(user["content"]))
+            self.assertEqual(raw, env.opening_messages(user, "direct20", "", show_step_rewards=False))
+            for trace in (None, env.train[0]["id"]):
+                self.assertIn(interactive.merge_context(), interactive.induction_messages(iid, trace)[0]["content"])
+
+    def test_merge_and_top_five_without_pyramid(self):
+        runtime = fixture_runtime(Settings())
+
+        def command(family, iid, *args):
+            with patch.object(sys, "argv", ["family_skills", family, iid, *map(str, args)]):
+                family_skills.main()
+
+        with tempfile.TemporaryDirectory() as tmp, offline(), \
+             patch.object(bool_skills, "extraction_runtime", return_value=runtime), \
+             patch.object(bool_downstream, "extraction_runtime", return_value=runtime), \
+             patch("skill_experiments.bge_top5.QwenEncoder", FixtureEncoder):
+            for family, iid in (("multi_select", "PR01"), ("dependency", "R01"), ("state_prediction", "R01")):
+                with self.subTest(family=family):
+                    adapter = FamilyInputs(family, iid)
+                    base = Path(tmp) / family
+                    seeds = base / "seeds"
+                    command(family, iid, "extract", "--method", "qwen_twenty", "--config", "fixture", "--out", seeds)
+                    hashes = []
+                    for method in ("qwen_merge20", "bge_top5"):
+                        out = base / method
+                        command(family, iid, "downstream", "--method", method, "--config", "fixture",
+                                "--seeds", seeds, "--out", out)
+                        hashes.append(json.loads((out / "SOURCE.json").read_bytes())["skills"])
+                        for case, direct in adapter.public_cases().items():
+                            messages = json.loads((out / "cases" / case / "messages.json").read_bytes())
+                            self.assertEqual(messages[0], direct[0])
+                            body = json.loads(messages[1]["content"])
+                            self.assertEqual(body.pop("reference_context")["kind"], "skill")
+                            self.assertEqual(body, json.loads(direct[1]["content"]))
+                    self.assertEqual(len(hashes[0]), 20)
+                    self.assertEqual(*hashes)
+                    merge = json.loads((base / "qwen_merge20/calls/000001/request.json").read_bytes())["messages"]
+                    self.assertIn(adapter.merge_context(), merge[0]["content"])
+                    self.assertEqual(merge[1]["content"].count("## Source "), 20)
+                    rankings = json.loads((base / "bge_top5/RANKINGS.json").read_bytes())
+                    self.assertTrue(all(len({r["id"] for r in ranks}) == 5 for ranks in rankings.values()))
+
     def test_pending_histories_validate_before_model_access(self):
         with tempfile.TemporaryDirectory() as tmp:
             for family, iid, filename in [("dependency", "FP01", "TRAINING20.jsonl"),

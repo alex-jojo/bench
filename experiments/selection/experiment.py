@@ -22,7 +22,6 @@ from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 import multi_select
 from gift_box_env.dataset import format_records as gift_records
 from skill_experiments.induction_prompts import induction_system
-from skill_experiments.history_rewards import reward_guide
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
             "MR": "Meeting-room setup", "OL": "Onboarding letter"}
@@ -129,14 +128,13 @@ class Env:
         public = ("Use the recorded profile and evidence for each candidate to select the complete set of "
                   "applicable IDs for a new profile. With one record, keep inclusion and exclusion evidence "
                   "specific to that profile. Across records, infer the inclusion condition for each candidate.\n\n"
-                  + multi_select.public_task(self.inst))
+                  + multi_select.public_rules(self.inst))
         if self.inst.startswith("PR"):
             public += "\n\n" + PR.prompts.INSPECTION_EVIDENCE
             evidence = PR.prompts.render_log(records)
         elif self.inst.startswith("GB"):
             evidence = gift_records(records)
         else:
-            public += "\n\n" + reward_guide(self.inst)
             evidence = "\n".join(compact(row) for row in records)
         return [block("system", induction_system(public, single=rid is not None)),
                 block("user", evidence)]
@@ -193,9 +191,12 @@ def fixed(inst,mode):
         def induce(rid):
             name=rid or "all20"
             dest=env.base/"induction"/(name+".md")
-            if dest.exists(): return dest.read_text()
-            value=model.generate(env.induction(rid),16384,{"phase":"induction/"+name}).skill()
-            save(dest,value)
+            value = model.generate(env.induction(rid), 16384, {"phase": "induction/" + name}).skill()
+            if dest.exists():
+                if dest.read_text(encoding="utf-8") != value:
+                    raise ValueError("Cached skill differs from the current induction call. Set a new BENCH_RUN_DIR.")
+            else:
+                save(dest, value)
             return value
         ids=[r["id"] for r in env.train]
         skills=work([None,*ids],induce)

@@ -37,11 +37,14 @@ class RoutingHotelEvidence:
             from code_review_routing_pilot import episode
             folder = episode.DATA.with_name("data12_balanced") / instance / "public"
             records = episode.read_rows(folder / "training20.jsonl")
-            public = episode.read_rows(folder / "test12.jsonl")[0]
         else:
             from hotel_booking_env import ROOT as hotel_root, questions
             records = json.loads((hotel_root / "historical_references.json").read_bytes())[instance]["history"]
-            public = questions(instance)[0]
+        # Current histories carry their own task and label catalog. Older records use
+        # the same instance-wide public metadata stored with the public questions.
+        public = next((r["initial_observation"] for r in records if "initial_observation" in r), None)
+        if public is None:
+            public = episode.read_rows(folder / "test12.jsonl")[0] if self.environment == "CO" else questions(instance)[0]
         rows = [bool_protocol.skill_trajectory(self.environment, row, task=public["task"], options=public["options"])
                 for row in records]
         if ([r["id"] for r in rows] != [f"H{i:02}" for i in range(1, 21)]
@@ -110,9 +113,13 @@ def main(*, families=False):
     parser = argparse.ArgumentParser(description="Prepare shared Qwen skills for benchmark instances." if families else __doc__)
     if families:
         parser.add_argument("family", choices=FAMILIES)
+        parser.add_argument("--protocol", choices=("interactive", "selection"),
+                            help="Multi-select protocol (default: interactive)")
     parser.add_argument("instance")
     commands = parser.add_subparsers(dest="command", required=True)
     if families:
+        direct20 = commands.add_parser("direct20", help="Render a held-out opening with all twenty public trajectories")
+        direct20.add_argument("--case", required=True)
         commands.add_parser("check", help="Validate local training and test inputs without a model")
     commands.add_parser("trajectories")
     prompts = commands.add_parser("messages")
@@ -134,7 +141,10 @@ def main(*, families=False):
     downstream.add_argument("--weights", type=Path, help="Local embedding checkpoint for top-five retrieval")
     downstream.add_argument("--match", choices=("skill",) if families else ("skill", "situation"), default="skill")
     args = parser.parse_args()
-    adapter = FamilyInputs(args.family, args.instance) if families else evidence(args.instance)
+    adapter = FamilyInputs(args.family, args.instance, protocol=args.protocol) if families else evidence(args.instance)
+    if args.command == "direct20":
+        print(json.dumps(adapter.history_messages(args.case), ensure_ascii=False, indent=2))
+        return
     if args.command == "downstream":
         from .bool_downstream import run_downstream
         if args.method != "bge_top5" and args.config is None:

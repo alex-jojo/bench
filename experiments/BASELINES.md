@@ -41,10 +41,18 @@ Run the commands from the repository root. Select the family explicitly because 
 | `dependency` | W01–W12 (released workshop edition), R01–R12 (grouped ledger), CU01–CU12, FP01–FP12, and the CU01S export-only variant |
 | `state_prediction` | P01–P12, TK01–TK12, Q01–Q12, R01–R12 (rail junction) |
 
+The family skill commands use the interactive protocol for GB, PR, MR and OL. To reproduce the
+single-response selection protocol, pass `--protocol selection` before the subcommand in every
+step. Seed manifests identify the protocol. Use a fresh run directory when the public rules or
+protocol change. Pooled induction, individual induction and merging read the public task rules
+used by the corresponding executor. The merge takes the twenty frozen texts as evidence.
+Top-five retrieval attaches its five texts to the same public opening.
+
 For example, check the public inputs for a gift-box instance, extract its twenty Qwen skills once, and prepare all three conditions. Replace both the family and the instance in the commands and output paths for another run. Use a fresh output directory for each extraction and downstream run.
 
 ```sh
 python -m skill_experiments.family_skills multi_select GB01 check
+python -m skill_experiments.family_skills multi_select GB01 direct20 --case Q01
 python -m skill_experiments.family_skills multi_select GB01 extract --method qwen_twenty --config run-config.json --out runs/multi_select/GB01/seeds
 python -m skill_experiments.family_skills multi_select GB01 downstream --method all --config run-config.json --seeds runs/multi_select/GB01/seeds --out runs/multi_select/GB01/organized
 ```

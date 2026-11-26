@@ -23,7 +23,7 @@ from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 from gift_box_env import core as gift, dataset as gd
 from meeting_room_env import core as room
 from onboarding_letter_env import core as letter
-from experiments.four_systems.action_protocol import PROTOCOL, TURN_REMINDER, observation_protocol, tool_catalog
+from experiments.four_systems.action_protocol import CALL_BUDGET, PROTOCOL, TURN_REMINDER, observation_protocol, tool_catalog
 from experiments.four_systems.trajectories import trajectory
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
@@ -115,12 +115,18 @@ class Model:
         reasoning, sep, final = choice["text"].partition("</think>")
         return Generation(raw, final.strip(), reasoning, bool(sep) and "</think>" not in final, choice["finish_reason"])
 
+def public_rules(instance, *, show_step_rewards=False):
+    task = SYSTEMS[NAMES[instance]].replace("{{tool_catalog}}", tool_catalog(instance))
+    guide = reward_guide(instance).removesuffix(" Live test observations hide step rewards.")
+    return "\n\n".join((task, guide, observation_protocol(instance, show_step_rewards=show_step_rewards), CALL_BUDGET))
+
+
 class Env:
     record_mode = "combined"
     allow_grouped_success_reports = True
     def __init__(self, inst):
         self.inst = inst
-        self.system = SYSTEMS[NAMES[inst]].replace("{{tool_catalog}}", tool_catalog(inst))
+        self.system = public_rules(inst)
         self.base = ROOT / "results" / inst
         if inst.startswith("PR"):
             self.train = PR.training(inst)
@@ -144,15 +150,20 @@ class Env:
                                 for s in row["steps"]], "final_draft":row["steps"][-1]["observation"]["draft"]}
     def induction(self, rid=None):
         if len(self.train)!=20: raise ValueError("Twenty public training trajectories are required")
-        if self.inst.startswith("GB"): return gd.induction_messages(DATA[self.inst], rid)
-        if self.inst.startswith("PR"): return PR.induction_messages(self.inst, rid)
-        records = [self.history(r) for r in self.train if rid is None or r["id"] == rid]
+        records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
         if rid is not None and len(records) != 1:
             raise ValueError(f"Unknown or duplicate training trajectory: {rid}")
-        public = ("Cite evidence for inclusion, exclusion and unresolved alternatives. A single record only "
-                  "supports profile-specific evidence.\n\n" + self.system + "\n\n" + reward_guide(self.inst))
-        return [block("system", induction_system(public, single=rid is not None)),
-                block("user", "\n".join(compact(r) for r in records))]
+        if self.inst.startswith("GB"):
+            objective = gd.prompt("induction")
+            evidence = gd.format_records(records)
+        elif self.inst.startswith("PR"):
+            objective = PR.prompts.INDUCTION_CONTEXT
+            evidence = PR.prompts.render_log(records)
+        else:
+            objective = "Cite evidence for inclusion, exclusion and unresolved alternatives."
+            evidence = "\n".join(compact(row) for row in records)
+        return [block("system", induction_system(self.system + "\n\n" + objective, single=rid is not None)),
+                block("user", evidence)]
 
     def reference_histories(self):
         if len(self.train) != 20:
@@ -167,21 +178,29 @@ class Env:
         if self.inst.startswith("PR"): return PR.complete_rules(self.inst)
         if self.inst.startswith("GB"): return gd.format_rules(read(DATA[self.inst]/"private/policy.json"))
         return (DATA[self.inst]/"private/policy.txt").read_text().strip()
-    def start(self,q):
-        i=self.inst
+    def first_user(self, q):
+        i = self.inst
         if i.startswith("PR"):
-            s=PR.session(i,q)
-            user=s.messages("none","")[1]
-        elif i.startswith("GB"):
-            s=gift.Box()
-            user=gd.execution_messages(DATA[i],q["id"],"direct")[1]
-        elif i.startswith("MR"):
-            s=room.Room(q["initial_on"])
-            user=room.messages(q,"direct",i,single_step=True)[1]
+            from skill_experiments.adapters import review_observation
+            payload = review_observation(q, read(PR.root(i) / "public/tools.json"))
+            return block("user", compact(payload))
+        if i.startswith("GB"):
+            return gd.execution_messages(DATA[i], q["id"], "direct")[1]
+        if i.startswith("MR"):
+            return room.messages(q, "direct", i, single_step=True)[1]
+        return letter.messages(q, "direct", i)[1]
+
+    def start(self, q):
+        if self.inst.startswith("PR"):
+            session = PR.session(self.inst, q)
+        elif self.inst.startswith("GB"):
+            session = gift.Box()
+        elif self.inst.startswith("MR"):
+            session = room.Room(q["initial_on"])
         else:
-            s=letter.Letter()
-            user=letter.messages(q,"direct",i)[1]
-        return s,user
+            session = letter.Letter()
+        return session, self.first_user(q)
+
     def step(self,session,final,usable):
         if self.inst.startswith("PR"):
             event=session.step(final,usable=usable)["observation"]
@@ -199,13 +218,8 @@ class Env:
         return {"GB":gift.grade,"MR":room.grade,"OL":letter.grade}[self.inst[:2]](s,answer)
 
     def execution_system(self, *, show_step_rewards):
-        live_protocol = observation_protocol(self.inst, show_step_rewards=show_step_rewards) + "\n\n" + PROTOCOL
-        system = self.system.replace("### Completion", live_protocol + "\n\n### Completion", 1)
-        if show_step_rewards:
-            system = system.replace(" The live observation omits process rewards.", "")
-            guide = reward_guide(self.inst).removesuffix(" Live test observations hide step rewards.")
-            system += "\n\n" + guide
-        return system + "\n\n" + TURN_REMINDER
+        rules = public_rules(self.inst, show_step_rewards=True) if show_step_rewards else self.system
+        return "\n\n".join((rules, PROTOCOL, TURN_REMINDER))
 
     def opening_messages(self, user, method, context, *, show_step_rewards):
         system = self.execution_system(show_step_rewards=show_step_rewards)
@@ -305,9 +319,12 @@ def fixed(inst,mode,port=None):
         def induce(rid):
             name=rid or "all20"
             dest=env.base/"induction"/(name+".md")
-            if dest.exists(): return dest.read_text()
-            value=model.generate(env.induction(rid),16384,{"phase":"induction/"+name}).skill()
-            save(dest,value)
+            value = model.generate(env.induction(rid), 16384, {"phase": "induction/" + name}).skill()
+            if dest.exists():
+                if dest.read_text(encoding="utf-8") != value:
+                    raise ValueError("Cached skill differs from the current induction call. Set a new BENCH_RUN_DIR.")
+            else:
+                save(dest, value)
             return value
         ids=[r["id"] for r in env.train]
         skills=work([None,*ids],induce)

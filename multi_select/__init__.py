@@ -49,7 +49,10 @@ def question(instance, case):
 
 
 def histories(instance):
-    return rows(instance_dir(instance) / "public/training/trajectories.jsonl")
+    records = rows(instance_dir(instance) / "public/training/trajectories.jsonl")
+    if len(records) != 20 or len({r["id"] for r in records}) != 20:
+        raise ValueError(f"Expected twenty distinct public training trajectories for {instance}")
+    return records
 
 
 def policy(instance):
@@ -65,9 +68,13 @@ def public_task(instance):
     return (PACKAGE / instance[:2] / "system.txt").read_text(encoding="utf-8").strip()
 
 
+def public_rules(instance):
+    return public_task(instance) + "\n\n" + reward_guide(instance)
+
+
 def system_message(instance):
     answer = (PACKAGE / "answer_format.txt").read_text(encoding="utf-8").strip()
-    return f"{public_task(instance)}\n\n### Answer\n\n{answer}"
+    return f"{public_rules(instance)}\n\n### Answer\n\n{answer}"
 
 
 def messages(instance, case, condition="direct", *, skill=None):
@@ -82,7 +89,6 @@ def messages(instance, case, condition="direct", *, skill=None):
         body = compact(with_reference(current, "skill", skill))
     elif condition == "direct20":
         evidence = "\n".join(compact(row) for row in histories(instance))
-        evidence = reward_guide(instance) + "\n\n" + evidence
         body = ("Reference material from this instance. Use it to determine membership. "
                 "The answer format is defined in the system message.\n<reference>\n"
                 + evidence + "\n</reference>\n\nCurrent case\n" + body)

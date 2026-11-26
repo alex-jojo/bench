@@ -97,7 +97,11 @@ class BooleanDownstreamTest(unittest.TestCase):
             with self.subTest(iid=iid):
                 seeds = self.seeds(iid, thinking=iid != "HT01")
                 merged = self.downstream(iid, "qwen_merge20", seeds, "--config", "fixture")
-                prompt = json.loads((merged / "calls/000001/request.json").read_bytes())["messages"][1]["content"]
+                from skill_experiments.bool_protocol import learning_context
+                system, user = json.loads((merged / "calls/000001/request.json").read_bytes())["messages"]
+                options = json.loads((seeds / "training.jsonl").read_bytes().splitlines()[0])["initial_observation"]["options"]
+                self.assertIn(learning_context(iid[:2], options=options), system["content"])
+                prompt = user["content"]
                 for path in sorted((seeds / "individual_skills").glob("*.md")):
                     self.assertIn(f"## Source {path.stem}\n\n" + path.read_bytes().decode(), prompt)
                 self.check_cases(merged, lambda _: (merged / "SKILL.md").read_text())

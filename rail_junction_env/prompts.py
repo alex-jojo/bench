@@ -12,6 +12,14 @@ BRANCH_GUIDE = """Classify the assigned pair on the map before the press.
 Within this instance, the same button and relationship always select the same edit."""
 
 
+def map_rules():
+    return (ROOT / "public_rules.txt").read_text(encoding="utf-8").strip()
+
+
+def public_rules():
+    return map_rules() + "\n\n" + BRANCH_GUIDE
+
+
 def prediction_messages(question):
     question = prediction_question(question, "key")
     if "rules" in question:
@@ -21,5 +29,5 @@ def prediction_messages(question):
     else:
         instruction = STATE_DEPENDENCE_HINT + " Use the starting map and button assignments to make your best prediction."
     template = (ROOT / "system_prompt.txt").read_text(encoding="utf-8").strip()
-    return [{"role": "system", "content": template.replace("{branch_guide}", BRANCH_GUIDE).replace("{evidence_instruction}", instruction)},
+    return [{"role": "system", "content": template.replace("{public_rules}", public_rules()).replace("{evidence_instruction}", instruction)},
             {"role": "user", "content": json.dumps(question)}]

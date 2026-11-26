@@ -57,9 +57,18 @@ def public_order(case):
         "remaining_calls": budget + 2, "submission_tool": "publish"}}
 
 
+REPORT_FORMS = "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+
+
+def public_interface():
+    public = read_json(DATA / "evaluation/WORK_ORDERS.json")
+    public["common_instructions"] += "\n\n" + REPORT_FORMS
+    return public
+
+
 class GroupedSuite:
     def __init__(self):
-        self.public = read_json(DATA / "evaluation/WORK_ORDERS.json")
+        self.public = public_interface()
         self.key = read_json(DATA / "private/ANSWER_KEY.json")
         self.configs = read_json(DATA / "private/MECHANISMS.json")
         self.exports = read_json(DATA / "private/EXPORTS.json")
@@ -98,7 +107,7 @@ class GroupedSuite:
         return json.dumps({
             "scope": "These processing rules apply to every work order in this instance.",
             "processing": self.rules[instance],
-            "report_forms": "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals.",
+            "report_forms": REPORT_FORMS,
             "planning": "Use the outputs already present. Produce any missing inputs and publish when the worksheet contains the work order's required_output."
         }, separators=(",", ":"))
 

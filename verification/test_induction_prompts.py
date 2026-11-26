@@ -74,8 +74,7 @@ class SharedInductionTests(unittest.TestCase):
                                          {"interface": adapter.instructions, "trajectories": [row]})
 
     def test_balanced_boolean_protocols(self):
-        from code_review_routing_pilot.episode import PUBLIC_STRUCTURE as routing_structure
-        from order_checkout_env.public_structure import PUBLIC_STRUCTURE as checkout_structure
+        from skill_experiments.bool_protocol import public_rules
 
         for family in ("MX", "OD", "CO", "HT"):
             with self.subTest(family=family):
@@ -88,17 +87,7 @@ class SharedInductionTests(unittest.TestCase):
                 self.assertEqual(json.loads(single), rows[1])
                 for trace in (None, rows[1]["id"]):
                     system = adapter.induction_messages(instance, trace)[0]["content"]
-                    if family == "HT":
-                        self.assertIn("excludes only the submitted hotel", system)
-                        for execution_hint in ("09:00", "22:00", "default"):
-                            self.assertNotIn(execution_hint, system)
-                    elif family == "CO":
-                        self.assertIn(routing_structure, system)
-                        self.assertNotIn("generated_models/file.py", system)
-                    elif family == "OD":
-                        self.assertIn(checkout_structure, system)
-                    else:
-                        self.assertIn(adapter.text("qwen_induction_system.txt").strip(), system)
+                    self.assertIn(public_rules(family), system)
 
     def test_environment_specific_skill_requirements(self):
         from gift_box_env.dataset import prompt
@@ -107,7 +96,7 @@ class SharedInductionTests(unittest.TestCase):
         for trace in (None, gift.train[0]["id"]):
             system = gift.induction(trace)[0]["content"]
             self.assertIn(prompt("induction"), system)
-            self.assertIn(prompt("interface"), system)
+            self.assertIn(gift.system, system)
         for family in multi_select.DATA:
             selection = Selection(family + "01")
             self.assertIn("complete set of applicable IDs", selection.induction()[0]["content"]

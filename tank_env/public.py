@@ -10,14 +10,7 @@ PROMPTS = Path(__file__).resolve().parent / "prompts" / "TK01"
 INSTANCES = tuple(f"TK{i:02}" for i in range(1, 13))
 CASES = ("HIGH", "EQUAL", "LOW")
 PAIRS = {"V1": (0, 1), "V2": (1, 2), "V3": (2, 3)}
-PROTOCOL = (
-    "Water levels are four nonnegative integers in A, B, C, D order. "
-    "V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D. "
-    "Compare the assigned tanks before opening the valve. Use HIGH when the left level exceeds the right, "
-    "EQUAL when they match, and LOW when the left level is smaller. Each tank's change is -1, 0 or +1. "
-    "All changes happen together. "
-    "A valve may affect any tank. Levels cannot fall below zero and have no upper limit."
-)
+PROTOCOL, PREDICTION_INSTRUCTION = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip().rsplit("\n\n", 1)
 
 
 def instance_dir(instance):
@@ -63,9 +56,7 @@ class PredictionSession:
     def initial(self, condition="direct"):
         if condition not in ("direct", "given_rules"):
             raise ValueError(f"Unknown prompt condition: {condition}")
-        direct = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip()
-        protocol, instruction = direct.rsplit("\n\n", 1)
-        prompt = {"protocol": protocol, "instruction": instruction, **self.question}
+        prompt = {"protocol": PROTOCOL, "instruction": PREDICTION_INSTRUCTION, **self.question}
         if condition == "given_rules":
             from .engine import load_rules
             instance = self.question.get("instance_id", "TK01")

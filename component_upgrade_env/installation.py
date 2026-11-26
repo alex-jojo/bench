@@ -25,13 +25,12 @@ COMMON_INSTRUCTIONS = """Complete the work order using the fewest calls, includi
 
 Each installation tool names the output it produces. Reuse supplied and completed outputs. Install only the missing components needed for required_output. Independent legal installations may be reordered. The available_outputs list describes the current image, including supplied outputs.
 
-Installation is single-use. Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order. Every attempted action costs one call. An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect. Inspection and submission cost zero work units. Submit when every requested output is ready. Submission ends the order."""
+Installation is single-use. Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order. Every attempted action costs one call. An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect. Inspection and submission cost zero work units. Submit when every requested output is ready. Submission ends the order. An invalid_action_format receipt means that the reply executed no action."""
 
 TURN_GUIDANCE = (
     "Choose only the next tool call. End your reply immediately after its closing brace and wait for the "
     "environment receipt. If several steps are needed, send only the first. Send any later tool call, "
-    "including submission, in a separate turn. If the receipt says invalid_action_format, no action from "
-    "that reply was executed."
+    "including submission, in a separate turn."
 )
 SYSTEM = COMMON_INSTRUCTIONS + ACTION_INSTRUCTION + "\n\n" + TURN_GUIDANCE
 

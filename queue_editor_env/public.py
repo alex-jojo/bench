@@ -24,7 +24,8 @@ PROTOCOL = (
     "R, B and G mean red, blue and green. The digits identify a card and do not affect its behavior. "
     "The inspection_colors map gives the color inspected by each of K1, K2 and K3. "
     f"{STATE_DEPENDENCE_HINT} "
-    "The queue keeps the same six card IDs. A press that leaves the queue unchanged still costs one action."
+    "The queue keeps the same six card IDs. A press that leaves the queue unchanged still costs one action. "
+    "Reaching a recorded target ends that attempt with reward 1. Exhausting the budget elsewhere earns 0."
 )
 LEARNING = (
     "Compare the queues before and after presses with the same key and case to infer their rearrangement rule. "

@@ -29,7 +29,7 @@ The five public profile attributes and their values are:
 - onsite_service: false or true
 - supplier_tier: standard or premium
 Check meanings: A subject identity; B account ownership; C direct-settlement documents; D platform-payment authorization; E data-processing terms; F onsite personnel qualifications.
-These names describe what checks inspect, not whether they are applicable.
+These names describe what checks inspect, not whether they are applicable. The policy is fixed within an instance. Each check may always apply, never apply, or depend on at most two of the five profile attributes.
 All six checks are independently available from the initial state. No check supplies another check's input or changes any material. Checks may be performed in any order.
 inspect(application_id, check_id) returns material facts, finding, and evidence_id. A successful call returns ok=true even when finding reports a defect. A material_handle is not an observed evidence_id.
 In training, the first successful inspection of a required check earns 1; repeated, inapplicable, invalid, or wrong-application calls earn 0. Submission earns 0. An actual material defect does not cancel inspection credit. The maximum process score is application-specific.
@@ -187,7 +187,7 @@ def induction_messages(data, ident=None):
         episodes = [e for e in episodes if e["id"] == ident]
         if len(episodes) != 1:
             raise ValueError("unknown trajectory ID")
-    return [{"role": "system", "content": induction_system(INDUCTION_CONTEXT, single=ident is not None)},
+    return [{"role": "system", "content": induction_system(EXECUTION_INTERFACE + "\n\n" + INDUCTION_CONTEXT, single=ident is not None)},
             {"role": "user", "content": render_log(episodes)}]
 
 

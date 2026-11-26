@@ -12,16 +12,25 @@ from .dataset import CLICK_VALUE_GUIDE, PuzzleDataset
 from .session import PredictionSession
 
 PROFILE = "english_transition_v2"
-RULE_OBJECTIVE = """Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
+PUBLIC_RULES = (
+    "Buttons with the same glyph share a transition rule. " + CLICK_VALUE_GUIDE + "\n"
+    "Read cells in A B C D E F G H I order, left to right and top to bottom. "
+    "Apply all changes simultaneously using the original board. Clip at board boundaries, "
+    "keep every other cell unchanged, and do not trigger chained clicks. "
+    "The rules apply independently of the goal and remaining clicks. "
+    "A recorded attempt earns terminal reward 1 for matching its goal and 0 otherwise. "
+    "There is no intermediate reward."
+)
+RULE_OBJECTIVE = f"""Recover the state-transition rule for each of the three visible glyphs g1, g2, and g3 from the recorded attempts.
 Compare the complete board before and after each click. For each glyph, infer which cells change, the conditions under which they change, and how the rule applies at board boundaries.
-Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
+{CLICK_VALUE_GUIDE}
 Use the inferred rules to predict the complete board after one specified click on a new board.
 The recorded goal explains the historical attempt. The reusable skill must describe transition rules that also apply to other boards and goals.
 Observed transitions in an unsuccessful attempt are evidence of the environment's behavior. Keep repeated clicks and other observations when they help distinguish candidate rules.
 Ground each claim in the supplied observations. State uncertainty when the supplied evidence does not identify a rule.
 Write the skill in English."""
 
-INDUCTION_CONTEXT = RULE_OBJECTIVE + "\nInclude a section for each glyph with supporting evidence and an application procedure."
+INDUCTION_CONTEXT = PUBLIC_RULES + "\n\n" + RULE_OBJECTIVE + "\nInclude a section for each glyph with supporting evidence and an application procedure."
 INDUCTION_SYSTEM = induction_system(INDUCTION_CONTEXT, single=False)
 
 SEED = """---
@@ -40,14 +49,15 @@ Return one JSON object with a nine-character binary next_state string.
 
 """ + RULE_OBJECTIVE + "\n"
 
-TEST_INSTRUCTION = """Buttons with the same glyph share an unknown update rule.
-Read the complete board from "before". Click the button named in "action" once and predict the complete resulting board.
-Check whether the clicked cell is 0 or 1 before the click. Even for the same glyph, clicking a 0 can affect neighboring cells differently from clicking a 1.
-All cell changes belong to that one operation. Changed cells are not clicked again.
+TEST_INSTRUCTION = PUBLIC_RULES + """\nRead the complete board from "before". Click the button named in "action" once and predict the complete resulting board.
 This question asks for one next state. It provides no goal board or exploration interface.
-Read the nine cells in A B C D E F G H I order, left to right and top to bottom.
 Return exactly one JSON object with the single key "next_state". Its value is a nine-character binary string, for example {"next_state":"000000000"}.
 Each question has one independent submission."""
+
+
+def merge_context(data):
+    layout = PuzzleDataset(data).layout()
+    return PUBLIC_RULES + "\n\n" + json.dumps(layout, ensure_ascii=False)
 
 
 def public_context(pack):
@@ -86,8 +96,7 @@ def skill_context(skill):
 RULE_GUIDE = """Find the button named in "action" in the layout and read rules[glyph] for its glyph.
 The effect describes the complete update in words. Flip means 0 becomes 1 and 1 becomes 0.
 Use clicked_update for the clicked cell. The stencil names the affected neighbors. A self stencil has no neighbors. A compound stencil such as down_right means the lower and right neighbors separately.
-For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value.
-Apply all changes simultaneously. Clip at board boundaries, keep every other cell unchanged, and do not trigger chained clicks. The rules apply independently of goals, history and remaining clicks."""
+For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."""
 
 
 def given_rules_instruction(instruction):
@@ -104,6 +113,7 @@ def rule_context(data, *, instance=None):
 
 def initial_for(session, data, condition, *, instance=None):
     prompt = session.initial()
+    prompt["instruction"] = PUBLIC_RULES + "\n\n" + prompt["instruction"]
     if condition == "given_rules":
         prompt["rules"] = rule_context(data, instance=instance)
         prompt["instruction"] = RULE_GUIDE + "\n\n" + given_rules_instruction(prompt["instruction"])
