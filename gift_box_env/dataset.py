@@ -42,9 +42,12 @@ def compact(value):
     return json.dumps(value, ensure_ascii=True, separators=(",", ":"))
 
 
+def recorded_experience(records):
+    return "<recorded_experience>\n" + "\n".join(map(compact, records)) + "\n</recorded_experience>"
+
+
 def format_records(records):
-    return (prompt("training_rewards") + "\n\n<recorded_experience>\n"
-            + "\n".join(map(compact, records)) + "\n</recorded_experience>")
+    return prompt("training_rewards") + "\n\n" + recorded_experience(records)
 
 
 def format_rules(policy):
@@ -68,7 +71,7 @@ def execution_messages(root, ident, condition="direct", skill=None):
     system = prompt("execution") + "\n\n" + prompt("interface")
     body = question(root, ident)
     if condition == "direct20":
-        body = with_reference(body, "experiences", format_records(histories(root)))
+        body = with_reference(body, "experiences", recorded_experience(histories(root)))
     elif condition == "given_rules":
         body = with_reference(body, "rules", format_rules(read_json(root / "private/policy.json")))
     elif condition == "skill":

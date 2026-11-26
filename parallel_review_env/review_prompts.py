@@ -160,7 +160,7 @@ def public_episodes(data):
     return episodes
 
 
-def render_log(episodes):
+def render_log(episodes, *, include_reward_guide=True):
     """Full native action/feedback JSON; write repeated instructions once."""
     if not episodes:
         raise ValueError("at least one public episode is required")
@@ -171,14 +171,16 @@ def render_log(episodes):
         if any(row["initial"][k] != common[k] for k in common_keys):
             raise ValueError("episodes have different public initial instructions")
         row["initial"] = {k: v for k, v in row["initial"].items() if k not in common_keys}
-    return json.dumps({
-        "reading_instructions": "Independent historical episodes; state resets between records. "
-            "Common initial instructions apply to every episode. Reward and outcome are retrospective "
-            "scoring annotations, hidden during current execution. Each action and full tool response "
-            "is recorded directly; no model reasoning is included.",
-        "step_reward_guide": (PROMPTS.parent / "training_rewards.txt").read_text(encoding="utf-8").strip(),
-        "common_initial_instructions": common, "trajectories": records},
-        ensure_ascii=False, separators=(",", ":"))
+    instructions = ("Independent historical episodes; state resets between records. "
+                    "Common initial instructions apply to every episode. ")
+    if include_reward_guide:
+        instructions += "Reward and outcome are retrospective scoring annotations, hidden during current execution. "
+    payload = {"reading_instructions": instructions + "Each action and full tool response "
+               "is recorded directly; no model reasoning is included."}
+    if include_reward_guide:
+        payload["step_reward_guide"] = (PROMPTS.parent / "training_rewards.txt").read_text(encoding="utf-8").strip()
+    payload.update(common_initial_instructions=common, trajectories=records)
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 
 def induction_messages(data, ident=None):

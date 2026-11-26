@@ -15,7 +15,6 @@ class HistoryRewardPrompts(unittest.TestCase):
             with self.subTest(instance=instance):
                 guide = reward_guide(instance)
                 env = Env(instance)
-                self.assertIn(guide, env.reference_histories())
                 for rid in (None, env.train[0]["id"]):
                     self.assertIn(guide.removesuffix(" Live test observations hide step rewards."),
                                   env.induction(rid)[0]["content"])
@@ -48,6 +47,9 @@ class HistoryRewardPrompts(unittest.TestCase):
                             self.assertEqual(ref["content"], content)
                         else:
                             self.assertIn(env.train[0]["id"], ref["content"])
+                            guide = reward_guide(instance).removesuffix(" Live test observations hide step rewards.")
+                            self.assertEqual(messages[0]["content"].count(guide), 1)
+                            self.assertNotIn(guide, ref["content"])
 
     def test_refinement_preserves_step_and_terminal_feedback(self):
         for instance in ("GB01", "MR01", "OL01", "PR01"):

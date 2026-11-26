@@ -28,7 +28,6 @@ from experiments.four_systems.trajectories import trajectory
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
 from experiments.constrained_actions import PR_PROTOCOL, generate_pr_action
-from skill_experiments.history_rewards import reward_guide
 from skill_experiments.execution_reference import with_reference
 from skill_experiments.induction_prompts import induction_system
 
@@ -160,10 +159,10 @@ class Env:
         if len(self.train) != 20:
             raise ValueError("Twenty public training trajectories are required")
         if self.inst.startswith("PR"):
-            return PR.experiences(self.inst)
+            return PR.prompts.render_log(self.train, include_reward_guide=False)
         if self.inst.startswith("GB"):
-            return gd.format_records(self.train)
-        return reward_guide(self.inst) + "\n\n" + "\n".join(compact(self.history(r)) for r in self.train)
+            return gd.recorded_experience(self.train)
+        return "\n".join(compact(self.history(r)) for r in self.train)
 
     def rules(self):
         if self.inst.startswith("PR"): return PR.complete_rules(self.inst)
@@ -216,9 +215,6 @@ class Env:
         system = self.execution_system(show_step_rewards=show_step_rewards)
         if method == "direct20":
             kind, context = "experiences", self.reference_histories()
-            if show_step_rewards:
-                context = context.replace(" Live test observations hide step rewards.", "").replace(
-                    "scoring annotations, hidden during current execution.", "scoring annotations.")
         elif method == "given_rules":
             kind = "rules"
         elif context:
