@@ -10,6 +10,7 @@ from skill_refiner import pipeline
 from skill_refiner.propose import clustered
 from skillrefiner_format import format_response
 from skillrefiner_worker import format_target, track_format_stages
+from skillrefiner_state import PROMPTS_FILE, STATE_SUMMARY
 
 
 def main(run, folder, out):
@@ -19,6 +20,8 @@ def main(run, folder, out):
 
     rules = (folder / "inputs/public_rules.txt").read_text(encoding="utf-8")
     checked_format = (folder / "JSON_FORMAT.json").is_file()
+    state_prompts = (json.loads((folder / "inputs" / PROMPTS_FILE).read_bytes())
+                     if config.get("summary_prompt") == STATE_SUMMARY else None)
 
     async def complete(messages):
         call = next(calls)
@@ -26,7 +29,9 @@ def main(run, folder, out):
         expected = json.loads((call / "request.json").read_bytes())["messages"]
         native = [{"role": m.role, "content": "".join(b.text for b in m.content)} for m in messages]
         assert rules in expected[0]["content"]
-        if native[0]["role"] == "system":
+        if state_prompts is not None and format_target.get().get("format_stage") == "summary":
+            assert native == expected == state_prompts[format_target.get()["trace_id"]]
+        elif native[0]["role"] == "system":
             assert expected[0]["content"].endswith(native[0]["content"])
             assert expected[1:] == native[1:]
         else:
@@ -56,7 +61,7 @@ def main(run, folder, out):
         raw_jsonl=folder / "inputs/traces.jsonl", binary_rewards=folder / "inputs/binary_rewards.json",
         output_dir=out, model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
-    with track_format_stages():
+    with track_format_stages(state_prompts):
         asyncio.run(pipeline.refine(args))
     assert next(calls, None) is None
     for pattern in ("summaries/*/*/summary.json", "*/cluster_proposals.json",

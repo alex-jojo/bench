@@ -10,25 +10,44 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from openhands.sdk.skills import Skill
+from openhands.sdk.llm.message import Message, TextContent
 from skill_refiner import pipeline
 from skill_refiner.propose import clustered
+from skill_refiner.summarize import llm as summary_llm
+from skillrefiner_state import PROMPTS_FILE, STATE_SUMMARY
 
 lock = Lock()
 format_target = ContextVar("skillrefiner_format_target", default={})
 
 
 @contextmanager
-def track_format_stages():
+def track_format_stages(state_prompts=None):
     """Label requests at their upstream call sites, independently of the prompt text."""
-    upstream_summary = pipeline.LLMTraceSummarizer.summarize
     upstream_merge = pipeline.merge_polarity_proposals
 
-    async def summary(self, trace_id, trace, ctx):
-        token = format_target.set({"format_stage": "summary", "trace_id": trace_id})
-        try:
-            return await upstream_summary(self, trace_id, trace, ctx)
-        finally:
-            format_target.reset(token)
+    class Summarizer(pipeline.LLMTraceSummarizer):
+        @property
+        def technique(self):
+            return STATE_SUMMARY if state_prompts is not None else super().technique
+
+        async def summarize(self, trace_id, trace, ctx):
+            token = format_target.set({"format_stage": "summary", "trace_id": trace_id})
+            try:
+                if state_prompts is None:
+                    return await super().summarize(trace_id, trace, ctx)
+                prompt = state_prompts[trace_id]
+                messages = [Message(role=m["role"], content=[TextContent(text=m["content"])]) for m in prompt]
+                try:
+                    response = await ctx.llm.acompletion(messages=messages)
+                except Exception as exc:
+                    print(f"  WARNING: summarizer LLM call failed for trace {trace_id}: {exc} — skipped")
+                    return None
+                return summary_llm._summary_from_parsed(
+                    trace_id, summary_llm._parse_summary_response(summary_llm._response_text(response)),
+                    json.dumps(prompt, ensure_ascii=False), technique=self.technique,
+                    summarization_cost=summary_llm.response_cost(response))
+            finally:
+                format_target.reset(token)
 
     async def merge(*args, **kwargs):
         token = format_target.set({"format_stage": "merge"})
@@ -37,7 +56,7 @@ def track_format_stages():
         finally:
             format_target.reset(token)
 
-    with patch.object(pipeline.LLMTraceSummarizer, "summarize", summary), \
+    with patch.object(pipeline, "LLMTraceSummarizer", Summarizer), \
             patch.object(pipeline, "merge_polarity_proposals", merge):
         yield
 
@@ -85,7 +104,9 @@ def main(folder):
         raw_jsonl=folder / "inputs/traces.jsonl", binary_rewards=folder / "inputs/binary_rewards.json",
         output_dir=folder / "official", model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
-    with track_format_stages():
+    prompts = (json.loads((folder / "inputs" / PROMPTS_FILE).read_bytes())
+               if config.get("summary_prompt") == STATE_SUMMARY else None)
+    with track_format_stages(prompts):
         result = asyncio.run(pipeline.refine(args))
     if result is not None:
         return 0

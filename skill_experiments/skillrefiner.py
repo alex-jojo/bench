@@ -9,6 +9,7 @@ from .public_rules import with_public_rules
 from .model import IncompleteSkill, save, validate_english
 from .history_rewards import reward_guide
 from .skillrefiner_format import format_response
+from .skillrefiner_state import PROMPTS_FILE, STATE_SUMMARY, summary_messages, uses_state_summaries
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
@@ -42,14 +43,25 @@ def history_events(history):
             *(("step", step) for step in steps), ("terminal", terminal)]
 
 
-def inputs(adapter, instance):
+def inputs(adapter, instance, *, state_summaries=None):
     traces, rewards = [], {}
+    prompts = {}
+    if state_summaries is None:
+        state_summaries = uses_state_summaries(adapter)
+    if hasattr(adapter, "public_rules"):
+        rules = adapter.public_rules(instance)
+    else:
+        # Historical multi-select integrations supply just the training callbacks and seed.
+        from .family_inputs import FamilyInputs
+        rules = FamilyInputs("multi_select", instance, protocol=getattr(adapter, "protocol", None)).merge_context()
     for record in adapter.training(instance):
         trace_id = f"{instance}/{adapter.training_id(record)}"
         reward = adapter.success(record)
         if trace_id in rewards or type(reward) is not bool:
             raise ValueError(f"Invalid training ID or reward: {trace_id}")
         rewards[trace_id] = reward
+        if state_summaries:
+            prompts[trace_id] = summary_messages(adapter, instance, record, rules)
         if getattr(adapter, "bool_protocol", False) or getattr(adapter, "skill_schema", None):
             spans = [{"span_id": "1", "name": "trajectory", "output_text": json.dumps(record, ensure_ascii=False)}]
         else:
@@ -69,16 +81,13 @@ def inputs(adapter, instance):
         traces.append(json.dumps({"trace_id": trace_id, "spans": spans}, ensure_ascii=False))
     if len(rewards) != 20 or sum(rewards.values()) != 10:
         raise ValueError("Expected twenty histories with ten successes for this instance")
-    if hasattr(adapter, "public_rules"):
-        rules = adapter.public_rules(instance)
-    else:
-        # Historical multi-select integrations supply just the training callbacks and seed.
-        from .family_inputs import FamilyInputs
-        rules = FamilyInputs("multi_select", instance, protocol=getattr(adapter, "protocol", None)).merge_context()
-    return {"public_rules.txt": rules.encode(),
+    data = {"public_rules.txt": rules.encode(),
             "seed_skill.md": adapter.seed().encode(),
             "traces.jsonl": ("\n".join(traces) + "\n").encode(),
             "binary_rewards.json": (json.dumps(rewards) + "\n").encode()}
+    if state_summaries:
+        data[PROMPTS_FILE] = json.dumps(prompts, ensure_ascii=False).encode()
+    return data
 
 
 def prepare(adapter, instance, folder):
@@ -100,7 +109,10 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
     if expected_protocol is not None and protocol != expected_protocol:
         raise ValueError(f"Expected SkillRefiner protocol {expected_protocol}, found {protocol!r}")
     raw = (folder / "SKILL.md").read_bytes()
-    evidence = {name: digest(value) for name, value in inputs(adapter, instance).items()}
+    profile = run.get("summary_prompt")
+    if profile != receipt.get("summary_prompt") or profile not in (None, STATE_SUMMARY):
+        raise ValueError(f"Inconsistent SkillRefiner summary prompt for {instance}")
+    evidence = {name: digest(value) for name, value in inputs(adapter, instance, state_summaries=profile == STATE_SUMMARY).items()}
     if protocol not in (PUBLIC_RULES_V2, PROTOCOL):
         evidence.pop("public_rules.txt")
     archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
@@ -146,6 +158,8 @@ class SkillRefiner:
             config["packages"] = self.runtime["packages"]
         config.update(instance=instance, model=model.settings.model, revision=REVISION, input_sha256=evidence,
                       protocol=PROTOCOL)
+        summary_profile = {"summary_prompt": STATE_SUMMARY} if PROMPTS_FILE in evidence else {}
+        config.update(summary_profile)
         save(folder / "run.json", config)
         format_audit = {"counts": {stage: {"valid": 0, "repaired": 0, "rejected": 0}
                                    for stage in ("summary", "merge")}, "records": []}
@@ -210,5 +224,5 @@ class SkillRefiner:
         save(folder / "SKILL.md", raw)
         save(folder / "FROZEN.json", {"instance": instance, "revision": REVISION, "protocol": PROTOCOL, "sha256": digest(raw),
                                       "source": "actual_model_api" if model.actual else "offline_mock",
-                                      "input_sha256": evidence, "embedding_model": config["embedding_model"]})
+                                      "input_sha256": evidence, "embedding_model": config["embedding_model"], **summary_profile})
         return raw.decode()
