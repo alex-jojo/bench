@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+from types import SimpleNamespace
 import sys
 import tempfile
 import unittest
@@ -121,10 +122,15 @@ class BooleanDownstreamTest(unittest.TestCase):
 
     def test_group_uses_one_collection_for_all_three_methods(self):
         seeds = self.seeds("CO01")
+        def fixture_pyramid(iid, cases, *args, on_ready):
+            skills = dict.fromkeys(cases, "Fixture task skill")
+            for qid, text in skills.items():
+                on_ready(qid, text)
+            return skills
+
         with patch.object(bool_downstream, "read_seeds", wraps=bool_downstream.read_seeds) as load, \
              patch("skill_experiments.bge_top5.QwenEncoder", FixtureEncoder), \
-             patch.object(bool_downstream, "pyramid_skills",
-                          side_effect=lambda iid, cases, *rest: dict.fromkeys(cases, "Fixture task skill")):
+             patch.object(bool_downstream, "pyramid_skills", side_effect=fixture_pyramid):
             folder = self.downstream("CO01", "all", seeds, "--config", "fixture")
         load.assert_called_once()
         group = json.loads((folder / "COMPLETE.json").read_bytes())
@@ -138,6 +144,42 @@ class BooleanDownstreamTest(unittest.TestCase):
             self.assertEqual(len(list((folder / method / "cases").glob("*/messages.json"))), 12)
         self.assertEqual(len(sources[0]), 20)
         self.assertEqual(sources, [sources[0]] * 3)
+
+    @unittest.skipUnless((NATIVE / "skill_pyramid/api.py").is_file(), "Requires the pinned native creator")
+    def test_malformed_cases_do_not_block_earlier_or_later_prompts(self):
+        iid = "CO01"
+        adapter = bool_skills.evidence(iid)
+        cases = list(bool_downstream.public_cases(iid, adapter))
+        failed = {cases[2], cases[-1]}
+        ready = []
+        config, settings, count, transport = fixture_runtime(Settings())
+        def dispatch(payload, metadata):
+            qid = metadata.get("case")
+            if qid and metadata["phase"].endswith("FRAMEWORK_CONSTRUCTION"):
+                earlier = cases[:cases.index(qid)]
+                self.assertEqual(ready, [q for q in earlier if q not in failed])
+            raw = transport(payload, metadata)
+            if qid in failed and metadata["phase"].endswith("DETAIL_INSTANTIATION"):
+                raw["choices"][0]["message"]["content"] = '<think>done</think>\n{"action":{"name":"install_print"}}'
+            return raw
+        out = self.root / "partial"
+        args = SimpleNamespace(instance=iid, out=out, seeds=self.seeds(iid), method="skillpyramid",
+                               config="fixture", pyramid_root=NATIVE)
+        def score(qid, messages):
+            self.assertTrue((out / "cases" / qid / "TASK_SKILL.md").is_file())
+            self.assertEqual(json.loads((out / "cases" / qid / "messages.json").read_bytes()), messages)
+            ready.append(qid)
+        with patch.object(bool_downstream, "extraction_runtime", return_value=(config, settings, count, dispatch)):
+            bool_downstream.run_downstream(args, adapter, on_prompt=score)
+        receipt = json.loads((out / "PARTIAL.json").read_bytes())
+        self.assertFalse((out / "COMPLETE.json").exists())
+        self.assertEqual(receipt["cases"], ready)
+        self.assertEqual(ready, [q for q in cases if q not in failed])
+        self.assertEqual(set(receipt["failed_cases"]), failed)
+        for qid in failed:
+            folder = out / "cases" / qid
+            self.assertFalse((folder / "messages.json").exists())
+            self.assertFalse(json.loads((folder / "CREATION_ERROR.json").read_bytes())["tested"])
 
     def test_all_held_out_prompts_match_the_native_skill_condition(self):
         from code_review_routing_pilot.episode import mixed_messages

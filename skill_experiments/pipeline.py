@@ -189,11 +189,18 @@ class Pipeline:
             if hashlib.sha256((folder / "SKILL.md").read_bytes()).hexdigest() != context_hash:
                 raise RuntimeError("frozen skill bytes changed")
         results = []
+        creation_failures = []
         for question in questions:
             ident = question["id"]
             context_path = folder / "CONTEXT.txt"
             if question_context is not None:
-                context = question_context(question)
+                try:
+                    context = question_context(question)
+                except (ContextLimit, IncompleteSkill) as exc:
+                    save(folder / "cases" / ident / "CREATION_ERROR.json",
+                         {"case": ident, "tested": False, "reason": str(exc)})
+                    creation_failures.append(ident)
+                    continue
                 context_path = folder / "cases" / ident / "TASK_SKILL.md"
                 save(context_path, context)
                 context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
@@ -231,8 +238,11 @@ class Pipeline:
             results.append(case_result)
         correct = sum(r["success"] for r in results)
         metrics = {"status": "complete", "correct": correct, "total": len(results),
-                   "accuracy": correct / len(results), "test_model_calls": sum(r["model_calls"] for r in results),
+                   "accuracy": correct / len(results) if results else None, "test_model_calls": sum(r["model_calls"] for r in results),
                    "format_errors": sum(r["format_errors"] for r in results)}
+        if creation_failures:
+            metrics.update(status="partial", planned=len(questions), failed_cases=creation_failures,
+                           skipped_tests=len(creation_failures))
         if results and all("process_rate" in row for row in results):
             metrics["mean_process_rate"] = sum(r["process_rate"] for r in results) / len(results)
             metrics["full_process_cases"] = sum(r["process_rate"] == 1 for r in results)

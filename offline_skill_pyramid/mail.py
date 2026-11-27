@@ -7,11 +7,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from .bridge import NativeModel, consolidate_group
+from .case_creation import create_case_skill
 from .core import prepare, read, require, sha, tree, upstream, verify_prepared, write
 from skill_experiments.public_rules import skill_rules
 from skill_experiments.adapters import create_adapter
 from skill_experiments.case_queries import email_text
-from skill_experiments.model import HttpTransport, Settings
+from skill_experiments.model import HttpTransport, IncompleteSkill, Settings
 from skill_experiments.pipeline import Pipeline
 
 
@@ -180,16 +181,21 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
                 phase=lambda messages: "create/" + json.loads(messages[-1]["content"])["stage"])
             before = len(model.calls)
             with patch.object(api, "_build_prompt_model", return_value=creator):
-                result = api.skill_create(**inputs, output_root=case / "native_creation", pyramid_root=pyramid,
+                result = create_case_skill(api, **inputs, output_root=case / "native_creation", pyramid_root=pyramid,
                     retrieval_backend="bm25", config=config, top_k=5, save=True, overwrite=False)
             if creator.error:
                 raise creator.error
-            require(len(model.calls) == before + 2 and result.skill.content.strip(), "Invalid two-stage task skill")
+            require(len(model.calls) == before + 2, "Unexpected task creation call count")
+            if not result.skill.content.strip():
+                raise IncompleteSkill("Empty task skill")
             require(tree(pyramid) == frozen, "Task creation modified frozen skills")
             write(case / "CREATION_RESULT.json", result.to_dict())
             return result.skill.content
 
-        return evaluator.evaluate(iid, condition, out, "skill", "", question_context=task_skill)
+        metrics = evaluator.evaluate(iid, condition, out, "skill", "", question_context=task_skill)
+        check_source()
+        require(tree(pyramid) == frozen, "Task creation modified frozen skills")
+        return metrics
     finally:
         write(out / "CALL_LEDGER.json", model.calls)
 
