@@ -4,11 +4,11 @@ import json
 
 STATE_SUMMARY = "state_transition_evidence_v1"
 PROMPTS_FILE = "state_summary_prompts.json"
-OUTPUT = """Compare the complete state before and after each recorded action. For each informative step, identify the action, its observable pre-action conditions, and what changed or stayed the same. Cite the trajectory ID and step number. Check each candidate effect against the cited states and any other applicable steps in this trajectory. Keep unresolved alternatives explicit.
+OUTPUT = """Return one English JSON object. Write "observations" first as an array of strings, then "summary" as a short string.
 
-The terminal reward describes the outcome of the whole attempt. Use transitions from successful and unsuccessful attempts alike. Ground claims in the recorded states and actions.
+In observations, go through the trajectory in order. Cite the trajectory ID and step number. Copy the state values before the action, the recorded action, and the state values after it, keeping their original IDs and order. State the observable pre-action condition and describe the change, including an unchanged state where it occurs.
 
-Return one English JSON object with "summary" (a concise account of the supported transition rules and their limits) and "observations" (an array of strings citing the step evidence)."""
+In summary, group evidence by action and observed condition. Check that each proposed effect reproduces the recorded after-state from its before-state. Where the evidence fits several rules, report the observed effect and leave the alternatives open. The terminal reward describes the whole attempt. Steps from successful and unsuccessful attempts both provide transition evidence."""
 
 
 def uses_state_summaries(adapter):
