@@ -57,6 +57,7 @@ def audit_run(root, counter):
             assert request["messages"] == with_public_rules(adapter.analysis_messages(record), skill_rules(adapter, row["instance"]))
     results = read(root / "RESULTS.json")
     case_count = 0
+    comparison_turns = 0
     for instance, conditions in results.items():
         for condition, metrics in conditions.items():
             folder = root / "conditions" / condition / "instances" / instance
@@ -67,7 +68,8 @@ def audit_run(root, counter):
             context = (folder / "CONTEXT.txt").read_bytes().decode("utf-8")
             if condition in ("direct", "given_rules", "direct20"):
                 kind = {"direct": "none", "given_rules": "rules", "direct20": "experiences"}[condition]
-                expected = "" if condition == "direct" else (adapter.complete_rules(instance) if condition == "given_rules" else adapter.experiences(instance))
+                from experiments.baseline_suites import adapter_reference
+                expected = adapter_reference(adapter, instance, condition)
                 assert context == expected
             else:
                 kind = "skill"
@@ -95,6 +97,20 @@ def audit_run(root, counter):
                         from email_classification_env.mail_trace2skill_upstream import directory_context
                         assert hashes(folder / "trace2skill/skill") == read(bundle_path)["files_sha256"]
                         assert directory_context(folder / "trace2skill/skill") == context.encode("utf-8")
+            if manifest.get("evaluation_protocol"):
+                from experiments.baseline_replay import replay
+                from experiments.baseline_suites import Suite, adapter_family
+                suite = Suite(adapter_family(adapter), instance, adapter=adapter)
+                contexts = dict.fromkeys(suite.questions, context if kind == "skill" else "")
+                for qid in contexts:
+                    skill_file = folder / "cases" / qid / "TASK_SKILL.md"
+                    if skill_file.is_file():
+                        contexts[qid] = skill_file.read_bytes().decode("utf-8")
+                recorded = replay(suite, condition, contexts, folder / "evaluation")
+                assert all(metrics[key] == recorded[key] for key in recorded)
+                case_count += recorded["total"]
+                comparison_turns += recorded["test_model_calls"]
+                continue
             correct, total_calls, partial_scores = 0, 0, []
             for question in adapter.questions(instance):
                 session = adapter.session(instance, question)
@@ -126,7 +142,8 @@ def audit_run(root, counter):
     aggregate = read(root / "AGGREGATE.json")
     for condition, item in aggregate.items():
         rows = [conditions.get(condition, {}) for conditions in results.values()]
-        completed = [row for row in rows if row.get("status") == "complete"]
+        statuses = ("complete", "partial") if manifest.get("evaluation_protocol") else ("complete",)
+        completed = [row for row in rows if row.get("status") in statuses and row["total"]]
         assert item["correct"] == sum(row["correct"] for row in completed)
         assert item["tested"] == sum(row["total"] for row in completed)
         assert item["skipped_tests"] == sum(row.get("skipped_tests", 0) for row in rows)
@@ -135,6 +152,6 @@ def audit_run(root, counter):
             assert item["mean_report_partial_score"] == sum(row["mean_report_partial_score"] * row["total"] for row in completed) / item["tested"]
     report = {"passed": True, "calls_replayed": len(ledger), "cases_replayed": case_count,
               "first_raw_outputs_and_exact_contexts": True, "data_and_prompt_hashes_checked": True,
-              "new_model_calls": 0}
+              "shared_evaluation_turns_replayed": comparison_turns, "new_model_calls": 0}
     save(root / "AUDIT.json", report)
     return report

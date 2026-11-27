@@ -89,8 +89,22 @@ def fixture_worker():
                     if set(parts) & {"private", "author", "test", "test12", "evaluation"} or path.name == "test12.jsonl":
                         raise AssertionError(f"Training opened held-out or author data: {path}")
         sys.addaudithook(audit)
-    with patch.object(httpx.Client, "send", response):
-        main()
+    if sys.argv[1:3] == ["eval", "pr"]:
+        # Replace tokenizer and vLLM transport only. Exercise the native two-stage PR decoder.
+        tokenizer = SimpleNamespace(apply_chat_template=lambda *a, **kw: [10, 11],
+                                    convert_tokens_to_ids=lambda _: 3, encode=lambda *a, **kw: [4])
+        transformers = SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **kw: tokenizer))
+        def completion(model, payload):
+            choice = {"text": "reason", "token_ids": [5], "finish_reason": "stop"}
+            if "structured_outputs" in payload:
+                choice["text"] = '{"tool":"submit_report","arguments":{}}'
+            return {"model": payload["model"], "usage": {"prompt_tokens": len(payload["prompt"])}, "choices": [choice]}
+        with patch.dict(sys.modules, {"transformers": transformers}), patch(
+                "experiments.four_systems.experiment.Model.post", completion):
+            main()
+    else:
+        with patch.object(httpx.Client, "send", response):
+            main()
 
 
 class OfflineIntegration(unittest.TestCase):

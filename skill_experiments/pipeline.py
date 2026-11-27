@@ -33,7 +33,7 @@ def observation_message(session, observation):
 
 class Pipeline:
     def __init__(self, adapter, out, settings, counter, transport, *, conditions=None, instances=None,
-                 actual=False, endpoints=None, trace_extractor=None):
+                 actual=False, endpoints=None, trace_extractor=None, shared_test=None):
         self.adapter, self.out, self.settings = adapter, Path(out), settings
         self.conditions = tuple(CONDITIONS if conditions is None else conditions)
         if not self.conditions or len(set(self.conditions)) != len(self.conditions) or any(c not in SUPPORTED for c in self.conditions):
@@ -49,12 +49,14 @@ class Pipeline:
         self.trace_extractor = trace_extractor
         self.results = {}
         self.owns_output = False
+        self.shared_test = shared_test
 
     def context(self, instance, condition):
         if condition == "direct":
             return "none", ""
         if condition == "given_rules":
-            return "rules", self.adapter.complete_rules(instance)
+            from experiments.baseline_suites import adapter_reference
+            return "rules", adapter_reference(self.adapter, instance, condition)
         if condition == "direct20":
             return "experiences", self.adapter.experiences(instance)
         raise ValueError("a learned skill must be frozen before this condition")
@@ -72,6 +74,10 @@ class Pipeline:
             target = self.out / "provenance/prompts" / path.name
             save(target, path.read_bytes())
         runtime_sources = list(self.adapter.runtime_sources())
+        if self.shared_test is not None:
+            from experiments import baseline_eval, baseline_suites
+            from experiments.four_systems import experiment
+            runtime_sources += [Path(module.__file__) for module in (baseline_eval, baseline_suites, experiment)]
         for path in runtime_sources:
             save(self.out / "provenance/environment_code" / path.name, path.read_bytes())
         shutil.copytree(Path(__file__).resolve().parent, self.out / "provenance/skill_experiments",
@@ -93,6 +99,9 @@ class Pipeline:
             "prompt_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources},
             "environment_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in runtime_sources},
             "model_calls_at_prepare": 0, "automatic_retries": 0}
+        if self.shared_test is not None:
+            from experiments.baseline_eval import PROTOCOL
+            manifest["evaluation_protocol"] = PROTOCOL
         if "skillrefiner" in self.conditions:
             manifest["skillrefiner_protocol"] = skillrefiner.PROTOCOL
         save(self.out / "manifest.json", manifest)
@@ -104,6 +113,7 @@ class Pipeline:
         self.model.before_generate = verify_prompt_sources
         fixed = []
         for instance in self.instances:
+            suite = self.comparison_suite(instance) if self.shared_test is not None else None
             rows = self.adapter.training(instance)
             if len(rows) != 20:
                 raise ValueError("all selected instances must have twenty training experiences")
@@ -120,7 +130,8 @@ class Pipeline:
                     kind, context = ("skill", self.adapter.seed()) if condition == "seed_only" else self.context(instance, condition)
                     save(self.out / "prepared" / instance / condition / "CONTEXT.txt", context)
                     for q in questions:
-                        messages = self.adapter.session(instance, q).messages(kind, context)
+                        messages = (suite.opening(q["id"], condition, context if kind == "skill" else "", suite.session(q["id"]))
+                                    if suite else self.adapter.session(instance, q).messages(kind, context))
                         row = self.model.preflight(messages, self.settings.test_tokens)
                         fixed.append({"instance": instance, "condition": condition, "case": q["id"], **row})
                         save(self.out / "prepared" / instance / condition / (q["id"] + ".json"), messages)
@@ -180,7 +191,37 @@ class Pipeline:
              "bytes": len(skill.encode("utf-8")), "manual_edits": False})
         return skill
 
+    def comparison_suite(self, instance):
+        from experiments.baseline_suites import Suite, adapter_family
+        return Suite(adapter_family(self.adapter), instance, adapter=self.adapter)
+
     def evaluate(self, instance, condition, folder, kind, context, *, question_context=None):
+        if self.shared_test is not None:
+            from experiments.baseline_eval import evaluate
+            suite = self.comparison_suite(instance)
+            save(folder / "CONTEXT.txt", context)
+            skills = {}
+            for qid, question in suite.questions.items():
+                try:
+                    skills[qid] = question_context(question) if question_context else (context if kind == "skill" else "")
+                except (ContextLimit, IncompleteSkill) as exc:
+                    save(folder / "cases" / qid / "CREATION_ERROR.json", {"case": qid, "tested": False, "reason": str(exc)})
+            metadata = {}
+            if condition == "skillrefiner":
+                from .skillrefiner_format import refinement_summary
+                metadata = refinement_summary(folder / "refinement")
+            metrics = evaluate(suite, condition, skills, folder / "evaluation", model=self.settings.model,
+                               metadata=metadata, **self.shared_test)
+            for row in metrics["cases"]:
+                case = row["id"]
+                episode = json.loads((folder / "evaluation/cases" / case / "episode.json").read_bytes())
+                save(folder / "cases" / case / "STEPS.json", episode["steps"])
+                save(folder / "cases" / case / "RESULT.json", {**row["grade"], **row})
+                if question_context:
+                    save(folder / "cases" / case / "TASK_SKILL.md", skills[case])
+            metrics["skipped_tests"] = len(metrics["missing_cases"])
+            save(folder / "METRICS.json", metrics)
+            return metrics
         questions = self.adapter.questions(instance)
         if question_context is None:
             save(folder / "CONTEXT.txt", context)
@@ -283,27 +324,28 @@ class Pipeline:
         aggregate = {}
         for condition in self.conditions:
             rows = [self.results.get(instance, {}).get(condition, {}) for instance in self.instances]
-            complete = [row for row in rows if row.get("status") == "complete"]
-            total = sum(row["total"] for row in complete)
-            correct = sum(row["correct"] for row in complete)
+            statuses = ("complete", "partial") if self.shared_test is not None else ("complete",)
+            scored = [row for row in rows if row.get("status") in statuses and row["total"]]
+            total = sum(row["total"] for row in scored)
+            correct = sum(row["correct"] for row in scored)
             item = {"correct": correct, "tested": total, "accuracy": correct / total if total else None,
                     "planned": sum(len(self.adapter.questions(i)) for i in self.instances),
-                    "complete_instances": len(complete),
+                    "complete_instances": sum(row.get("status") == "complete" for row in rows),
                     "extraction_failed_instances": sum(row.get("status") == "extraction_failed" for row in rows),
                     "skipped_tests": sum(row.get("skipped_tests", 0) for row in rows),
                     "test_model_calls": sum(row.get("test_model_calls", 0) for row in rows),
                     "extraction_model_calls": sum(row["endpoint"] == "extraction" and row["condition"] == condition for row in self.model.calls)}
-            if complete and all("mean_process_rate" in row for row in complete):
-                item["mean_process_rate"] = sum(row["mean_process_rate"] * row["total"] for row in complete) / total
-                item["full_process_cases"] = sum(row["full_process_cases"] for row in complete)
-            if complete and all("mean_report_partial_score" in row for row in complete):
-                item["mean_report_partial_score"] = sum(row["mean_report_partial_score"] * row["total"] for row in complete) / total
-                item["report_score_version"] = complete[0]["report_score_version"]
-            if complete and all("answer_correct" in row for row in complete):
-                item["answer_correct"] = sum(row["answer_correct"] for row in complete)
+            if scored and all("mean_process_rate" in row for row in scored):
+                item["mean_process_rate"] = sum(row["mean_process_rate"] * row["total"] for row in scored) / total
+                item["full_process_cases"] = sum(row["full_process_cases"] for row in scored)
+            if scored and all("mean_report_partial_score" in row for row in scored):
+                item["mean_report_partial_score"] = sum(row["mean_report_partial_score"] * row["total"] for row in scored) / total
+                item["report_score_version"] = scored[0]["report_score_version"]
+            if scored and all("answer_correct" in row for row in scored):
+                item["answer_correct"] = sum(row["answer_correct"] for row in scored)
                 item["answer_accuracy"] = item["answer_correct"] / total
-                item["new_process_points"] = sum(row["new_process_points"] for row in complete)
-                item["zero_reward_calls"] = sum(row["zero_reward_calls"] for row in complete)
+                item["new_process_points"] = sum(row["new_process_points"] for row in scored)
+                item["zero_reward_calls"] = sum(row["zero_reward_calls"] for row in scored)
             if condition == "skillrefiner":
                 item["partial_format_instances"] = [
                     iid for iid, row in zip(self.instances, rows)
@@ -317,6 +359,9 @@ class Pipeline:
             cells = []
             for c in self.conditions:
                 r = self.results.get(instance, {}).get(c, {})
+                if self.shared_test is not None and r.get("status") == "partial":
+                    cells.append(f"{r['correct']}/{r['total']} ({r['total']}/{r['planned']} scored)")
+                    continue
                 cells.append((f"{r['mean_report_partial_score']:.1%} ({r['correct']}/{r['total']})" if "mean_report_partial_score" in r else
                               f"{r['correct']}/{r['total']}") if r.get("status") == "complete" else r.get("status", "pending"))
             lines.append("| " + instance + " | " + " | ".join(cells) + " |")
@@ -362,8 +407,12 @@ class Pipeline:
             save(self.out / "CALL_LEDGER.json", self.model.calls)
             from .audit import audit_run
             audit_run(self.out, self.model.counter)
-            save(self.out / "COMPLETE.json", {"completed": True, "model_calls": len(self.model.calls),
-                "actual_model_calls": len(self.model.calls) if self.model.actual else 0, "automatic_retries": 0})
+            test_requests = sum(row.get("recorded_test_requests", 0) for instance in self.results.values()
+                                for row in instance.values())
+            calls = len(self.model.calls) + test_requests
+            save(self.out / "COMPLETE.json", {"completed": True, "model_calls": calls,
+                "shared_test_requests": test_requests, "actual_model_calls": calls if self.model.actual else 0,
+                "automatic_retries": 0})
             return self.results
         except BaseException as exc:
             if self.owns_output:

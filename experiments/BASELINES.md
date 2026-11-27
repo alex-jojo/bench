@@ -2,6 +2,43 @@
 
 Compare ten conditions within each environment, instance and evaluation protocol. Use the same held-out questions, evaluator, model settings and scoring procedure for all ten. The inventory below specifies the planned comparisons. Runner support varies by environment.
 
+## Shared held-out evaluation
+
+Run new baseline comparisons with `python -m skill_experiments eval FAMILY INSTANCE METHOD`.
+This command accepts all ten methods in all four families. It uses the instance's native
+questions, grading key and episode semantics. Set `OPENAI_COMPATIBLE_BASE_URL` to the API
+root ending in `/v1`, or pass `--base-url`. Use a fresh output directory for each run.
+
+```sh
+python -m skill_experiments eval multi_select PR01 direct --out runs/pr01/direct
+python -m skill_experiments eval multi_select PR01 skillopt --skill-file learned/PR01/frozen/SKILL.md --out runs/pr01/skillopt
+python -m skill_experiments eval state_prediction R01 bge_top5 --case-skills organized/R01/bge_top5/cases --out runs/rail/retrieve
+python -m skill_experiments eval dependency R01 given_rules --out runs/ledger/rules
+```
+
+The family names are `boolean`, `multi_select`, `state_prediction` and `dependency`.
+The instance-wide methods take `--skill-file`. SkillPyramid and retrieve-five take
+`--case-skills` pointing to a directory of `<case>/TASK_SKILL.md` files; unavailable case
+skills are reported separately from incorrect answers. For SkillRefiner, use the selected
+v5 attempt's `SKILL.md` alongside its `FROZEN.json`. Submit new SkillRefiner jobs through
+the [v5 launcher](skillrefiner_v5/README.md). The evaluator records its refinement format
+status separately from test coverage. Direct, given-rules and direct20 load their references
+from the native suite. Floor Plan direct20 requires the office's published twenty public
+training trajectories. If they are mounted separately, use `--histories TRAINING20.jsonl`.
+
+Multi-select defaults to interactive episodes with hidden step rewards. The interactive
+executor requires the matching local tokenizer (override with `--tokenizer`) and the vLLM
+completions endpoint for its native action decoding. Select `--protocol selection`
+explicitly for single-response comparisons. Use `--case` to evaluate one published case.
+Each output includes `metrics.json`, the case IDs, sampling settings, skill digests,
+per-case transcripts, and the native grades. Scores from before
+`shared_baseline_evaluation_v1` retain their recorded protocol.
+
+The SkillOpt `eval` command uses this evaluator automatically. The shared pipeline's
+`run` command uses it for the published balanced mail, PR, puzzle and workflow suites;
+`--legacy-evaluation` replays the pipeline's earlier protocol. Environment-specific
+historical scripts are available for reproducing their original experiments.
+
 SkillOpt, SkillRefiner, Trace2Skill and SkillPyramid use the public rules of the selected environment and protocol at each generative stage. This includes conditional calls such as ranking excess SkillOpt edits, auditing a negative SkillRefiner proposal, repairing a Trace2Skill patch, and building a parent skill in SkillPyramid. The model retains its stage-specific response format. For a new comparison, generate the leaves with the current induction prompts and use a fresh output directory. Published frozen leaves and historical scores retain their original training conditions.
 
 Use the public information in the same instance and protocol's single-trajectory Qwen input when writing, updating or merging skills. Boolean training supplies its four exact labels. Gift-box training supplies the item ID to name mapping from its training shelf. Interactive supplier review supplies the six check meanings. The selection protocol uses its own public review instructions. Meeting-room and letter training records supply switch and section evidence without an executor catalog. Offline construction and per-question skill creation follow the same catalog visibility. The executor still receives the complete current case. Intermediate evidence, minibatches, retrieval and output formats follow each method.
