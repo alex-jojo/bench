@@ -198,6 +198,33 @@ class OfflineTests(unittest.TestCase):
         context = (output / "CONTEXT.txt").read_text()
         for p in frozen["files"]: self.assertIn(p, context)
 
+    def test_merge_only_rewrites_the_two_named_seeds(self):
+        from .bridge import MERGE_FIX_COMMIT
+        prepared, output = self.root / "prepared", self.root / "built"
+        group, = prepare(self.plan([self.source()]), prepared)["groups"]
+        model = self.model(output)
+        requested = ["mail-mixed-mx01-h03", "mail-mixed-mx01-h08"]
+        decision = ("ASSIGNMENT: DOWNWARD_ATOMIC_EXTRACTION\nRELATION_TYPE: MERGE\nSKILLS: "
+                    + ", ".join(requested) + "\nEND")
+        with patch.object(model, "generate", side_effect=[
+            decision, "name: merged-evidence\ndescription: Combined evidence.\n\n# Merged evidence\nCheck both."
+        ]) as generate:
+            consolidate_group(self.api, self.native, prepared, group, output, model, max_rounds=1)
+        result = read(output / "NATIVE_RESULT.json")
+        self.assertEqual(result["implementation"]["merge_backport_commit"], MERGE_FIX_COMMIT)
+        report = result["group_relation"]
+        action, = report["rounds"][0]["actions"]
+        self.assertEqual(len(action["skills"]), 20)
+        self.assertEqual(action["requested"], requested)
+        self.assertEqual(action["selected"], ["h03", "h08"])
+        self.assertEqual(action["dropped"], action["selected"])
+        self.assertEqual(report["final_skill_count"], 19)
+        self.assertEqual(len(read(output / "FROZEN.json")["files"]), 19)
+        builder_prompt = generate.call_args.args[0]
+        for ident in ("H03", "H08"):
+            self.assertIn("decision evidence — " + ident, builder_prompt)
+        self.assertNotIn("decision evidence — H01", builder_prompt)
+
     def test_current_mail_native_creation_and_grading_for_both_seed_sources(self):
         from skill_experiments.adapters import MailAdapter
         from skill_experiments.pipeline_test_support import mail_fixture

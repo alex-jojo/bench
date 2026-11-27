@@ -16,6 +16,8 @@ BM25 reads the first 1,600 characters of each body. Initial relation analysis re
 
 Outputs include the native `L*/<skill>/` hierarchy, `NATIVE_RESULT.json`, `CONTEXT.txt` and `FROZEN.json`. `CONTEXT.txt` includes all generated skill bodies and references. Pass it as a fixed reference to `session.messages("skill", context)` for subsequent evaluation. The generic build/export command ends before `skill_create` or environment execution.
 
+The API bridge includes the named-skill MERGE fix from revision `0f234fcf8c93f78a3478decb581d11f02deecc3e`. Each new build records the base and backport revisions under `implementation` in `NATIVE_RESULT.json`. MERGE actions report the candidate names, requested names, selected IDs, and dropped IDs. An invalid selection or an output collision skips the merge and records its reason.
+
 Run from the repository root. Resolve `upstream`, `sources[].source_run` and `tokenizer` relative to their respective configuration files.
 
 ```bash
