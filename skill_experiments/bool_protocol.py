@@ -58,14 +58,14 @@ TASKS = {
         (
             "A meeting starts strictly before 09:00 on the morning after the scheduled check-in date. "
             "08:59 is true. 09:00 and 09:10 are false.",
-            "The lead guest takes a train on the final intercity leg into the destination. "
-            "High-speed and conventional trains count. An intercity coach is a bus, so b is false. "
-            "A local metro or taxi transfer after reaching the city does not change b.",
+            "Use the lead guest's final intercity leg into the destination city. Ignore local transfers after arrival.\n"
+            "    b = false for an intercity coach (bus), a flight, or a car.\n"
+            "    b = true for a train, including a high-speed train or a conventional passenger train.",
             "The booking covers at least three consecutive nights.",
-            "For hotel arrival, use 22:00 on the scheduled check-in date as the cutoff. "
-            "On that date, 21:59 is false and 22:00 or later is true. "
-            "An arrival at or after midnight for the same booked night is also true, "
-            "including 00:20 on the following date.",
+            "Compare the local hotel arrival date and time with 22:00 on the scheduled check-in date.\n"
+            "    d = false for arrival before that cutoff (e.g., 19:30, 20:40 or 21:59 on the check-in date).\n"
+            "    d = true for arrival at or after that cutoff (e.g., 22:00 on the check-in date "
+            "or 00:20 the following day for the same booked night).",
             "This is the lead guest's first visit to the destination city.",
             "At least two people are on the trip, including the lead guest.",
         ),
