@@ -14,7 +14,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 from .skill_references import (POLICY as REFERENCE_POLICY, normalize_edits,
-                              reference_issues, repair_references, file_path, SkillPatchError)
+                              reference_issues, repair_references, verification_edits, file_path, SkillPatchError)
 
 REVISION = '3d0b52a140f002a512930252b613c49048f7d5ac'
 
@@ -173,31 +173,15 @@ def load_mail_evolver(upstream, record_mode='success'):
         def _build_verification_user_message(self, skill_state, validation_error):
             message = super()._build_verification_user_message(skill_state, validation_error)
             prefix = "Local reference validation failed: "
-            if ("Reference validation repairs" not in self._verification_system_prompt
-                    or not validation_error.startswith(prefix)):
+            if not validation_error.startswith(prefix):
                 return message
-            examples = {}
-            for issue in json.loads(validation_error[len(prefix):]):
-                reason = issue["reason"]
-                if reason in examples:
-                    continue
-                source = issue["source"]
-                if reason == "missing local target":
-                    pattern = r"\[([^\]\n]+)\]\(" + re.escape(issue["link"]) + r"\)"
-                    match = re.search(pattern, skill_state.get(source, ""))
-                    if match:
-                        examples[reason] = dict(file=source, op="replace_in_section",
-                                                old_text=match[0], content=match[1])
-                elif reason == "new Markdown file has no paired incoming link":
-                    headings = re.findall(r"^#{1,6} [^\n]+", skill_state["SKILL.md"], re.M)
-                    if headings:
-                        heading = next((h for h in headings if h.lstrip("# ").lower() == "references"), headings[-1])
-                        target = issue["target"]
-                        examples[reason] = dict(file="SKILL.md", op="append_to_section", target_section=heading,
-                                                content=f"- [{PurePosixPath(target).stem}]({target})")
+            examples = verification_edits(skill_state, json.loads(validation_error[len(prefix):]))
             if examples:
-                message += "\n\nExample edits from this draft. Check all reported occurrences:\n" + json.dumps(
-                    list(examples.values()), ensure_ascii=False, indent=2)
+                message += ("\n\nPreserve existing reference files. If a step depends on a missing file, "
+                            "revise it using evidence in this draft or remove the unsupported direction. "
+                            "Do not invent the missing file's contents."
+                            "\n\nExample edits from this draft. Check all reported occurrences:\n") + json.dumps(
+                    examples, ensure_ascii=False, indent=2)
             return message
 
         def _call_llm(self, system_prompt, user_message, *args, **kwargs):

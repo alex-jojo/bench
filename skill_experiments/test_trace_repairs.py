@@ -84,8 +84,8 @@ class ReferenceRepairChecks(unittest.TestCase):
         self.assertFalse(hasattr(wrapper, '_with_evidence'))
 
     def test_reference_verification_examples_use_current_draft(self):
-        self.evolver._verification_system_prompt = 'Reference validation repairs'
-        state = {'SKILL.md': SEED + 'See [Guide](references/gone.md).',
+        self.evolver._verification_system_prompt = 'Review the current skill.'
+        state = {'SKILL.md': SEED + 'See [Guide](references/gone.md) and [More](references/gone.md).',
                  'references/notes.md': 'Notes'}
         issues = reference_issues(state, {'references/notes.md'})
         message = self.evolver._build_verification_user_message(
@@ -93,8 +93,21 @@ class ReferenceRepairChecks(unittest.TestCase):
         examples = json.loads(message.split('Check all reported occurrences:\n')[1])
         self.assertEqual(examples, [
             dict(file='SKILL.md', op='replace_in_section', old_text='[Guide](references/gone.md)', content='Guide'),
+            dict(file='SKILL.md', op='replace_in_section', old_text='[More](references/gone.md)', content='More'),
             dict(file='SKILL.md', op='append_to_section', target_section='## Rules',
                  content='- [notes](references/notes.md)')])
+        result, _, _ = self.evolver.run_apply_phase_programmatic(
+            state, self.Patch(reasoning='check suggested edits', changelog_entries=[],
+                              edits=[self.Edit(**edit) for edit in examples]))
+        patched = {f.relative_path: f.content for f in result}
+        self.assertEqual(reference_issues(patched, {'references/notes.md'}), [])
+        self.assertEqual(patched['references/notes.md'], 'Notes')
+
+    def test_verification_leaves_literal_examples_and_ambiguous_targets_for_review(self):
+        from email_classification_env.skill_references import verification_edits
+        body = SEED + '\n`[Guide](missing.md)`\n\n[Guide](missing.md) and [Notes](notes.md).'
+        state = {'SKILL.md': body, 'a/notes.md': 'A', 'b/notes.md': 'B'}
+        self.assertEqual(verification_edits(state, reference_issues(state)), [])
 
     def apply_translation(self, map_patches, final_edits):
         state = self.evolver.read_skill_state()
@@ -110,7 +123,10 @@ class ReferenceRepairChecks(unittest.TestCase):
         self.assertTrue(self.apply_translation([candidate], candidate.edits[:1]))
         self.evolver.run_verification_phase(max_rounds=1)
         self.assertEqual(self.client.calls, 0)
-        self.assertEqual((self.skill / 'references/proof.txt').read_bytes(), b'# Exact original evidence\n')
+        # Compare the restored bytes to a direct upstream creation on this platform.
+        from skill_evolver.skill_evolving_agent import FileEdit
+        self.evolver._evolver.apply_edits([FileEdit('control.txt', candidate.edits[1].content, 'create')])
+        self.assertEqual((self.skill / 'references/proof.txt').read_bytes(), (self.skill / 'control.txt').read_bytes())
         repairs = self.evolver.reference_audit[-1]['local_repairs']
         self.assertEqual(repairs, [{'action': 'restore_create', 'target': 'references/proof.txt',
                                     'source': 'map_patches/patch_0001.json'}])

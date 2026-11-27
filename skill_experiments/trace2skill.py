@@ -7,7 +7,7 @@ import shutil
 
 from .public_rules import skill_rules, with_public_rules
 from .model import IncompleteSkill, hashes, save
-from .analysis_reports import GROUPED_SUCCESS_POLICY, POLICY, parse_analysis_report
+from .analysis_reports import SUCCESS_POLICY, POLICY, parse_analysis_report
 
 
 class UpstreamTrace2Skill:
@@ -60,10 +60,11 @@ class UpstreamTrace2Skill:
 
         self_max_calls = self.max_calls
         bridge = Bridge()
-        grouped_success = getattr(adapter, "allow_grouped_success_reports", False)
+        grouped_success = getattr(adapter, "allow_grouped_success_reports", True)
+        success_policy = SUCCESS_POLICY if grouped_success else "Unchanged upstream success parser"
         save(folder / "ANALYSIS_PARSER_POLICY.json", {"policy": POLICY,
             "scope": "All shared-pipeline environments; grouped error-analysis compatibility",
-            "success_reports": GROUPED_SUCCESS_POLICY if grouped_success else "Unchanged upstream success parser",
+            "success_reports": success_policy,
             "raw_outputs_retained": True})
         errors, successes = [], []
         for row in training:
@@ -117,7 +118,7 @@ class UpstreamTrace2Skill:
         save(folder / "SKILL_BUNDLE.json", {"files_sha256": hashes(folder / "skill"),
              "record_mode": adapter.record_mode, "upstream_revision": shared.REVISION,
              "analysis_parser_policy": POLICY,
-              "reference_policy": REFERENCE_POLICY,
+             "success_parser_policy": success_policy, "reference_policy": REFERENCE_POLICY,
              "evolution_input_policy": "upstream_analysis_items_only",
              "all_generated_text_files_included_verbatim": True, "summarized": False})
         return context.decode("utf-8")

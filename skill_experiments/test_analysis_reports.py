@@ -33,21 +33,42 @@ class AnalysisReportChecks(unittest.TestCase):
         self.assertIsNone(result.normalized_text)
 
 
-    def test_br01_inline_success_titles_round_trip(self):
+    def test_grouped_success_titles_round_trip_across_environments(self):
         raw = ("# Observed Workflow Evidence\nStep 1: acquire the record.\n---\n"
                "# Success Memory Items\n## Title: First  \n## Description  \nObserved D1.\n"
                "## Content\nObserved C1.\nSecond line.\n---\n\n"
                "## Title: Second\n## Description\nObserved D2.\n## Content\nObserved C2.")
         parser = self.upstream.parse_success_items
-        self.assertEqual(parse_analysis_report(raw, True, parser).items, [])
-        for text in (raw, raw.replace("\n", "\r\n")):
-            result = parse_analysis_report(text, True, parser, allow_grouped_success=True)
+        self.assertEqual(parse_analysis_report(raw, True, parser, allow_grouped_success=False).items, [])
+        for text in (raw, raw.replace("\n", "\r\n"), raw.replace("Workflow Evidence", "Transition Evidence")):
+            result = parse_analysis_report(text, True, parser)
             self.assertEqual(result.audit["mode"], "grouped_success_compatible")
             self.assertEqual(result.items, parser(result.normalized_text))
             self.assertEqual([(r["number"], r["title"], r["description"], r["content"]) for r in result.items], [
                 (1, "First", "Observed D1.", "Observed C1.\nSecond line."),
                 (2, "Second", "Observed D2.", "Observed C2."),
             ])
+
+    def test_supplement_only_an_explicit_standalone_numbered_title(self):
+        parser = self.upstream.parse_success_items
+        valid = "# Success Memory Item 1\n" + block()
+        explicit = "# Success Memory Item 2  \n**Inspect the account**  \n\n## Description\nD\n## Content\nC"
+        raw = valid + "\n---\n" + explicit
+        result = parse_analysis_report(raw, True, parser)
+        self.assertEqual(result.audit["mode"], "numbered_success_title_compatible")
+        self.assertEqual(result.items, [parser(valid)[0], {**parser(explicit)[0], "title": "**Inspect the account**"}])
+        self.assertEqual(result.normalized_text, raw.replace("**Inspect", "## Title\n**Inspect"))
+        self.assertEqual(result.audit["source_sha256"], hashlib.sha256(raw.encode()).hexdigest())
+        for bad in (raw.replace("**Inspect the account**", "## Title"),
+                    raw.replace("**Inspect the account**", "no marked title"),
+                    raw.replace("**Inspect the account**", "**One**\n**Two**"),
+                    raw.replace("## Description\nD\n", "## Description\n\n"),
+                    raw + "\n## Description\nDuplicate"):
+            with self.subTest(bad=bad):
+                rejected = parse_analysis_report(bad, True, parser)
+                self.assertEqual(rejected.items, [])
+                self.assertEqual(rejected.audit["mode"], "rejected")
+                self.assertIsNone(rejected.normalized_text)
 
     def test_br01_success_fallback_preserves_numbered_and_rejects_partial_reports(self):
         parser = self.upstream.parse_success_items
