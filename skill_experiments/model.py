@@ -1,6 +1,8 @@
 """One recorded, preflighted call at a time; no generation retries."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+import tempfile
 from dataclasses import dataclass
 import hashlib
 import json
@@ -16,6 +18,17 @@ class IncompleteSkill(ValueError):
 
 class ContextLimit(ValueError):
     pass
+
+
+@contextmanager
+def publish(destination):
+    """Publish a complete stage by rename. Concurrent writers cannot mix files."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".stage-") as scratch:
+        work = Path(scratch) / "stage"
+        work.mkdir()
+        yield work
+        work.rename(destination)
 
 
 def save(path, value):

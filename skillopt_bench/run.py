@@ -9,8 +9,8 @@ import random
 import re
 import subprocess
 import sys
-import tempfile
 
+from skill_experiments.model import publish
 from skill_experiments.public_rules import skill_rules
 from .benchmarks import BOOL, DATA, ROOT, history, load_adapter
 
@@ -31,17 +31,6 @@ def write_json(path, value):
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_bytes(json.dumps(value, ensure_ascii=True, indent=2).encode("ascii"))
     temporary.replace(path)
-
-
-@contextmanager
-def publish(destination):
-    """Publish a complete stage by rename. Concurrent writers cannot mix files."""
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".skillopt-") as scratch:
-        work = Path(scratch) / "stage"
-        work.mkdir()
-        yield work
-        work.rename(destination)
 
 
 def prepare(env, adapter, instance, destination):
@@ -222,8 +211,8 @@ def train(args, prepared, destination, fingerprint, *, initial_skill="", history
 
 
 def evaluate(args, adapter, instance, folder):
-    from openai import OpenAI
-    from skill_experiments.model import Settings, split_response
+    from experiments.baseline_eval import PROTOCOL, evaluate as shared_evaluate
+    from experiments.baseline_suites import Suite
 
     frozen = json.loads((folder / "frozen/frozen.json").read_bytes())
     skill = (folder / "frozen/SKILL.md").read_bytes()
@@ -243,62 +232,17 @@ def evaluate(args, adapter, instance, folder):
     run_info = {"environment": args.env, "instance": instance, "model": args.model, "endpoint": args.base_url,
                 "data_root": str(adapter.data.resolve()), "skill_sha256": digest(skill),
                 "test_inputs_sha256": digest(json.dumps(questions, sort_keys=True).encode())}
+    run_info["evaluation_protocol"] = PROTOCOL
     if destination.exists():
         metrics = json.loads((destination / "metrics.json").read_bytes())
         if all(metrics.get(k) == v for k, v in run_info.items()) and metrics["total"] == len(ids):
             return
         raise ValueError(f"Existing evaluation used different inputs: {destination}")
-    settings = Settings(model=args.model)
-    client = OpenAI(base_url=args.base_url, api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY", "dummy"),
-                    timeout=settings.timeout)
-    with publish(destination) as stage, client:
-        results = []
-        for question in questions:
-            episode = adapter.session(instance, question)
-            messages = episode.messages("skill", skill.decode("utf-8"))
-            initial = list(messages)
-            steps = []
-            for number in range(1, episode.max_calls + 1):
-                response = client.chat.completions.create(
-                    model=args.model, messages=messages, temperature=settings.temperature, top_p=settings.top_p,
-                    max_tokens=8192 if args.env in BOOL else settings.test_tokens, extra_body={"top_k": settings.top_k,
-                    "chat_template_kwargs": {"enable_thinking": settings.enable_thinking}})
-                raw = response.model_dump()
-                _, final, closed = split_response(raw)
-                # Current OpenAI-compatible reasoning parsers may name this field "reasoning".
-                message = raw["choices"][0]["message"]
-                if not closed and isinstance(message.get("reasoning"), str) and "<think>" not in (message["content"] or ""):
-                    final, closed = message["content"] or "", True
-                transition = episode.step(final, usable=closed and response.choices[0].finish_reason == "stop")
-                steps.append({"step": number, "final": final, "finish_reason": response.choices[0].finish_reason,
-                              "model": response.model, "usage": raw.get("usage"), **transition})
-                if episode.done:
-                    break
-                observation = transition["observation"]
-                feedback = (episode.observation_message(observation) if hasattr(episode, "observation_message")
-                            else "Observation:\n" + json.dumps(observation, ensure_ascii=False))
-                messages.extend([{"role": "assistant", "content": final}, {"role": "user", "content": feedback}])
-            if not episode.done:
-                raise RuntimeError(f"Episode exceeded its call budget: {question['id']}")
-            grade = episode.grade()
-            passed = grade["task_success"] if args.env == "workflow" else grade["success"]
-            row = {"id": question["id"], "tested": True, "success": passed, "grade": grade, "model_calls": len(steps),
-                   "format_errors": sum(step["parse_error"] is not None for step in steps)}
-            case = stage / "cases" / question["id"]
-            write_json(case / "episode.json", {"initial_messages": initial, "steps": steps, "result": row})
-            results.append(row)
-            print(f"eval {instance} {question['id']} {len(results)}/{len(questions)} success={passed}", flush=True)
-        correct = sum(r["success"] for r in results)
-        metrics = {"correct": correct, "accuracy": correct / len(results),
-                   "test_model_calls": sum(row["model_calls"] for row in results)}
-        fields = {"pr": ("report_partial_score", "process_rate"),
-                  "workflow": ("success_and_optimal", "necessary_output_process_score", "qualified_call_efficiency")}
-        for field in fields.get(args.env, ()):
-            metrics["mean_" + field] = sum(r["grade"][field] for r in results) / len(results)
-        if args.env == "workflow":
-            metrics["success_and_optimal"] = sum(r["grade"]["success_and_optimal"] for r in results)
-        write_json(stage / "metrics.json", {**run_info, **metrics, "total": len(results), "cases": results,
-                   "format_errors": sum(row["format_errors"] for row in results)})
+    family = {"pr": "multi_select", "puzzle": "state_prediction", "workflow": "dependency"}.get(args.env, "boolean")
+    suite = Suite(family, instance, adapter=adapter)
+    shared_evaluate(suite, "skillopt", dict.fromkeys(ids, skill.decode("utf-8")), destination,
+                    model=args.model, base_url=args.base_url, metadata=run_info,
+                    tokenizer=getattr(args, "tokenizer", None))
 
 
 def main():
@@ -309,6 +253,7 @@ def main():
     parser.add_argument("--data", type=Path, help="Override this environment's dataset root")
     parser.add_argument("--out", type=Path, help="Output root (separate defaults for single and sequential training)")
     parser.add_argument("--base-url", default=os.getenv("OPENAI_COMPATIBLE_BASE_URL"))
+    parser.add_argument("--tokenizer", type=Path, help="Local tokenizer for interactive action decoding")
     parser.add_argument("--model", default=os.getenv("OPENAI_COMPATIBLE_MODEL", "Qwen3-4B"))
     parser.add_argument("--minibatch", type=int, default=4)
     parser.add_argument("--edit-budget", type=int, default=4)

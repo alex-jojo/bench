@@ -1,0 +1,110 @@
+"""Exercise the comparison interface with native environments and offline generations."""
+import json
+import sys
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from experiments.baseline_eval import case_skills, evaluate
+from experiments.baseline_suites import CONTROLS, METHODS, Suite
+
+
+class InteractiveFixture:
+    def __init__(self, *args, **kwargs):
+        self.settings = SimpleNamespace(test_tokens=8192)
+
+    def generate(self, messages, budget, metadata):
+        return SimpleNamespace(closed=True, finish="stop", final="{}")
+
+
+class SharedEvaluation(unittest.TestCase):
+    def test_families_and_conditions(self):
+        groups = {"boolean": ("MX01", "OD01", "CO01", "HT01"),
+                  "multi_select": ("GB01", "PR01", "MR01", "OL01"),
+                  "state_prediction": ("P01", "TK01", "Q01", "R01"),
+                  "dependency": ("W12", "CU01", "R01", "FP02", "CU01S")}
+        for family, instances in groups.items():
+            for iid in instances:
+                with self.subTest(family=family, instance=iid):
+                    suite = Suite(family, iid)
+                    case = next(iter(suite.questions))
+                    self.assertEqual(len(suite.questions), 12)
+                    if suite.prefix == "FP" and not suite.inputs.history_path.is_file():
+                        with self.assertRaisesRegex(ValueError, "needs 20 public trajectories"):
+                            suite.opening(case, "direct20", "", suite.session(case))
+                        # Supply fixture histories through the same external-file interface as the CLI.
+                        histories = tempfile.TemporaryDirectory()
+                        self.addCleanup(histories.cleanup)
+                        path = Path(histories.name) / "TRAINING20.jsonl"
+                        path.write_text("".join(json.dumps({"id": f"H{n:02}", "instance_id": iid,
+                            "initial": {}, "steps": [], "terminal": {}}) + "\n" for n in range(1, 21)), encoding="utf8")
+                        suite.inputs.history_path = path
+                    openings = {}
+                    for method in METHODS:
+                        skill = "" if method in CONTROLS else "Frozen fixture"
+                        openings[method] = suite.opening(case, method, skill, suite.session(case))
+                    self.assertEqual(openings["direct"][0], openings["skillopt"][0])
+                    self.assertTrue(all(openings[m] == openings["skillopt"] for m in METHODS if m not in CONTROLS))
+                    self.assertNotIn("Frozen fixture", str(openings["direct20"]))
+                    self.assertIn("Frozen fixture", openings["skillopt"][1]["content"])
+                    self.assertNotEqual(openings["direct20"], openings["direct"])
+                    self.assertNotEqual(openings["given_rules"], openings["direct"])
+                    with tempfile.TemporaryDirectory() as root, patch(
+                            "experiments.four_systems.experiment.Model", InteractiveFixture), patch(
+                            "experiments.baseline_eval.chat_turn", return_value=("{}", True, "stop", {"model":"fixture"})):
+                        out = Path(root) / "eval"
+                        metrics = evaluate(suite, "skillopt", {case: "Frozen fixture"}, out,
+                                           model="fixture", base_url="http://fixture.invalid/v1", cases=[case])
+                        saved = json.loads((out / "cases" / case / "episode.json").read_bytes())
+                        self.assertEqual(saved["initial_messages"], openings["skillopt"])
+                        self.assertEqual(metrics["total"], 1)
+                        self.assertGreater(metrics["test_model_calls"], 0)
+
+    def test_pipeline_replays_shared_results(self):
+        import httpx
+        from skill_experiments.model import Settings
+        from skill_experiments.pipeline import Pipeline
+        from skillopt_bench.benchmarks import DATA, load_adapter
+
+        def chat(client, request, **kwargs):
+            payload = json.loads(request.content)
+            return httpx.Response(200, request=request, json={"model": payload["model"],
+                "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant",
+                             "content": '{"label":"P0"}', "reasoning_content": ""}}],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 4, "total_tokens": 14}})
+
+        tokenizer = SimpleNamespace(apply_chat_template=lambda *a, **kw: [10, 11],
+                                    convert_tokens_to_ids=lambda _: 3, encode=lambda *a, **kw: [4])
+        transformers = SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **kw: tokenizer))
+        def post(runner, payload):
+            choice = {"text": "{}", "token_ids": [5], "finish_reason": "stop"}
+            return {"model": payload["model"], "usage": {"prompt_tokens": len(payload["prompt"])}, "choices": [choice]}
+        for env, iid in (("mail", "MX01"), ("pr", "PR01")):
+            with self.subTest(env=env), tempfile.TemporaryDirectory() as temp, patch.object(
+                    httpx.Client, "send", chat), patch.dict(sys.modules, {"transformers": transformers}), patch(
+                    "experiments.four_systems.experiment.Model.post", post):
+                out = Path(temp) / "run"
+                pipeline = Pipeline(load_adapter(env, DATA[env]), out, Settings(), lambda messages: 10, None,
+                                    instances=[iid], conditions=["direct"], shared_test={
+                                        "base_url": "http://fixture.invalid/v1", "tokenizer": None})
+                metrics = pipeline.run()[iid]["direct"]
+                self.assertEqual(metrics["total"], 12)
+                audit = json.loads((out / "AUDIT.json").read_bytes())
+                self.assertEqual(audit["shared_evaluation_turns_replayed"], metrics["test_model_calls"])
+
+    def test_selection_and_missing_case_skill(self):
+        suite = Suite("multi_select", "PR01", protocol="selection")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Q01").mkdir()
+            (root / "Q01/TASK_SKILL.md").write_text("Q01 skill", encoding="utf8")
+            cases = ["Q01", "Q02"]
+            skills = case_skills("bge_top5", cases, case_dir=root)
+            with patch("experiments.baseline_eval.chat_turn", return_value=(
+                    '{"selected":[]}', True, "stop", {"model":"fixture"})):
+                result = evaluate(suite, "bge_top5", skills, root / "out", model="fixture",
+                                  base_url="http://fixture.invalid/v1", cases=cases)
+            self.assertEqual(result["missing_cases"], ["Q02"])
+            self.assertEqual((result["status"], result["total"], result["planned"]), ("partial", 1, 2))

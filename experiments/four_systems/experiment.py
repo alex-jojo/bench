@@ -54,19 +54,25 @@ ACTION_GENERATORS = {PR_PROTOCOL: generate_pr_action, action_generation.PROTOCOL
 
 
 class Model:
-    def __init__(self, inst, group, port=None):
+    def __init__(self, inst, group, port=None, *, base_url=None, tokenizer_path=None, model_name="Qwen3-4B", numbered_calls=False):
         from transformers import AutoTokenizer
         self.inst, self.group = inst, group
-        self.tokenizer = AutoTokenizer.from_pretrained(str(BENCH / "storage/models/Qwen3-4B"), local_files_only=True)
-        self.settings = Settings(test_tokens=8192)
+        self.tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path or BENCH / "storage/models/Qwen3-4B"), local_files_only=True)
+        self.settings = Settings(model=model_name, test_tokens=8192)
         self.calls = []
+        self.numbered_calls = numbered_calls
         self.lock = threading.Lock()
         self.http = build_opener(ProxyHandler({}))
         self.port = PORTS[inst] if port is None else port
+        self.recorded_endpoint = base_url or self.port
+        self.base_url = (base_url or f"http://127.0.0.1:{self.port}/v1").rstrip("/")
 
     def post(self, payload):
-        request = Request(f"http://127.0.0.1:{self.port}/v1/completions", data=compact(payload).encode(),
-                          headers={"Content-Type": "application/json"})
+        headers = {"Content-Type": "application/json"}
+        if os.getenv("OPENAI_COMPATIBLE_API_KEY"):
+            headers["Authorization"] = "Bearer " + os.environ["OPENAI_COMPATIBLE_API_KEY"]
+        request = Request(self.base_url + "/completions", data=compact(payload).encode(),
+                          headers=headers)
         for retry in range(4):
             try:
                 with self.http.open(request, timeout=1800) as reply:
@@ -87,9 +93,11 @@ class Model:
         if protocol:
             cache_parts.append(protocol)
         key = hashlib.sha256(compact(cache_parts).encode()).hexdigest()
-        dest = self.group / "calls" / key
         with self.lock:
             self.calls.append(key)
+            # Fresh comparison runs publish atomically and do not need the resume cache.
+            name = f"{len(self.calls):06d}" if self.numbered_calls else key
+        dest = self.group / "calls" / name
         if generator is None and (dest / "response.json").exists():
             raw = read(dest / "response.json")
         else:
@@ -98,14 +106,14 @@ class Model:
             if available < 1:
                 raise ContextLimit(f"{phase}: {len(ids)} input tokens leave no room for generation "
                                    f"in the {self.settings.context_window}-token context window")
-            params = dict(model="Qwen3-4B", max_tokens=min(budget, available), seed=seed,
+            params = dict(model=self.settings.model, max_tokens=min(budget, available), seed=seed,
                           temperature=.6, top_p=.95, top_k=20, stop_token_ids=[151645,151643], n=1)
             if generator is not None:
-                return generator(self.post, self.tokenizer, ids, messages, params, metadata, dest, self.port)
+                return generator(self.post, self.tokenizer, ids, messages, params, metadata, dest, self.recorded_endpoint)
             save(dest / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),
-                                             endpoint=self.port, metadata=metadata))
+                                             endpoint=self.recorded_endpoint, metadata=metadata))
             raw = self.post({**params, "prompt": ids})
-            if raw["model"] != "Qwen3-4B" or raw["usage"]["prompt_tokens"] != len(ids):
+            if raw["model"] != self.settings.model or raw["usage"]["prompt_tokens"] != len(ids):
                 raise ValueError("Unexpected model or tokenizer")
             save(dest / "response.json", raw)
         choice, = raw["choices"]
@@ -118,13 +126,14 @@ class Env:
     protocol = "interactive"
     record_mode = "combined"
     allow_grouped_success_reports = True
-    def __init__(self, inst):
+    def __init__(self, inst, *, review=None):
+        self.review = PR if review is None else review
         self.inst = inst
         self.system = public_rules(inst)
         self.base = ROOT / "results" / inst
         if inst.startswith("PR"):
-            self.train = PR.training(inst)
-            self.tests = PR.questions(inst)
+            self.train = self.review.training(inst)
+            self.tests = self.review.questions(inst)
         else:
             history_path = DATA[inst] / "public/training/trajectories.jsonl"
             self.train = rows(history_path) if history_path.is_file() else []
@@ -156,8 +165,8 @@ class Env:
             objective = gd.prompt("induction")
             evidence = gd.format_records(records)
         elif self.inst.startswith("PR"):
-            objective = PR.prompts.INDUCTION_CONTEXT
-            evidence = PR.prompts.render_log(records, for_skill_creation=True)
+            objective = self.review.prompts.INDUCTION_CONTEXT
+            evidence = self.review.prompts.render_log(records, for_skill_creation=True)
         else:
             objective = "Cite evidence for inclusion, exclusion and unresolved alternatives."
             evidence = "\n".join(compact(row) for row in records)
@@ -168,20 +177,20 @@ class Env:
         if len(self.train) != 20:
             raise ValueError("Twenty public training trajectories are required")
         if self.inst.startswith("PR"):
-            return PR.prompts.render_log(self.train, include_reward_guide=False)
+            return self.review.prompts.render_log(self.train, include_reward_guide=False)
         if self.inst.startswith("GB"):
             return gd.recorded_experience(self.train)
         return "\n".join(compact(self.history(r)) for r in self.train)
 
     def rules(self):
-        if self.inst.startswith("PR"): return PR.complete_rules(self.inst)
+        if self.inst.startswith("PR"): return self.review.complete_rules(self.inst)
         if self.inst.startswith("GB"): return gd.format_rules(read(DATA[self.inst]/"private/policy.json"))
         return (DATA[self.inst]/"private/policy.txt").read_text().strip()
     def initial_observation(self, q):
         i = self.inst
         if i.startswith("PR"):
             from skill_experiments.adapters import review_observation
-            return review_observation(q, read(PR.root(i) / "public/tools.json"))
+            return review_observation(q, read(self.review.root(i) / "public/tools.json"))
         if i.startswith("GB"):
             return q["initial"]
         if i.startswith("MR"):
@@ -201,7 +210,7 @@ class Env:
 
     def start(self, q):
         if self.inst.startswith("PR"):
-            session = PR.session(self.inst, q)
+            session = self.review.session(self.inst, q)
         elif self.inst.startswith("GB"):
             session = gift.Box()
         elif self.inst.startswith("MR"):

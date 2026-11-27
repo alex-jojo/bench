@@ -30,10 +30,18 @@ def load_config(path):
 
 
 def main(argv=None, *, default_config=None, default_conditions=None):
+    import sys
+    arguments = sys.argv[1:] if argv is None else argv
+    if arguments[:1] == ["eval"]:
+        from experiments.baseline_eval import main as evaluate
+        if evaluate(arguments[1:]):
+            raise SystemExit(1)
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "run", "audit"))
     parser.add_argument("--config", type=Path, default=default_config, required=default_config is None)
     parser.add_argument("--minimal-direct", action="store_true", help="mail direct control with the task-only prompt")
+    parser.add_argument("--legacy-evaluation", action="store_true", help="Replay the original test protocol for an archived experiment")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--conditions", nargs="+", choices=tuple(SUPPORTED))
     parser.add_argument("--instances", nargs="+")
@@ -58,6 +66,17 @@ def main(argv=None, *, default_config=None, default_conditions=None):
     adapter = create_adapter(config["environment"], config["data"], config.get("prompt_dir"))
     endpoints = config.get("endpoints", {})
     transport = HttpTransport(endpoints, settings)
+    from experiments.baseline_suites import adapter_family
+    family = adapter_family(adapter)
+    shared = None
+    if family is not None and not args.legacy_evaluation:
+        endpoint = endpoints.get("test", {})
+        base = endpoint.get("backend_url") if family == "multi_select" else None
+        base = (base or endpoint.get("base_url", "")).rstrip("/")
+        if base and not base.endswith("/v1"):
+            base += "/v1"
+        shared = {"base_url": base, "tokenizer": config["tokenizer"]}
+        settings.test_tokens = 4096 if family == "state_prediction" else 8192
     if args.mode == "run":
         phases = ["test"] + (["extraction"] if any(c in conditions for c in ("qwen_one", "qwen_twenty", "trace2skill", "skillrefiner")) else [])
         outputs = {"test": settings.test_tokens,
@@ -68,7 +87,7 @@ def main(argv=None, *, default_config=None, default_conditions=None):
         parser.error("configure the clean pinned Trace2Skill checkout before run")
     pipeline = Pipeline(adapter, config["out"], settings, counter, transport,
                         conditions=conditions, instances=instances, actual=args.mode == "run",
-                        endpoints=endpoints, trace_extractor=extractor)
+                        endpoints=endpoints, trace_extractor=extractor, shared_test=shared)
     result = pipeline.run(prepare_only=args.mode == "prepare")
     if args.mode == "run":
         save(Path(config["out"]) / "SERVICE_HEALTH.json", health)

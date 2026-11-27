@@ -33,7 +33,7 @@ def observation_message(session, observation):
 
 class Pipeline:
     def __init__(self, adapter, out, settings, counter, transport, *, conditions=None, instances=None,
-                 actual=False, endpoints=None, trace_extractor=None):
+                 actual=False, endpoints=None, trace_extractor=None, shared_test=None):
         self.adapter, self.out, self.settings = adapter, Path(out), settings
         self.conditions = tuple(CONDITIONS if conditions is None else conditions)
         if not self.conditions or len(set(self.conditions)) != len(self.conditions) or any(c not in SUPPORTED for c in self.conditions):
@@ -49,12 +49,14 @@ class Pipeline:
         self.trace_extractor = trace_extractor
         self.results = {}
         self.owns_output = False
+        self.shared_test = shared_test
 
     def context(self, instance, condition):
         if condition == "direct":
             return "none", ""
         if condition == "given_rules":
-            return "rules", self.adapter.complete_rules(instance)
+            from experiments.baseline_suites import adapter_reference
+            return "rules", adapter_reference(self.adapter, instance, condition)
         if condition == "direct20":
             return "experiences", self.adapter.experiences(instance)
         raise ValueError("a learned skill must be frozen before this condition")
@@ -93,6 +95,9 @@ class Pipeline:
             "prompt_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources},
             "environment_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in runtime_sources},
             "model_calls_at_prepare": 0, "automatic_retries": 0}
+        if self.shared_test is not None:
+            from experiments.baseline_eval import PROTOCOL
+            manifest["evaluation_protocol"] = PROTOCOL
         if "skillrefiner" in self.conditions:
             manifest["skillrefiner_protocol"] = skillrefiner.PROTOCOL
         save(self.out / "manifest.json", manifest)
@@ -104,6 +109,7 @@ class Pipeline:
         self.model.before_generate = verify_prompt_sources
         fixed = []
         for instance in self.instances:
+            suite = self.comparison_suite(instance) if self.shared_test is not None else None
             rows = self.adapter.training(instance)
             if len(rows) != 20:
                 raise ValueError("all selected instances must have twenty training experiences")
@@ -120,7 +126,8 @@ class Pipeline:
                     kind, context = ("skill", self.adapter.seed()) if condition == "seed_only" else self.context(instance, condition)
                     save(self.out / "prepared" / instance / condition / "CONTEXT.txt", context)
                     for q in questions:
-                        messages = self.adapter.session(instance, q).messages(kind, context)
+                        messages = (suite.opening(q["id"], condition, context if kind == "skill" else "", suite.session(q["id"]))
+                                    if suite else self.adapter.session(instance, q).messages(kind, context))
                         row = self.model.preflight(messages, self.settings.test_tokens)
                         fixed.append({"instance": instance, "condition": condition, "case": q["id"], **row})
                         save(self.out / "prepared" / instance / condition / (q["id"] + ".json"), messages)
@@ -180,7 +187,37 @@ class Pipeline:
              "bytes": len(skill.encode("utf-8")), "manual_edits": False})
         return skill
 
+    def comparison_suite(self, instance):
+        from experiments.baseline_suites import Suite, adapter_family
+        return Suite(adapter_family(self.adapter), instance, adapter=self.adapter)
+
     def evaluate(self, instance, condition, folder, kind, context, *, question_context=None):
+        if self.shared_test is not None:
+            from experiments.baseline_eval import evaluate
+            suite = self.comparison_suite(instance)
+            save(folder / "CONTEXT.txt", context)
+            skills = {}
+            for qid, question in suite.questions.items():
+                try:
+                    skills[qid] = question_context(question) if question_context else (context if kind == "skill" else "")
+                except (ContextLimit, IncompleteSkill) as exc:
+                    save(folder / "cases" / qid / "CREATION_ERROR.json", {"case": qid, "tested": False, "reason": str(exc)})
+            metadata = {}
+            if condition == "skillrefiner":
+                from .skillrefiner_format import refinement_summary
+                metadata = refinement_summary(folder / "refinement")
+            metrics = evaluate(suite, condition, skills, folder / "evaluation", model=self.settings.model,
+                               metadata=metadata, **self.shared_test)
+            for row in metrics["cases"]:
+                case = row["id"]
+                episode = json.loads((folder / "evaluation/cases" / case / "episode.json").read_bytes())
+                save(folder / "cases" / case / "STEPS.json", episode["steps"])
+                save(folder / "cases" / case / "RESULT.json", {**row["grade"], **row})
+                if question_context:
+                    save(folder / "cases" / case / "TASK_SKILL.md", skills[case])
+            metrics["skipped_tests"] = len(metrics["missing_cases"])
+            save(folder / "METRICS.json", metrics)
+            return metrics
         questions = self.adapter.questions(instance)
         if question_context is None:
             save(folder / "CONTEXT.txt", context)
