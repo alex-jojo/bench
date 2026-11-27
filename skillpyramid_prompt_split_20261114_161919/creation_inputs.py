@@ -3,8 +3,18 @@ import json
 from english_inputs import english_text
 
 
+AUTHORING_PROTOCOL = "native_skill_authoring_context_v1"
+
+
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+
+
+def authoring_rules(adapter, item):
+    if item["environment"] == "pr01_suite":
+        from experiments.four_systems.public_rules import public_rules
+        return public_rules(item["instance"], for_skill_creation=True)
+    return adapter.public_rules(item["instance"])
 
 
 def make_creation_inputs(driver, adapter, item, question, baseline_input):
@@ -28,7 +38,7 @@ def make_creation_inputs(driver, adapter, item, question, baseline_input):
             raise ValueError("Workflow observation and public action schema disagree")
     elif environment != "puzzle":
         raise ValueError("Unknown environment: " + environment)
-    context = adapter.public_rules(item["instance"])
+    context = authoring_rules(adapter, item)
     return {key: english_text(value) for key, value in {
         "query": baseline_input["query"], "context": context.strip(),
         "initial_observation": compact(observation), "action_space": baseline_input["action_space"],

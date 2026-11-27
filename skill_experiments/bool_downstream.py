@@ -61,6 +61,14 @@ def retrieval_text(family, observation):
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
 
 
+def boolean_creation_inputs(family, observation, rules):
+    # The mail task banner includes an instruction to submit immediately.
+    task = bool_protocol.TASKS["MX"][0] if family == "MX" else observation["task"]
+    return {"query": task + "\n\n" + retrieval_text(family, observation),
+            "context": rules, "initial_observation": json.dumps({**observation, "task": task}, ensure_ascii=False),
+            "action_space": json.dumps({"allowed_values_for_label": observation["options"]})}
+
+
 def top_five(instance, adapter, cases, seeds, encoder, match, out):
     from .bge_top5 import context, rank_top5
     family = instance[:2]
@@ -92,7 +100,7 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
     if adapter is None:
         from .bool_skills import evidence
         adapter = evidence(instance)
-    rules = skill_rules(adapter, instance)
+    rules = adapter.pyramid_context if hasattr(adapter, "pyramid_context") else skill_rules(adapter, instance)
     builder = NativeModel(model, meta, check_seeds, 200, public_rules=rules)
     build = out / "build"
     consolidate_group(api, native_root, out, {"group_path": "."}, build, builder, per_question=True)
@@ -105,10 +113,7 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
         if hasattr(adapter, "creation_inputs"):
             inputs = adapter.creation_inputs(obs)
         else:
-            neutral, _ = bool_protocol.messages(instance[:2], obs)
-            inputs = {"query": obs["task"] + "\n\n" + retrieval_text(instance[:2], obs),
-                      "initial_observation": json.dumps(obs, ensure_ascii=False),
-                      "context": neutral["content"], "action_space": json.dumps({"allowed_values_for_label": obs["options"]})}
+            inputs = boolean_creation_inputs(instance[:2], obs, rules)
         case = out / "cases" / qid
         save(case / "CREATION_INPUT.json", inputs)
         creator = NativeModel(model, {**meta, "case": qid}, check_seeds, 300, public_rules=rules,

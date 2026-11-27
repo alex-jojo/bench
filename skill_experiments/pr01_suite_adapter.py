@@ -40,7 +40,9 @@ class PR01SuiteAdapter(PR01Adapter):
         return jsonl(self.root(instance) / "public/test/questions.jsonl")
 
     def induction_messages(self, instance, trace_id=None):
-        return with_public_rules(self.prompts.induction_messages(self.root(instance), trace_id), self.public_rules(instance))
+        from experiments.four_systems.public_rules import public_rules
+        return with_public_rules(self.prompts.induction_messages(self.root(instance), trace_id),
+                                 public_rules(instance, for_skill_creation=True))
 
     def complete_rules(self, instance):
         return complete_rules(read(self.root(instance) / "private/policy.json"))

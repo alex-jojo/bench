@@ -73,17 +73,19 @@ def optimal(case):
     return [p for p in feasible if rank(case, p) == best]
 
 
-SYSTEM = """Complete the current software upgrade work order. Each component has one installed release. Use versions from available_releases.
+TASK = """Complete the current software upgrade work order. Each component has one installed release. Use versions from available_releases."""
 
-Return exactly one JSON object per turn. Its only top-level key is "action". Inside "action", set "name" to a listed tool name and "arguments" to an object with exactly two keys: "work_order_id" and "changes". Copy work_order_id from the current task. Use each key once. End your reply at the closing brace and wait for the observation.
+ACTION_FORMAT = """Return exactly one JSON object per turn. Its only top-level key is "action". Inside "action", set "name" to a listed tool name and "arguments" to an object with exactly two keys: "work_order_id" and "changes". Copy work_order_id from the current task. Use each key once. End your reply at the closing brace and wait for the observation."""
 
-For every component C in required, its final version must equal required[C], even when a higher version is already installed. Keep each pinned component at its installed version. Export must work across the entire dependency chain. Compatibility is fixed across work orders.
+INSTALLATION_RULES = """For every component C in required, its final version must equal required[C], even when a higher version is already installed. Keep each pinned component at its installed version. Export must work across the entire dependency chain. Compatibility is fixed across work orders.
 
 First check the complete proposed installation, including components you leave unchanged. Discard any installation that violates an exact requirement, a pin, an available-release constraint, or any compatibility rule. Only then compare the remaining installations using the work order's objective. For fewest_changes, minimize the number of components whose versions differ from installed. For highest_pdf_then_fewest_changes, first maximize the PDF version among feasible installations, then minimize that same count. Equally good installations receive equal credit.
 
 Every proposal starts from the original installed snapshot, including its staged changes. In changes, list every component whose chosen version differs from that snapshot and give its chosen integer version. Include the requested component itself whenever its version changes. Omitted components keep their starting versions. Upgrades and downgrades are allowed.
 
-check_upgrade is optional. It tests only whether export works on a temporary copy. submit_upgrade applies the changes you supply and ends the work order. Its receipt acknowledges submission. You may submit directly. Every attempted action consumes one call. When remaining_calls is 1, use submit_upgrade with your best complete proposal. Once you have checked the installation, emit the action immediately."""
+check_upgrade is optional. It tests only whether export works on a temporary copy. submit_upgrade applies the changes you supply and ends the work order. Its receipt acknowledges submission. You may submit directly. Every attempted action consumes one call. When remaining_calls is 1, use submit_upgrade with your best complete proposal."""
+
+SYSTEM = "\n\n".join((TASK, ACTION_FORMAT, INSTALLATION_RULES)) + " Once you have checked the installation, emit the action immediately."
 
 
 def tool_schema(name, description):

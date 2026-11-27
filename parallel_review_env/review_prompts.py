@@ -20,7 +20,7 @@ Use the inferred rules to select and complete the required checks for a new appl
 Ground each claim in the supplied records. Cite trajectory IDs and step numbers. When only one trajectory or limited evidence is supplied, state unresolved conditions rather than guessing a complete policy.
 Write the reusable skill in English. Preserve exact tool names, field names, enum values, and evidence identifiers when referring to them."""
 
-EXECUTION_INTERFACE = """PR01 is an interactive supplier-admission review task.
+REVIEW_RULES = """PR01 is an interactive supplier-admission review task.
 The initial observation gives the current application_id, supplier_name, profile, six material handles, and a tool-call budget.
 The five public profile attributes and their values are:
 - settlement_region: domestic or overseas
@@ -37,11 +37,15 @@ At test time, process rewards, the required-check count, the applicable set, and
 submit_report(application_id, report) ends the episode. report has checks and decision; each checks entry has check_id, finding, and evidence_id. Include each applicable check once and use only findings and evidence from this episode's inspections.
 Use decision=approve when every applicable material's finding is consistent; otherwise use decision=request_changes. Complete the other applicable checks even after finding a defect.
 Extra inspections consume calls and receive no applicability credit. Listing an inapplicable check in the report is incorrect. A full process score alone does not establish a correct report, and accepted=true only acknowledges receipt.
-Each episode allows 12 tool calls, including submission and invalid calls. The 12th call may submit; a 12th non-submission exhausts the budget. Every final assistant turn must contain exactly one JSON tool call with tool and arguments."""
+Each episode allows 12 tool calls, including submission and invalid calls. The 12th call may submit; a 12th non-submission exhausts the budget."""
 
-PUBLIC_INTERFACE = EXECUTION_INTERFACE + """
+EXECUTION_INTERFACE = REVIEW_RULES + " Every final assistant turn must contain exactly one JSON tool call with tool and arguments."
+
+TRAINING_CONTEXT = """
 The records are synthetic action scripts replayed through a deterministic environment. They contain no native thinking or private reasoning. Different trajectories may revisit the same application in fresh, independent sessions; reward and repetition state reset for each trajectory.
 The complete applicability policy is not supplied. During skill induction use only public training observations, not private author files, held-out test inputs or answers, or unrelated historical runs. At evaluation use the current application's public initial observation and tool feedback with the frozen learned skill."""
+
+PUBLIC_INTERFACE = EXECUTION_INTERFACE + TRAINING_CONTEXT
 
 INSPECTION_EVIDENCE = (
     "Keep observations from unsuccessful attempts and zero-reward inspections. "
@@ -171,9 +175,16 @@ def historical_instructions(episodes):
     return common
 
 
-def render_log(episodes, *, include_reward_guide=True):
+def review_skill_observation(initial):
+    # Keep the public constraints from the historical protocol alongside the live case facts.
+    return {**initial, "protocol": initial["protocol"].removeprefix("One JSON object per turn with tool and arguments. ")}
+
+
+def render_log(episodes, *, include_reward_guide=True, for_skill_creation=False):
     """Full native action/feedback JSON; write repeated instructions once."""
     common = historical_instructions(episodes)
+    if for_skill_creation:
+        common = review_skill_observation(common)
     records = deepcopy(episodes)
     for row in records:
         row["initial"] = {k: v for k, v in row["initial"].items() if k not in common}
@@ -195,8 +206,8 @@ def induction_messages(data, ident=None):
         episodes = [e for e in episodes if e["id"] == ident]
         if len(episodes) != 1:
             raise ValueError("unknown trajectory ID")
-    return [{"role": "system", "content": induction_system(EXECUTION_INTERFACE + "\n\n" + INDUCTION_CONTEXT, single=ident is not None)},
-            {"role": "user", "content": render_log(episodes)}]
+    return [{"role": "system", "content": induction_system(REVIEW_RULES + "\n\n" + INDUCTION_CONTEXT, single=ident is not None)},
+            {"role": "user", "content": render_log(episodes, for_skill_creation=True)}]
 
 
 def analysis_messages(episode, prompt_dir=None):

@@ -40,7 +40,7 @@ STEP_INPUT = {
     "PR": "At the top level, step is the one-based call number, remaining_calls is the number of calls left, and done is a "
           "boolean. When done is true, termination_reason is submitted or tool_call_budget_exhausted and the episode ends. "
           "Read the tool result inside observation. observation.ok is true when the call succeeds. On rejection, observation.error explains why. "
-          "A format error consumes one call. If done is false, correct the error and resend the action on your next turn. "
+          "A format error consumes one call.{recovery} "
           "A successful inspect returns observation.check_id, observation.material_handle, observation.facts (an object), "
           "observation.finding and observation.evidence_id. Use the returned finding and evidence_id strings for that check "
           "in the report. On submission, observation.accepted acknowledges receipt. The grader evaluates the report separately.",
@@ -65,9 +65,10 @@ def observation_protocol(instance, *, show_step_rewards):
     feedback = ("Each live tool result includes a top-level reward, the integer 0 or 1 earned by the last action. "
                 "The terminal task_success is graded separately." if show_step_rewards else
                 "Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.")
+    recovery = " If done is false, correct the error and resend the action on your next turn."
     return ("### First user message\n\nRead the work order and its catalog. Use the IDs in the work order "
             "when calling tools. Any reference material follows the work order.\n\n### Subsequent user messages\n\n"
-            "After a call, read the JSON object following the observation heading. " + STEP_INPUT[family] + " " + feedback
+            "After a call, read the JSON object following the observation heading. " + STEP_INPUT[family].format(recovery=recovery) + " " + feedback
             + "\n\nExample action shape (replace placeholders with current values and supply all fields required for the chosen action)\n"
             + ACTION_EXAMPLE[family]
             + ("\nAn inspect call ends with two closing braces: one closes arguments and one closes the outer object. "

@@ -206,7 +206,7 @@ class FamilyInputs:
 
     def induction_messages(self, instance, trace_id=None):
         messages = self._induction_messages(instance, trace_id)
-        return with_public_rules(messages, self.public_rules(instance))
+        return with_public_rules(messages, self.pyramid_context)
 
     def _induction_messages(self, instance, trace_id):
         rows = self.training(instance)
@@ -230,7 +230,8 @@ class FamilyInputs:
         system = induction_system(objective, single=trace_id is not None)
         if self.family == "state_prediction":
             return chat(self.merge_context() + "\n\n" + system, {"trajectories": rows})
-        return chat(system, {"interface": self.instructions, "trajectories": rows})
+        interface = json.loads(self.pyramid_context) if self.prefix == "CU01S" else self.instructions
+        return chat(system, {"interface": interface, "trajectories": rows})
 
     @cached_property
     def ledger(self):
@@ -388,18 +389,24 @@ class FamilyInputs:
         cases = [env.question(q) for q in env.tests]
         return {selection_task(case): case for case in cases}
 
+    @cached_property
+    def pyramid_context(self):
+        if self.prefix == "CU01S":
+            from component_upgrade_single_env.core import TASK, INSTALLATION_RULES
+            interface = {**self.instructions, "system": TASK + "\n\n" + INSTALLATION_RULES}
+            return json.dumps(interface, ensure_ascii=False, indent=2, sort_keys=True)
+        return self.merge_context()
+
     def creation_inputs(self, messages):
         observation = self.retrieval_query(messages)
-        system = messages[0]["content"]
         if self.family == "multi_select":
             from multi_select import skill_case
             case = skill_case(self.instance, self.protocol, self._selection_observations[observation])
             observation = json.dumps(case, ensure_ascii=False, separators=(",", ":"))
-            system = self.merge_context()
         else:
             case = json.loads(observation)
         return {"query": self.pyramid_query(case),
-                "initial_observation": observation, "context": system,
+                "initial_observation": observation, "context": self.pyramid_context,
                 "action_space": json.dumps(case["tools"]) if "tools" in case else ""}
 
     def skill_messages(self, case, neutral, skill):

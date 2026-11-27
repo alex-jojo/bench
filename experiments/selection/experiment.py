@@ -138,7 +138,7 @@ class Env:
                   + self.skill_context)
         if self.inst.startswith("PR"):
             public += "\n\n" + PR.prompts.INSPECTION_EVIDENCE
-            evidence = PR.prompts.render_log(records)
+            evidence = PR.prompts.render_log(records, for_skill_creation=True)
         elif self.inst.startswith("GB"):
             evidence = gift_records(records)
         else:

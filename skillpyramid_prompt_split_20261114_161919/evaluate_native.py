@@ -6,10 +6,8 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 from unittest.mock import patch
+from creation_inputs import AUTHORING_PROTOCOL, make_creation_inputs
 from skill_experiments.model import IncompleteSkill
-
-
-CREATION_PROTOCOL = driver.PROTOCOL
 
 
 def _signature(value):
@@ -98,7 +96,6 @@ def summarize(environment, rows, key):
 def evaluate_instance(*, item, api, pyramid, native_config, local_model,
                       output, check=None, on_progress=None):
     """Evaluate one group, checkpointing native creation and each environment step."""
-    from creation_inputs import make_creation_inputs
     from offline_skill_pyramid.case_creation import create_case_skill
     from skill_experiments.model import save
     from local_inference import LocalContextLimit, LocalIncompleteSkill
@@ -119,11 +116,12 @@ def evaluate_instance(*, item, api, pyramid, native_config, local_model,
     if not any(name.startswith("L") and name.endswith("/SKILL.md") for name in frozen):
         raise ValueError(f"{key}: no generated skill nodes in {pyramid}")
     output.mkdir(parents=True, exist_ok=True)
+    creation_protocol = AUTHORING_PROTOCOL if env == "pr01_suite" else driver.PROTOCOL
     input_record = {
         "instance": key, "data": str(item["data"]), "driver": str(Path(driver.__file__).resolve()),
         "pyramid": str(pyramid), "pyramid_files": frozen, "public_input_snapshot": str(driver.PUBLIC), "public_snapshot_sha256": driver.PUBLIC_SHA,
         "cases": [q["id"] for q in questions], "retrieval_backend": "bm25", "top_k": 5,
-        "creation_calls_per_scored_case": 2, "creation_protocol": CREATION_PROTOCOL,
+        "creation_calls_per_scored_case": 2, "creation_protocol": creation_protocol,
     }
     manifest = output / "EVALUATION_INPUT.json"
     if manifest.is_file() and driver.read(manifest) != input_record:
@@ -152,7 +150,7 @@ def evaluate_instance(*, item, api, pyramid, native_config, local_model,
             baseline_input = driver.verified_public(adapter, item, question)
             public_sha = _signature(baseline_input)
             inputs = make_creation_inputs(driver, adapter, item, question, baseline_input)
-            signature = _signature([CREATION_PROTOCOL, key, qid, public_sha, inputs, pyramid_hash])
+            signature = _signature([creation_protocol, key, qid, public_sha, inputs, pyramid_hash])
             creation_path = folder / "CREATION_INPUT.json"
             if creation_path.is_file() and driver.read(creation_path) != inputs:
                 raise ValueError(f"{key}/{qid}: stored creation inputs differ from the current protocol")

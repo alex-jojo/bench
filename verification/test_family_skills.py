@@ -51,11 +51,16 @@ class FamilySkillsTest(unittest.TestCase):
                     self.assertEqual(skill[0], direct[0])
                     self.assertNotIn("fixture skill", str(direct))
                     creation = adapter.creation_inputs(direct)
+                    self.assertNotRegex(str(creation).lower(), r"return exactly one json|one json object per turn|example action shape|send the final action on its own turn|emit the action immediately")
                     if family == "multi_select":
                         self.assertIn(adapter.selection.system, skill[0]["content"])
                         self.assertEqual(skill[1]["content"], direct[1]["content"] + "\n\n### Reference material (skill)\n\nfixture skill")
                         question = next(q for q in adapter.selection.tests if q["id"] == qid)
                         expected = adapter.selection.initial_observation(question).copy()
+                        if adapter.prefix == "PR":
+                            initial = expected["initial_observation"].copy()
+                            initial["protocol"] = initial["protocol"].removeprefix("One JSON object per turn with tool and arguments. ")
+                            expected["initial_observation"] = initial
                         if adapter.prefix == "MR":
                             del expected["devices"]
                         elif adapter.prefix == "OL":
@@ -85,7 +90,8 @@ class FamilySkillsTest(unittest.TestCase):
                 self.assertEqual(len(set(ids)), 20)
                 for ident in ids:
                     system, user = adapter.induction_messages(iid, ident)
-                    self.assertIn(adapter.public_rules(iid), system["content"])
+                    self.assertIn(adapter.pyramid_context, system["content"])
+                    self.assertNotRegex(str([system, user]).lower(), r"one json object per turn|example action shape|emit the action immediately")
                     self.assertIn(ident, user["content"])
 
     def test_pyramid_query_uses_decision_facts_independently_of_case_ids(self):
