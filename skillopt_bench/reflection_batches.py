@@ -4,6 +4,7 @@ import json
 from threading import local
 from unittest.mock import patch
 
+from skill_experiments.model import json_object
 from skillopt.gradient import aggregate
 from skillopt.gradient import reflect as upstream_reflect
 from skillopt.model import openai_compatible_backend as backend
@@ -51,6 +52,23 @@ def patch_problem(value, current_skill=""):
         elif edit["target"] not in current_skill:
             return "The edit target must be copied exactly from Current Skill."
     return None
+
+
+def reflection_json(content):
+    """Extract the analyst's final object, excluding inline Qwen reasoning."""
+    if "<think>" in content or "</think>" in content:
+        # A complete JSON answer can itself quote the delimiters inside an edit.
+        try:
+            return json_object(content)
+        except ValueError:
+            pass
+        reasoning, boundary, content = content.partition("</think>")
+        if not boundary or "<think>" in reasoning.lstrip().removeprefix("<think>"):
+            raise ValueError("Missing or ambiguous end of reflection reasoning.")
+        if "<think>" in content or "</think>" in content:
+            # Accept remaining delimiters only as literal data in a complete answer.
+            return json_object(content)
+    return extract_json(content)
 
 
 def reflect(items, predictions, folder, note, current_skill="", *, minibatch_size=4,
@@ -105,13 +123,20 @@ def reflect(items, predictions, folder, note, current_skill="", *, minibatch_siz
             content = choice.message.content or ""
             usage = backend.usage_from_openai_usage(raw.usage)
             entry.update(content=content, finish_reason=choice.finish_reason, usage=usage)
-            problem = (patch_problem(extract_json(content), current_skill) if choice.finish_reason == "stop"
-                       else f"Incomplete completion: {choice.finish_reason}")
-            if problem:
-                validation_errors[log] = problem
+            try:
+                if choice.finish_reason != "stop":
+                    raise ValueError(f"Incomplete completion: {choice.finish_reason}")
+                result = reflection_json(content)
+                problem = patch_problem(result, current_skill)
+                if problem:
+                    raise ValueError(problem)
+            except ValueError as exc:
+                validation_errors[log] = str(exc)
                 # The backend records tokens itself only for responses returned to it.
                 backend.tracker.record("analyst", usage["prompt_tokens"], usage["completion_tokens"])
-                raise ValueError(problem)
+                raise
+            # Upstream parses message.content again. Give it exactly the object we validated.
+            choice.message.content = json.dumps(result, ensure_ascii=False)
             entry["status"] = "accepted"
             return raw
         except Exception as exc:

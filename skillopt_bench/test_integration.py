@@ -47,7 +47,9 @@ def response(client, request, **kwargs):
         elif env == "pr":
             reply = {"tool": "submit_report", "arguments": {}}
         elif env in BOOL:
-            reply = {"label": json.loads(user)["options"][0]}
+            labels = next(line.removeprefix("Allowed labels: ") for line in system.splitlines()
+                          if line.startswith("Allowed labels: "))
+            reply = {"label": json.loads(labels)[0]}
         else:
             reply = {"next_state": "000000000"}
     return httpx.Response(200, request=request, json={
@@ -77,6 +79,23 @@ def fixture_worker():
 
 
 class OfflineIntegration(unittest.TestCase):
+    def test_reflection_answer_boundaries(self):
+        with patch.object(sys, "path", [str(ROOT / ".deps/SkillOpt"), *sys.path]):
+            from .reflection_batches import reflection_json
+
+        draft = '{"patch":{"edits":[]}}'
+        final = {"patch": {"edits": [{"op": "append", "content": "Keep literal <think> and </think> tags."}]}}
+        answer = json.dumps(final)
+        for text in (answer, f"```json\n{answer}\n```",
+                     f"<think>{draft}</think>\n{answer}", f"{draft}\n</think>\n{answer}"):
+            with self.subTest(text=text):
+                self.assertEqual(reflection_json(text), final)
+        for text in (f"<think>{draft}", f"<think>{draft}</think><think>{draft}",
+                     f"<think>{draft}</think></think>{draft}"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                reflection_json(text)
+        self.assertIsNone(reflection_json(f"<think>{draft}</think>"))
+
     def test_resume_only_unresolved_batch(self):
         with patch.object(sys, "path", [str(ROOT / ".deps/SkillOpt"), *sys.path]):
             from .reflection_batches import apply_skill_edits, backend
@@ -95,15 +114,19 @@ class OfflineIntegration(unittest.TestCase):
             if "### Trajectory" not in user:
                 reply = {"edits": [invalid]}  # The merger must fall back to the valid input edits.
             elif "(id=R-fail)" in user and not recovering:
-                reply, finish = {"label": "A"}, "length"
+                reply, finish = {"patch": {"edits": []}}, "length"
             elif "(id=R-fail)" in user and "Previous response:" not in system:
                 reply = {"patch": {"edits": [invalid]}}
             else:
                 edits = [] if "(id=no_op)" in user else [{"op": "append", "content": "Learned rule."}]
                 reply = {"patch": {"edits": edits}}
+            content = json.dumps(reply)
+            if "(id=case_3)" in user:
+                # A fenced draft in the reasoning would win the upstream parser's first match.
+                content = '<think>\n```json\n{"patch":{"edits":[]}}\n```\n</think>\n' + content
             return httpx.Response(200, request=request, json={
                 "id": "test", "object": "chat.completion", "created": 1, "model": "fixture",
-                "choices": [{"index": 0, "message": {"role": "assistant", "content": json.dumps(reply)},
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": content},
                              "finish_reason": finish}],
                 "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}})
 
@@ -131,6 +154,9 @@ class OfflineIntegration(unittest.TestCase):
             self.assertEqual([e["status"] for e in attempts["R-fail"]], ["failed"] * 4 + ["accepted"])
             self.assertEqual([e["finish_reason"] for e in attempts["R-fail"][:3]], ["length"] * 3)
             self.assertEqual([len(attempts[k]) for k in ("no_op", "case_3")], [1, 1])
+            self.assertIn("<think>", attempts["case_3"][0]["content"])
+            success_patch = json.loads((frozen / "patches/minibatch_succ_000.json").read_bytes())
+            self.assertEqual(success_patch["patch"]["edits"], [{"op": "append", "content": "Learned rule."}])
             self.assertEqual(len(list((frozen / "patches").glob("*.json"))), 3)
             self.assertEqual(json.loads((frozen / "frozen.json").read_bytes())["model_usage"]["analyst"]["calls"], 7)
             self.assertNotIn("Misplaced rule", (frozen / "SKILL.md").read_text())
