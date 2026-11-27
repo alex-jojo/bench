@@ -53,6 +53,11 @@ def prepare(root, family, check=False):
             if check:
                 raise ValueError(f"SkillRefiner v5 is not installed in {target}")
             result = subprocess.run([*git, "-"], input=diff, capture_output=True)
+            if result.returncode and "upgrade_patch" in entry:
+                # A fresh directory can contain a worker already prepared by the previous v5 release.
+                result = subprocess.run([*git, "-"], input=entry["upgrade_patch"].encode(), capture_output=True)
+                if result.returncode == 0:
+                    result = subprocess.run([*git, "--reverse", "--check", "-"], input=diff, capture_output=True)
             if result.returncode:
                 raise ValueError(f"Incompatible source in {target}: {result.stderr.decode(errors='replace')}")
             updated = staged.read_bytes()
