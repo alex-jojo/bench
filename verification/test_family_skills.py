@@ -22,6 +22,8 @@ class FamilySkillsTest(unittest.TestCase):
                 adapter = FamilyInputs(family, iid)
                 cases = adapter.public_cases()
                 self.assertEqual(len(cases), 12)
+                queries = {adapter.creation_inputs(direct)["query"] for direct in cases.values()}
+                self.assertGreater(len(queries), 1)
                 for qid, direct in cases.items():
                     skill = adapter.skill_messages(qid, direct, "fixture skill")
                     self.assertEqual(skill[0], direct[0])
@@ -36,7 +38,7 @@ class FamilySkillsTest(unittest.TestCase):
                     self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})
                     self.assertEqual(body, json.loads(direct[1]["content"]))
                     self.assertNotIn("fixture skill", str(direct))
-                    self.assertTrue(adapter.creation_inputs(direct)["query"].strip())
+                    self.assertEqual(adapter.creation_inputs(direct)["initial_observation"], direct[1]["content"])
                 # Floor-plan histories can be added independently per instance.
                 if adapter.prefix == "FP":
                     path = adapter.history_path
@@ -50,6 +52,16 @@ class FamilySkillsTest(unittest.TestCase):
                     system, user = adapter.induction_messages(iid, ident)
                     self.assertIn(adapter.public_rules(iid), system["content"])
                     self.assertIn(ident, user["content"])
+
+    def test_pyramid_query_uses_decision_facts_independently_of_case_ids(self):
+        adapter = FamilyInputs("multi_select", "GB01", protocol="selection")
+        first = {"case": "Q01", "profile": {"birthday": True, "member": False}}
+        query = adapter.pyramid_query(first)
+        self.assertEqual(adapter.pyramid_query({**first, "case": "Q02"}), query)
+        self.assertIn("birthday", query)
+        self.assertNotIn("member", query)
+        swapped = {**first, "profile": {"birthday": False, "member": True}}
+        self.assertNotEqual(set(query.split()), set(adapter.pyramid_query(swapped).split()))
 
     def test_dependency_references_match_native_openings(self):
         from component_upgrade_env import install_dataset, installation

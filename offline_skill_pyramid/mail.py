@@ -9,6 +9,7 @@ from unittest.mock import patch
 from .bridge import NativeModel, consolidate_group
 from .core import prepare, read, require, sha, tree, upstream, verify_prepared, write
 from skill_experiments.adapters import create_adapter
+from skill_experiments.case_queries import email_text
 from skill_experiments.model import HttpTransport, Settings
 from skill_experiments.pipeline import Pipeline
 
@@ -172,6 +173,7 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
             if adapter.bool_protocol:
                 inputs.update(query="Classify this email and return one JSON label.",
                               action_space=json.dumps({"allowed_values_for_label": ["P0", "P1", "P2", "P3"]}))
+            inputs["query"] += "\n\n" + email_text(question["initial_observation"]["email"])
             write(case / "CREATION_INPUT.json", inputs)
             creator = NativeModel(model, {**metadata, "case": question["id"]}, check_source, 300, public_rules=adapter.public_rules(iid),
                 phase=lambda messages: "create/" + json.loads(messages[-1]["content"])["stage"])

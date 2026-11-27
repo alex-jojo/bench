@@ -36,10 +36,11 @@ def read(path):
 
 def inputs(episode):
     obs = episode.observation()
+    order = json.dumps(obs["order"], ensure_ascii=False)
     return {
-        "query": "Determine which promotion this store applies to the current order at checkout.",
+        "query": "Determine which promotion this store applies to the current order at checkout.\n\n" + order,
         "context": "The checkout system applies exactly one of the listed outcomes to each order.",
-        "initial_observation": json.dumps(obs["order"], ensure_ascii=False),
+        "initial_observation": order,
         "action_space": json.dumps({"allowed_values_for_label": obs["options"]}, ensure_ascii=False),
     }
 

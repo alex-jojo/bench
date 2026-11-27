@@ -147,6 +147,17 @@ def pyramid(args, store, group, adapter, model):
     return build(store, source, group, PyramidModel(model, "offline_build", adapter.public_rules(store)), args.pyramid)
 
 
+def case_skill(group, adapter, question, receipt, model, destination):
+    if destination.is_file():
+        source = group / "cases" / question["id"] / "creation_input.json"
+        if not source.is_file() or json.loads(source.read_bytes()) != adapter.creation_inputs(question):
+            raise ValueError(f"Cached skill used different creation inputs: {destination}. Use a fresh BENCH_RUN_DIR.")
+        return destination.read_text(encoding="utf-8")
+    skill = task_skill(group, adapter, question, receipt, model)
+    save(destination, skill)
+    return skill
+
+
 def task_skill(group, adapter, question, receipt, model):
     from skill_pyramid import api
     from build_native import tree_hashes
