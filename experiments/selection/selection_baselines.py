@@ -3,11 +3,11 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
 import fcntl
-import json
 import os
 import traceback
 
 from experiment import Env, FAMILIES, Model, NAMES, PORTS, PROTOCOL, ROOT, save
+from multi_select.scenarios import selection_task
 
 
 METHODS = ("direct", "given_rules")
@@ -30,8 +30,8 @@ def run():
             for q in e.tests:
                 direct = e.messages(q, "direct", "")
                 given = e.messages(q, "given_rules", rules[i])
-                assert direct[0] == given[0] and json.loads(direct[1]["content"]) == e.question(q)
-                assert given[1]["content"].endswith(direct[1]["content"]) and rules[i] in given[1]["content"]
+                assert direct[0] == given[0] and direct[1]["content"] == selection_task(e.question(q))
+                assert given[1]["content"] == direct[1]["content"] + "\n\n### Reference material (rules)\n\n" + rules[i]
         print("Preflight complete for all 576 paired questions.", flush=True)
         models = {}
         counts = Counter()

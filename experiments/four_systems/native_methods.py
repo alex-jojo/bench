@@ -72,8 +72,7 @@ class CreationInputs:
     def creation_inputs(self, question):
         if self.env.inst.startswith("GB"):
             return GiftInputs(DATA[self.env.inst].parent).creation_inputs(question)
-        user = self.env.first_user(question)
-        case = skill_case(self.env.inst, self.env.protocol, json.loads(user["content"]))
+        case = skill_case(self.env.inst, self.env.protocol, self.env.initial_observation(question))
         return {"query":selection_query(self.env.inst[:2], case),
                 "context": self.env.skill_context, "initial_observation":compact(case),
                 "action_space":tool_catalog(self.env.inst)}

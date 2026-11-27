@@ -26,8 +26,9 @@ def verify(company="OL01"):
         assert set(case["reference"]) == {field for fields in FIELDS.values() for field in fields}
         direct, given = (messages(case, cond, company) for cond in ("direct", "given_rules"))
         assert given[0] == direct[0] and policy not in direct[0]["content"]
-        assert json.loads(given[1]["content"]) == {
-            **json.loads(direct[1]["content"]), "reference_context": {"kind": "rules", "content": policy}}
+        observation = direct[1]["content"]
+        assert given[1]["content"] == observation + "\n\n### Reference material (rules)\n\n" + policy
+        assert all(f"{field} = {value}" in observation for field, value in case["reference"].items())
         for mask in range(256):
             selected = [k for j,k in enumerate(FIELDS) if mask & (1 << j)]
             letter = Letter()

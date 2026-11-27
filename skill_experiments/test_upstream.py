@@ -76,6 +76,13 @@ class ActualUpstreamChecks(unittest.TestCase):
         seen_test = False
         for path in (pipeline.out / "calls").glob("*/request.json"):
             messages = read(path)["messages"]
+            if name == "pr01" and messages[1]["content"].startswith("# Procurement desk"):
+                _, marker, reference = messages[1]["content"].partition("\n\n### Reference material (skill)\n\n")
+                if marker:
+                    self.assertIn("Deterministic integration fixture", reference)
+                    self.assertNotIn("Deterministic integration fixture", messages[0]["content"])
+                    seen_test = True
+                continue
             try:
                 observation = json.loads(messages[1]["content"])
             except ValueError:

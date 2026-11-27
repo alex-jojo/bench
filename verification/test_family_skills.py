@@ -27,22 +27,13 @@ class FamilySkillsTest(unittest.TestCase):
                 for qid, direct in cases.items():
                     skill = adapter.skill_messages(qid, direct, "fixture skill")
                     self.assertEqual(skill[0], direct[0])
-                    body = json.loads(skill[1]["content"])
-                    if family == "dependency" and adapter.prefix in ("W", "R", "CU"):
-                        interface = json.loads(adapter.public_rules(iid))
-                        self.assertEqual(skill[0]["content"].count(interface["common_instructions"]), 1)
-                        self.assertNotIn('"tools":', skill[0]["content"])
-                        self.assertEqual(body["tools"], interface["tools"])
-                    elif family == "multi_select":
-                        self.assertIn(adapter.selection.system, skill[0]["content"])
-                    else:
-                        self.assertIn(adapter.public_rules(iid), skill[0]["content"])
-                    self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})
-                    self.assertEqual(body, json.loads(direct[1]["content"]))
                     self.assertNotIn("fixture skill", str(direct))
                     creation = adapter.creation_inputs(direct)
                     if family == "multi_select":
-                        expected = json.loads(direct[1]["content"])
+                        self.assertIn(adapter.selection.system, skill[0]["content"])
+                        self.assertEqual(skill[1]["content"], direct[1]["content"] + "\n\n### Reference material (skill)\n\nfixture skill")
+                        question = next(q for q in adapter.selection.tests if q["id"] == qid)
+                        expected = adapter.selection.initial_observation(question).copy()
                         if adapter.prefix == "MR":
                             del expected["devices"]
                         elif adapter.prefix == "OL":
@@ -50,6 +41,16 @@ class FamilySkillsTest(unittest.TestCase):
                         self.assertEqual(json.loads(creation["initial_observation"]), expected)
                         self.assertEqual(creation["context"], adapter.merge_context())
                     else:
+                        body = json.loads(skill[1]["content"])
+                        if family == "dependency" and adapter.prefix in ("W", "R", "CU"):
+                            interface = json.loads(adapter.public_rules(iid))
+                            self.assertEqual(skill[0]["content"].count(interface["common_instructions"]), 1)
+                            self.assertNotIn('"tools":', skill[0]["content"])
+                            self.assertEqual(body["tools"], interface["tools"])
+                        else:
+                            self.assertIn(adapter.public_rules(iid), skill[0]["content"])
+                        self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})
+                        self.assertEqual(body, json.loads(direct[1]["content"]))
                         self.assertEqual(creation["initial_observation"], direct[1]["content"])
                 # Floor-plan histories can be added independently per instance.
                 if adapter.prefix == "FP":
@@ -120,9 +121,7 @@ class FamilySkillsTest(unittest.TestCase):
             for messages in (direct, given, raw, skill):
                 self.assertEqual(messages[0], direct[0])
                 self.assertIn(env.system, messages[0]["content"])
-                body = json.loads(messages[1]["content"])
-                body.pop("reference_context", None)
-                self.assertEqual(body, json.loads(user["content"]))
+                self.assertEqual(messages[1]["content"].partition("\n\n### Reference material (")[0], user["content"])
             self.assertEqual(raw, env.opening_messages(user, "direct20", "", show_step_rewards=False))
             for trace in (None, env.train[0]["id"]):
                 self.assertIn(interactive.merge_context(), interactive.induction_messages(iid, trace)[0]["content"])
@@ -153,9 +152,14 @@ class FamilySkillsTest(unittest.TestCase):
                         for case, direct in adapter.public_cases().items():
                             messages = json.loads((out / "cases" / case / "messages.json").read_bytes())
                             self.assertEqual(messages[0], direct[0])
-                            body = json.loads(messages[1]["content"])
-                            self.assertEqual(body.pop("reference_context")["kind"], "skill")
-                            self.assertEqual(body, json.loads(direct[1]["content"]))
+                            if family == "multi_select":
+                                body, ref = messages[1]["content"].split("\n\n### Reference material (skill)\n\n", 1)
+                                self.assertEqual(body, direct[1]["content"])
+                                self.assertTrue(ref.strip())
+                            else:
+                                body = json.loads(messages[1]["content"])
+                                self.assertEqual(body.pop("reference_context")["kind"], "skill")
+                                self.assertEqual(body, json.loads(direct[1]["content"]))
                     self.assertEqual(len(hashes[0]), 20)
                     self.assertEqual(*hashes)
                     merge = json.loads((base / "qwen_merge20/calls/000001/request.json").read_bytes())["messages"]

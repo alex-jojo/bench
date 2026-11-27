@@ -378,20 +378,33 @@ class FamilyInputs:
         pair = self.instructions["inspection_pairs"][action]
         return f"Predict the tracks after pressing {action}. Inspect station pair {pair}. Current tracks: {', '.join(before)}."
 
+    @cached_property
+    def _selection_observations(self):
+        # Keep the native retrieval inputs separate from the prose shown to the executor.
+        from multi_select.scenarios import selection_task
+        env = self.selection
+        if self.protocol == "interactive":
+            return {env.first_user(q)["content"]: env.initial_observation(q) for q in env.tests}
+        cases = [env.question(q) for q in env.tests]
+        return {selection_task(case): case for case in cases}
+
     def creation_inputs(self, messages):
         observation = self.retrieval_query(messages)
-        case = json.loads(observation)
         system = messages[0]["content"]
         if self.family == "multi_select":
             from multi_select import skill_case
-            case = skill_case(self.instance, self.protocol, case)
+            case = skill_case(self.instance, self.protocol, self._selection_observations[observation])
             observation = json.dumps(case, ensure_ascii=False, separators=(",", ":"))
             system = self.merge_context()
+        else:
+            case = json.loads(observation)
         return {"query": self.pyramid_query(case),
                 "initial_observation": observation, "context": system,
                 "action_space": json.dumps(case["tools"]) if "tools" in case else ""}
 
     def skill_messages(self, case, neutral, skill):
+        if self.protocol == "interactive":
+            return self.selection.opening_messages(neutral[1], "skill", skill, show_step_rewards=False)
         if self.protocol == "selection":
             from multi_select import messages
             return messages(self.instance, case, "skill", skill=skill)

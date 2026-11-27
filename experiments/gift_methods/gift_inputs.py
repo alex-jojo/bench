@@ -93,9 +93,9 @@ def preflight(data):
             creation = adapter.creation_inputs(case)
             assert json.loads(creation["initial_observation"]) == case["initial"]
             execution = execution_messages(root, case["id"], "skill", "TEST_MARKER")
-            body = json.loads(execution[1]["content"])
-            assert body.pop("reference_context") == {"kind": "skill", "content": "TEST_MARKER"}
-            assert body == case["initial"] and "TEST_MARKER" not in execution[0]["content"]
+            direct = execution_messages(root, case["id"])[1]["content"]
+            assert execution[1]["content"] == direct + "\n\n### Reference material (skill)\n\nTEST_MARKER"
+            assert "TEST_MARKER" not in execution[0]["content"]
         stores[instance] = {"trace_analysis_inputs": len(training), "individual_skill_inputs": len(training),
                             "test_orders_per_method": len(cases)}
     return {"stores": stores, "planned_episodes": 2 * sum(s["test_orders_per_method"] for s in stores.values())}

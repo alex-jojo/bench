@@ -1,7 +1,7 @@
 """Generate and verify paired public histories on held-out training bookings."""
 import json
 
-from .core import DEVICES, FIELDS, INSTANCES, Room, data_for, grade, messages, questions
+from .core import DEVICES, FIELDS, INSTANCES, Room, data_for, grade, initial_observation, messages, questions
 from .core import step_reward as claim_training_reward
 from .recover import FLAGS, PROFILES, recover
 from .venues import target_for
@@ -14,6 +14,14 @@ TRAINING = (
     ("11101", "bdfxy", "x"),
 )
 HISTORY = "public/training/trajectories.jsonl"
+LEGACY_PREFIX = "Prepare this room for the booked meeting.\n"
+
+
+def replay_messages(record, instance, prefix=""):
+    """Reconstruct the original structured training interface for replay."""
+    conversation = messages(record, "direct", instance)
+    conversation[1]["content"] = prefix + json.dumps(initial_observation(record, instance))
+    return conversation
 
 
 def build_history(instance="MR01"):
@@ -51,7 +59,7 @@ def export_replays(instance):
     for line in (training / "trajectories.jsonl").read_text(encoding="utf-8").splitlines():
         record = json.loads(line)
         rid = record["id"]
-        conversation = messages(record, "direct", instance)
+        conversation = replay_messages(record, instance)
         room = Room(record["initial_on"])
         rows = []
         for step in record["steps"]:
@@ -94,14 +102,11 @@ def verify_history(instance="MR01"):
         steps = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
         opening = steps[0]["request"]["messages"][1]["content"]
         # Older frozen replays introduced the same JSON observation with this sentence.
-        legacy_prefix = "Prepare this room for the booked meeting.\n"
-        initial = json.loads(opening.removeprefix(legacy_prefix))
+        initial = json.loads(opening.removeprefix(LEGACY_PREFIX))
         case = {"booking": initial["booking"], "initial_on": initial["on"]}
         assert case == {key: history[key] for key in case}
         assert tuple(case["booking"][k] for k in FIELDS) not in tests
-        conversation = messages(case, "direct", instance)
-        if opening.startswith(legacy_prefix):
-            conversation[1]["content"] = legacy_prefix + conversation[1]["content"]
+        conversation = replay_messages(history, instance, LEGACY_PREFIX if opening.startswith(LEGACY_PREFIX) else "")
         room = Room(case["initial_on"])
         target = target_for(case["booking"], instance)
         corrected = set()

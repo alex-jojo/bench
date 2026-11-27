@@ -26,19 +26,24 @@ def questions(instance="MR01"):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def initial_observation(case, instance):
+    return {"venue": instance, "booking": case["booking"], "devices": DEVICES,
+            "on": case["initial_on"], "calls_left": BUDGET}
+
+
 def messages(case, condition, instance="MR01", *, single_step=True):
+    from multi_select.scenarios import room_task
     data = data_for(instance)
     system = (ROOT / "interface.txt").read_text(encoding="utf-8").strip()
     if condition not in ("direct", "given_rules"):
         raise ValueError(condition)
     if single_step:
         system += "\n\n" + (ROOT / "single_step.txt").read_text(encoding="utf-8").strip()
-    initial = {"venue": instance, "booking": case["booking"], "devices": DEVICES,
-               "on": case["initial_on"], "calls_left": BUDGET}
+    initial = room_task(case["id"], initial_observation(case, instance))
     if condition == "given_rules":
         initial = with_reference(initial, "rules", (data / "private/policy.txt").read_text(encoding="utf-8").strip())
     return [{"role": "system", "content": system},
-            {"role": "user", "content": json.dumps(initial)}]
+            {"role": "user", "content": initial}]
 
 
 class Room:

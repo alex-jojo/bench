@@ -23,8 +23,12 @@ class SelectionTests(unittest.TestCase):
                         direct = messages(instance, case)
                     given = messages(instance, case, "given_rules")
                     self.assertEqual(direct[0], given[0])
-                    self.assertEqual(json.loads(direct[1]["content"]), public)
-                    self.assertTrue(given[1]["content"].endswith(direct[1]["content"]))
+                    scene = direct[1]["content"]
+                    self.assertTrue(scene.startswith("# "))
+                    self.assertIn(f"{instance}/{case}", scene)
+                    for key, name in public["catalog"].items():
+                        self.assertIn(f"| {key} | {name} |", scene)
+                    self.assertEqual(given[1]["content"], scene + "\n\n### Reference material (rules)\n\n" + policy(instance))
                     self.assertIn(policy(instance), given[1]["content"])
                     gold = sorted(required_ids(instance, case), reverse=True)
                     self.assertTrue(score(instance, case, json.dumps({"selected": gold}))["exact"])

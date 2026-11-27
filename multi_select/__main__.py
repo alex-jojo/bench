@@ -11,6 +11,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     show = commands.add_parser("messages")
+    show.add_argument("--protocol", choices=("selection", "interactive"), default="selection",
+                      help="Render the single-response prompt or the opening of a tool episode")
     grade = commands.add_parser("score")
     history = commands.add_parser("histories")
     interact = commands.add_parser("interactive", help="Run native tool episodes and export held-out trajectories")
@@ -45,7 +47,11 @@ def main():
     if args.command == "messages":
         skill = args.skill_file.read_text(encoding="utf-8") if args.skill_file else None
         try:
-            result = messages(args.instance, args.case, args.condition, skill=skill)
+            if args.protocol == "interactive":
+                from .interactive import opening
+                result = opening(args.instance, args.case, args.condition, skill)
+            else:
+                result = messages(args.instance, args.case, args.condition, skill=skill)
         except ValueError as exc:
             parser.error(str(exc))
     else:

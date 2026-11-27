@@ -1,10 +1,9 @@
 """Export held-out tool interactions in each family's public history layout."""
-import json
-
+from skill_experiments.adapters import review_initial
 from skill_experiments.model import json_object
 
 
-def trajectory(instance, case, initial_message, log, result):
+def trajectory(instance, case, log, result):
     success = result['exact']
     if type(success) is not bool:
         raise ValueError('A completed, graded episode is required')
@@ -30,6 +29,6 @@ def trajectory(instance, case, initial_message, log, result):
     outcome = {'task_success': success}
     initial = case['initial']
     if instance.startswith('PR'):
-        initial = json.loads(initial_message['content'])['initial_observation']
+        initial = review_initial(case)
         outcome['termination_reason'] = result['termination_reason']
     return {**record, 'task_id': case['id'], 'initial': initial, 'outcome': outcome}

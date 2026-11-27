@@ -9,6 +9,7 @@ from parallel_review_env.suite import applicability_rules
 from skill_experiments.execution_reference import with_reference
 from skill_experiments.model import json_object
 from skill_experiments.history_rewards import reward_guide
+from .scenarios import selection_task
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parent
@@ -110,19 +111,17 @@ def system_message(instance):
 
 def messages(instance, case, condition="direct", *, skill=None):
     current = question(instance, case)
-    body = compact(current)
+    body = selection_task(current)
     system = system_message(instance)
     if skill is not None and condition != "skill":
         raise ValueError("Use condition=skill to supply a learned skill")
     if condition == "given_rules":
-        body = "Complete policy for this instance\n" + policy(instance) + "\n\nCurrent case\n" + body
+        body = with_reference(body, "rules", policy(instance))
     elif condition == "skill":
-        body = compact(with_reference(current, "skill", skill))
+        body = with_reference(body, "skill", skill)
     elif condition == "direct20":
         evidence = "\n".join(compact(row) for row in histories(instance))
-        body = ("Reference material from this instance. Use it to determine membership. "
-                "The answer format is defined in the system message.\n<reference>\n"
-                + evidence + "\n</reference>\n\nCurrent case\n" + body)
+        body = with_reference(body, "experiences", evidence)
     elif condition != "direct":
         raise ValueError(f"Unknown condition: {condition}")
     return [{"role": "system", "content": system}, {"role": "user", "content": body}]
