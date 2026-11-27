@@ -1,4 +1,4 @@
-"""prepare is CPU-only; run is the sole entry that sends model requests."""
+"""Prepare, run or audit a pipeline, or use eval FAMILY INSTANCE METHOD for a baseline comparison."""
 from __future__ import annotations
 
 import argparse
@@ -38,7 +38,7 @@ def main(argv=None, *, default_config=None, default_conditions=None):
             raise SystemExit(1)
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "run", "audit"))
+    parser.add_argument("mode", choices=("prepare", "run", "audit", "eval"))
     parser.add_argument("--config", type=Path, default=default_config, required=default_config is None)
     parser.add_argument("--minimal-direct", action="store_true", help="mail direct control with the task-only prompt")
     parser.add_argument("--legacy-evaluation", action="store_true", help="Replay the original test protocol for an archived experiment")

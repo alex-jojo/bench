@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 
-from .baseline_eval import decode, run_case, sha
+from .baseline_eval import decode, run_case, run_interactive_case, sha
 from skill_experiments.model import Settings
 
 
@@ -44,9 +44,9 @@ def replay(suite, method, contexts, source):
             if method not in ("direct", "given_rules", "direct20"):
                 assert sha(context) == metrics["skill_sha256_by_case"][qid]
             if suite.protocol == "interactive":
-                grade = env.play(method, suite.questions[qid], env.rules() if method == "given_rules" else context,
-                                 runner, show_step_rewards=metrics["feedback"] == "step")
-                assert grade == row["grade"]
+                observed = run_interactive_case(suite, qid, method, context, scratch / qid, runner, metrics["feedback"])
+                assert observed == row
+                assert read(scratch / qid / "episode.json") == read(folder / "episode.json")
             else:
                 def recorded(client, settings, messages, budget, seed, turn):
                     original = folder / turn.name
@@ -57,6 +57,10 @@ def replay(suite, method, contexts, source):
                 observed = run_case(suite, qid, method, context, scratch / qid, settings, None, generate=recorded)
                 assert observed == row
                 assert read(scratch / qid / "episode.json") == read(folder / "episode.json")
+        scored = [row["id"] for row in metrics["cases"]]
+        assert sorted(scored + metrics["missing_cases"]) == sorted(metrics["case_ids"])
+        for qid in metrics["missing_cases"]:
+            assert read(source / "cases" / qid / "unscored.json")["id"] == qid
         assert metrics["correct"] == sum(r["success"] for r in metrics["cases"])
         assert metrics["total"] == len(metrics["cases"])
     return metrics

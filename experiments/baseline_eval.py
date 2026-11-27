@@ -4,11 +4,10 @@ from contextlib import ExitStack
 import hashlib
 import json
 import os
-from dataclasses import asdict
 from pathlib import Path
 
 from .baseline_suites import CONTROLS, FAMILIES, METHODS, Suite
-from skill_experiments.model import Settings, publish, save, split_response
+from skill_experiments.model import ContextLimit, Settings, publish, save, split_response
 from skill_experiments.pipeline import observation_message
 
 PROTOCOL = "shared_baseline_evaluation_v1"
@@ -51,7 +50,13 @@ def chat_turn(client, settings, messages, budget, seed, folder):
                    extra_body={"top_k": settings.top_k,
                                "chat_template_kwargs": {"enable_thinking": settings.enable_thinking}})
     save(folder / "request.json", payload)
-    raw = client.chat.completions.create(**payload).model_dump()
+    from openai import BadRequestError
+    try:
+        raw = client.chat.completions.create(**payload).model_dump()
+    except BadRequestError as error:
+        if error.code != "context_length_exceeded":
+            raise
+        raise ContextLimit(str(error)) from error
     save(folder / "response.json", raw)
     if raw["model"] != settings.model:
         raise ValueError(f"Requested {settings.model}, received {raw['model']}")
@@ -108,8 +113,25 @@ def run_case(suite, case, method, skill, folder, settings, client, *, generate=N
     return result
 
 
+def run_interactive_case(suite, qid, method, skill, folder, runner, feedback):
+    env = suite.interactive
+    question = suite.questions[qid]
+    context = env.rules() if method == "given_rules" else skill
+    grade = env.play(method, question, context, runner, show_step_rewards=feedback == "step")
+    if type(grade["exact"]) is not bool:
+        raise ValueError(f"Missing grading key for {suite.instance}/{qid}")
+    log = json.loads((env.base / method / "cases" / qid / "episode.json").read_bytes())
+    row = {"id": qid, "tested": True, "success": grade["exact"], "grade": grade,
+           "model_calls": len(log), "format_errors": sum(not turn["usable"] for turn in log)}
+    opening = env.opening_messages(env.first_user(question), method, context, show_step_rewards=feedback == "step")
+    save(folder / "episode.json", {"initial_messages": opening, "steps": log, "result": row})
+    return row
+
+
 def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=None, metadata=None,
              cases=None, feedback="hidden"):
+    if len(suite.questions) != 12:
+        raise ValueError(f"Expected twelve distinct held-out cases for {suite.instance}")
     cases = list(suite.questions if cases is None else cases)
     if not cases or len(set(cases)) != len(cases) or not set(cases) <= suite.questions.keys():
         raise ValueError("Expected distinct published case IDs")
@@ -132,28 +154,26 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
         rows = []
         for qid in cases:
             if qid not in skills:
+                save(stage / "cases" / qid / "unscored.json", {"id": qid, "reason": "missing_case_skill"})
                 continue
             skill = skills[qid]
             folder = stage / "cases" / qid
-            if suite.protocol == "interactive":
-                question = suite.questions[qid]
-                context = env.rules() if method == "given_rules" else skill
-                grade = env.play(method, question, context, runner, show_step_rewards=feedback == "step")
-                if type(grade["exact"]) is not bool:
-                    raise ValueError(f"Missing grading key for {suite.instance}/{qid}")
-                log = json.loads((env.base / method / "cases" / qid / "episode.json").read_bytes())
-                row = {"id": qid, "tested": True, "success": grade["exact"], "grade": grade,
-                       "model_calls": len(log), "format_errors": sum(not turn["usable"] for turn in log)}
-                opening = env.opening_messages(env.first_user(question), method, context, show_step_rewards=feedback == "step")
-                save(folder / "episode.json", {"initial_messages": opening, "steps": log, "result": row})
-            else:
-                row = run_case(suite, qid, method, skill, folder, settings, client)
+            try:
+                if suite.protocol == "interactive":
+                    row = run_interactive_case(suite, qid, method, skill, folder, runner, feedback)
+                else:
+                    row = run_case(suite, qid, method, skill, folder, settings, client)
+            except ContextLimit as error:
+                missing.append(qid)
+                save(folder / "unscored.json", {"id": qid, "reason": "context_limit", "detail": str(error)})
+                continue
             rows.append(row)
         correct = sum(r["success"] for r in rows)
         metrics = {**(metadata or {}), "evaluation_protocol": PROTOCOL, "family": suite.family,
                    "instance": suite.instance, "protocol": suite.protocol, "method": method, "model": model,
                    "endpoint": base_url, "feedback": feedback, "case_ids": cases,
-                   "settings": {k: asdict(settings)[k] for k in ("test_tokens", "temperature", "top_p", "top_k", "enable_thinking")}, "planned": len(cases), "total": len(rows),
+                   "settings": {k: getattr(settings, k) for k in ("test_tokens", "temperature", "top_p", "top_k", "enable_thinking")},
+                   "planned": len(cases), "total": len(rows),
                    "correct": correct, "accuracy": correct / len(rows) if rows else None,
                    "status": "partial" if missing else "complete", "missing_cases": missing,
                    "skill_sha256_by_case": {q: sha(skills[q]) for q in cases if skills.get(q)},
@@ -170,6 +190,8 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
             metrics["full_process_cases"] = sum(row["grade"]["process_rate"] == 1 for row in rows)
         if rows and "report_score_version" in rows[0]["grade"]:
             metrics["report_score_version"] = rows[0]["grade"]["report_score_version"]
+        request_files = "calls/*/*request.json" if suite.protocol == "interactive" else "cases/*/turn-*/request.json"
+        metrics["recorded_test_requests"] = sum(1 for _ in stage.glob(request_files))
         save(stage / "metrics.json", metrics)
     return metrics
 

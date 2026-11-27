@@ -74,6 +74,10 @@ class Pipeline:
             target = self.out / "provenance/prompts" / path.name
             save(target, path.read_bytes())
         runtime_sources = list(self.adapter.runtime_sources())
+        if self.shared_test is not None:
+            from experiments import baseline_eval, baseline_suites
+            from experiments.four_systems import experiment
+            runtime_sources += [Path(module.__file__) for module in (baseline_eval, baseline_suites, experiment)]
         for path in runtime_sources:
             save(self.out / "provenance/environment_code" / path.name, path.read_bytes())
         shutil.copytree(Path(__file__).resolve().parent, self.out / "provenance/skill_experiments",
@@ -320,27 +324,28 @@ class Pipeline:
         aggregate = {}
         for condition in self.conditions:
             rows = [self.results.get(instance, {}).get(condition, {}) for instance in self.instances]
-            complete = [row for row in rows if row.get("status") == "complete"]
-            total = sum(row["total"] for row in complete)
-            correct = sum(row["correct"] for row in complete)
+            statuses = ("complete", "partial") if self.shared_test is not None else ("complete",)
+            scored = [row for row in rows if row.get("status") in statuses and row["total"]]
+            total = sum(row["total"] for row in scored)
+            correct = sum(row["correct"] for row in scored)
             item = {"correct": correct, "tested": total, "accuracy": correct / total if total else None,
                     "planned": sum(len(self.adapter.questions(i)) for i in self.instances),
-                    "complete_instances": len(complete),
+                    "complete_instances": sum(row.get("status") == "complete" for row in rows),
                     "extraction_failed_instances": sum(row.get("status") == "extraction_failed" for row in rows),
                     "skipped_tests": sum(row.get("skipped_tests", 0) for row in rows),
                     "test_model_calls": sum(row.get("test_model_calls", 0) for row in rows),
                     "extraction_model_calls": sum(row["endpoint"] == "extraction" and row["condition"] == condition for row in self.model.calls)}
-            if complete and all("mean_process_rate" in row for row in complete):
-                item["mean_process_rate"] = sum(row["mean_process_rate"] * row["total"] for row in complete) / total
-                item["full_process_cases"] = sum(row["full_process_cases"] for row in complete)
-            if complete and all("mean_report_partial_score" in row for row in complete):
-                item["mean_report_partial_score"] = sum(row["mean_report_partial_score"] * row["total"] for row in complete) / total
-                item["report_score_version"] = complete[0]["report_score_version"]
-            if complete and all("answer_correct" in row for row in complete):
-                item["answer_correct"] = sum(row["answer_correct"] for row in complete)
+            if scored and all("mean_process_rate" in row for row in scored):
+                item["mean_process_rate"] = sum(row["mean_process_rate"] * row["total"] for row in scored) / total
+                item["full_process_cases"] = sum(row["full_process_cases"] for row in scored)
+            if scored and all("mean_report_partial_score" in row for row in scored):
+                item["mean_report_partial_score"] = sum(row["mean_report_partial_score"] * row["total"] for row in scored) / total
+                item["report_score_version"] = scored[0]["report_score_version"]
+            if scored and all("answer_correct" in row for row in scored):
+                item["answer_correct"] = sum(row["answer_correct"] for row in scored)
                 item["answer_accuracy"] = item["answer_correct"] / total
-                item["new_process_points"] = sum(row["new_process_points"] for row in complete)
-                item["zero_reward_calls"] = sum(row["zero_reward_calls"] for row in complete)
+                item["new_process_points"] = sum(row["new_process_points"] for row in scored)
+                item["zero_reward_calls"] = sum(row["zero_reward_calls"] for row in scored)
             if condition == "skillrefiner":
                 item["partial_format_instances"] = [
                     iid for iid, row in zip(self.instances, rows)
@@ -354,6 +359,9 @@ class Pipeline:
             cells = []
             for c in self.conditions:
                 r = self.results.get(instance, {}).get(c, {})
+                if self.shared_test is not None and r.get("status") == "partial":
+                    cells.append(f"{r['correct']}/{r['total']} ({r['total']}/{r['planned']} scored)")
+                    continue
                 cells.append((f"{r['mean_report_partial_score']:.1%} ({r['correct']}/{r['total']})" if "mean_report_partial_score" in r else
                               f"{r['correct']}/{r['total']}") if r.get("status") == "complete" else r.get("status", "pending"))
             lines.append("| " + instance + " | " + " | ".join(cells) + " |")
@@ -399,8 +407,12 @@ class Pipeline:
             save(self.out / "CALL_LEDGER.json", self.model.calls)
             from .audit import audit_run
             audit_run(self.out, self.model.counter)
-            save(self.out / "COMPLETE.json", {"completed": True, "model_calls": len(self.model.calls),
-                "actual_model_calls": len(self.model.calls) if self.model.actual else 0, "automatic_retries": 0})
+            test_requests = sum(row.get("recorded_test_requests", 0) for instance in self.results.values()
+                                for row in instance.values())
+            calls = len(self.model.calls) + test_requests
+            save(self.out / "COMPLETE.json", {"completed": True, "model_calls": calls,
+                "shared_test_requests": test_requests, "actual_model_calls": calls if self.model.actual else 0,
+                "automatic_retries": 0})
             return self.results
         except BaseException as exc:
             if self.owns_output:

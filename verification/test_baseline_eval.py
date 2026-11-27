@@ -70,6 +70,10 @@ class SharedEvaluation(unittest.TestCase):
 
         def chat(client, request, **kwargs):
             payload = json.loads(request.content)
+            if not getattr(chat, "context_limit_sent", False):
+                chat.context_limit_sent = True
+                return httpx.Response(400, request=request, json={"error": {
+                    "code": "context_length_exceeded", "message": "Too many input tokens"}})
             return httpx.Response(200, request=request, json={"model": payload["model"],
                 "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant",
                              "content": '{"label":"P0"}', "reasoning_content": ""}}],
@@ -90,7 +94,11 @@ class SharedEvaluation(unittest.TestCase):
                                     instances=[iid], conditions=["direct"], shared_test={
                                         "base_url": "http://fixture.invalid/v1", "tokenizer": None})
                 metrics = pipeline.run()[iid]["direct"]
-                self.assertEqual(metrics["total"], 12)
+                expected = 11 if env == "mail" else 12
+                self.assertEqual(metrics["total"], expected)
+                aggregate = json.loads((out / "AGGREGATE.json").read_bytes())["direct"]
+                self.assertEqual(aggregate["tested"], expected)
+                self.assertEqual(aggregate["skipped_tests"], 12 - expected)
                 audit = json.loads((out / "AUDIT.json").read_bytes())
                 self.assertEqual(audit["shared_evaluation_turns_replayed"], metrics["test_model_calls"])
 

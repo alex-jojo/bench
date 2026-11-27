@@ -25,6 +25,11 @@ python -X utf8 -m skillopt_bench.run eval mail --instance MX01 --base-url http:/
 
 Single-round training writes to `outputs/skillopt_offline/<environment>/<instance>/`. The six default reflection batches group successes and failures separately and all read the same initial draft. For sequential updates, pass `--rounds 5` to both `train` and `eval`. The default output root then becomes `outputs/skillopt_sequential/`. Each round reads a disjoint subset of histories and the previous round's skill. Use `--out` to compare separate configurations.
 
+Held-out evaluation uses the [shared baseline evaluator](../experiments/BASELINES.md#shared-held-out-evaluation).
+PR evaluation uses the native interactive decoder, the vLLM completions endpoint and the matching local
+tokenizer. Supply `--tokenizer PATH` to override the default checkout location. Use a fresh evaluation
+directory when switching from an earlier protocol.
+
 ## Edit and retry behavior
 
 Only the current skill is editable. With an empty draft, analysts can append Markdown rules or return an empty edits array. With a populated draft, insertions, replacements and deletions must quote an existing anchor. The merger checks the same rules. If a merge reply is unusable, upstream SkillOpt falls back to the validated input edits.

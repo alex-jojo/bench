@@ -235,12 +235,12 @@ def evaluate(args, adapter, instance, folder):
     run_info["evaluation_protocol"] = PROTOCOL
     if destination.exists():
         metrics = json.loads((destination / "metrics.json").read_bytes())
-        if all(metrics.get(k) == v for k, v in run_info.items()) and metrics["total"] == len(ids):
-            return
+        if all(metrics.get(k) == v for k, v in run_info.items()) and metrics.get("case_ids") == ids:
+            return metrics
         raise ValueError(f"Existing evaluation used different inputs: {destination}")
     family = {"pr": "multi_select", "puzzle": "state_prediction", "workflow": "dependency"}.get(args.env, "boolean")
     suite = Suite(family, instance, adapter=adapter)
-    shared_evaluate(suite, "skillopt", dict.fromkeys(ids, skill.decode("utf-8")), destination,
+    return shared_evaluate(suite, "skillopt", dict.fromkeys(ids, skill.decode("utf-8")), destination,
                     model=args.model, base_url=args.base_url, metadata=run_info,
                     tokenizer=getattr(args, "tokenizer", None))
 
@@ -280,16 +280,23 @@ def main():
     instances = adapter.instances()
     if args.instance and args.instance not in instances:
         parser.error(f"Unknown instance: {args.instance}")
+    partial = False
     for instance in ([args.instance] if args.instance else instances):
         folder = args.out / args.env / instance
         if args.stage == "eval":
-            evaluate(args, adapter, instance, folder)
+            metrics = evaluate(args, adapter, instance, folder)
+            if metrics["status"] == "partial":
+                print(f"eval {args.env}/{instance} scored {metrics['total']}/{metrics['planned']}", flush=True)
+                partial = True
+                continue
         else:
             fingerprint = prepare(args.env, adapter, instance, folder / "prepared")
             if args.stage == "train":
                 train(args, folder / "prepared", folder / "frozen", fingerprint,
                       rounds=args.rounds, min_edit_budget=args.min_edit_budget, public_rules=skill_rules(adapter, instance))
         print(f"{args.stage} {args.env}/{instance} OK", flush=True)
+    if partial:
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

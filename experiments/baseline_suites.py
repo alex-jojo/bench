@@ -3,7 +3,7 @@ from functools import cached_property
 import json
 
 from skill_experiments.family_inputs import FamilyInputs, read
-from skillopt_bench.benchmarks import BOOL, DATA, load_adapter
+from skill_experiments.published_benchmarks import BOOL, DATA, load_adapter
 
 
 CONTROLS = ("direct", "given_rules", "direct20")
@@ -136,21 +136,23 @@ class Suite:
             if kind == "skill":
                 return self.inputs.skill_messages(case, self.public[case], skill)
             return self.public[case]
-        context = self.inputs.induction_messages(iid)[1]["content"] if kind == "experiences" else skill
+        # Reuse exactly the same serialized openings as the family extraction and retrieval runners.
+        if kind == "none":
+            return self.public[case]
+        if kind == "experiences":
+            return self.inputs.history_messages(case)
+        if kind == "skill":
+            return self.inputs.skill_messages(case, self.public[case], skill)
         if self.prefix == "CU":
             from component_upgrade_env.installation import messages
-            return messages(row, method if method in ("given_rules", "direct") else kind, context)
-        if self.prefix == "CU01S":
+            rules = messages(row, "given_rules")
+        elif self.prefix == "CU01S":
             from component_upgrade_single_env.core import messages
-            from skill_experiments.execution_reference import with_reference
-            opening = messages(row, "given_rules" if kind == "rules" else "direct")
-            if kind in ("experiences", "skill"):
-                body = with_reference(json.loads(opening[1]["content"]), kind, context)
-                opening[1]["content"] = json.dumps(body, separators=(",", ":"))
-            return opening
-        if kind == "rules":
-            context = session.reference() if self.prefix == "FP" else self.ledger.reference(iid, "workshop")
-        return session.messages(kind, context)
+            rules = messages(row, "given_rules")
+        else:
+            text = session.reference() if self.prefix == "FP" else self.ledger.reference(iid, "workshop")
+            rules = session.messages("rules", text)
+        return [self.public[case][0], rules[1]]
 
     @cached_property
     def state_answers(self):

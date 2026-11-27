@@ -142,7 +142,8 @@ def audit_run(root, counter):
     aggregate = read(root / "AGGREGATE.json")
     for condition, item in aggregate.items():
         rows = [conditions.get(condition, {}) for conditions in results.values()]
-        completed = [row for row in rows if row.get("status") == "complete"]
+        statuses = ("complete", "partial") if manifest.get("evaluation_protocol") else ("complete",)
+        completed = [row for row in rows if row.get("status") in statuses and row["total"]]
         assert item["correct"] == sum(row["correct"] for row in completed)
         assert item["tested"] == sum(row["total"] for row in completed)
         assert item["skipped_tests"] == sum(row.get("skipped_tests", 0) for row in rows)
