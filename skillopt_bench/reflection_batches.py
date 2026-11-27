@@ -14,7 +14,18 @@ from skillopt.prompts import load_prompt
 from skillopt.utils.json_utils import extract_json
 
 
-EDIT_PROTOCOL = "current_skill_public_rules_v2"
+EDIT_PROTOCOL = "current_skill_public_rules_v3"
+
+
+def analyst_prompt(name, current_skill):
+    prompt = load_prompt(name)
+    if current_skill.strip():
+        return prompt
+    # The surrounding example has placeholders, so decode just its edits array.
+    start = prompt.index("[", prompt.index('"edits":'))
+    _, length = json.JSONDecoder().raw_decode(prompt[start:])
+    example = '[{"op": "append", "content": "<new Markdown rule>"}]'
+    return prompt[:start] + example + prompt[start + length:]
 
 
 def edit_instructions(current_skill):
@@ -151,8 +162,8 @@ def reflect(items, predictions, folder, note, current_skill="", *, minibatch_siz
         patches = upstream_reflect.run_minibatch_reflect(
             items, current_skill, str(predictions), str(patch_dir), workers, False,
             minibatch_size=minibatch_size, edit_budget=edit_budget, random_seed=seed,
-            error_system=load_prompt("analyst_error") + "\n" + note,
-            success_system=load_prompt("analyst_success") + "\n" + note)
+            error_system=analyst_prompt("analyst_error", current_skill) + "\n" + note,
+            success_system=analyst_prompt("analyst_success", current_skill) + "\n" + note)
     missing = [p.stem for p in expected if not p.is_file()]
     if missing:
         raise RuntimeError(f"Unresolved reflection batches: {', '.join(missing)}. See {logs}.")
