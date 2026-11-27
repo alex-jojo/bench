@@ -217,6 +217,7 @@ class RefinerTest(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("BENCH_TEST_SKILLREFINER"), "Opt-in installed checkout benchmark and worker")
     def test_checkout_frozen_skill_and_scoring(self):
+        from .bool_protocol import allowed_labels
         from order_checkout_env.run_trace2skill import CheckoutEvidence, DATA_DIR, PROFILE
         from order_checkout_env.run_mail_style import cases
         from order_checkout_env.mail_style import score_submission
@@ -235,7 +236,9 @@ class RefinerTest(unittest.TestCase):
             for _, case, episode, messages in cases(args):
                 current = json.loads(messages[1]["content"])
                 self.assertEqual(current["reference_context"], {"kind": "skill", "content": skill})
-                answer = {"label": current["options"][0]}
+                options = episode.observation()["options"]
+                self.assertIn(allowed_labels(options), messages[0]["content"])
+                answer = {"label": options[0]}
                 grade = score_submission(episode, SimpleNamespace(final=json.dumps(answer), closed=True, finish="stop"))
                 self.assertTrue(grade["valid"])
                 self.assertIs(type(grade["correct"]), bool)
