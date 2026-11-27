@@ -5,6 +5,7 @@ import contextlib
 from pathlib import Path
 import shutil
 
+from .bool_protocol import PRIORITIES, allowed_labels
 from .public_rules import with_public_rules
 from .model import IncompleteSkill, hashes, save
 from .analysis_reports import GROUPED_SUCCESS_POLICY, POLICY, parse_analysis_report
@@ -31,6 +32,13 @@ class UpstreamTrace2Skill:
         folder = Path(folder)
         calls_start = len(model.calls)
         rules = adapter.public_rules(instance)
+        training = adapter.training(instance)
+        labels = None
+        if instance.startswith(("MX", "OD", "CO")):
+            initial = training[0]["initial_observation"]
+            # Older mail replays predate the explicit options field.
+            options = initial.get("options", PRIORITIES) if instance.startswith("MX") else initial["options"]
+            labels = allowed_labels(options)
 
         class Bridge:
             phase = "analysis"
@@ -65,7 +73,7 @@ class UpstreamTrace2Skill:
             "success_reports": GROUPED_SUCCESS_POLICY if grouped_success else "Unchanged upstream success parser",
             "raw_outputs_retained": True})
         errors, successes = [], []
-        for row in adapter.training(instance):
+        for row in training:
             ident, successful = adapter.training_id(row), adapter.success(row)
             with bridge.scope("analysis/" + ident):
                 text = bridge.chat(adapter.analysis_messages(row))
@@ -97,6 +105,8 @@ class UpstreamTrace2Skill:
         for stage in getattr(adapter, "evolution_stages", ("map", "merge", "translation", "verification")):
             template = {"role": "system", "content": adapter.evolution_system(stage)}
             text = with_public_rules([template], rules)[0]["content"]
+            if labels and stage in ("map", "merge"):
+                text = labels + "\n\n" + text
             setattr(evolver, "_" + stage + "_system_prompt", text)
             save(folder / "prompts" / (stage + "_system.txt"), text)
         try:

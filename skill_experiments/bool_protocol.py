@@ -221,13 +221,19 @@ def condition_text(terms):
     return " OR ".join(" AND ".join(term) for term in terms)
 
 
+def allowed_labels(options):
+    if (not isinstance(options, (list, tuple)) or len(options) != 4
+            or not all(isinstance(label, str) and label.strip() for label in options)
+            or len(set(options)) != 4):
+        raise ValueError("A Boolean decision requires four distinct option strings.")
+    return "Allowed labels: " + json.dumps(options, ensure_ascii=False)
+
+
 def learning_context(environment, *, options=None, compact=False):
     context = (f"Task Definition\n{TASKS[environment][0]}\n\n" + public_rules(environment, compact=compact)
                + "\nThe historical submissions are synthetic offline records from the current instance.")
     if options is not None:
-        if len(options) != 4 or not all(isinstance(x, str) for x in options) or len(set(options)) != 4:
-            raise ValueError("A Boolean decision requires four distinct option strings.")
-        context += "\n\nAllowed labels: " + json.dumps(options, ensure_ascii=False)
+        context += "\n\n" + allowed_labels(options)
     return context
 
 
