@@ -42,12 +42,13 @@ def baseline_messages(episode, condition, store, traces):
 def reference(args, episode, store, case):
     if args.condition in ("seed_only", "skillrefiner"):
         from .run_trace2skill import CheckoutEvidence, PROFILE
-        from skill_experiments.skillrefiner import PROTOCOL as refiner_protocol, load_skill
+        from skill_experiments.skillrefiner import PROTOCOL as refiner_protocol, QWEN_CONTEXT_V4, load_skill
         adapter = CheckoutEvidence(PROFILE, DATA_DIR / "instances")
         if args.condition == "seed_only":
             return "skill", adapter.seed()
+        expected = (QWEN_CONTEXT_V4, refiner_protocol) if args.show else refiner_protocol
         return "skill", load_skill(args.source / "instances" / store, adapter, store,
-                                  require_actual=not args.show, expected_protocol=refiner_protocol)
+                                  require_actual=not args.show, expected_protocol=expected)
     if args.skill_file:
         path = args.skill_file
     elif args.condition == "skillpyramid":
@@ -104,6 +105,13 @@ def run(args):
         preflight.preflight(messages, settings.test_tokens)
     args.out.mkdir(parents=True, exist_ok=False)
     summary = {"method": args.condition, "total": len(prepared), "status": "running", "completed": 0, "valid": 0, "correct": 0}
+    if args.condition == "skillrefiner":
+        from skill_experiments.skillrefiner_format import CLUSTER_FORMAT_PROTOCOL, refinement_summary
+        stores = sorted({store for store, _, _, _ in prepared})
+        statuses = {store: refinement_summary(args.source / "instances" / store)["refinement_format_status"]
+                    for store in stores}
+        summary.update(skillrefiner_protocol=CLUSTER_FORMAT_PROTOCOL, refinement_format_status=statuses,
+                       partial_format_instances=[store for store in stores if statuses[store] == "partial"])
     save(args.out / "summary.json", summary)
     save(args.out / "manifest.json", {"protocol": PROTOCOL, "settings": asdict(settings), "health": health,
          "endpoint": endpoint, "cases": [[s, q] for s, q, _, _ in prepared], "source_run": str(args.source) if args.source else None,

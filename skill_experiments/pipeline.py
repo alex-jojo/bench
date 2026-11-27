@@ -269,6 +269,9 @@ class Pipeline:
                 selected = [row for row in results if row["transition"] == group]
                 passed = sum(row["success"] for row in selected)
                 metrics["transition_groups"][group] = {"correct": passed, "total": len(selected), "accuracy": passed / len(selected)}
+        if condition == "skillrefiner":
+            from .skillrefiner_format import refinement_summary
+            metrics.update(refinement_summary(folder / "refinement"))
         save(folder / "METRICS.json", metrics)
         return metrics
 
@@ -301,6 +304,11 @@ class Pipeline:
                 item["answer_accuracy"] = item["answer_correct"] / total
                 item["new_process_points"] = sum(row["new_process_points"] for row in complete)
                 item["zero_reward_calls"] = sum(row["zero_reward_calls"] for row in complete)
+            if condition == "skillrefiner":
+                item["partial_format_instances"] = [
+                    iid for iid, row in zip(self.instances, rows)
+                    if row.get("refinement_format_status") == "partial"
+                ]
             aggregate[condition] = item
         save(self.out / "AGGREGATE.json", aggregate)
         lines = ["| Environment instance | " + " | ".join(SUPPORTED[c] for c in self.conditions) + " |",
@@ -316,6 +324,9 @@ class Pipeline:
             if "mean_report_partial_score" in aggregate[c] else f"{aggregate[c]['correct']}/{aggregate[c]['tested']}") for c in self.conditions) + " |")
         if any("mean_report_partial_score" in r for r in aggregate.values()):
             lines += ["", "Percentage = mean partial report score; parentheses = strict fully correct / tested. Unsubmitted or invalid reports score zero."]
+        partial = aggregate.get("skillrefiner", {}).get("partial_format_instances", [])
+        if partial:
+            lines += ["", "SkillRefiner scored instances with rejected refinement responses: " + ", ".join(partial) + "."]
         lines += ["", "Extraction failures skip that condition/instance's tests and are reported separately; missing/invalid test submissions count as failures.",
                   "One-step and multi-step environments retain their own parser, feedback, budget and success definition."]
         save(self.out / "SUMMARY.md", "\n".join(lines) + "\n")

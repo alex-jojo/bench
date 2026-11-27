@@ -40,13 +40,16 @@ def main():
     model = RecordedModel(args.out, settings, token_counter(args.tokenizer), transport, actual=True, endpoints=endpoints)
     refiner = SkillRefiner()
     manifest = {"protocol": PROTOCOL, "settings": asdict(settings), "health": health,
-                "instances": stores, "completed": [], "failed": {}}
+                "instances": stores, "completed": [], "partial_format_instances": [], "failed": {}}
     save(args.out / "manifest.json", manifest)
     try:
         for store in stores:
             try:
-                refiner.extract(adapter, store, args.out / "instances" / store, model)
+                folder = args.out / "instances" / store
+                refiner.extract(adapter, store, folder, model)
                 manifest["completed"].append(store)
+                if read(folder / "FROZEN.json")["format_status"] == "partial":
+                    manifest["partial_format_instances"].append(store)
             except (IncompleteSkill, ContextLimit) as exc:
                 manifest["failed"][store] = str(exc)
             save(args.out / "manifest.json", manifest)

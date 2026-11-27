@@ -13,9 +13,11 @@ from openhands.sdk.skills import Skill
 from openhands.sdk.llm.message import Message, TextContent
 from skill_refiner import pipeline
 from skill_refiner.propose import clustered
+from skill_refiner.propose.polarity import PolarityClusterRefiner
 from skill_refiner.summarize import llm as summary_llm
 import skillrefiner_state as legacy_state
 import skillrefiner_summary as single_summary
+from skillrefiner_format import CLUSTER_FORMAT_PROTOCOL
 
 lock = Lock()
 format_target = ContextVar("skillrefiner_format_target", default={})
@@ -30,7 +32,7 @@ def read_prompts(folder, profile):
 
 
 @contextmanager
-def track_format_stages(prompts, profile):
+def track_format_stages(prompts, profile, *, clusters):
     """Label requests at their upstream call sites, independently of the prompt text."""
     upstream_merge = pipeline.merge_polarity_proposals
 
@@ -65,9 +67,32 @@ def track_format_stages(prompts, profile):
         finally:
             format_target.reset(token)
 
+    upstream_propose = PolarityClusterRefiner.propose
+    upstream_audit = PolarityClusterRefiner._is_supported
+
+    async def propose(self, cluster_id, items, skill, ctx, model):
+        token = format_target.set({"format_stage": "proposal", "polarity": self._polarity,
+                                   "cluster_id": cluster_id, "cluster_trace_ids": [s.trace_id for s in items]})
+        try:
+            return await upstream_propose(self, cluster_id, items, skill, ctx, model)
+        finally:
+            format_target.reset(token)
+
+    async def audit(self, cluster_id, proposal, summaries_block, ctx):
+        token = format_target.set({**format_target.get(), "format_stage": "audit"})
+        try:
+            return await upstream_audit(self, cluster_id, proposal, summaries_block, ctx)
+        finally:
+            format_target.reset(token)
+
     with patch.object(pipeline, "LLMTraceSummarizer", Summarizer), \
             patch.object(pipeline, "merge_polarity_proposals", merge):
-        yield
+        if clusters:
+            with patch.object(PolarityClusterRefiner, "propose", propose), \
+                    patch.object(PolarityClusterRefiner, "_is_supported", audit):
+                yield
+        else:
+            yield
 
 
 def request(payload):
@@ -92,7 +117,7 @@ class BenchmarkLLM:
         usage.completion_tokens += result["usage"]["completion_tokens"]
         self.metrics.costs.append(0)
         if "format_error" in result:
-            # Upstream skips a failed summary call and declines a failed merge call.
+            # Use the pinned stage's native error policy. The parent records its effect.
             raise ValueError(result["format_error"])
         content = [SimpleNamespace(text=result["text"])] if result["text"] is not None else []
         return SimpleNamespace(message=SimpleNamespace(content=content))
@@ -114,7 +139,7 @@ def main(folder):
         output_dir=folder / "official", model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
     profile = config.get("summary_prompt")
-    with track_format_stages(read_prompts(folder, profile), profile):
+    with track_format_stages(read_prompts(folder, profile), profile, clusters=config.get("protocol") == CLUSTER_FORMAT_PROTOCOL):
         result = asyncio.run(pipeline.refine(args))
     if result is not None:
         return 0

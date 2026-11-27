@@ -1,4 +1,5 @@
 """Regression checks for the offline SkillRefiner input, worker and evaluation path."""
+import io
 import json
 import os
 from pathlib import Path
@@ -6,19 +7,44 @@ import subprocess
 from types import SimpleNamespace
 import tempfile
 import unittest
+from unittest.mock import MagicMock, patch
 
 from .adapters import MailAdapter
 from .model import Settings
-from .model import RecordedModel
+from .model import RecordedModel, save
 from .pipeline import Pipeline
 from .pipeline_test_support import mail_fixture, response
-from .skillrefiner import SkillRefiner, inputs, load_skill
-from .skillrefiner_format import format_response
+from .skillrefiner import PROTOCOL, QWEN_CONTEXT_V4, SkillRefiner, inputs, load_skill
+from .skillrefiner_format import REJECTION_EFFECT, format_response, refinement_rollup, refinement_summary
 from . import skillrefiner_state as legacy_state
 from . import skillrefiner_summary as single_summary
 
 
 class RefinerTest(unittest.TestCase):
+    def test_scoring_and_refinement_coverage_are_independent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for iid, status in (("GB01", "complete"), ("GB02", "partial")):
+                folder = root / iid / "skillrefiner"
+                counts = {s: {"valid": 1, "repaired": 0, "rejected": 0} for s in REJECTION_EFFECT}
+                counts["proposal"]["rejected"] = int(status == "partial")
+                receipt = {"protocol": PROTOCOL, "format_counts": counts, "format_status": status}
+                save(folder / "FROZEN.json", receipt)
+                save(folder / "case_summary.json", {"tested": 12, **refinement_summary(folder)})
+            rollup = refinement_rollup(root, ["GB02", "GB01"], "case_summary.json")
+            self.assertEqual(rollup["refinement_format_status"], {"GB01": "complete", "GB02": "partial"})
+            self.assertEqual(rollup["partial_format_instances"], ["GB02"])
+            self.assertEqual(rollup["skillrefiner_protocol"], PROTOCOL)
+            save(folder / "FROZEN.json", {**receipt, "format_status": "complete"})
+            with self.assertRaisesRegex(ValueError, "Inconsistent"):
+                refinement_summary(folder)
+            save(folder / "FROZEN.json", {**receipt, "protocol": QWEN_CONTEXT_V4})
+            with self.assertRaisesRegex(ValueError, "Expected"):
+                refinement_summary(folder)
+            save(folder / "case_summary.json", {"tested": 12})
+            with self.assertRaisesRegex(ValueError, "Missing v5"):
+                refinement_rollup(root, ["GB02"], "case_summary.json")
+
     def test_state_summary_reuses_single_baseline_evidence(self):
         from .family_inputs import FamilyInputs
         from .puzzle_adapter import PuzzleAdapter
@@ -113,6 +139,26 @@ class RefinerTest(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 format_response("merge", text, True, "stop")
 
+    def test_cluster_format_recovery_and_ambiguous_proposals(self):
+        proposal = {"theme": "Prerequisites", "soften": ["Early submission"],
+                    "suggested_edit": "Check the product's rules and keep the literal \\'."}
+        text = json.dumps(proposal)
+        for broken in (text + "}", text.replace("product's", r"product\'s"), text + "\n" + json.dumps(proposal, sort_keys=True)):
+            normalized, status = format_response("proposal", broken, True, "stop", polarity="negative")
+            self.assertEqual((json.loads(normalized), status), (proposal, "repaired"))
+        for ambiguous in (text + "\n" + json.dumps({**proposal, "theme": "A different edit"}),
+                          text + text + text, text.replace('"soften":', '"reinforce":')):
+            with self.assertRaises(ValueError):
+                format_response("proposal", ambiguous, True, "stop", polarity="negative")
+        verdict = {"supported": False, "reason": "The evidence does not support this edit."}
+        with self.assertRaisesRegex(ValueError, "different JSON objects"):
+            format_response("audit", json.dumps(verdict) + json.dumps({**verdict, "supported": 0}), True, "stop")
+        normalized, status = format_response("audit", json.dumps(verdict) + "}", True, "stop")
+        self.assertEqual((json.loads(normalized), status), (verdict, "repaired"))
+        for wrong in ("false", None, 0):
+            with self.assertRaisesRegex(ValueError, "boolean"):
+                format_response("audit", json.dumps({**verdict, "supported": wrong}), True, "stop")
+
     def fixture_transport(self, counts, truncate_proposal=False):
         def transport(payload, meta):
             prompt = "\n".join(m["content"] for m in payload["messages"])
@@ -176,6 +222,58 @@ class RefinerTest(unittest.TestCase):
                 self.assertEqual(feedback, {"environment_feedback": {"label_correct": rewards[trace["trace_id"]],
                                                                      "task_success": rewards[trace["trace_id"]]}})
 
+    def test_partial_format_is_reported_after_successful_scoring(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            adapter = MailAdapter(mail_fixture(root / "data"))
+            runtime = root / "runtime.json"
+            save(runtime, {"upstream": tmp, "cache_dir": tmp, "python": "fixture",
+                           "embedding_model": "fixture", "embedding_base_url": "fixture"})
+            run = Pipeline(adapter, root / "run", Settings(), lambda _: 17,
+                           self.fixture_transport({}, truncate_proposal=True), conditions=["skillrefiner"])
+            run.refiner = SkillRefiner(runtime)
+            folder = run.out / "conditions/skillrefiner/instances/MX01/refinement"
+            cluster = {"cluster_id": 2, "polarity": "negative", "cluster_trace_ids": ["MX01/H02"]}
+            calls = [("proposal", "Propose an edit.", {**cluster, "cluster_id": 1, "cluster_trace_ids": ["MX01/H04"]}),
+                     ("proposal", "Propose an edit.", cluster),
+                     ("audit", "You are auditing a proposed skill edit using the failing traces this was inferred from.", cluster),
+                     ("merge", 'Return "proposed_content".', {})]
+            child = MagicMock()
+            child.stdout = (json.dumps({"kind": "completion", "format_stage": stage, **meta,
+                                        "messages": [{"role": "user", "content": msg}]}) for stage, msg, meta in calls)
+            child.stdin = io.StringIO()
+
+            def finish():
+                skipped, proposal, audit, merge = map(json.loads, child.stdin.getvalue().splitlines())
+                self.assertIn("format_error", skipped)
+                self.assertIn("suggested_edit", json.loads(proposal["text"]))
+                self.assertIn("format_error", audit)
+                save(folder / "official/combined/proposed_skill.md", json.loads(merge["text"])["proposed_content"])
+                return 0
+
+            child.wait.side_effect = finish
+            with patch.object(run.refiner, "check"), patch("subprocess.Popen") as popen:
+                popen.return_value.__enter__.return_value = child
+                metrics = run.run()["MX01"]["skillrefiner"]
+            self.assertEqual((metrics["status"], metrics["refinement_format_status"], metrics["total"]),
+                             ("complete", "partial", 3))
+            audit = json.loads((folder / "JSON_FORMAT.json").read_bytes())
+            self.assertEqual([r.get("effect") for r in audit["records"]],
+                             ["proposal_skipped", None, "proposal_kept_unverified", None])
+            aggregate = json.loads((run.out / "AGGREGATE.json").read_bytes())
+            self.assertEqual(aggregate["skillrefiner"]["partial_format_instances"], ["MX01"])
+            for name in ("run.json", "FROZEN.json"):
+                path = folder / name
+                archived = json.loads(path.read_bytes())
+                archived["protocol"] = QWEN_CONTEXT_V4
+                archived.pop("format_counts", None)
+                archived.pop("format_status", None)
+                save(path, archived)
+            self.assertEqual(load_skill(folder, adapter, "MX01", expected_protocol=(QWEN_CONTEXT_V4, PROTOCOL)),
+                             (folder / "SKILL.md").read_bytes().decode())
+            with self.assertRaisesRegex(ValueError, "Expected SkillRefiner protocol"):
+                load_skill(folder, adapter, "MX01", expected_protocol=PROTOCOL)
+
     @unittest.skipUnless(os.environ.get("BENCH_TEST_SKILLREFINER"), "Opt-in installed worker and CPU embedding")
     def test_official_refinement_and_replay(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -192,10 +290,24 @@ class RefinerTest(unittest.TestCase):
             self.assertEqual(json.loads((run.out / "AUDIT.json").read_bytes())["cases_replayed"], 6)
             folder = run.out / "conditions/skillrefiner/instances/MX01/refinement"
             audit = json.loads((folder / "JSON_FORMAT.json").read_bytes())
-            self.assertEqual(audit["counts"], {
-                "summary": {"valid": 19, "repaired": 1, "rejected": 0},
-                "merge": {"valid": 0, "repaired": 1, "rejected": 0},
-            })
+            self.assertEqual(audit["counts"]["summary"], {"valid": 19, "repaired": 1, "rejected": 0})
+            self.assertEqual(audit["counts"]["merge"], {"valid": 0, "repaired": 1, "rejected": 0})
+            self.assertEqual(audit["counts"]["proposal"]["rejected"], 1)
+            self.assertGreater(audit["counts"]["audit"]["rejected"], 0)
+            self.assertEqual(set(audit["counts"]), {"summary", "merge", "proposal", "audit"})
+            self.assertEqual(len(audit["records"]), sum(r["endpoint"] == "extraction" for r in run.model.calls))
+            for record in audit["records"]:
+                if record["format_stage"] in ("proposal", "audit"):
+                    self.assertIsInstance(record["cluster_id"], int)
+                    self.assertTrue(record["cluster_trace_ids"])
+                    self.assertIn(record["polarity"], ("positive", "negative"))
+            rejected = [r for r in audit["records"] if r["status"] == "rejected"]
+            self.assertEqual({r["effect"] for r in rejected}, {"proposal_skipped", "proposal_kept_unverified"})
+            frozen = json.loads((folder / "FROZEN.json").read_bytes())
+            self.assertEqual(frozen["format_counts"], audit["counts"])
+            self.assertEqual(metrics["MX01"]["skillrefiner"]["refinement_format_status"], "partial")
+            self.assertEqual(json.loads((run.out / "AGGREGATE.json").read_bytes())
+                             ["skillrefiner"]["partial_format_instances"], ["MX01"])
             self.assertEqual(len({r["trace_id"] for r in audit["records"] if r["format_stage"] == "summary"}), 20)
             summaries = list((folder / "official/summaries").rglob("summary.json"))
             self.assertEqual(len(summaries), 20)

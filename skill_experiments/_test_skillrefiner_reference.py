@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from openhands.sdk.skills import Skill
 from skill_refiner import pipeline
 from skill_refiner.propose import clustered
-from skillrefiner_format import format_response
+from skillrefiner_format import CLUSTER_FORMAT_PROTOCOL, format_response
 from skillrefiner_worker import format_target, read_prompts, track_format_stages
 
 
@@ -43,7 +43,8 @@ def main(run, folder, out):
             target = format_target.get()
             assert all(state["metadata"][k] == v for k, v in target.items())
             final = (call / "final.txt").read_bytes().decode()
-            text, _ = format_response(target["format_stage"], final, state["thinking_closed"], state["finish_reason"])
+            text, _ = format_response(target["format_stage"], final, state["thinking_closed"], state["finish_reason"],
+                                      polarity=target.get("polarity"))
         return SimpleNamespace(message=SimpleNamespace(content=[SimpleNamespace(text=text)]))
 
     metrics = SimpleNamespace(accumulated_cost=0, accumulated_token_usage=None, costs=[])
@@ -61,7 +62,7 @@ def main(run, folder, out):
         raw_jsonl=folder / "inputs/traces.jsonl", binary_rewards=folder / "inputs/binary_rewards.json",
         output_dir=out, model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
-    with track_format_stages(prompts, profile):
+    with track_format_stages(prompts, profile, clusters=config.get("protocol") == CLUSTER_FORMAT_PROTOCOL):
         asyncio.run(pipeline.refine(args))
     assert next(calls, None) is None
     for pattern in ("summaries/*/*/summary.json", "*/cluster_proposals.json",

@@ -4,11 +4,12 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 from .public_rules import skill_rules, with_public_rules
 from .model import IncompleteSkill, save, validate_english
 from .history_rewards import reward_guide
-from .skillrefiner_format import format_response
+from .skillrefiner_format import CLUSTER_FORMAT_PROTOCOL, REJECTION_EFFECT, format_response
 from . import skillrefiner_state as legacy_state
 from . import skillrefiner_summary as single_summary
 
@@ -16,7 +17,8 @@ REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
 PUBLIC_RULES_V2 = "upstream_skillrefiner_public_rules_v2"
 JSON_FORMAT_V3 = "upstream_skillrefiner_json_format_v3"
-PROTOCOL = "upstream_skillrefiner_qwen_context_v4"
+QWEN_CONTEXT_V4 = "upstream_skillrefiner_qwen_context_v4"
+PROTOCOL = CLUSTER_FORMAT_PROTOCOL
 
 
 def digest(data):
@@ -132,18 +134,20 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
     run = json.loads((folder / "run.json").read_bytes())
     protocol = run.get("protocol")
     known_protocol = protocol in {"synthetic_binary_feedback_v2", "synthetic_binary_feedback_v3",
-                                  "synthetic_binary_feedback_v4", "upstream_skillrefiner_v1", PUBLIC_RULES_V2, JSON_FORMAT_V3, PROTOCOL}
+                                  "synthetic_binary_feedback_v4", "upstream_skillrefiner_v1", PUBLIC_RULES_V2, JSON_FORMAT_V3, QWEN_CONTEXT_V4, PROTOCOL}
     if protocol is None:
         known_protocol = run.get("synthetic_summary_prompt") == "synthetic_correctness_only_v1"
-    if expected_protocol is not None and protocol != expected_protocol:
-        raise ValueError(f"Expected SkillRefiner protocol {expected_protocol}, found {protocol!r}")
+    if expected_protocol is not None:
+        allowed = (expected_protocol,) if isinstance(expected_protocol, str) else expected_protocol
+        if protocol not in allowed:
+            raise ValueError(f"Expected SkillRefiner protocol {expected_protocol}, found {protocol!r}")
     raw = (folder / "SKILL.md").read_bytes()
     profile = run.get("summary_prompt")
     if profile != receipt.get("summary_prompt"):
         raise ValueError(f"Inconsistent SkillRefiner summary prompt for {instance}")
-    data = inputs(adapter, instance, summary_profile=profile, aligned=protocol == PROTOCOL)
+    data = inputs(adapter, instance, summary_profile=profile, aligned=protocol in (QWEN_CONTEXT_V4, PROTOCOL))
     evidence = {name: digest(value) for name, value in data.items()}
-    if protocol not in (PUBLIC_RULES_V2, JSON_FORMAT_V3, PROTOCOL):
+    if protocol not in (PUBLIC_RULES_V2, JSON_FORMAT_V3, QWEN_CONTEXT_V4, PROTOCOL):
         evidence.pop("public_rules.txt")
     archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
     if require_actual and receipt.get("source") != "actual_model_api":
@@ -192,7 +196,7 @@ class SkillRefiner:
         config.update(summary_profile)
         save(folder / "run.json", config)
         format_audit = {"counts": {stage: {"valid": 0, "repaired": 0, "rejected": 0}
-                                   for stage in ("summary", "merge")}, "records": []}
+                                   for stage in REJECTION_EFFECT}, "records": []}
         cache = Path(config["cache_dir"])
         cache.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, PYTHONNOUSERSITE="1", NUMBA_CACHE_DIR=str(cache / "numba"),
@@ -215,7 +219,8 @@ class SkillRefiner:
                             self.encoder = QwenEncoder()
                         reply = self.encoder.encode([request["text"]])[0].tolist()
                     elif request["kind"] == "completion":
-                        target = {key: request[key] for key in ("format_stage", "trace_id") if key in request}
+                        target = {key: request[key] for key in ("format_stage", "trace_id", "cluster_id",
+                                                                "polarity", "cluster_trace_ids") if key in request}
                         messages = request["messages"]
                         if target.get("format_stage") != "summary":
                             messages = with_public_rules(messages, rules)
@@ -229,11 +234,18 @@ class SkillRefiner:
                             record = {**target, "call": model.calls[-1]["folder"]}
                             try:
                                 reply["text"], outcome = format_response(
-                                    stage, generation.final, generation.closed, generation.finish)
+                                    stage, generation.final, generation.closed, generation.finish,
+                                    polarity=target.get("polarity"))
                             except (ValueError, RecursionError) as exc:
                                 outcome = "rejected"
                                 reply["format_error"] = record["reason"] = str(exc)
                                 reply["text"] = None
+                                record["effect"] = REJECTION_EFFECT[stage]
+                                print(f"{instance} {stage} {record['call']}: {record['effect']} ({exc})",
+                                      file=sys.stderr, flush=True)
+                            else:
+                                if stage == "audit":
+                                    record["supported"] = json.loads(reply["text"])["supported"]
                             format_audit["counts"][stage][outcome] += 1
                             format_audit["records"].append({**record, "status": outcome})
                             save(folder / "JSON_FORMAT.json", format_audit)
@@ -255,7 +267,10 @@ class SkillRefiner:
         if not raw.strip():
             raise IncompleteSkill(f"Empty SkillRefiner proposal for {instance}")
         save(folder / "SKILL.md", raw)
+        counts = format_audit["counts"]
+        format_status = "partial" if any(row["rejected"] for row in counts.values()) else "complete"
         save(folder / "FROZEN.json", {"instance": instance, "revision": REVISION, "protocol": PROTOCOL, "sha256": digest(raw),
+                                      "format_status": format_status, "format_counts": counts,
                                       "source": "actual_model_api" if model.actual else "offline_mock",
                                       "input_sha256": evidence, "embedding_model": config["embedding_model"], **summary_profile})
         return raw.decode()
