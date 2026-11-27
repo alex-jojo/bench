@@ -122,7 +122,7 @@ def wait_for_seeds(env):
 
 def pyramid(env, model, group):
     from build_native import build, tree_hashes
-    from run_pair import PyramidModel, case_skill, verified_leaf
+    from run_pair import PyramidModel, schedule_cases, verified_leaf
     receipt_file = group / "receipt.json"
     if receipt_file.is_file():
         receipt = read(receipt_file)
@@ -144,13 +144,7 @@ def pyramid(env, model, group):
     # The GB endpoint also handles task-skill creation in this thread.
     play_workers = action_generation.WORKERS - 1 if env.inst.startswith("GB") else 3
     with ThreadPoolExecutor(max_workers=play_workers) as players:
-        futures = []
-        for q in env.tests:
-            dest = group/"cases"/q["id"]/"skill.md"
-            skill = case_skill(attempt, adapter, q, receipt, model, dest)
-            futures.append(players.submit(env.play, "skillpyramid_offline", q, skill, model))
-        for f in futures:
-            f.result()
+        schedule_cases(env, model, group, attempt, adapter, receipt, players)
     if tree_hashes(Path(receipt["pyramid_dir"])) != receipt["pyramid_files"]:
         raise ValueError("Evaluation changed the frozen SkillPyramid")
 

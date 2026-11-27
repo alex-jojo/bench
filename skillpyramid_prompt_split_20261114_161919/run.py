@@ -168,8 +168,8 @@ def main(args):
             summary[name] = sum(v[name]*v["tested"] for v in results.values() if v["tested"])/tested
     if args.env == "workflow_dependency":
         summary["success_and_optimal"] = sum(v["success_and_optimal"] for v in results.values())
-    write(root / "COMPLETE.json", summary)
-    progress(root, "complete", **summary)
+    write(root / ("PARTIAL.json" if skipped else "COMPLETE.json"), summary)
+    progress(root, "partial" if skipped else "complete", **summary)
 
 
 if __name__ == "__main__":

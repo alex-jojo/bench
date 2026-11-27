@@ -17,6 +17,7 @@ from order_checkout_env.mail_style import checkout_messages, score_submission
 from skill_experiments.__main__ import token_counter
 from skill_experiments.model import ContextLimit, HttpTransport, IncompleteSkill, RecordedModel, Settings, save
 from offline_skill_pyramid.core import sha, upstream, wrap
+from offline_skill_pyramid.case_creation import create_case_skill
 
 BENCH = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BENCH / "skillpyramid_prompt_split_20261114_161919"))
@@ -139,11 +140,13 @@ def process_store(api, args, transport, count, iid, source, report):
         creator = NativeCalls(case / "creation_calls", transport, count, {**md, "case": qid})
         try:
             with patch.object(api, "_build_prompt_model", return_value=creator):
-                result = api.skill_create(**public, pyramid_root=pyramid, output_root=case / "native_creation",
+                result = create_case_skill(api, **public, pyramid_root=pyramid, output_root=case / "native_creation",
                     config=config, retrieval_backend="bm25", top_k=5, save=False)
             creator.raise_if_failed()
-            if creator.stages != ["FRAMEWORK_CONSTRUCTION", "DETAIL_INSTANTIATION"] or not result.skill.content.strip():
+            if creator.stages != ["FRAMEWORK_CONSTRUCTION", "DETAIL_INSTANTIATION"]:
                 raise ValueError("Native SkillPyramid did not produce its two-stage task skill")
+            if not result.skill.content.strip():
+                raise IncompleteSkill("Empty task skill")
             skill = result.skill.content
             save(case / "TASK_SKILL.md", skill)
             save(case / "CREATION_RESULT.json", result.to_dict())

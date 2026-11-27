@@ -14,6 +14,8 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from skill_experiments.public_rules import with_public_rules
+from skill_experiments.model import ContextLimit, IncompleteSkill
+from offline_skill_pyramid.case_creation import create_case_skill
 from gift_box_env.core import Box
 from experiments.gift_methods import action_generation
 from experiments.process_rewards import ProcessScore
@@ -158,6 +160,25 @@ def case_skill(group, adapter, question, receipt, model, destination):
     return skill
 
 
+def schedule_cases(env, model, group, attempt, adapter, receipt, players):
+    futures = {}
+    failed = []
+    for q in env.tests:
+        qid = q["id"]
+        folder = group / "cases" / qid
+        try:
+            skill = case_skill(attempt, adapter, q, receipt, model, folder / "skill.md")
+        except (ContextLimit, IncompleteSkill) as exc:
+            save(folder / "creation_error.json", {"case": qid, "tested": False, "reason": str(exc)})
+            failed.append(qid)
+            continue
+        futures[qid] = players.submit(env.play, "skillpyramid_offline", q, skill, model)
+    for future in futures.values():
+        future.result()
+    save(group / "case_summary.json", {"planned": len(env.tests), "tested": len(futures),
+                                       "status": "partial" if failed else "complete", "failed_cases": failed})
+
+
 def task_skill(group, adapter, question, receipt, model):
     from skill_pyramid import api
     from build_native import tree_hashes
@@ -170,11 +191,13 @@ def task_skill(group, adapter, question, receipt, model):
     save(folder / "creation_input.json", inputs)
     phase = PyramidModel(model, "create/" + question["id"], adapter.public_rules(receipt["instance"]))
     with patch.object(api, "_build_prompt_model", return_value=phase):
-        result = api.skill_create(**inputs, output_root=folder, pyramid_root=root, retrieval_backend="bm25",
+        result = create_case_skill(api, **inputs, output_root=folder, pyramid_root=root, retrieval_backend="bm25",
                                   top_k=5, config=api.load_config(group / "build/config.yaml"), save=False)
     phase.raise_if_failed()
-    if phase.stages != ["FRAMEWORK_CONSTRUCTION", "DETAIL_INSTANTIATION"] or not result.skill.content.strip():
+    if phase.stages != ["FRAMEWORK_CONSTRUCTION", "DETAIL_INSTANTIATION"]:
         raise ValueError("Incomplete native task-skill creation")
+    if not result.skill.content.strip():
+        raise IncompleteSkill("Empty task skill")
     save(folder / "creation.json", result.to_dict())
     return result.skill.content
 

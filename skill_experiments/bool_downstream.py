@@ -4,11 +4,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 from offline_skill_pyramid.core import inspect_finals, load_calls, read, require, tree, upstream, wrap
+from offline_skill_pyramid.case_creation import create_case_skill
 from . import bool_protocol
 from .adapters import jsonl
 from .case_queries import email_text
 from .bool_skills import DOWNSTREAM_METHODS, extraction_runtime
-from .model import RecordedModel, save
+from .model import ContextLimit, IncompleteSkill, RecordedModel, save
 from .public_rules import skill_rules
 
 
@@ -75,7 +76,7 @@ def top_five(instance, adapter, cases, seeds, encoder, match, out):
     return {qid: context(family, [r["id"] for r in ranks], sources) for qid, ranks in rankings.items()}
 
 
-def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None):
+def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None, *, on_ready=None):
     from offline_skill_pyramid.bridge import NativeModel, consolidate_group
     api = upstream(native_root)
     spec = {"environment": getattr(adapter, "family", instance[:2]), "instance": instance}
@@ -113,18 +114,29 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
         creator = NativeModel(model, {**meta, "case": qid}, check_seeds, 300, public_rules=rules,
                               phase=lambda msgs: "create/" + json.loads(msgs[-1]["content"])["stage"])
         before = len(model.calls)
-        with patch.object(api, "_build_prompt_model", return_value=creator):
-            result = api.skill_create(**inputs, output_root=case / "native_creation", pyramid_root=pyramid,
-                                      retrieval_backend="bm25", config=config, top_k=5, save=True, overwrite=False)
-        if creator.error:
-            raise creator.error
-        require(len(model.calls) == before + 2 and result.skill.content.strip(), "Incomplete two-stage task skill")
+        try:
+            with patch.object(api, "_build_prompt_model", return_value=creator):
+                result = create_case_skill(api, **inputs, output_root=case / "native_creation", pyramid_root=pyramid,
+                                           retrieval_backend="bm25", config=config, top_k=5, save=True, overwrite=False)
+            if creator.error:
+                raise creator.error
+            require(len(model.calls) == before + 2, "Unexpected task creation call count")
+            if not result.skill.content.strip():
+                raise IncompleteSkill("Empty task skill")
+        except (ContextLimit, IncompleteSkill) as exc:
+            check_seeds()
+            require(tree(pyramid) == frozen, "Task creation changed the frozen pyramid")
+            save(case / "CREATION_ERROR.json", {"case": qid, "tested": False, "reason": str(exc)})
+            continue
         require(tree(pyramid) == frozen, "Task creation changed the frozen pyramid")
         skills[qid] = result.skill.content
+        save(case / "TASK_SKILL.md", result.skill.content)
+        if on_ready is not None:
+            on_ready(qid, result.skill.content)
     return skills
 
 
-def run_downstream(args, adapter):
+def run_downstream(args, adapter, *, on_prompt=None):
     iid, out = args.instance, args.out.resolve()
     seeds = read_seeds(args.seeds, iid, adapter)
     cases = public_cases(iid, adapter)
@@ -132,14 +144,17 @@ def run_downstream(args, adapter):
     if args.method == "all":
         out.mkdir(parents=True, exist_ok=False)
         for method in DOWNSTREAM_METHODS:
-            prepare_method(args, adapter, seeds, cases, method, out / method)
-        save(out / "COMPLETE.json", {"instance": iid, "methods": list(DOWNSTREAM_METHODS),
+            prepare_method(args, adapter, seeds, cases, method, out / method,
+                           on_prompt=on_prompt if method == "skillpyramid" else None)
+        partial = [m for m in DOWNSTREAM_METHODS if (out / m / "PARTIAL.json").exists()]
+        save(out / ("PARTIAL.json" if partial else "COMPLETE.json"), {"instance": iid, "methods": list(DOWNSTREAM_METHODS),
+                                     "partial_methods": partial,
                                      "source_combined_sha256": seeds["source_combined_sha256"]})
     else:
-        prepare_method(args, adapter, seeds, cases, args.method, out)
+        prepare_method(args, adapter, seeds, cases, args.method, out, on_prompt=on_prompt)
 
 
-def prepare_method(args, adapter, seeds, cases, method, out):
+def prepare_method(args, adapter, seeds, cases, method, out, *, on_prompt=None):
     from . import bge_top5, qwen_merge20
     iid = args.instance
     out.mkdir(parents=True, exist_ok=False)
@@ -149,6 +164,18 @@ def prepare_method(args, adapter, seeds, cases, method, out):
     if hasattr(adapter, "family"):
         source["family"] = adapter.family
     save(out / "SOURCE.json", source)
+
+    def write_prompt(qid, skill):
+        case = out / "cases" / qid
+        if method == "bge_top5":
+            save(case / "TASK_SKILL.md", skill)
+        obs = cases[qid]
+        messages = (adapter.skill_messages(qid, obs, skill) if hasattr(adapter, "skill_messages")
+                    else bool_protocol.messages(iid[:2], obs, "skill", skill))
+        save(case / "messages.json", messages)
+        if on_prompt is not None:
+            on_prompt(qid, messages)
+
     if method == "bge_top5":
         if args.encoder == "bge":
             weights, encoder_type = args.weights or bge_top5.BGE, bge_top5.DenseEncoder
@@ -171,13 +198,11 @@ def prepare_method(args, adapter, seeds, cases, method, out):
             save(out / "SKILL.md", merged)
             skills = dict.fromkeys(cases, merged)
         else:
-            skills = pyramid_skills(iid, cases, seeds, args.pyramid_root, out, model, adapter)
-    for qid, obs in cases.items():
-        case = out / "cases" / qid
-        if method != "qwen_merge20":
-            save(case / "TASK_SKILL.md", skills[qid])
-        messages = (adapter.skill_messages(qid, obs, skills[qid]) if hasattr(adapter, "skill_messages")
-                    else bool_protocol.messages(iid[:2], obs, "skill", skills[qid]))
-        save(case / "messages.json", messages)
-    save(out / "COMPLETE.json", {"instance": iid, "method": method, "cases": list(cases),
+            skills = pyramid_skills(iid, cases, seeds, args.pyramid_root, out, model, adapter, on_ready=write_prompt)
+    if method != "skillpyramid":
+        for qid, skill in skills.items():
+            write_prompt(qid, skill)
+    missing = [qid for qid in cases if qid not in skills]
+    save(out / ("PARTIAL.json" if missing else "COMPLETE.json"), {"instance": iid, "method": method, "cases": list(skills),
+                                 "planned": len(cases), "failed_cases": missing,
                                  "source_combined_sha256": seeds["source_combined_sha256"]})

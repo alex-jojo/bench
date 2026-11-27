@@ -115,7 +115,7 @@ def wait_for_seeds(env):
 
 def pyramid(env, model, group):
     from build_native import build, tree_hashes
-    from run_pair import PyramidModel, case_skill, verified_leaf
+    from run_pair import PyramidModel, schedule_cases, verified_leaf
     receipt_file = group / "receipt.json"
     if receipt_file.is_file():
         receipt = read(receipt_file)
@@ -135,13 +135,7 @@ def pyramid(env, model, group):
     # Native skill creation temporarily patches a process-wide model factory.
     # Only evaluation is concurrent in this process.
     with ThreadPoolExecutor(max_workers=3) as players:
-        futures = []
-        for q in env.tests:
-            dest = group/"cases"/q["id"]/"skill.md"
-            skill = case_skill(attempt, adapter, q, receipt, model, dest)
-            futures.append(players.submit(env.play, "skillpyramid_offline", q, skill, model))
-        for f in futures:
-            f.result()
+        schedule_cases(env, model, group, attempt, adapter, receipt, players)
     if tree_hashes(Path(receipt["pyramid_dir"])) != receipt["pyramid_files"]:
         raise ValueError("Evaluation changed the frozen SkillPyramid")
 

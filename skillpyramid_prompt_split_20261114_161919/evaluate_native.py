@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 from unittest.mock import patch
+from skill_experiments.model import IncompleteSkill
 
 
 CREATION_PROTOCOL = driver.PROTOCOL
@@ -49,7 +50,7 @@ class LocalCalls:
         messages.append({"role": "user", "content": prompt})
         result = self.request(stage, messages, lambda: (self.model.generate(prompt, system_prompt), True))
         if not result["final"].strip():
-            raise ValueError(f"Empty final text for {stage}")
+            raise IncompleteSkill(f"Empty final text for {stage}")
         return result["final"]
 
     def answer(self, messages, budget, metadata):
@@ -70,8 +71,11 @@ def summarize(environment, rows, key):
         raise ValueError(f"{key}: recorded success disagrees with the episode grade")
     correct = sum(grade[field] for grade in grades)
     count = len(scored)
+    status = "running"
+    if len(rows) == 12:
+        status = "complete" if count == 12 else "partial"
     result = {
-        "key": key, "status": "complete" if len(rows) == 12 else "running",
+        "key": key, "status": status,
         "planned": 12, "processed": len(rows), "tested": count,
         "correct": correct, "accuracy": correct / count if count else None,
         "skipped": len(rows) - count, "pending": 12 - len(rows),
@@ -95,6 +99,7 @@ def evaluate_instance(*, item, api, pyramid, native_config, local_model,
                       output, check=None, on_progress=None):
     """Evaluate one group, checkpointing native creation and each environment step."""
     from creation_inputs import make_creation_inputs
+    from offline_skill_pyramid.case_creation import create_case_skill
     from skill_experiments.model import save
     from local_inference import LocalContextLimit, LocalIncompleteSkill
 
@@ -164,11 +169,11 @@ def evaluate_instance(*, item, api, pyramid, native_config, local_model,
                 # Both first-stage responses are persisted before root-level case scoring.
                 try:
                     with patch.object(api, "_build_prompt_model", return_value=case_calls):
-                        created = api.skill_create(
+                        created = create_case_skill(api,
                             **inputs, output_root=folder / "native_creation", pyramid_root=pyramid,
                             retrieval_backend="bm25", top_k=5, config=config, save=False,
                         )
-                except (LocalContextLimit, LocalIncompleteSkill) as exc:
+                except (LocalContextLimit, LocalIncompleteSkill, IncompleteSkill) as exc:
                     row = {"key": key, "id": qid, "tested": False, "status": "skipped_creation",
                            "reason": str(exc), "error_type": type(exc).__name__,
                            "phase": case_calls.stages[-1], "model_calls": 0}
