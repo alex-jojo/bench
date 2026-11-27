@@ -36,7 +36,7 @@ Use distinct output directories for each independent shard. For mail, `--instanc
 
 ## Interpretation
 
-New runs use `upstream_skillrefiner_json_format_v3` with the pinned upstream stages, public rules and model prompts. For single-trace summaries and the final merge, the benchmark validates the completed final answer after separating model reasoning. It can escape literal newlines and tabs inside JSON strings and remove a single surplus closing delimiter after a complete object. Repairs preserve the decoded field values and require no extra model call. Unusable summaries are excluded before clustering. An unusable final merge records an extraction failure.
+New runs use `upstream_skillrefiner_json_format_v3` with the pinned upstream stages and public rules. For single-trace summaries and the final merge, the benchmark validates the completed final answer after separating model reasoning. It can escape literal newlines and tabs inside JSON strings and remove a single surplus closing delimiter after a complete object. Repairs preserve the decoded field values and require no extra model call. Unusable summaries are excluded before clustering. An unusable final merge records an extraction failure.
 
 Each instance's `JSON_FORMAT.json` counts valid, repaired and rejected responses separately for summaries and the merge. Each entry identifies the recorded model call and, for summaries, its trace ID. The original response and final text remain in the call directory. Frozen skills match upstream's `official/combined/proposed_skill.md` byte for byte. Earlier runs labelled `upstream_skillrefiner_public_rules_v2` used upstream's original parsing behavior.
 
@@ -51,6 +51,8 @@ The opt-in integration test replays the same model responses and cached embeddin
 ## Puzzle, workshop and supplier histories
 
 The shared runner converts the twenty public histories of each instance into trace spans and assigns the observed binary reward. Puzzle uses the board history, supplier review uses the application and tool observations, and workshop uses the execution backend paired with the published W01–W12 dataset. Each held-out question starts with a fresh session.
+
+For Board, Tank, Queue Editor and Rail Junction, each SkillRefiner summary uses the single-trajectory baseline's public rules, task objective and original one-trajectory user message. The summary cites recorded before/action/after evidence, including unchanged states and transitions in unsuccessful episodes. It returns the upstream JSON fields `summary` and `observations`. New state runs record `state_transition_evidence_v1` in `run.json` and `FROZEN.json` and hash the exact messages in `inputs/state_summary_prompts.json`. Each polarity still goes through the upstream clustering, proposal and merge stages.
 
 Use the runtime and embedding setup above. Configure the endpoints in the selected config and choose a fresh output directory for each invocation.
 

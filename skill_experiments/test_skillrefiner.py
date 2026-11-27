@@ -14,9 +14,42 @@ from .pipeline import Pipeline
 from .pipeline_test_support import mail_fixture, response
 from .skillrefiner import SkillRefiner, inputs, load_skill
 from .skillrefiner_format import format_response
+from .skillrefiner_state import PROMPTS_FILE, summary_messages, uses_state_summaries
 
 
 class RefinerTest(unittest.TestCase):
+    def test_state_summary_reuses_single_baseline_evidence(self):
+        from .family_inputs import FamilyInputs
+        from .puzzle_adapter import PuzzleAdapter
+
+        for iid in ("P01", "TK01", "Q01", "R01"):
+            family = FamilyInputs("state_prediction", iid)
+            rules = family.public_rules(iid)
+            rows = family.training(iid)
+            single = {r["id"]: family.induction_messages(iid, r["id"]) for r in rows}
+            pooled = json.loads(family.induction_messages(iid)[1]["content"])["trajectories"]
+            self.assertEqual(rows, pooled)
+            frozen = SimpleNamespace(skill_schema="state_prediction/public-transitions", pack={"induction": single},
+                                     training_id=family.training_id, training=family.training,
+                                     public_rules=family.public_rules, seed=lambda: "Public seed",
+                                     success=lambda r: bool(r.get("terminal_reward", r.get("reward"))))
+            prompts = json.loads(inputs(frozen, iid)[PROMPTS_FILE])
+            for row in rows:
+                with self.subTest(instance=iid, trace=row["id"]):
+                    baseline = single[row["id"]]
+                    system, user = prompts[iid + "/" + row["id"]]
+                    self.assertEqual([system, user], summary_messages(family, iid, row, rules))
+                    self.assertEqual(user, baseline[1])
+                    self.assertEqual(system["content"].split("### Summary output")[0],
+                                     baseline[0]["content"].split("### Skill output")[0])
+                    self.assertEqual(system["content"].count(rules), 1)
+            with self.assertRaisesRegex(ValueError, "Baseline evidence differs"):
+                summary_messages(frozen, iid, {**rows[0], "steps": []}, rules)
+            if iid == "P01":
+                puzzle = PuzzleAdapter(family.history_path.parents[3])
+                self.assertEqual(json.loads(inputs(puzzle, iid)[PROMPTS_FILE]), prompts)
+        self.assertFalse(uses_state_summaries(FamilyInputs("dependency", "R01")))
+
     def test_format_recovery_preserves_field_contents(self):
         skill = '# Title\r\n\r\nKeep "quotes", a literal \\n, and a tab\tbefore this text.'
         original = json.dumps({"proposed_content": skill, "confidence": 0.7})
