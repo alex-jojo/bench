@@ -7,15 +7,16 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 import traceback
 from zoneinfo import ZoneInfo
 
-from build_native import build, tree_hashes, REVISION
 from creation_inputs import AUTHORING_PROTOCOL, authoring_rules
 
 BENCH = Path(__file__).resolve().parents[1]
 import english_driver as driver
+from offline_skill_pyramid import UPSTREAM_COMMIT as REVISION
+from offline_skill_pyramid.bridge import BUILD_PROTOCOL, build, build_summary, verify_build
+from offline_skill_pyramid.core import upstream
 UPSTREAM = BENCH / "skill_pyramid"
 WEIGHTS = Path(os.environ.get("BENCH_MODEL_PATH", BENCH / "storage/models/Qwen3-4B"))
 SUITES = {
@@ -52,15 +53,11 @@ def reuse_build(previous, folder, task):
     if not receipt_path.is_file():
         return None
     receipt = read(receipt_path)
-    pyramid = Path(receipt["pyramid_dir"]).resolve(strict=True)
-    if (pyramid.parent != source.resolve() or receipt["upstream_commit"] != REVISION
-            or receipt["instance"] != task["item"]["instance"] or receipt["stages"] != ["a", "b", "c", "d"]
-            or tree_hashes(Path(task["seed"])) != receipt["seed_files"]
-            or tree_hashes(pyramid) != receipt["pyramid_files"]):
-        raise ValueError(f"Frozen build differs from its receipt: {receipt_path}")
+    verify_build(receipt, task["item"]["instance"], task["seed"], source)
+    pyramid = Path(receipt["pyramid_dir"])
     write(folder / "REUSED_BUILD.json", {"receipt": str(receipt_path), "pyramid": str(pyramid),
                                         "receipt_sha256": hashlib.sha256(receipt_path.read_bytes()).hexdigest()})
-    return receipt, source / "config.yaml"
+    return receipt
 
 
 def inputs(env, *, check_gpu=True, gpu=None):
@@ -93,6 +90,8 @@ def inputs(env, *, check_gpu=True, gpu=None):
 
 def checked_run(path, env):
     manifest = read(Path(path) / 'MANIFEST.json')
+    if any(manifest.get(k) != v for k, v in BUILD_PROTOCOL.items()):
+        raise ValueError(f"Incompatible SkillPyramid build protocol at {path}. Use a fresh run directory.")
     if (manifest.get('input_protocol') != driver.PROTOCOL or manifest.get('environment') != env
             or (env == 'pr01_suite' and manifest.get('authoring_protocol') != AUTHORING_PROTOCOL)
             or manifest.get('public_snapshot_sha256') != driver.PUBLIC_SHA or manifest.get('seed_index_sha256') != driver.SEED_SHA):
@@ -114,8 +113,8 @@ def main(args):
     tasks = inputs(args.env, check_gpu=not args.check, gpu=gpu)
     progress(root, "preflight_passed", gpu=gpu, instances=len(tasks), seeds=240, tests=144)
     write(root / "MANIFEST.json", {"environment": args.env, "gpu": gpu, "gpu_uuid": uuid,
-          "weights": str(WEIGHTS), "upstream": str(UPSTREAM), "revision": REVISION, "entrypoint": "skill_pyramid.run_pipeline.main",
-          "stages": ["a","b","c","d"], "model_transport": "in_process_transformers", "model_api_calls": False,
+          "weights": str(WEIGHTS), "upstream": str(UPSTREAM), "revision": REVISION, **BUILD_PROTOCOL,
+          "model_transport": "in_process_transformers", "model_api_calls": False,
           "language": "en", "authoring_protocol": AUTHORING_PROTOCOL,
           "creation_prompt": "English public domain context and observation, frozen retrieval query and action space",
           "settings": {"context": 32768, "build_create_tokens": 16384, "answer_tokens": 4096,
@@ -127,8 +126,7 @@ def main(args):
           "source_hashes": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(__file__).parent.glob("*.py")}})
     if args.check:
         return
-    sys.path.insert(0, str(UPSTREAM))
-    from skill_pyramid import api
+    api = upstream(UPSTREAM)
     from evaluate_native import evaluate_instance
     from local_inference import LocalModel
     progress(root, "loading_local_model", gpu=gpu)
@@ -141,26 +139,28 @@ def main(args):
         model.authoring_rules = authoring_rules(adapter, task["item"])
         folder = root / "groups" / iid
         folder.mkdir(parents=True, exist_ok=True)
-        result_path = folder / "INSTANCE_RESULT.json"
-        if result_path.exists() and read(result_path).get("status") == "complete":
-            results[iid] = read(result_path)
-            continue
         receipt_path = folder / "build" / "BUILD_RECEIPT.json"
-        native_config = folder / "build/config.yaml"
-        reused = reuse_build(args.builds_from, folder, task) if args.builds_from else None
-        if reused is not None:
-            receipt, native_config = reused
-        elif receipt_path.is_file():
-            receipt = read(receipt_path)
-            if tree_hashes(Path(receipt["pyramid_dir"])) != receipt["pyramid_files"]:
-                raise ValueError(f"{iid}: frozen tree changed")
+        reused_path = folder / "REUSED_BUILD.json"
+        if receipt_path.is_file():
+            receipt = verify_build(read(receipt_path), iid, task["seed"], receipt_path.parent)
+        elif reused_path.is_file():
+            record = read(reused_path)
+            path = Path(record["receipt"])
+            if hashlib.sha256(path.read_bytes()).hexdigest() != record["receipt_sha256"]:
+                raise ValueError(f"{iid}: reused build receipt changed")
+            receipt = verify_build(read(path), iid, task["seed"], path.parent)
         else:
-            progress(root, "building", instance=iid, completed_groups=len(results), gpu=gpu)
-            receipt = build(iid, task["seed"], folder, model, UPSTREAM)
+            if (folder / "cases").exists() or (folder / "INSTANCE_RESULT.json").exists():
+                raise ValueError(f"{iid}: cached evaluation has no completed build receipt")
+            receipt = reuse_build(args.builds_from, folder, task) if args.builds_from else None
+            if receipt is None:
+                progress(root, "building", instance=iid, completed_groups=len(results), gpu=gpu)
+                receipt = build(iid, task["seed"], folder, model, UPSTREAM)
         progress(root, "evaluating", instance=iid, completed_groups=len(results), gpu=gpu)
         result = evaluate_instance(item=task["item"], api=api, pyramid=receipt["pyramid_dir"],
-                      native_config=native_config, local_model=model, output=folder)
+                      native_config=receipt["config_path"], local_model=model, output=folder)
         results[iid] = {k:v for k,v in result.items() if k != "cases"}
+        results[iid]["pyramid_build"] = build_summary(receipt)
         write(root / "RESULTS.json", results)
     tested = sum(s["tested"] for s in results.values())
     correct = sum(s["correct"] for s in results.values())

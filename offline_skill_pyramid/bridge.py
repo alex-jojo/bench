@@ -1,9 +1,11 @@
 """Run native build_pyramid with recorded calls and named-skill MERGE handling."""
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import asdict
 import json
 from pathlib import Path
+import re
 from unittest.mock import patch
 
 from skill_experiments.public_rules import with_public_rules
@@ -13,12 +15,20 @@ from .scoped_merge import merge_skills
 
 
 MERGE_FIX_COMMIT = "0f234fcf8c93f78a3478decb581d11f02deecc3e"
+ENTRYPOINT = "skill_pyramid.api.build_pyramid"
+DEFAULT_ROUNDS = 3
+BUILD_PROTOCOL = {"entrypoint": ENTRYPOINT, "upstream_commit": UPSTREAM_COMMIT,
+                  "merge_backport_commit": MERGE_FIX_COMMIT, "similarity_backend": "bm25"}
 
 
-def make_config(api, native_root, source, output, max_rounds):
+def build_summary(receipt):
+    return {key: receipt[key] for key in (*BUILD_PROTOCOL, "max_rounds", "node_count", "layer_count", "layer_counts")}
+
+
+def make_config(api, native_root, source, output, max_rounds, model_name):
     import yaml
     payload = yaml.safe_load((Path(native_root) / "config.example.yaml").read_text(encoding="utf-8"))
-    payload["model"] = {"vendor": "recorded-local", "name": "Qwen3-4B", "base_url": "", "api_key": ""}
+    payload["model"] = {"vendor": "recorded-local", "name": model_name, "base_url": "", "api_key": ""}
     payload["embedding"] = {"name": "", "base_url": "", "api_key": ""}
     payload["paths"]["skill_collection_root"] = str(source)
     payload["paths"]["generated_collection_root"] = str(output / "pyramid")
@@ -75,10 +85,40 @@ def export_context(pyramid, out, *, per_question=False):
     return context
 
 
-def consolidate_group(api, native_root, prepared, group, output, model, max_rounds=3, *, per_question=False):
-    source = Path(prepared) / group["group_path"] / "collection"
+class BuildModel:
+    """Remember dispatch failures even when the upstream relation loop catches them."""
+    def __init__(self, model):
+        self.model = model
+        self.error = None
+
+    def generate(self, prompt, system_prompt=None):
+        return self._call(self.model.generate, prompt, system_prompt=system_prompt)
+
+    def generate_messages(self, messages):
+        return self._call(self.model.generate_messages, messages)
+
+    def _call(self, dispatch, *args, **kwargs):
+        if self.error is not None:
+            raise self.error
+        try:
+            return dispatch(*args, **kwargs)
+        except Exception as exc:
+            self.error = exc
+            raise
+
+
+def build_collection(api, native_root, instance, source, output, model, max_rounds, *, per_question):
+    from skill_pyramid.module.repository import SkillCollectionRepository
+    source, output = Path(source).resolve(strict=True), Path(output).resolve()
+    seeds = SkillCollectionRepository(source).load_skills()
+    seed_ids = {skill.identifier() for skill in seeds}
+    require(len(seed_ids) == len(seeds) == 20 and all(skill.content.strip() for skill in seeds),
+            f"{instance}: expected twenty distinct, nonempty training skills")
+    seed_files = tree(source)
     output.mkdir(parents=True, exist_ok=False)
-    config = make_config(api, native_root, source, output, max_rounds)
+    pyramid = output / "pyramid"
+    config = make_config(api, native_root, source, output, max_rounds, model.model_name)
+    guarded = BuildModel(model)
     native_relation = api._apply_group_relation
 
     def apply_relation(*, atomic_enabled, abstract_enabled, **args):
@@ -88,16 +128,72 @@ def consolidate_group(api, native_root, prepared, group, output, model, max_roun
             return merge_skills(**args)
         return native_relation(atomic_enabled=atomic_enabled, abstract_enabled=abstract_enabled, **args)
 
-    with (patch.object(api, "_build_prompt_model", return_value=model),
+    with (patch.object(api, "_build_prompt_model", return_value=guarded),
           patch.object(api, "_apply_group_relation", new=apply_relation)):
-        result = api.build_pyramid(source, output / "pyramid", config=config, overwrite=False,
+        result = api.build_pyramid(source, pyramid, config=config, overwrite=False,
                                    similarity_backend="bm25", max_rounds=max_rounds)
-    result["implementation"] = {"upstream_commit": UPSTREAM_COMMIT, "merge_backport_commit": MERGE_FIX_COMMIT}
+    result["implementation"] = {**BUILD_PROTOCOL, "max_rounds": max_rounds}
     write(output / "NATIVE_RESULT.json", result)
-    if model.error is not None:
-        raise RuntimeError("Native builder preserved a dispatch failure; this is not a completed pyramid") from model.error
-    export_context(output / "pyramid", output, per_question=per_question)
+    if guarded.error is not None:
+        raise guarded.error
+    require(result["group_relation"]["source_skill_count"] == len(seed_ids) and tree(source) == seed_files,
+            f"{instance}: training collection changed during construction")
+    active = SkillCollectionRepository(pyramid).load_skills()
+    active_ids = {skill.identifier() for skill in active}
+    require(active and len(active_ids) == len(active), f"{instance}: empty or duplicate final skills")
+    levels = Counter()
+    for skill in active:
+        directory = Path(skill.metadata["source_skill_dir"]).resolve().relative_to(pyramid)
+        require(len(directory.parts) == 2 and re.fullmatch(r"L\d+", directory.parts[0])
+                and directory.name == skill.identifier() and skill.content.strip()
+                and (pyramid / directory / "SKILL.md").is_file(), f"Invalid final skill at {directory}")
+        levels[directory.parts[0]] += 1
+    export_context(pyramid, output, per_question=per_question)
+    config_path = output / "native_config.yaml"
+    receipt_path = output / "BUILD_RECEIPT.json"
+    receipt = {**result["implementation"], "instance": instance, "upstream": str(Path(native_root).resolve()),
+               "model": model.model_name, "seed_collection": str(source), "seed_count": len(seeds),
+               "seed_ids": sorted(seed_ids), "seed_files": seed_files, "pyramid_dir": str(pyramid),
+               "pyramid_files": tree(pyramid), "receipt_path": str(receipt_path),
+               "report_path": str(pyramid / "pyramid_report.json"), "config_path": str(config_path),
+               "config_sha256": sha(config_path), "node_count": len(active), "layer_count": len(levels),
+               "layer_counts": dict(sorted(levels.items())), "retained_seed_ids": sorted(seed_ids & active_ids),
+               "new_active_ids": sorted(active_ids - seed_ids), "absent_seed_ids": sorted(seed_ids - active_ids)}
+    temporary = receipt_path.with_suffix(".json.tmp")
+    write(temporary, receipt)
+    temporary.replace(receipt_path)
+    return result, receipt
+
+
+def build(instance, seed_collection, group_dir, model, native_root):
+    api = upstream(native_root)
+    _, receipt = build_collection(api, native_root, instance, seed_collection, Path(group_dir) / "build",
+                                  model, DEFAULT_ROUNDS, per_question=True)
+    return receipt
+
+
+def consolidate_group(api, native_root, prepared, group, output, model, max_rounds=DEFAULT_ROUNDS, *, per_question=False):
+    source = Path(prepared) / group["group_path"] / "collection"
+    result, _ = build_collection(api, native_root, group["instance"], source, output, model, max_rounds,
+                                 per_question=per_question)
     return result
+
+
+def verify_build(receipt, instance, seed_collection, build_dir):
+    """Check the completed API build before accepting cached skills or scores."""
+    build_dir = Path(build_dir).resolve()
+    path = build_dir / "BUILD_RECEIPT.json"
+    require(all(receipt.get(k) == v for k, v in BUILD_PROTOCOL.items())
+            and receipt.get("max_rounds") == DEFAULT_ROUNDS and receipt.get("instance") == instance,
+            f"{instance}: incompatible SkillPyramid build protocol. Use a fresh run directory.")
+    require(path.is_file() and read(path) == receipt and Path(receipt["receipt_path"]) == path,
+            f"{instance}: cached receipt differs from the completed build")
+    pyramid, config = build_dir / "pyramid", build_dir / "native_config.yaml"
+    require(Path(receipt["pyramid_dir"]) == pyramid and Path(receipt["config_path"]) == config
+            and config.is_file() and sha(config) == receipt["config_sha256"]
+            and tree(seed_collection) == receipt["seed_files"] and tree(pyramid) == receipt["pyramid_files"],
+            f"{instance}: frozen build inputs, configuration or tree changed")
+    return receipt
 
 
 def select_groups(receipt, keys=None, include_legacy=False):
@@ -206,7 +302,8 @@ def run(prepared, out, runtime, keys=None, include_legacy=False):
                                  runtime.get("max_calls_per_instance", 200), public_rules=group_rules(prepared, group))
             consolidate_group(api, receipt["upstream"], prepared, group, destination, bridge,
                               runtime.get("max_rounds", 3))
-            states.append({"key": group["key"], "status": "complete", "model_calls": len(recorded.calls)})
+            states.append({"key": group["key"], "status": "complete", "model_calls": len(recorded.calls),
+                           "pyramid_build": build_summary(read(destination / "BUILD_RECEIPT.json"))})
             write(out / "PROGRESS.json", states)
         check_inputs()
         write(out / "COMPLETE.json", {"status": "complete", "groups": states, "environment_interactions": 0,

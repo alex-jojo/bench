@@ -21,7 +21,9 @@ from offline_skill_pyramid.case_creation import create_case_skill
 
 BENCH = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BENCH / "skillpyramid_prompt_split_20261114_161919"))
-from build_native import build, tree_hashes, REVISION
+from offline_skill_pyramid import UPSTREAM_COMMIT as REVISION
+from offline_skill_pyramid.bridge import BUILD_PROTOCOL, build, build_summary
+from offline_skill_pyramid.core import tree as tree_hashes
 from english_inputs import english_messages, english_text
 
 NATIVE = (BENCH / "skill_pyramid").resolve()
@@ -130,7 +132,8 @@ def process_store(api, args, transport, count, iid, source, report):
     build_model = NativeCalls(folder / "build_calls", transport, count, md)
     receipt = build(iid, seed, folder, build_model, NATIVE)
     pyramid = Path(receipt["pyramid_dir"])
-    config = api.load_config(folder / "build/config.yaml")
+    config = api.load_config(receipt["config_path"])
+    report("built", instance=iid, pyramid_build=build_summary(receipt))
     for qid in question_ids(iid):
         report("evaluating", instance=iid, case=qid)
         case = folder / "cases" / qid
@@ -177,20 +180,23 @@ def run(args):
     transport = HttpTransport({"test":ep,"extraction":ep},SETTINGS)
     health = transport.check(["extraction","test"],{"test":4096,"extraction":16384})
     save(args.out / "manifest.json", {"method":"native_skill_pyramid","upstream":str(NATIVE),"revision":REVISION,
-        "stages":["a","b","c","d"],"retrieval":"bm25","top_k":5,"per_case_creation_calls":2,
+        **BUILD_PROTOCOL,"retrieval":"bm25","top_k":5,"per_case_creation_calls":2,
         "seeds":str(args.seeds),"inputs_sha256":histories,"public_data":str(DATA_DIR),"health":health,
         "settings":asdict(SETTINGS),"pid":os.getpid()})
     count = token_counter(BENCH/"storage/models/Qwen3-4B")
     pending = set(IDS)
     errors = {}
+    builds = {}
     def report(phase, **fields):
+        if "pyramid_build" in fields:
+            builds[fields["instance"]] = fields.pop("pyramid_build")
         cases = [read(p) for p in args.out.glob("instances/OD*/cases/Q*/score.json")]
         tested = sum(x["tested"] for x in cases)
         correct = sum(x["correct"] for x in cases)
         event = {"status":phase,"pid":os.getpid(),"time":time.time(),"total":144,"completed":len(cases),
                  "tested":tested,"correct":correct,"skipped":len(cases)-tested,
                  "accuracy":correct/tested if tested else None,"pending_instances":sorted(pending),
-                 "errors":errors,**fields}
+                 "errors":errors,"pyramid_builds":builds,**fields}
         save(args.out/"summary.json",event)
         print(json.dumps(event),flush=True)
     if args.after is not None:

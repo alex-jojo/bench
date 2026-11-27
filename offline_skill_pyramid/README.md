@@ -2,6 +2,10 @@
 
 Use `python -B -m offline_skill_pyramid.mail` for mail construction and evaluation. `check` verifies 144 questions and the seeds for MX01–MX12. `run` invokes native `skill_create` for each question. See the [mail guide](../email_classification_env/README.md) for seed sources.
 
+All benchmark SkillPyramid runners use the same offline builder, `skill_pyramid.api.build_pyramid`. This includes Boolean, state prediction, dependency, both multi-select protocols (GB, PR, MR and OL), and the standalone Gift, Checkout, Mail, Puzzle, supplier review and Workflow runners. Each benchmark builds from its instance's twenty training skills. Formal evaluation retrieves from the frozen tree with BM25 (top five) and calls native `skill_create` for the held-out case. The test case never updates the tree.
+
+Each completed build writes `BUILD_RECEIPT.json` with the entry point, upstream and named-MERGE backport revisions, BM25 backend, configured round limit (three by default), seed and tree hashes, and the node count and counts by materialized layer. Per-instance results include a `pyramid_build` summary or an entry in `pyramid_builds`. Earlier CLI A–D trees and scores belong to their original protocol. Use a fresh run directory for the API comparison and the original benchmark revision to replay an archived CLI run.
+
 The generic bridge supports `mail_mixed`, `puzzle`, `pr01_suite` and `workflow_dependency`. Each of their twelve instances integrates its own twenty existing skills.
 
 Integration runs without environment interaction, online updates or test-driven generation. The native Relation Analyzer and Builder use model calls. `prepare` and `preflight` use the CPU only.

@@ -17,7 +17,7 @@ BENCH = HERE.parents[1]
 METHODS = HERE.parent / "gift_methods"
 ROOT = Path(os.environ.get("BENCH_RUN_DIR", BENCH / "results" / HERE.name)).resolve()
 sys.path[:0] = [str(METHODS), str(BENCH), str(BENCH / "skill_pyramid")]
-from skill_experiments.model import Generation, Settings, save
+from skill_experiments.model import ContextLimit, Generation, Settings, save
 from skill_experiments.pipeline import concatenate
 from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 import multi_select
@@ -69,7 +69,7 @@ class Model:
             ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True, enable_thinking=True)
             available = 32768 - len(ids)
             if available < 1:
-                raise ValueError(f"{phase}: {len(ids)} input tokens exceed context")
+                raise ContextLimit(f"{phase}: {len(ids)} input tokens exceed context")
             params = dict(model="Qwen3-4B", max_tokens=min(budget, available), seed=seed,
                           temperature=.6, top_p=.95, top_k=20, stop_token_ids=[151645,151643], n=1)
             save(dest / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),

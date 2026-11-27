@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from offline_skill_pyramid.core import inspect_finals, load_calls, read, require, tree, upstream, wrap
+from offline_skill_pyramid.bridge import build_summary
 from offline_skill_pyramid.case_creation import create_case_skill
 from . import bool_protocol
 from .adapters import jsonl
@@ -103,7 +104,7 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
     rules = adapter.pyramid_context if hasattr(adapter, "pyramid_context") else skill_rules(adapter, instance)
     builder = NativeModel(model, meta, check_seeds, 200, public_rules=rules)
     build = out / "build"
-    consolidate_group(api, native_root, out, {"group_path": "."}, build, builder, per_question=True)
+    consolidate_group(api, native_root, out, {"group_path": ".", "instance": instance}, build, builder, per_question=True)
     check_seeds()
     pyramid = build / "pyramid"
     frozen = read(build / "FROZEN.json")["pyramid_hashes"]
@@ -208,6 +209,9 @@ def prepare_method(args, adapter, seeds, cases, method, out, *, on_prompt=None):
         for qid, skill in skills.items():
             write_prompt(qid, skill)
     missing = [qid for qid in cases if qid not in skills]
+    build_fields = {}
+    if method == "skillpyramid":
+        build_fields["pyramid_build"] = build_summary(read(out / "build/BUILD_RECEIPT.json"))
     save(out / ("PARTIAL.json" if missing else "COMPLETE.json"), {"instance": iid, "method": method, "cases": list(skills),
-                                 "planned": len(cases), "failed_cases": missing,
+                                 "planned": len(cases), "failed_cases": missing, **build_fields,
                                  "source_combined_sha256": seeds["source_combined_sha256"]})

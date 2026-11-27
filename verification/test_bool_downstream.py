@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from offline_skill_pyramid.bridge import BUILD_PROTOCOL, build_summary
 from skill_experiments import bool_downstream, bool_protocol, bool_skills
 from skill_experiments.model import Settings, save
 from skill_experiments.pipeline_test_support import offline, response
@@ -122,7 +123,9 @@ class BooleanDownstreamTest(unittest.TestCase):
 
     def test_group_uses_one_collection_for_all_three_methods(self):
         seeds = self.seeds("CO01")
-        def fixture_pyramid(iid, cases, *args, on_ready):
+        def fixture_pyramid(iid, cases, seeds, native_root, out, model, adapter, *, on_ready):
+            save(out / "build/BUILD_RECEIPT.json", {**BUILD_PROTOCOL, "max_rounds": 3, "node_count": 20,
+                                                    "layer_count": 1, "layer_counts": {"L0": 20}})
             skills = dict.fromkeys(cases, "Fixture task skill")
             for qid, text in skills.items():
                 on_ready(qid, text)
@@ -213,6 +216,10 @@ class BooleanDownstreamTest(unittest.TestCase):
                 seeds = self.seeds(iid)
                 output = self.downstream(iid, "skillpyramid", seeds, "--config", "fixture", "--pyramid-root", NATIVE)
                 cases = bool_downstream.public_cases(iid, bool_skills.evidence(iid))
+                manifest = json.loads((output / "COMPLETE.json").read_bytes())
+                receipt = json.loads((output / "build/BUILD_RECEIPT.json").read_bytes())
+                self.assertEqual(manifest["pyramid_build"], build_summary(receipt))
+                self.assertEqual(receipt["instance"], iid)
                 queries = []
                 for qid, obs in cases.items():
                     creation = json.loads((output / "cases" / qid / "CREATION_INPUT.json").read_bytes())
