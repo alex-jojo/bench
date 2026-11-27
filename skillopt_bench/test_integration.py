@@ -38,7 +38,13 @@ def response(client, request, **kwargs):
         assert "read-only evidence" in system
         blank = "Transport fixture" not in user.partition(" Budget\n")[0]
         assert ("using only append edits" in system) == blank
-        if not blank:
+        example, _ = json.JSONDecoder().raw_decode(system.split('"edits":', 1)[1].lstrip())
+        if blank:
+            assert len(example) == 1 and example[0]["op"] == "append"
+            assert set(example[0]) == {"op", "content"}
+            assert "An empty edits array is valid" in system
+        else:
+            assert [edit["op"] for edit in example] == ["append", "insert_after", "replace", "delete"]
             assert "copy the exact target text" in system
         if os.getenv("SKILLOPT_FIXTURE_ANALYST_LOG"):
             with open(os.environ["SKILLOPT_FIXTURE_ANALYST_LOG"], "a", encoding="utf-8") as log:
