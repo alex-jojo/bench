@@ -9,6 +9,7 @@ from .pipeline_test_support import (mail_fixture, pr01_fixture, reference_text, 
                                     temporary_directory, verified_upstream, offline)
 from .model import Settings
 from .pipeline import Pipeline
+from .public_rules import skill_rules
 from .adapters import MailAdapter, create_adapter, read
 from .trace2skill import UpstreamTrace2Skill
 
@@ -25,16 +26,19 @@ class ActualUpstreamChecks(unittest.TestCase):
         adapter = MailAdapter(self.mail) if name == "mail" else create_adapter("pr01_suite", self.pr01)
         instance = adapter.instances()[0]
         by_id = {adapter.training_id(r): r for r in adapter.training(instance)}
+        learning_rules = skill_rules(adapter, instance, list(by_id.values()))
+        execution_rules = adapter.public_rules(instance)
         phases = Counter()
 
         def transport(payload, metadata):
-            self.assertIn(adapter.public_rules(instance), payload["messages"][0]["content"])
+            rules = learning_rules if metadata["endpoint"] == "extraction" else execution_rules
+            self.assertIn(rules, payload["messages"][0]["content"])
             phase = metadata["phase"]
             phases[phase.split("/", 1)[0]] += 1
             if phase.startswith("analysis/"):
                 ident = phase.split("/", 1)[1]
                 if adapter.success(by_id[ident]):
-                    text = "# Success Memory Item 1\n\n## Title\nObserved evidence\n\n## Description\nOffline fixture.\n\n## Content\nPreserve the supplied profile or email and recorded outcome.\n"
+                    text = "# Success Memory Item 1\n\n**Observed evidence**\n\n## Description\nOffline fixture.\n\n## Content\nPreserve the supplied profile or email and recorded outcome.\n"
                 else:
                     text = "# Failure Cause Items\n\n## Title: Incomplete attempt\n\n## Description\nOffline fixture.\n\n## Content\nOnly recorded actions establish execution.\n\n# Failure Memory Items\n\n## Title\nKeep valid evidence\n\n## Description\nOffline fixture.\n\n## Content\nPreserve valid observations before failure.\n"
             elif metadata["endpoint"] == "extraction":
@@ -71,7 +75,8 @@ class ActualUpstreamChecks(unittest.TestCase):
         self.assertTrue(all(row["policy"] == POLICY for row in audits))
         errors = sum(not adapter.success(row) for row in by_id.values())
         self.assertEqual(sum(row["mode"] == "grouped_compatible" for row in audits), errors)
-        self.assertEqual(len(list(reports.glob("*.normalized.md"))), errors)
+        self.assertEqual(sum(row["mode"] == "numbered_success_title_compatible" for row in audits), 20 - errors)
+        self.assertEqual(len(list(reports.glob("*.normalized.md"))), len(audits))
         self.assertEqual(read(folder / "trace2skill/ANALYSIS_PARSER_POLICY.json")["policy"], POLICY)
         seen_test = False
         for path in (pipeline.out / "calls").glob("*/request.json"):

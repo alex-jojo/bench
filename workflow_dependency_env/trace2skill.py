@@ -23,7 +23,7 @@ def runtime_sources(config):
 
 def audit_extraction(adapter, instance, base, calls, status, config):
     """Check saved analysis inputs, parsed records and the complete skill bundle."""
-    from skill_experiments.analysis_reports import parse_analysis_report
+    from skill_experiments.analysis_reports import SUCCESS_POLICY, parse_analysis_report
     from email_classification_env.mail_trace2skill_upstream import directory_context, REVISION
     module = build_extractor(config).check()
     from analysis.report_parsing import parse_error_items, parse_success_items
@@ -49,6 +49,8 @@ def audit_extraction(adapter, instance, base, calls, status, config):
         require(len(analyses) == len(rows) and calls[:len(rows)] == analyses, "Evolution preceded completed analyses")
     errors, successes = [], []
     parse_complete = len(analyses) == len(rows)
+    parser_policy = base / "trace2skill/ANALYSIS_PARSER_POLICY.json"
+    recover_titles = parser_policy.is_file() and read(parser_policy)["success_reports"] == SUCCESS_POLICY
     for row, (meta, state, request, final) in zip(rows, analyses):
         ident = adapter.training_id(row)
         require(request["messages"] == with_public_rules(adapter.analysis_messages(row), rules), "Trace2Skill analysis input differs")
@@ -60,7 +62,8 @@ def audit_extraction(adapter, instance, base, calls, status, config):
             continue
         require(report.read_bytes() == final.encode("utf-8"), "Trace2Skill analysis output differs")
         successful = adapter.success(row)
-        parsed = parse_analysis_report(final, successful, parse_success_items if successful else parse_error_items)
+        parsed = parse_analysis_report(final, successful, parse_success_items if successful else parse_error_items,
+                                       allow_grouped_success=recover_titles)
         require(read(report.with_suffix(".parse.json")) == parsed.audit, "Trace2Skill parser audit differs")
         complete = bool(parsed.items) and all(all(i.get(k, "").strip() for k in ("title", "description", "content")) for i in parsed.items)
         if not complete:

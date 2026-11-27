@@ -13,7 +13,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 from markdown_it import MarkdownIt
 
-POLICY = "repair-unambiguous-local-references-v3"
+POLICY = "repair-unambiguous-local-references-v4"
 _MARKDOWN = MarkdownIt("commonmark")
 
 
@@ -79,6 +79,44 @@ def reference_issues(state, required_paired=()):
             issues.append({"source": path, "target": path,
                            "reason": "new Markdown file has no paired incoming link"})
     return issues
+
+
+def verification_edits(state, issues):
+    """Suggest literal patch operations against the current draft, in application order."""
+    edits = []
+    draft = dict(state)
+    for issue in issues:
+        source = issue["source"]
+        if issue["reason"] == "missing local target" and not issue["same_basename_files"]:
+            href = issue["link"]
+            body = draft[source]
+            expected = Counter(links(body))
+            expected.subtract([href])
+            for match in re.finditer(r"(?<!!)\[([^\[\]\n]+)\]\(" + re.escape(href) + r"\)", body):
+                # Upstream replaces only the first literal occurrence. Check the
+                # CommonMark result so a code sample cannot consume the edit.
+                repaired = body.replace(match[0], match[1], 1)
+                if Counter(links(repaired)) == expected:
+                    edits.append(dict(file=source, op="replace_in_section", old_text=match[0], content=match[1]))
+                    draft[source] = repaired
+                    break
+        elif issue["reason"] == "new Markdown file has no paired incoming link":
+            target = issue["target"]
+            # One explicit index entry preserves the generated file, including
+            # orphan files never mentioned in the main skill.
+            label = re.sub(r"([\\\[\]\x60*_])", r"\\\1", posixpath.splitext(posixpath.basename(target))[0])
+            link = f"- [{label}]({quote(target, safe='/')})"
+            root = draft["SKILL.md"]
+            lines = root.splitlines()
+            headings = [lines[token.map[0]].strip() for token in _MARKDOWN.parse(root)
+                        if token.type == "heading_open" and lines[token.map[0]].startswith("#")]
+            if headings:
+                heading = next((h for h in headings if h.lstrip("# ").casefold() == "references"), headings[-1])
+                edits.append(dict(file="SKILL.md", op="append_to_section", target_section=heading, content=link))
+            else:
+                edits.append(dict(file="SKILL.md", op="add_section", target_section="## References", content=link))
+                draft["SKILL.md"] = root + "\n\n## References\n" + link
+    return edits
 
 
 def _link_mention(text, target, allow_reference_name):

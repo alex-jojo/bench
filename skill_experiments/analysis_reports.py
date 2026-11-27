@@ -7,7 +7,7 @@ import re
 
 
 POLICY = "shared_analysis_error_grouped_v1"
-GROUPED_SUCCESS_POLICY = "br01_grouped_success_titles_v1"
+SUCCESS_POLICY = "shared_success_report_titles_v2"
 _GROUP = re.compile(r"^#[ \t]+(Failure Cause Items|Failure Memory Items)[ \t]*\r?$", re.MULTILINE)
 _NUMBERED = re.compile(r"^#[ \t]+(Failure Cause Item|Failure Memory Item)[ \t]+\d+[ \t]*\r?$", re.MULTILINE)
 _HEADING = re.compile(r"^(#{1,2})[ \t]+(.+?)[ \t]*\r?$", re.MULTILINE)
@@ -119,14 +119,17 @@ def parse_error_report(text, upstream_parser):
 
 
 def _normalize_grouped_success(text):
-    """Number unambiguous BR01 inline-title items, leaving their field bodies intact."""
+    """Number a single group of complete inline-title items."""
     body = _body(text).replace("\r\n", "\n")
     parts = re.split(r"^# Success Memory Items[ \t]*$", body, flags=re.MULTILINE)
     if len(parts) != 2 or any(fence in body for fence in ("~~~", "```")):
         return None
     preamble, group = parts
-    if preamble.strip() and not preamble.lstrip().startswith("# Observed Workflow Evidence\n"):
-        return None
+    if preamble.strip():
+        if not re.match(r"# Observed (?:Workflow|Transition|Applicability) Evidence[ \t]*\n", preamble.lstrip()):
+            return None
+        if re.search(r"^#+[ \t]+(?:Success Memory Item|Title|Description|Content)\b", preamble, re.MULTILINE):
+            return None
 
     headings = list(re.finditer(r"^#{1,6}[ \t]+[^\n]+", group, re.MULTILINE))
     if not headings or group[:headings[0].start()].strip() or len(headings) % 3:
@@ -145,15 +148,58 @@ def _normalize_grouped_success(text):
     return "".join(normalized)
 
 
-def parse_analysis_report(text, successful, upstream_parser, *, allow_grouped_success=False):
-    """Use upstream first; BR01 can opt into grouped success-title compatibility."""
+def _restore_numbered_titles(text, items):
+    """Insert only a missing Title heading before an existing standalone bold title."""
+    body = _body(text).replace("\r\n", "\n")
+    if any(fence in body for fence in ("~~~", "```")):
+        return None
+    headings = list(re.finditer(r"^# Success Memory Item (\d+)[ \t]*$", body, re.MULTILINE))
+    numbers = [int(heading[1]) for heading in headings]
+    if numbers != [item["number"] for item in items] or len(set(numbers)) != len(numbers):
+        return None
+    insertions = []
+    expected = []
+    for index, (heading, item) in enumerate(zip(headings, items)):
+        if not item["description"].strip() or not item["content"].strip():
+            return None
+        if item["title"].strip():
+            expected.append(item)
+            continue
+        end = headings[index + 1].start() if index + 1 < len(headings) else len(body)
+        section = body[heading.end():end]
+        match = re.match(r"\s*(\*\*[^\s*](?:[^\n*]*[^\s*])?\*\*)[ \t]*\n\s*## Description[ \t]*\n", section)
+        if not match or re.findall(r"^#+[ \t]+([^\n]+?)\s*$", section, re.MULTILINE) != ["Description", "Content"]:
+            return None
+        insertions.append(heading.end() + match.start(1))
+        expected.append({**item, "title": match[1]})
+    if not insertions:
+        return None
+    for offset in reversed(insertions):
+        body = body[:offset] + "## Title\n" + body[offset:]
+    return body, expected
+
+
+def parse_analysis_report(text, successful, upstream_parser, *, allow_grouped_success=True):
+    """Prefer the upstream parse. Normalize only recoverable success heading variants."""
     if successful:
         items = upstream_parser(text)
         audit = {"policy": POLICY, "mode": "upstream_success",
                  "source_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
                  "raw_output_unchanged": True, "item_count": len(items)}
-        if allow_grouped_success and not items:
-            audit["success_policy"] = GROUPED_SUCCESS_POLICY
+        if not allow_grouped_success or (items and all(
+                all(item[key].strip() for key in ("title", "description", "content")) for item in items)):
+            return AnalysisReport(items, audit)
+        audit["success_policy"] = SUCCESS_POLICY
+        if items:
+            repair = _restore_numbered_titles(text, items)
+            if repair:
+                normalized, expected = repair
+                recovered = upstream_parser(normalized)
+                if recovered == expected:
+                    audit.update(mode="numbered_success_title_compatible",
+                                 normalized_sha256=hashlib.sha256(normalized.encode("utf-8")).hexdigest())
+                    return AnalysisReport(recovered, audit, normalized)
+        else:
             normalized = _normalize_grouped_success(text)
             if normalized is not None:
                 recovered = upstream_parser(normalized)
@@ -162,8 +208,9 @@ def parse_analysis_report(text, successful, upstream_parser, *, allow_grouped_su
                     audit.update(mode="grouped_success_compatible", item_count=len(recovered),
                                  normalized_sha256=hashlib.sha256(normalized.encode("utf-8")).hexdigest())
                     return AnalysisReport(recovered, audit, normalized)
-            audit.update(mode="rejected", reason="no complete unambiguous success items")
-        return AnalysisReport(items, audit)
+        audit.update(mode="rejected", reason="incomplete or ambiguous success fields",
+                     upstream_item_count=len(items), item_count=0)
+        return AnalysisReport([], audit)
     result = parse_error_report(text, upstream_parser)
     result.audit["raw_output_unchanged"] = True
     return result

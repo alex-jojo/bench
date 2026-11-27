@@ -55,7 +55,9 @@ All six conditions use the same test questions, model and execution settings for
 
 The pipeline freezes data and prompts, checks fixed requests, prepares or extracts skills, freezes complete outputs, executes independent cases, replays raw responses and summarizes results.
 
-The shared parser policy is `shared_analysis_error_grouped_v1`. Success analysis first uses upstream parsing. BR01's `br01_grouped_success_titles_v1` accepts a single grouped success section with ordered complete Title, Description and Content fields when upstream yields zero items. It numbers the fields and rechecks with upstream. Grouped error reports use the same completeness and ordering constraints. Missing, repeated, nested or ambiguous fields fail the report. Raw `.md`, `.parse.json`, normalized text when needed, hashes and policy version preserve the evidence.
+Success analysis uses the upstream parser first. The shared `shared_success_report_titles_v2` policy also recognizes grouped inline titles and numbered items with an explicit standalone bold title. It restores the heading syntax and parses the complete report again. Missing title text, descriptions or content cause extraction to fail. Grouped error reports retain the `shared_analysis_error_grouped_v1` policy. The raw report, parse receipt and separately saved normalized text preserve the audit trail.
+
+When local Markdown references fail validation, each environment's verification request includes applicable patch examples derived from the current skill files. Repeated broken links get one operation per occurrence. The upstream verifier applies the model's patch and checks the resulting directory before freezing the skill.
 
 The shared conditions retain each environment's protocol:
 
