@@ -8,6 +8,8 @@ from types import SimpleNamespace
 from openhands.sdk.skills import Skill
 from skill_refiner import pipeline
 from skill_refiner.propose import clustered
+from skillrefiner_format import format_response
+from skillrefiner_worker import format_target, track_format_stages
 
 
 def main(run, folder, out):
@@ -16,6 +18,7 @@ def main(run, folder, out):
     calls = iter(run / entry["folder"] for entry in ledger if entry["endpoint"] == "extraction")
 
     rules = (folder / "inputs/public_rules.txt").read_text(encoding="utf-8")
+    checked_format = (folder / "JSON_FORMAT.json").is_file()
 
     async def complete(messages):
         call = next(calls)
@@ -30,6 +33,12 @@ def main(run, folder, out):
             assert expected[1:] == native
         raw = json.loads((call / "raw_response.json").read_bytes())
         text = raw["choices"][0]["message"]["content"]
+        if checked_format and format_target.get():
+            state = json.loads((call / "CALL_STATE.json").read_bytes())
+            target = format_target.get()
+            assert all(state["metadata"][k] == v for k, v in target.items())
+            final = (call / "final.txt").read_bytes().decode()
+            text, _ = format_response(target["format_stage"], final, state["thinking_closed"], state["finish_reason"])
         return SimpleNamespace(message=SimpleNamespace(content=[SimpleNamespace(text=text)]))
 
     metrics = SimpleNamespace(accumulated_cost=0, accumulated_token_usage=None, costs=[])
@@ -47,7 +56,8 @@ def main(run, folder, out):
         raw_jsonl=folder / "inputs/traces.jsonl", binary_rewards=folder / "inputs/binary_rewards.json",
         output_dir=out, model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
-    asyncio.run(pipeline.refine(args))
+    with track_format_stages():
+        asyncio.run(pipeline.refine(args))
     assert next(calls, None) is None
     for pattern in ("summaries/*/*/summary.json", "*/cluster_proposals.json",
                     "*/rejected_cluster_proposals.json", "combined/proposed_skill.md"):
