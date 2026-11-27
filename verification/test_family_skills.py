@@ -14,6 +14,28 @@ from verification.test_bool_downstream import FixtureEncoder, NATIVE, fixture_ru
 
 
 class FamilySkillsTest(unittest.TestCase):
+    def test_component_trace_analysis_uses_installation_outcomes(self):
+        from component_upgrade_env.skill_adapter import ComponentAdapter
+        from skill_experiments.public_rules import with_public_rules
+
+        for n in range(1, 13):
+            iid = f"CU{n:02}"
+            adapter = ComponentAdapter(FamilyInputs("dependency", iid))
+            rows = adapter.training(iid)
+            self.assertEqual([r["outcome"]["task_success"] for r in rows].count(True), 10)
+            self.assertEqual(len(rows), 20)
+            for row in rows:
+                with self.subTest(trajectory=row["id"]):
+                    system, user = with_public_rules(adapter.analysis_messages(row), adapter.public_rules(iid))
+                    self.assertIn("outcome.task_success", system["content"])
+                    self.assertIn("outcome.reason", system["content"])
+                    self.assertNotIn("terminal.task_success", system["content"])
+                    self.assertNotIn("success_and_optimal", system["content"])
+                    heading = "# Success Memory Item" if row["outcome"]["task_success"] else "# Failure Cause Item"
+                    self.assertIn(heading, system["content"])
+                    log = user["content"].split("<agent_log>")[1].split("</agent_log>")[0]
+                    self.assertEqual(json.loads(log), {"shared": adapter.public_interface(), "trajectories": [row]})
+
     def test_all_public_cases_and_frozen_inputs(self):
         suites = [(family, f"{prefix}{n:02}") for family, prefixes in FAMILIES.items()
                   for prefix in prefixes for n in range(1, 13)] + [("dependency", "CU01S")]
