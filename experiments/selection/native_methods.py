@@ -25,6 +25,11 @@ class PolicyInputs:
     def public_rules(self, instance):
         return self.env.skill_context
 
+    def induction_messages(self, instance, trace_id=None):
+        if instance != self.env.inst:
+            raise ValueError(f"Expected {self.env.inst}")
+        return self.env.induction(trace_id)
+
     def analysis_messages(self, row):
         name = "success" if self.success(row) else "error"
         schema = (METHODS / "prompts" / (name + "_memory_schema.txt")).read_text()

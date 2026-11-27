@@ -40,7 +40,9 @@ New runs use `upstream_skillrefiner_qwen_context_v4` with the pinned upstream st
 
 Each instance's `JSON_FORMAT.json` counts valid, repaired and rejected responses separately for summaries and the merge. Each entry identifies the recorded model call and, for summaries, its trace ID. The original response and final text remain in the call directory. Frozen skills match upstream's `official/combined/proposed_skill.md` byte for byte. Earlier runs labelled `upstream_skillrefiner_public_rules_v2` used upstream's original parsing behavior.
 
-Model choices and token limits are benchmark settings. For the balanced English mail run these are Qwen3-4B with thinking enabled, Qwen3-Embedding-0.6B on CPU, an 8192-token refinement cap, and a 4096-token test cap. The per-instance inputs consist of synthetic demonstrations with binary correctness feedback. The native summarizer uses the upstream prompt for historical agent traces.
+Each new SkillRefiner run uses the same single-history induction messages as the selected environment and protocol's `qwen_twenty` baseline. It retains the public task instructions, evidence requirements and original user message. The requested output is a JSON object with a `summary` string and an `observations` array of strings. The run records `qwen_twenty_evidence_v1` in `run.json` and `FROZEN.json` and hashes the exact messages in `inputs/summary_prompts.json`.
+
+Model choices and token limits are benchmark settings. For the balanced English mail run these are Qwen3-4B with thinking enabled, Qwen3-Embedding-0.6B on CPU, an 8192-token refinement cap, and a 4096-token test cap. The per-instance inputs consist of synthetic demonstrations with binary correctness feedback.
 
 When upstream returns no proposed skill, the run records an extraction failure and the number of skipped refined-skill tests. The mail CLI returns status 2 on partial coverage. A separately identified `seed_only` control can evaluate the original seed on those cases. Report refined-skill coverage and the control separately. See `AGGREGATE.json`, `AUDIT.json`, and the per-instance `refinement/FROZEN.json`.
 
@@ -52,7 +54,7 @@ The opt-in integration test replays the same model responses and cached embeddin
 
 The shared runner converts the twenty public histories of each instance into trace spans and assigns the observed binary reward. Puzzle uses the board history, supplier review uses the application and tool observations, and workshop uses the execution backend paired with the published W01–W12 dataset. Each held-out question starts with a fresh session.
 
-For Board, Tank, Queue Editor and Rail Junction, each SkillRefiner summary uses the single-trajectory baseline's public rules, task objective and original one-trajectory user message. The summary cites recorded before/action/after evidence, including unchanged states and transitions in unsuccessful episodes. It returns the upstream JSON fields `summary` and `observations`. New state runs record `state_transition_evidence_v1` in `run.json` and `FROZEN.json` and hash the exact messages in `inputs/state_summary_prompts.json`. Each polarity still goes through the upstream clustering, proposal and merge stages.
+For Board, Tank, Queue Editor and Rail Junction, the baseline asks the model to infer action effects from observed state transitions. Earlier state runs used `state_transition_evidence_v1` and stored their messages in `inputs/state_summary_prompts.json`. The receipt verifier reconstructs each run's recorded prompt version. Each polarity goes through the upstream clustering, proposal and merge stages.
 
 Use the runtime and embedding setup above. Configure the endpoints in the selected config and choose a fresh output directory for each invocation.
 
