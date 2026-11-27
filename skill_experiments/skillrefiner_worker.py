@@ -1,17 +1,45 @@
 """Transport for the pinned SkillRefiner pipeline. Stdout carries JSON requests."""
 import asyncio
-from contextlib import redirect_stdout
+from contextlib import contextmanager, redirect_stdout
+from contextvars import ContextVar
 import json
 from pathlib import Path
 import sys
 from threading import Lock
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from openhands.sdk.skills import Skill
 from skill_refiner import pipeline
 from skill_refiner.propose import clustered
 
 lock = Lock()
+format_target = ContextVar("skillrefiner_format_target", default={})
+
+
+@contextmanager
+def track_format_stages():
+    """Label requests at their upstream call sites, independently of the prompt text."""
+    upstream_summary = pipeline.LLMTraceSummarizer.summarize
+    upstream_merge = pipeline.merge_polarity_proposals
+
+    async def summary(self, trace_id, trace, ctx):
+        token = format_target.set({"format_stage": "summary", "trace_id": trace_id})
+        try:
+            return await upstream_summary(self, trace_id, trace, ctx)
+        finally:
+            format_target.reset(token)
+
+    async def merge(*args, **kwargs):
+        token = format_target.set({"format_stage": "merge"})
+        try:
+            return await upstream_merge(*args, **kwargs)
+        finally:
+            format_target.reset(token)
+
+    with patch.object(pipeline.LLMTraceSummarizer, "summarize", summary), \
+            patch.object(pipeline, "merge_polarity_proposals", merge):
+        yield
 
 
 def request(payload):
@@ -30,11 +58,14 @@ class BenchmarkLLM:
     async def acompletion(self, messages):
         encoded = [{"role": msg.role, "content": "".join(block.text for block in msg.content)}
                    for msg in messages]
-        result = request({"kind": "completion", "messages": encoded})
+        result = request({"kind": "completion", "messages": encoded, **format_target.get()})
         usage = self.metrics.accumulated_token_usage
         usage.prompt_tokens += result["usage"]["prompt_tokens"]
         usage.completion_tokens += result["usage"]["completion_tokens"]
         self.metrics.costs.append(0)
+        if "format_error" in result:
+            # Upstream skips a failed summary call and declines a failed merge call.
+            raise ValueError(result["format_error"])
         content = [SimpleNamespace(text=result["text"])] if result["text"] is not None else []
         return SimpleNamespace(message=SimpleNamespace(content=content))
 
@@ -54,7 +85,8 @@ def main(folder):
         raw_jsonl=folder / "inputs/traces.jsonl", binary_rewards=folder / "inputs/binary_rewards.json",
         output_dir=folder / "official", model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
-    result = asyncio.run(pipeline.refine(args))
+    with track_format_stages():
+        result = asyncio.run(pipeline.refine(args))
     if result is not None:
         return 0
     # The pinned upstream writes usage after an attempted merge, including a failed one.

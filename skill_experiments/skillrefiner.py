@@ -8,10 +8,12 @@ import subprocess
 from .public_rules import with_public_rules
 from .model import IncompleteSkill, save, validate_english
 from .history_rewards import reward_guide
+from .skillrefiner_format import format_response
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
-PROTOCOL = "upstream_skillrefiner_public_rules_v2"
+PUBLIC_RULES_V2 = "upstream_skillrefiner_public_rules_v2"
+PROTOCOL = "upstream_skillrefiner_json_format_v3"
 
 
 def digest(data):
@@ -92,14 +94,14 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
     run = json.loads((folder / "run.json").read_bytes())
     protocol = run.get("protocol")
     known_protocol = protocol in {"synthetic_binary_feedback_v2", "synthetic_binary_feedback_v3",
-                                  "synthetic_binary_feedback_v4", "upstream_skillrefiner_v1", PROTOCOL}
+                                  "synthetic_binary_feedback_v4", "upstream_skillrefiner_v1", PUBLIC_RULES_V2, PROTOCOL}
     if protocol is None:
         known_protocol = run.get("synthetic_summary_prompt") == "synthetic_correctness_only_v1"
     if expected_protocol is not None and protocol != expected_protocol:
         raise ValueError(f"Expected SkillRefiner protocol {expected_protocol}, found {protocol!r}")
     raw = (folder / "SKILL.md").read_bytes()
     evidence = {name: digest(value) for name, value in inputs(adapter, instance).items()}
-    if protocol != PROTOCOL:
+    if protocol not in (PUBLIC_RULES_V2, PROTOCOL):
         evidence.pop("public_rules.txt")
     archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
     if require_actual and receipt.get("source") != "actual_model_api":
@@ -145,6 +147,8 @@ class SkillRefiner:
         config.update(instance=instance, model=model.settings.model, revision=REVISION, input_sha256=evidence,
                       protocol=PROTOCOL)
         save(folder / "run.json", config)
+        format_audit = {"counts": {stage: {"valid": 0, "repaired": 0, "rejected": 0}
+                                   for stage in ("summary", "merge")}, "records": []}
         cache = Path(config["cache_dir"])
         cache.mkdir(parents=True, exist_ok=True)
         env = dict(os.environ, PYTHONNOUSERSITE="1", NUMBA_CACHE_DIR=str(cache / "numba"),
@@ -167,12 +171,25 @@ class SkillRefiner:
                             self.encoder = QwenEncoder()
                         reply = self.encoder.encode([request["text"]])[0].tolist()
                     elif request["kind"] == "completion":
+                        target = {key: request[key] for key in ("format_stage", "trace_id") if key in request}
                         generation = model.generate(with_public_rules(request["messages"], rules), model.settings.extraction_tokens,
                             {"endpoint": "extraction", "instance": instance, "condition": "skillrefiner",
-                             "phase": "skillrefiner/completion"}, language_messages=())
-                        # Upstream owns parsing, including its handling of malformed and truncated text.
+                             "phase": "skillrefiner/completion", **target}, language_messages=())
                         reply = {"usage": generation.raw["usage"],
                                  "text": generation.raw["choices"][0]["message"]["content"]}
+                        if target:
+                            stage = target["format_stage"]
+                            record = {**target, "call": model.calls[-1]["folder"]}
+                            try:
+                                reply["text"], outcome = format_response(
+                                    stage, generation.final, generation.closed, generation.finish)
+                            except (ValueError, RecursionError) as exc:
+                                outcome = "rejected"
+                                reply["format_error"] = record["reason"] = str(exc)
+                                reply["text"] = None
+                            format_audit["counts"][stage][outcome] += 1
+                            format_audit["records"].append({**record, "status": outcome})
+                            save(folder / "JSON_FORMAT.json", format_audit)
                     else:
                         raise ValueError("Unexpected SkillRefiner worker request")
                     child.stdin.write(json.dumps(reply, ensure_ascii=False) + "\n")

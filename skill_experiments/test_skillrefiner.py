@@ -13,9 +13,40 @@ from .model import RecordedModel
 from .pipeline import Pipeline
 from .pipeline_test_support import mail_fixture, response
 from .skillrefiner import SkillRefiner, inputs, load_skill
+from .skillrefiner_format import format_response
 
 
 class RefinerTest(unittest.TestCase):
+    def test_format_recovery_preserves_field_contents(self):
+        skill = '# Title\r\n\r\nKeep "quotes", a literal \\n, and a tab\tbefore this text.'
+        original = json.dumps({"proposed_content": skill, "confidence": 0.7})
+        valid, state = format_response("merge", original, True, "stop")
+        self.assertEqual(state, "valid")
+        self.assertEqual(json.loads(valid)["proposed_content"], skill)
+        broken = original.replace(r"\r\n", "\r\n").replace(r"\t", "\t")
+        repaired, state = format_response("merge", broken, True, "stop")
+        self.assertEqual(state, "repaired")
+        self.assertEqual(json.loads(repaired), json.loads(original))
+        data = {"summary": "Observed outcome.", "observations": ["The submitted label was excluded."]}
+        repaired, state = format_response("summary", json.dumps(data) + ")", True, "stop")
+        self.assertEqual((json.loads(repaired), state), (data, "repaired"))
+
+    def test_invalid_outputs_cannot_become_evidence(self):
+        good = '{"summary":"Observed outcome.","observations":[]}'
+        for final, closed, finish in (
+            (good, True, "length"), (good, False, "stop"), (good[:-1], True, "stop"),
+            (good + good, True, "stop"), (good + " commentary", True, "stop"),
+            ('{"summary":"<think>guess</think>","observations":[]}', True, "stop"),
+            ('{"summary":"a","summary":"b","observations":[]}', True, "stop"),
+            ('{"summary":"a","observations":[{}]}', True, "stop"),
+            ('{"summary":"a"}', True, "stop"),
+        ):
+            with self.subTest(final=final, finish=finish, closed=closed), self.assertRaises(ValueError):
+                format_response("summary", final, closed, finish)
+        for text in ('{"proposed_content":""}', '{"proposed_content":"unfinished', '[]'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                format_response("merge", text, True, "stop")
+
     def fixture_transport(self, counts, truncate_proposal=False):
         def transport(payload, meta):
             prompt = "\n".join(m["content"] for m in payload["messages"])
@@ -40,7 +71,9 @@ class RefinerTest(unittest.TestCase):
                     "Use the gas pump to fill the vehicle's nearly empty tank.",
                 ]
                 theme = themes[counts[outcome] - 1]
-                answer = {"summary": theme, "observations": [theme, {"case_fact": theme}]}
+                answer = {"summary": theme, "observations": [theme]}
+                if outcome == "incorrect" and counts[outcome] == 1:
+                    return response(json.dumps(answer) + ")", payload["max_tokens"])
             elif "auditing a proposed skill edit" in prompt:
                 self.assertIn("the failing traces this was inferred from", prompt)
                 self.assertNotIn("answer_key", prompt)
@@ -48,6 +81,7 @@ class RefinerTest(unittest.TestCase):
             elif '"proposed_content"' in prompt:
                 self.assertEqual([m["role"] for m in payload["messages"]], ["system", "user"])
                 answer = {"proposed_content": "# Frozen offline fixture\n", "confidence": 1}
+                return response(json.dumps(answer).replace(r"\n", "\n"), payload["max_tokens"])
             else:
                 if truncate_proposal and not counts.get("truncated"):
                     counts["truncated"] = True
@@ -90,6 +124,12 @@ class RefinerTest(unittest.TestCase):
             self.assertEqual(metrics["MX01"]["skillrefiner"]["status"], "complete")
             self.assertEqual(json.loads((run.out / "AUDIT.json").read_bytes())["cases_replayed"], 6)
             folder = run.out / "conditions/skillrefiner/instances/MX01/refinement"
+            audit = json.loads((folder / "JSON_FORMAT.json").read_bytes())
+            self.assertEqual(audit["counts"], {
+                "summary": {"valid": 19, "repaired": 1, "rejected": 0},
+                "merge": {"valid": 0, "repaired": 1, "rejected": 0},
+            })
+            self.assertEqual(len({r["trace_id"] for r in audit["records"] if r["format_stage"] == "summary"}), 20)
             summaries = list((folder / "official/summaries").rglob("summary.json"))
             self.assertEqual(len(summaries), 20)
             for path in summaries:
