@@ -1,4 +1,4 @@
-"""Use native build_pyramid, injecting only a recorded model transport."""
+"""Run native build_pyramid with recorded calls and named-skill MERGE handling."""
 from __future__ import annotations
 
 from dataclasses import asdict
@@ -8,6 +8,11 @@ from unittest.mock import patch
 
 from skill_experiments.public_rules import with_public_rules
 from .core import read, require, sha, tree, upstream, verify_prepared, write
+from . import UPSTREAM_COMMIT
+from .scoped_merge import merge_skills
+
+
+MERGE_FIX_COMMIT = "0f234fcf8c93f78a3478decb581d11f02deecc3e"
 
 
 def make_config(api, native_root, source, output, max_rounds):
@@ -74,9 +79,20 @@ def consolidate_group(api, native_root, prepared, group, output, model, max_roun
     source = Path(prepared) / group["group_path"] / "collection"
     output.mkdir(parents=True, exist_ok=False)
     config = make_config(api, native_root, source, output, max_rounds)
-    with patch.object(api, "_build_prompt_model", return_value=model):
+    native_relation = api._apply_group_relation
+
+    def apply_relation(*, atomic_enabled, abstract_enabled, **args):
+        decision = args["decision"]
+        if (atomic_enabled and decision.get("assignment") == "DOWNWARD_ATOMIC_EXTRACTION"
+                and decision.get("relation_type") == "MERGE"):
+            return merge_skills(**args)
+        return native_relation(atomic_enabled=atomic_enabled, abstract_enabled=abstract_enabled, **args)
+
+    with (patch.object(api, "_build_prompt_model", return_value=model),
+          patch.object(api, "_apply_group_relation", new=apply_relation)):
         result = api.build_pyramid(source, output / "pyramid", config=config, overwrite=False,
                                    similarity_backend="bm25", max_rounds=max_rounds)
+    result["implementation"] = {"upstream_commit": UPSTREAM_COMMIT, "merge_backport_commit": MERGE_FIX_COMMIT}
     write(output / "NATIVE_RESULT.json", result)
     if model.error is not None:
         raise RuntimeError("Native builder preserved a dispatch failure; this is not a completed pyramid") from model.error
