@@ -14,28 +14,37 @@ from openhands.sdk.llm.message import Message, TextContent
 from skill_refiner import pipeline
 from skill_refiner.propose import clustered
 from skill_refiner.summarize import llm as summary_llm
-from skillrefiner_state import PROMPTS_FILE, STATE_SUMMARY
+import skillrefiner_state as legacy_state
+import skillrefiner_summary as single_summary
 
 lock = Lock()
 format_target = ContextVar("skillrefiner_format_target", default={})
 
 
+def read_prompts(folder, profile):
+    if profile is None:
+        return None
+    filename = {single_summary.PROFILE: single_summary.PROMPTS_FILE,
+                legacy_state.STATE_SUMMARY: legacy_state.PROMPTS_FILE}[profile]
+    return json.loads((folder / "inputs" / filename).read_bytes())
+
+
 @contextmanager
-def track_format_stages(state_prompts=None):
+def track_format_stages(prompts, profile):
     """Label requests at their upstream call sites, independently of the prompt text."""
     upstream_merge = pipeline.merge_polarity_proposals
 
     class Summarizer(pipeline.LLMTraceSummarizer):
         @property
         def technique(self):
-            return STATE_SUMMARY if state_prompts is not None else super().technique
+            return profile if prompts is not None else super().technique
 
         async def summarize(self, trace_id, trace, ctx):
             token = format_target.set({"format_stage": "summary", "trace_id": trace_id})
             try:
-                if state_prompts is None:
+                if prompts is None:
                     return await super().summarize(trace_id, trace, ctx)
-                prompt = state_prompts[trace_id]
+                prompt = prompts[trace_id]
                 messages = [Message(role=m["role"], content=[TextContent(text=m["content"])]) for m in prompt]
                 try:
                     response = await ctx.llm.acompletion(messages=messages)
@@ -104,9 +113,8 @@ def main(folder):
         raw_jsonl=folder / "inputs/traces.jsonl", binary_rewards=folder / "inputs/binary_rewards.json",
         output_dir=folder / "official", model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
-    prompts = (json.loads((folder / "inputs" / PROMPTS_FILE).read_bytes())
-               if config.get("summary_prompt") == STATE_SUMMARY else None)
-    with track_format_stages(prompts):
+    profile = config.get("summary_prompt")
+    with track_format_stages(read_prompts(folder, profile), profile):
         result = asyncio.run(pipeline.refine(args))
     if result is not None:
         return 0

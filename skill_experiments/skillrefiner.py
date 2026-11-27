@@ -9,7 +9,8 @@ from .public_rules import with_public_rules
 from .model import IncompleteSkill, save, validate_english
 from .history_rewards import reward_guide
 from .skillrefiner_format import format_response
-from .skillrefiner_state import PROMPTS_FILE, STATE_SUMMARY, summary_messages, uses_state_summaries
+from . import skillrefiner_state as legacy_state
+from . import skillrefiner_summary as single_summary
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
@@ -43,31 +44,47 @@ def history_events(history):
             *(("step", step) for step in steps), ("terminal", terminal)]
 
 
-def inputs(adapter, instance, *, state_summaries=None):
+def inputs(adapter, instance, *, summary_profile=single_summary.PROFILE):
     traces, rewards = [], {}
     prompts = {}
-    if state_summaries is None:
-        state_summaries = uses_state_summaries(adapter)
+    if summary_profile not in (single_summary.PROFILE, legacy_state.STATE_SUMMARY, None):
+        raise ValueError(f"Unknown SkillRefiner summary prompt: {summary_profile}")
     if hasattr(adapter, "public_rules"):
         rules = adapter.public_rules(instance)
     else:
         # Historical multi-select integrations supply just the training callbacks and seed.
         from .family_inputs import FamilyInputs
         rules = FamilyInputs("multi_select", instance, protocol=getattr(adapter, "protocol", None)).merge_context()
+    baseline = adapter
+    fallback_rows = None
+    if summary_profile == single_summary.PROFILE and not (hasattr(adapter, "induction_messages") or hasattr(adapter, "pack")):
+        # Older multi-select launchers expose training callbacks and a public seed only.
+        from .family_inputs import FamilyInputs
+        baseline = FamilyInputs("multi_select", instance, protocol=getattr(adapter, "protocol", None))
+        fallback_rows = {r["id"]: r for r in baseline.training(instance)}
     for record in adapter.training(instance):
-        trace_id = f"{instance}/{adapter.training_id(record)}"
+        ident = adapter.training_id(record)
+        trace_id = f"{instance}/{ident}"
         reward = adapter.success(record)
         if trace_id in rewards or type(reward) is not bool:
             raise ValueError(f"Invalid training ID or reward: {trace_id}")
         rewards[trace_id] = reward
-        if state_summaries:
-            prompts[trace_id] = summary_messages(adapter, instance, record, rules)
+        if summary_profile == single_summary.PROFILE:
+            if fallback_rows is not None and fallback_rows.get(ident) != record:
+                raise ValueError(f"Baseline evidence differs from the public trajectory for {trace_id}")
+            messages = (baseline.induction_messages(instance, ident) if hasattr(baseline, "induction_messages")
+                        else baseline.pack["induction"][ident])
+            if legacy_state.uses_state_summaries(adapter):
+                legacy_state.check_state_evidence(adapter, instance, record, messages[1])
+            prompts[trace_id] = single_summary.from_single_baseline(messages)
+        elif summary_profile == legacy_state.STATE_SUMMARY:
+            prompts[trace_id] = legacy_state.summary_messages(adapter, instance, record, rules)
         if getattr(adapter, "bool_protocol", False) or getattr(adapter, "skill_schema", None):
             spans = [{"span_id": "1", "name": "trajectory", "output_text": json.dumps(record, ensure_ascii=False)}]
         else:
             if hasattr(adapter, "refinement_history"):
                 events = history_events(adapter.refinement_history(instance, record))
-            elif instance[:2] in ("GB", "MR", "OL"):
+            elif instance[:2] in ("GB", "PR", "MR", "OL"):
                 initial = {k: v for k, v in record.items() if k not in ("steps", "outcome", "task_success")}
                 events = [("task_context", {"step_reward_guide": reward_guide(instance)}),
                           ("initial", initial), *(("step", step) for step in record["steps"]),
@@ -85,8 +102,9 @@ def inputs(adapter, instance, *, state_summaries=None):
             "seed_skill.md": adapter.seed().encode(),
             "traces.jsonl": ("\n".join(traces) + "\n").encode(),
             "binary_rewards.json": (json.dumps(rewards) + "\n").encode()}
-    if state_summaries:
-        data[PROMPTS_FILE] = json.dumps(prompts, ensure_ascii=False).encode()
+    if summary_profile is not None:
+        filename = single_summary.PROMPTS_FILE if summary_profile == single_summary.PROFILE else legacy_state.PROMPTS_FILE
+        data[filename] = json.dumps(prompts, ensure_ascii=False).encode()
     return data
 
 
@@ -110,9 +128,9 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
         raise ValueError(f"Expected SkillRefiner protocol {expected_protocol}, found {protocol!r}")
     raw = (folder / "SKILL.md").read_bytes()
     profile = run.get("summary_prompt")
-    if profile != receipt.get("summary_prompt") or profile not in (None, STATE_SUMMARY):
+    if profile != receipt.get("summary_prompt"):
         raise ValueError(f"Inconsistent SkillRefiner summary prompt for {instance}")
-    evidence = {name: digest(value) for name, value in inputs(adapter, instance, state_summaries=profile == STATE_SUMMARY).items()}
+    evidence = {name: digest(value) for name, value in inputs(adapter, instance, summary_profile=profile).items()}
     if protocol not in (PUBLIC_RULES_V2, PROTOCOL):
         evidence.pop("public_rules.txt")
     archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
@@ -158,7 +176,7 @@ class SkillRefiner:
             config["packages"] = self.runtime["packages"]
         config.update(instance=instance, model=model.settings.model, revision=REVISION, input_sha256=evidence,
                       protocol=PROTOCOL)
-        summary_profile = {"summary_prompt": STATE_SUMMARY} if PROMPTS_FILE in evidence else {}
+        summary_profile = {"summary_prompt": single_summary.PROFILE}
         config.update(summary_profile)
         save(folder / "run.json", config)
         format_audit = {"counts": {stage: {"valid": 0, "repaired": 0, "rejected": 0}
@@ -186,7 +204,10 @@ class SkillRefiner:
                         reply = self.encoder.encode([request["text"]])[0].tolist()
                     elif request["kind"] == "completion":
                         target = {key: request[key] for key in ("format_stage", "trace_id") if key in request}
-                        generation = model.generate(with_public_rules(request["messages"], rules), model.settings.extraction_tokens,
+                        messages = request["messages"]
+                        if target.get("format_stage") != "summary":
+                            messages = with_public_rules(messages, rules)
+                        generation = model.generate(messages, model.settings.extraction_tokens,
                             {"endpoint": "extraction", "instance": instance, "condition": "skillrefiner",
                              "phase": "skillrefiner/completion", **target}, language_messages=())
                         reply = {"usage": generation.raw["usage"],

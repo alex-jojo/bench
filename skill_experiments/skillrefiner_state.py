@@ -16,6 +16,12 @@ def uses_state_summaries(adapter):
     return schema.startswith("state_prediction/") or getattr(adapter, "name", None) == "puzzle"
 
 
+def check_state_evidence(adapter, instance, record, user):
+    trajectory = record["trace"] if getattr(adapter, "name", None) == "puzzle" else record
+    if json.loads(user["content"]) != {"trajectories": [trajectory]}:
+        raise ValueError(f"Baseline evidence differs from the public trajectory for {instance}/{adapter.training_id(record)}")
+
+
 def summary_messages(adapter, instance, record, rules):
     ident = adapter.training_id(record)
     if hasattr(adapter, "induction_messages"):
@@ -28,7 +34,5 @@ def summary_messages(adapter, instance, record, rules):
     if (not separator or system["role"] != "system" or user["role"] != "user"
             or not prefix.startswith(rules + "\n\n")):
         raise ValueError(f"Unexpected single-trajectory baseline prompt for {instance}/{ident}")
-    trajectory = record["trace"] if getattr(adapter, "name", None) == "puzzle" else record
-    if json.loads(user["content"]) != {"trajectories": [trajectory]}:
-        raise ValueError(f"Baseline evidence differs from the public trajectory for {instance}/{ident}")
+    check_state_evidence(adapter, instance, record, user)
     return [{"role": "system", "content": prefix + "\n\n### Summary output\n\n" + OUTPUT}, user]

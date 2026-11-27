@@ -40,6 +40,10 @@ class GiftInputs:
     def training_id(self, row):
         return row["id"]
 
+    def induction_messages(self, instance, trace_id=None):
+        from gift_box_env.dataset import induction_messages
+        return induction_messages(self.data / instance, trace_id)
+
     def success(self, row):
         return row["outcome"]["task_success"]
 
