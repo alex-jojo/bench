@@ -35,17 +35,22 @@ def data_for(company):
     return DATA.parent / company
 
 
+def initial_observation(case, company):
+    return dict(company=company, work_order=case, catalog=CATALOG, draft=[], calls_left=BUDGET)
+
+
 def messages(case, condition, company="OL01"):
+    from multi_select.scenarios import letter_task
     data = data_for(company)
     parts = [(ROOT / "interface.txt").read_text(encoding="utf-8").strip()]
     if condition not in ("direct", "given_rules"):
         raise ValueError(condition)
     parts.append((ROOT / "single_step.txt").read_text(encoding="utf-8").strip())
-    initial = dict(company=company, work_order=case, catalog=CATALOG, draft=[], calls_left=BUDGET)
+    initial = letter_task(initial_observation(case, company))
     if condition == "given_rules":
         initial = with_reference(initial, "rules", (data / "private/policy.txt").read_text(encoding="utf-8").strip())
     return [{"role": "system", "content": "\n\n".join(parts)},
-            {"role": "user", "content": json.dumps(initial)}]
+            {"role": "user", "content": initial}]
 
 
 class Letter:

@@ -67,9 +67,10 @@ def format_rules(policy):
 
 def execution_messages(root, ident, condition="direct", skill=None):
     from experiments.four_systems.public_rules import public_rules
+    from multi_select.scenarios import gift_task
     from skill_experiments.public_rules import with_public_rules
     system = prompt("execution") + "\n\n" + prompt("interface")
-    body = question(root, ident)
+    body = gift_task(question(root, ident))
     if condition == "direct20":
         body = with_reference(body, "experiences", recorded_experience(histories(root)))
     elif condition == "given_rules":
@@ -78,7 +79,7 @@ def execution_messages(root, ident, condition="direct", skill=None):
         body = with_reference(body, "skill", skill)
     elif condition != "direct":
         raise ValueError(f"Unknown condition: {condition}")
-    return with_public_rules([{"role": "system", "content": system}, {"role": "user", "content": compact(body)}],
+    return with_public_rules([{"role": "system", "content": system}, {"role": "user", "content": body}],
                              public_rules(Path(root).name))
 
 

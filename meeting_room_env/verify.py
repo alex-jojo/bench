@@ -32,12 +32,11 @@ def verify(instance="MR01"):
         base = (ROOT / "interface.txt").read_text(encoding="utf-8").strip()
         assert direct[0]["content"] == base + "\n\n" + protocol
         assert given[0] == direct[0]
-        observation = json.loads(direct[1]["content"])
-        assert json.loads(given[1]["content"]) == {
-            **observation, "reference_context": {"kind": "rules", "content": policy.strip()}}
-        assert observation == {
-            "venue": instance, "booking": case["booking"], "on": case["initial_on"],
-            "devices": DEVICES, "calls_left": BUDGET}
+        observation = direct[1]["content"]
+        assert given[1]["content"] == observation + "\n\n### Reference material (rules)\n\n" + policy.strip()
+        for key, device in DEVICES.items():
+            position = "On" if key in case["initial_on"] else "Off"
+            assert f"| {key} | {device} | {position} |" in observation
         for mask in range(256):
             state = {d for i, d in enumerate(DEVICES) if mask & (1 << i)}
             room = Room(case["initial_on"])

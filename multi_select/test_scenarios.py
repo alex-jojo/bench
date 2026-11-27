@@ -1,0 +1,73 @@
+"""Check public facts independently of the answer keys and the prose renderer."""
+import unittest
+
+from experiments.four_systems.experiment import Env
+from meeting_room_env.core import DEVICES
+from multi_select import INSTANCES, messages
+from onboarding_letter_env.core import CATALOG
+
+
+class ScenarioTests(unittest.TestCase):
+    def test_all_work_orders(self):
+        for instance in INSTANCES:
+            env = Env(instance)
+            for q in env.tests:
+                with self.subTest(instance=instance, case=q["id"]):
+                    interactive = env.first_user(q)["content"]
+                    selection = messages(instance, q["id"])[1]["content"]
+                    family = instance[:2]
+                    if family == "GB":
+                        initial = q["initial"]
+                        p = initial["order"]
+                        birthday = "Yes" if p["birthday"] else "No"
+                        wrap = "Yes" if p["gift_wrap"] else "No"
+                        facts = ["A store member" if p["member"] else "without a store membership",
+                                 "first order" if p["first_order"] else "another order",
+                                 "requested courier delivery" if p["courier"] else "collect it at the counter"]
+                        if birthday == wrap:
+                            facts.append(f'"{birthday}" for both "Birthday occasion" and "Gift wrapping"')
+                        else:
+                            facts.extend([f'"{birthday}" for "Birthday occasion"', f'"{wrap}" for "Gift wrapping"'])
+                        self.assertIn("empty box", interactive)
+                        for key, name in initial["shelf"].items():
+                            self.assertIn(f"| {key} | {name} |", interactive)
+                    elif family == "PR":
+                        app = q["initial"]["application"]
+                        p = app["profile"]
+                        facts = [p["supplier_tier"] + " supplier tier",
+                                 "settled overseas" if p["settlement_region"] == "overseas" else "settled domestically",
+                                 "through a payment platform" if p["settlement_channel"] == "platform" else "by direct payment",
+                                 "work on site" if p["onsite_service"] else "provide all services off site",
+                                 {"none": "no data access", "anonymous": "access to anonymous data",
+                                  "personal": "access to personal data"}[p["data_access"]]]
+                        self.assertIn("application " + app["application_id"], interactive)
+                        self.assertIn("Supplier " + app["supplier_name"], interactive)
+                        for check, handle in app["material_handles"].items():
+                            self.assertIn(f"| {check} | {handle} · ", interactive)
+                    elif family == "MR":
+                        p = q["booking"]
+                        facts = ["a large group" if p["large_meeting"] else "a small group",
+                                 "join remotely" if p["remote_attendees"] else "attend in person",
+                                 "This is a training session" if p["training"] else "no training session",
+                                 "We'll have a presentation" if p["presentation"] else "haven't planned a presentation",
+                                 "split into breakout groups" if p["breakout_groups"] else "stay together as one group"]
+                        for key, name in DEVICES.items():
+                            state = "On" if key in q["initial_on"] else "Off"
+                            self.assertIn(f"| {key} | {name} | {state} |", interactive)
+                    else:
+                        p = q["flags"]
+                        facts = ["moving from another city" if p["cross_city_move"] else "staying in the same city",
+                                 "have requested" if p["support_requested"] else "haven't requested",
+                                 "usually work remotely" if p["normally_remote"] else "usually work on site",
+                                 "we'll issue company equipment" if p["company_equipment"] else "we won't issue company equipment",
+                                 "They'll attend cohort training" if p["cohort_training"] else "won't be attending cohort training"]
+                        self.assertIn("draft is empty", interactive)
+                        for key, template in CATALOG.items():
+                            row, = [s for s in interactive.splitlines() if s.startswith(f"| {key} | {template['title']} |")]
+                            for field in template["fields"]:
+                                self.assertIn(f"{field} = {q['reference'][field]}", row)
+                    for fact in facts:
+                        self.assertIn(fact, interactive)
+                        self.assertIn(fact, selection)
+                    self.assertIn("12 calls", interactive)
+                    self.assertNotIn("12 calls", selection)

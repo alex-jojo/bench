@@ -26,6 +26,7 @@ from onboarding_letter_env import core as letter
 from experiments.four_systems.action_protocol import PROTOCOL, TURN_REMINDER
 from experiments.four_systems.public_rules import FAMILIES, NAMES, SYSTEMS, public_rules
 from experiments.four_systems.trajectories import trajectory
+from multi_select.scenarios import gift_task, letter_task, room_task, supplier_task
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
 from experiments.constrained_actions import PR_PROTOCOL, generate_pr_action
@@ -175,17 +176,27 @@ class Env:
         if self.inst.startswith("PR"): return PR.complete_rules(self.inst)
         if self.inst.startswith("GB"): return gd.format_rules(read(DATA[self.inst]/"private/policy.json"))
         return (DATA[self.inst]/"private/policy.txt").read_text().strip()
-    def first_user(self, q):
+    def initial_observation(self, q):
         i = self.inst
         if i.startswith("PR"):
             from skill_experiments.adapters import review_observation
-            payload = review_observation(q, read(PR.root(i) / "public/tools.json"))
-            return block("user", compact(payload))
+            return review_observation(q, read(PR.root(i) / "public/tools.json"))
         if i.startswith("GB"):
-            return gd.execution_messages(DATA[i], q["id"], "direct")[1]
+            return q["initial"]
         if i.startswith("MR"):
-            return room.messages(q, "direct", i, single_step=True)[1]
-        return letter.messages(q, "direct", i)[1]
+            return room.initial_observation(q, i)
+        return letter.initial_observation(q, i)
+
+    def first_user(self, q):
+        if self.inst.startswith("PR"):
+            content = supplier_task(q["initial"])
+        elif self.inst.startswith("GB"):
+            content = gift_task(q["initial"])
+        elif self.inst.startswith("MR"):
+            content = room_task(q["id"], self.initial_observation(q))
+        else:
+            content = letter_task(self.initial_observation(q))
+        return block("user", content)
 
     def start(self, q):
         if self.inst.startswith("PR"):
@@ -228,8 +239,7 @@ class Env:
             kind = "skill"
         else:
             return [block("system", system), user]
-        payload = with_reference(json.loads(user["content"]), kind, context)
-        return [block("system", system), block("user", compact(payload))]
+        return [block("system", system), block("user", with_reference(user["content"], kind, context))]
 
     def play(self,method,q,context,model, *, show_step_rewards=False):
         folder=self.base/method/"cases"/q["id"]
@@ -286,7 +296,7 @@ class Env:
                       exact=result.get("task_success",result.get("success")),
                       system_sha256=system_sha, prompt_sha256=prompt_sha)
         if type(result["exact"]) is bool and all("reward" in row for row in log):
-            save(folder / "trajectory.json", trajectory(self.inst, q, user, log, result))
+            save(folder / "trajectory.json", trajectory(self.inst, q, log, result))
         save(folder/"RESULT.json",result)
         print(self.inst,method,q["id"],result["exact"],flush=True)
         return result

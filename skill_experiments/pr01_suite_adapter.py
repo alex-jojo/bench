@@ -51,7 +51,8 @@ class PR01SuiteAdapter(PR01Adapter):
     def prompt_sources(self):
         guide = Path(__file__).resolve().parents[1] / 'parallel_review_env/prompts/pr01_history_scored_hidden_test_v3.txt'
         from experiments.four_systems import public_rules
-        return super().prompt_sources() + [guide, Path(public_rules.__file__).with_name("systems.md")]
+        from multi_select import scenarios
+        return super().prompt_sources() + [guide, Path(public_rules.__file__).with_name("systems.md"), Path(scenarios.__file__)]
 
     def runtime_sources(self):
         from parallel_review_env import suite
@@ -69,7 +70,12 @@ class SuiteEpisode(PR01Episode):
         self.done = False
 
     def messages(self, kind, context):
-        messages = super().messages(kind, context)
+        from multi_select.scenarios import supplier_task
+        from .execution_reference import with_reference
+
+        user = with_reference(supplier_task(self.question["initial"]), kind, context)
+        messages = with_public_rules([{"role": "system", "content": self.adapter.prompts.TEST_SYSTEM},
+                                      {"role": "user", "content": user}], self.adapter.public_rules(self.instance))
         assert self.adapter.feedback_mode == 'hidden'
         guide = Path(__file__).resolve().parents[1] / 'parallel_review_env/prompts/pr01_history_scored_hidden_test_v3.txt'
         messages[0]['content'] = messages[0]['content'].rstrip('\n') + '\n\n' + guide.read_text(encoding='utf-8').strip() + '\n'

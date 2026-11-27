@@ -11,7 +11,7 @@ Each instance represents one store, organization, venue or company with a fixed 
 
 The [message builder](__init__.py) combines each environment’s public task context with the [shared answer format](answer_format.txt). Every instance and every execution baseline in that environment receives the same system message.
 
-Each of the 48 instances contains 20 labeled historical trajectories and 12 test cases, giving 960 trajectories and 576 held-out cases. The histories record the original interactive tasks. Each system prompt explains how to interpret their outcomes. At test time the model sees a profile and a catalog and responds once.
+Each of the 48 instances contains 20 labeled historical trajectories and 12 test cases, giving 960 trajectories and 576 held-out cases. The first user message presents the case as an English gift-counter order, procurement request, room booking or welcome-letter assignment. Interactive work orders include the shelf, documents, switch positions or mail-merge fields needed to use the tools. Single-response cases present the profile in prose and ask for the applicable catalog IDs. In both protocols, reference material follows the same work order. Training histories retain the original actions, observations and outcomes.
 
 ## Run a case
 
@@ -21,6 +21,7 @@ From the repository root, use Python 3.10 or later. These commands render the ac
 
 ```sh
 python -m multi_select messages GB01 Q01
+python -m multi_select messages MR01 Q04 --protocol interactive
 python -m multi_select messages PR01 Q01 --condition given_rules
 python -m multi_select histories MR01
 python -m multi_select messages OL01 Q01 --condition direct20
@@ -50,7 +51,7 @@ Interactive PR runs record `pr-json-object-v1` as their `action_protocol`. Each 
 
 The `selected_ids_v1` protocol accepts one JSON object with a single `selected` array. IDs are case-sensitive. Their order is unrestricted. Missing, extra, unknown or duplicate IDs earn zero credit, as does an incomplete or malformed final response. For GB01/Q01, both tea (`a`) and cookies (`b`) are required, so the example above earns full credit.
 
-Qwen3-4B was evaluated on the same 576 cases per condition, using a matching per-case sampling seed, thinking enabled, temperature 0.6, top-p 0.95, top-k 20 and a 4,096-token output limit. The table counts exact matches, including invalid and truncated responses in the denominator.
+The results below used the earlier structured JSON case prompts. Qwen3-4B was evaluated on the same 576 cases per condition, using a matching per-case sampling seed, thinking enabled, temperature 0.6, top-p 0.95, top-k 20 and a 4,096-token output limit. The table counts exact matches, including invalid and truncated responses in the denominator.
 
 | Environment | Direct | Given rules |
 | --- | ---: | ---: |

@@ -19,7 +19,8 @@ def recover(directory):
     pairs = {}
     for row in outcomes:
         steps = [json.loads(s) for s in (directory / (row["id"] + ".jsonl")).read_text(encoding="utf-8").splitlines()]
-        observation = json.loads(steps[0]["request"]["messages"][1]["content"].split("\n", 1)[1])
+        opening = steps[0]["request"]["messages"][1]["content"]
+        observation = json.loads(opening.removeprefix("Prepare this room for the booked meeting.\n"))
         booking = observation["booking"]
         assert set(booking) == set(FLAGS) and all(type(booking[k]) is bool for k in FLAGS)
         profile = tuple(booking[k] for k in FLAGS)

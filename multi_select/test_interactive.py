@@ -65,9 +65,9 @@ class InteractiveTests(unittest.TestCase):
                             main()
                         system, first = model.first_messages
                         prompt = system['content']
-                        first_fields = json.loads(first['content'].split('\n', 1)[-1])
-                        for field in first_fields:
-                            self.assertIn(field, prompt)
+                        self.assertTrue(first['content'].startswith('# '))
+                        self.assertIn('12 calls', first['content'])
+                        self.assertIn('work order', prompt)
                         for observation in model.observations:
                             for field in observation:
                                 self.assertIn(field, prompt)
@@ -110,7 +110,7 @@ class InteractiveTests(unittest.TestCase):
             result = env.play('skill', case, skill, model)
             system, user = model.first_messages
             self.assertNotIn(skill, system['content'])
-            self.assertEqual(json.loads(user['content'])['reference_context'], {'kind': 'skill', 'content': skill})
+            self.assertEqual(user['content'], env.first_user(case)['content'] + '\n\n### Reference material (skill)\n\n' + skill)
             self.assertTrue(model.observations)
             self.assertTrue(all('reference_context' not in row for row in model.observations))
             cached = env.play('skill', case, skill, ScriptedModel([]))

@@ -23,7 +23,7 @@ class HistoryRewardPrompts(unittest.TestCase):
                 self.assertEqual(direct[0], given[0])
                 self.assertIn(guide, direct[0]["content"])
                 self.assertEqual(histories[0], direct[0])
-                evidence, case = histories[1]["content"].split("</reference>\n\nCurrent case\n")
+                case, evidence = histories[1]["content"].split("\n\n### Reference material (experiences)\n\n", 1)
                 self.assertIn(env.train[0]["id"], evidence)
                 self.assertEqual(case, direct[1]["content"])
 
@@ -39,17 +39,15 @@ class HistoryRewardPrompts(unittest.TestCase):
                     with self.subTest(instance=instance, method=method, live=live):
                         messages = env.opening_messages(user, method, content, show_step_rewards=live)
                         self.assertEqual(messages[0], direct[0])
-                        payload = json.loads(messages[1]["content"])
-                        ref = payload.pop("reference_context")
-                        self.assertEqual(payload, json.loads(user["content"]))
-                        self.assertEqual(ref["kind"], kind)
+                        body, ref = messages[1]["content"].split(f"\n\n### Reference material ({kind})\n\n", 1)
+                        self.assertEqual(body, user["content"])
                         if content:
-                            self.assertEqual(ref["content"], content)
+                            self.assertEqual(ref, content)
                         else:
-                            self.assertIn(env.train[0]["id"], ref["content"])
+                            self.assertIn(env.train[0]["id"], ref)
                             guide = reward_guide(instance).removesuffix(" Live test observations hide step rewards.")
                             self.assertEqual(messages[0]["content"].count(guide), 1)
-                            self.assertNotIn(guide, ref["content"])
+                            self.assertNotIn(guide, ref)
 
     def test_refinement_preserves_step_and_terminal_feedback(self):
         for instance in ("GB01", "MR01", "OL01", "PR01"):

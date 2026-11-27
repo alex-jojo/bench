@@ -94,13 +94,17 @@ class PR01Adapter:
         return [Path(core.__file__), Path(catalog.__file__)]
 
 
-def review_observation(question, tools):
+def review_initial(question):
     initial = deepcopy(question["initial"])
     # Neutral instruction is identical across all six conditions; prevents the old
     # contradictory 'policy not provided' sentence in the given-policy condition.
     initial["request"] = ("Complete all applicable checks for the current supplier application using any supplied reference context. "
         "Submit findings and evidence from this episode. If any applicable material is inconsistent use request_changes; otherwise approve.")
-    return {"initial_observation": initial, "tools": tools}
+    return initial
+
+
+def review_observation(question, tools):
+    return {"initial_observation": review_initial(question), "tools": tools}
 
 
 class PR01Episode:

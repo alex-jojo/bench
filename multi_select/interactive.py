@@ -6,6 +6,24 @@ from skill_experiments.model import save
 from . import instance_dir
 
 
+def reference(env, condition, skill):
+    if (condition == 'skill') != (skill is not None):
+        raise ValueError('Use --condition skill together with --skill-file.')
+    if condition == 'given_rules':
+        return env.rules()
+    if skill is not None and not skill.strip():
+        raise ValueError('Expected a nonempty skill file.')
+    return skill or ''
+
+
+def opening(instance, case_id, condition, skill=None):
+    env = Env(instance)
+    case = next((q for q in env.tests if q['id'] == case_id), None)
+    if case is None:
+        raise ValueError(f'Unknown test case: {case_id}')
+    return env.opening_messages(env.first_user(case), condition, reference(env, condition, skill), show_step_rewards=False)
+
+
 def run(args):
     env = Env(args.instance)
     cases = [q for q in env.tests if args.case is None or q['id'] == args.case]
@@ -13,13 +31,8 @@ def run(args):
         raise ValueError(f'Unknown test case: {args.case}')
     if not args.instance.startswith('PR') and not (instance_dir(args.instance) / 'private/answers.json').is_file():
         raise ValueError('Exporting labeled test trajectories requires the grading data for this instance.')
-    context = ''
-    if args.condition == 'given_rules':
-        context = env.rules()
-    elif args.condition == 'skill':
-        context = args.skill_file.read_text(encoding='utf-8')
-        if not context.strip():
-            raise ValueError('Expected a nonempty skill file.')
+    skill = args.skill_file.read_text(encoding='utf-8') if args.skill_file else None
+    context = reference(env, args.condition, skill)
 
     out = args.out.resolve()
     if out.exists():

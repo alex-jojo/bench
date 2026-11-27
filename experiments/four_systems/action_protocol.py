@@ -32,22 +32,6 @@ def tool_catalog(instance):
     return catalog
 
 
-# These fields describe live user messages, including task-specific nesting.
-INITIAL_INPUT = {
-    "GB": "order contains the five Boolean attributes. shelf maps string item IDs to names. "
-          "box lists the packed IDs, one entry per unit. calls_left is the integer call budget remaining.",
-    "PR": "The outer object contains initial_observation and tools. initial_observation.environment names the task, "
-          "request gives the goal, tool_call_budget is the initial integer budget, and protocol states the turn rules. "
-          "Within initial_observation.application, application_id is the ID to pass to tools, supplier_name names the supplier, "
-          "profile gives the five attributes, and material_handles maps check IDs to material handles. "
-          "The tools array describes the available functions and their argument schemas.",
-    "MR": "venue is the venue ID. booking contains the five Boolean attributes. devices maps string switch IDs "
-          "to names. on lists all IDs currently switched on. Every other device is off. calls_left is the integer budget remaining.",
-    "OL": "company is the company ID. work_order.id identifies the order, work_order.flags holds the five Boolean attributes, "
-          "and work_order.reference maps field names to their string values. catalog maps each section ID to its title and "
-          "fields (an array of required field names). draft is the ordered list of appended sections. calls_left is the integer budget remaining.",
-}
-
 FLAT_FEEDBACK = ("At the top level, ok (boolean) says whether the tool call succeeded. If false, error (string) "
                  "explains the rejection. calls_left (integer) counts the remaining calls. ")
 STEP_INPUT = {
@@ -81,8 +65,8 @@ def observation_protocol(instance, *, show_step_rewards):
     feedback = ("Each live tool result includes a top-level reward, the integer 0 or 1 earned by the last action. "
                 "The terminal task_success is graded separately." if show_step_rewards else
                 "Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.")
-    return ("### First user message\n\nRead the initial task from the JSON object in the first user message. "
-            + INITIAL_INPUT[family] + "\n\n### Subsequent user messages\n\n"
+    return ("### First user message\n\nRead the work order and its catalog. Use the IDs in the work order "
+            "when calling tools. Any reference material follows the work order.\n\n### Subsequent user messages\n\n"
             "After a call, read the JSON object following the observation heading. " + STEP_INPUT[family] + " " + feedback
             + "\n\nExample action shape (replace placeholders with current values and supply all fields required for the chosen action)\n"
             + ACTION_EXAMPLE[family]
