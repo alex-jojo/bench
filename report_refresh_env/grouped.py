@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import re
 
 from .core import ROOT, ScoredOrder, read_json
 from .protocol import messages as work_order_messages
@@ -26,6 +27,17 @@ def starting_outputs(case):
     if all(dim + "_expanded" in stock for dim in DIMS):
         stock.add("source_rows")
     return stock
+
+
+def inventory_order(order):
+    """Render the frozen public receipt as the initial inventory visible to the actor."""
+    stock = order["starting_stock"]
+    present = re.findall(r"\(([a-z_]+)\)", stock) if isinstance(stock, str) else list(stock)
+    outputs = {"base_worksheet", *DELIVERABLES}
+    if "base_worksheet" not in present or not set(present) <= outputs:
+        raise ValueError("Invalid grouped-ledger starting inventory")
+    return {**order, "starting_stock": present,
+            "initially_missing_outputs": sorted(outputs.difference(present))}
 
 
 def public_order(case):
@@ -116,7 +128,7 @@ class GroupedOrder(ScoredOrder):
     turn_guidance = ""
 
     def __init__(self, suite, instance, order, case):
-        self.public, self.order = suite.public, order
+        self.public, self.order = suite.public, inventory_order(order)
         config = suite.configs[instance]
         rules = suite.rules[instance]
         self.mode = config["dictionary"]

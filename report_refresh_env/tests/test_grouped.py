@@ -19,8 +19,11 @@ class GroupedInventoryTests(unittest.TestCase):
             direct = self.suite.session("R01", question).messages()
             body = json.loads(direct[1]["content"])
             self.assertNotIn("reference_context", body)
-            self.assertIsInstance(body["starting_stock"], str)
-            supplied = set(re.findall(r"\(([a-z_]+)\)", body["starting_stock"]))
+            self.assertIsInstance(body["starting_stock"], list)
+            supplied = set(body["starting_stock"])
+            outputs = {"base_worksheet", "source_rows", *(tool["produces"] for tool in body["tools"].values()
+                                                         if "produces" in tool)}
+            self.assertEqual(body["initially_missing_outputs"], sorted(outputs - supplied))
             for world in ("R01", "R02"):
                 episode = self.suite.session(world, question)
                 self.assertEqual(episode.messages(), direct)

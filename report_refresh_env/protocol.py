@@ -17,10 +17,13 @@ ACTION_INSTRUCTION = (
 
 def messages(instructions, order, tools, kind="none", context="", *, turn_guidance=""):
     body = {**order, "tools": tools}
+    missing = body.pop("initially_missing_outputs", None)
     if kind in ("rules", "skill", "experiences") and context.strip():
         body["reference_context"] = {"kind": kind, "content": context}
     elif kind != "none" or context:
         raise ValueError("Invalid reference condition")
+    if missing is not None:
+        body["initially_missing_outputs"] = missing
     system = instructions + ACTION_INSTRUCTION
     if turn_guidance:
         system += "\n\n" + turn_guidance

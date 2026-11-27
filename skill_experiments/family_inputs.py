@@ -116,6 +116,9 @@ class FamilyInputs:
             rows = SuiteAdapter(WORKSHOP).training(self.instance)
         else:
             rows = jsonl(path) if path.suffix == ".jsonl" else read(path)
+        if self.family == "dependency" and self.prefix == "R":
+            from report_refresh_env.grouped import inventory_order
+            rows = [{**row, "initial": inventory_order(row["initial"])} for row in rows]
         if len(rows) != 20:
             raise ValueError(f"{self.family}/{self.instance} needs 20 public trajectories, found {len(rows)} in {path}")
         ids = [row["id"] for row in rows]
@@ -333,7 +336,9 @@ class FamilyInputs:
         if self.prefix == "FP":
             orders = read(ROOT / "floor_plan_env/data/evaluation" / iid / "QUESTIONS_12.json")
         else:
+            from report_refresh_env.grouped import inventory_order
             orders, = [rows for pair, rows in self.ledger["orders_by_pair"].items() if iid in pair.split("-")]
+            orders = [{**q, "initial": inventory_order(q["initial"])} for q in orders]
         interface = self.instructions
         return {q["id"]: messages(interface["common_instructions"], q["initial"], interface["tools"]) for q in orders}
 

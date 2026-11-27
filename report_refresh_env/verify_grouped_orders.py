@@ -8,7 +8,6 @@ from hashlib import sha256
 from itertools import permutations
 import json
 from pathlib import Path
-import re
 
 from .core import command
 from .grouped import GroupedSuite, public_order, starting_outputs
@@ -187,7 +186,7 @@ def audit_case(suite, worlds, question, is_conflict):
         rules = rulebook["processing"]
         require(rules == suite.rules[world], f"Rulebook differs from the instance graph: {world} {qid}")
         require(given[0] == direct[0] and prompt == json.loads(direct[1]["content"]), "Unequal conditions")
-        stock = set(re.findall(r"\(([a-z_]+)\)", prompt["starting_stock"]))
+        stock = set(prompt["starting_stock"])
         require(stock == set(ep._available_outputs()) == starting_outputs(suite.cases[world][qid]),
                 f"Supplier receipt mismatch for {world} {qid}")
         winners = physical_plans(ep, shortest_only=is_conflict)
