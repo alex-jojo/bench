@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import time
 
-from experiment import BENCH, METHODS, NAMES, block, compact, read, save, work
+from experiment import BENCH, METHODS, NAMES, block, compact, save, work
 from multi_select import public_task, skill_case
 from skill_experiments.history_rewards import reward_guide
 from skill_experiments.case_queries import selection_query
@@ -113,12 +113,12 @@ def wait_for_seeds(env):
 
 
 def pyramid(env, model, group):
-    from build_native import build, tree_hashes
-    from run_pair import PyramidModel, schedule_cases, verified_leaf
+    from offline_skill_pyramid.bridge import build
+    from offline_skill_pyramid.core import tree as tree_hashes
+    from run_pair import PyramidModel, cached_build, schedule_cases, verified_leaf
     receipt_file = group / "receipt.json"
-    if receipt_file.is_file():
-        receipt = read(receipt_file)
-    else:
+    receipt = cached_build(group, env.inst, BENCH / "skill_pyramid")
+    if receipt is None:
         source = group / "seeds"
         for rid, path in wait_for_seeds(env).items():
             body = verified_leaf(env, rid, path, compact)

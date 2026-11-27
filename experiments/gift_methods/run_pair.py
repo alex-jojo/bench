@@ -15,6 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from skill_experiments.public_rules import with_public_rules
 from skill_experiments.model import ContextLimit, IncompleteSkill
+from offline_skill_pyramid.bridge import build, build_summary, verify_build
+from offline_skill_pyramid.core import tree as tree_hashes, upstream
 from offline_skill_pyramid.case_creation import create_case_skill
 from gift_box_env.core import Box
 from experiments.gift_methods import action_generation
@@ -88,7 +90,7 @@ class Qwen:
         ids = self.tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
                                                  enable_thinking=True)
         if len(ids) + budget > self.settings.context_window:
-            raise ValueError(f"Context limit exceeded: {len(ids)} + {budget}")
+            raise ContextLimit(f"Context limit exceeded: {len(ids)} + {budget}")
         folder = self.group / "calls" / f"{n:05}"
         seed = metadata.get("paired_seed", seed_for(f"{self.label}/{n}/{metadata['phase']}"))
         params = dict(model=self.settings.model, max_tokens=budget, seed=seed, temperature=.6,
@@ -111,7 +113,7 @@ class PyramidModel:
     def __init__(self, qwen, phase, public_rules):
         self.qwen, self.phase = qwen, phase
         self.public_rules = public_rules
-        self.last_error = None
+        self.failure = None
         self.stages = []
 
     def generate(self, prompt, system_prompt=None):
@@ -125,17 +127,15 @@ class PyramidModel:
             return self.qwen.generate(with_public_rules(messages, self.public_rules), self.qwen.settings.extraction_tokens,
                                       {"phase": self.phase}).skill()
         except Exception as error:
-            self.last_error = str(error)
+            self.failure = error
             raise
 
     def raise_if_failed(self):
-        if self.last_error is not None:
-            raise RuntimeError(self.last_error)
+        if self.failure is not None:
+            raise self.failure
 
 
 def pyramid(args, store, group, adapter, model):
-    from build_native import build
-
     source = group / "seeds"
     for row in adapter.training(store):
         rid = row["id"]
@@ -149,12 +149,32 @@ def pyramid(args, store, group, adapter, model):
     return build(store, source, group, PyramidModel(model, "offline_build", adapter.public_rules(store)), args.pyramid)
 
 
+def cached_build(group, instance, native_root):
+    path = group / "receipt.json"
+    if not path.is_file():
+        if (group / "cases").exists():
+            raise ValueError(f"{instance}: cached cases have no build receipt. Use a fresh run directory.")
+        return None
+    receipt = json.loads(path.read_bytes())
+    upstream(native_root)
+    # Only the completed attempt in this instance may supply its cached cases.
+    build_dir = Path(receipt["receipt_path"]).resolve().parent
+    if build_dir.parent.parent != (group / "builds").resolve() or build_dir.name != "build":
+        raise ValueError(f"{instance}: cached build belongs to a different attempt directory")
+    return verify_build(receipt, instance, group / "seeds", build_dir)
+
+
 def case_skill(group, adapter, question, receipt, model, destination):
     if destination.is_file():
-        source = group / "cases" / question["id"] / "creation_input.json"
+        case = group / "cases" / question["id"]
+        source = case / "creation_input.json"
         if not source.is_file() or json.loads(source.read_bytes()) != adapter.creation_inputs(question):
             raise ValueError(f"Cached skill used different creation inputs: {destination}. Use a fresh BENCH_RUN_DIR.")
-        return destination.read_text(encoding="utf-8")
+        created = case / "creation.json"
+        cached = destination.read_text(encoding="utf-8")
+        if not created.is_file() or json.loads(created.read_bytes())["skill"]["content"] != cached:
+            raise ValueError(f"Cached skill differs from the frozen build's creation result: {destination}")
+        return cached
     skill = task_skill(group, adapter, question, receipt, model)
     save(destination, skill)
     return skill
@@ -176,12 +196,12 @@ def schedule_cases(env, model, group, attempt, adapter, receipt, players):
     for future in futures.values():
         future.result()
     save(group / "case_summary.json", {"planned": len(env.tests), "tested": len(futures),
-                                       "status": "partial" if failed else "complete", "failed_cases": failed})
+                                       "status": "partial" if failed else "complete", "failed_cases": failed,
+                                       "pyramid_build": build_summary(receipt)})
 
 
 def task_skill(group, adapter, question, receipt, model):
     from skill_pyramid import api
-    from build_native import tree_hashes
 
     root = Path(receipt["pyramid_dir"])
     if tree_hashes(root) != receipt["pyramid_files"]:
@@ -192,7 +212,7 @@ def task_skill(group, adapter, question, receipt, model):
     phase = PyramidModel(model, "create/" + question["id"], adapter.public_rules(receipt["instance"]))
     with patch.object(api, "_build_prompt_model", return_value=phase):
         result = create_case_skill(api, **inputs, output_root=folder, pyramid_root=root, retrieval_backend="bm25",
-                                  top_k=5, config=api.load_config(group / "build/config.yaml"), save=False)
+                                  top_k=5, config=api.load_config(receipt["config_path"]), save=False)
     phase.raise_if_failed()
     if phase.stages != ["FRAMEWORK_CONSTRUCTION", "DETAIL_INSTANTIATION"]:
         raise ValueError("Incomplete native task-skill creation")
@@ -251,7 +271,6 @@ def worker(args, store, method):
             rows.append(result)
             save(folder / "result.json", result)
         if method == "skillpyramid_offline":
-            from build_native import tree_hashes
             if tree_hashes(Path(receipt["pyramid_dir"])) != receipt["pyramid_files"]:
                 raise RuntimeError("Evaluation modified the frozen pyramid")
     except Exception:
@@ -296,6 +315,13 @@ def main():
         rows = [r for group in stores.values() for r in group]
         tested = [r for r in rows if r["tested"]]
         summary[method] = {"planned": 144, "tested": len(tested), "untested": len(rows) - len(tested)}
+        if method == "skillpyramid_offline":
+            builds = {}
+            for store in stores:
+                receipt = args.output / store / method / "build/BUILD_RECEIPT.json"
+                if receipt.is_file():
+                    builds[store] = build_summary(json.loads(receipt.read_bytes()))
+            summary[method]["pyramid_builds"] = builds
     save(args.output / "summary.json", summary)
     print(json.dumps(summary), flush=True)
     return 1 if any(m["tested"] != m["planned"] for m in summary.values()) else 0

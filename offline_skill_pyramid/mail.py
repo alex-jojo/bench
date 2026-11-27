@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-from .bridge import NativeModel, consolidate_group
+from .bridge import NativeModel, build_summary, consolidate_group
 from .case_creation import create_case_skill
 from .core import prepare, read, require, sha, tree, upstream, verify_prepared, write
 from skill_experiments.public_rules import skill_rules
@@ -197,6 +197,8 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
         metrics = evaluator.evaluate(iid, condition, out, "skill", "", question_context=task_skill)
         check_source()
         require(tree(pyramid) == frozen, "Task creation modified frozen skills")
+        metrics["pyramid_build"] = build_summary(read(out / "build/BUILD_RECEIPT.json"))
+        write(out / "METRICS.json", metrics)
         return metrics
     finally:
         write(out / "CALL_LEDGER.json", model.calls)
