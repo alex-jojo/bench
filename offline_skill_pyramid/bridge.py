@@ -121,7 +121,7 @@ def group_rules(prepared, group):
         audit = read(Path(prepared) / group["group_path"] / "SOURCE_AUDIT.json")
         profile = audit["source_metadata"]["prompt_profile"]
         if bool_protocol.PROTOCOL in profile:
-            return bool_protocol.public_rules("MX")
+            return bool_protocol.learning_context("MX", options=bool_protocol.PRIORITIES)
         return (MAIL_PROFILE / "shared_public_semantics.txt").read_text(encoding="utf-8").strip()
     if environment == "pr01_suite":
         return FamilyInputs("multi_select", instance).merge_context()

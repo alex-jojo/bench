@@ -242,12 +242,20 @@ SKILL_OUTPUT = ("Write one concise English Markdown skill for future cases in th
                 "fact glossary, label catalog and feedback instructions.")
 
 
+def training_context(environment, rows):
+    """Use the same task definition and instance-wide options as single-trace Qwen."""
+    options = rows[0]["initial_observation"]["options"]
+    if any(row["initial_observation"]["options"] != options for row in rows):
+        raise ValueError("The public label options must agree across the instance's histories.")
+    return learning_context(environment, options=options)
+
+
 def induction_messages(environment, rows):
     if len(rows) not in (1, 20):
         raise ValueError("Select one training trajectory or all twenty from the same instance.")
     options = rows[0]["initial_observation"]["options"]
     scope = SINGLE if len(rows) == 1 else POOLED
-    system = (learning_context(environment, options=options)
+    system = (training_context(environment, rows)
               + f"\n\nSkill induction\n{scope} Cite supporting trajectory IDs. {SKILL_OUTPUT}")
     body = history_evidence(environment, rows, options)
     return [{"role": "system", "content": system},

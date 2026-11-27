@@ -36,7 +36,7 @@ Use distinct output directories for each independent shard. For mail, `--instanc
 
 ## Interpretation
 
-New runs use `upstream_skillrefiner_json_format_v3` with the pinned upstream stages and public rules. For single-trace summaries and the final merge, the benchmark validates the completed final answer after separating model reasoning. It can escape literal newlines and tabs inside JSON strings and remove a single surplus closing delimiter after a complete object. Repairs preserve the decoded field values and require no extra model call. Unusable summaries are excluded before clustering. An unusable final merge records an extraction failure.
+New runs use `upstream_skillrefiner_qwen_context_v4` with the pinned upstream stages and the public learning context of the single-trajectory Qwen baseline. Archived runs retain their original prompt provenance. For single-trace summaries and the final merge, the benchmark validates the completed final answer after separating model reasoning. It can escape literal newlines and tabs inside JSON strings and remove a single surplus closing delimiter after a complete object. Repairs preserve the decoded field values and require no extra model call. Unusable summaries are excluded before clustering. An unusable final merge records an extraction failure.
 
 Each instance's `JSON_FORMAT.json` counts valid, repaired and rejected responses separately for summaries and the merge. Each entry identifies the recorded model call and, for summaries, its trace ID. The original response and final text remain in the call directory. Frozen skills match upstream's `official/combined/proposed_skill.md` byte for byte. Earlier runs labelled `upstream_skillrefiner_public_rules_v2` used upstream's original parsing behavior.
 

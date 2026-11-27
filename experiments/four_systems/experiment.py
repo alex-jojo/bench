@@ -1,6 +1,7 @@
 """Full-suite evaluation of the four aligned system prompts."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from functools import cached_property
 import hashlib
 import json
 import os
@@ -112,6 +113,7 @@ class Model:
 
 
 class Env:
+    protocol = "interactive"
     record_mode = "combined"
     allow_grouped_success_reports = True
     def __init__(self, inst):
@@ -138,6 +140,11 @@ class Env:
         # The append-only draft is reconstructed exactly from these calls and feedback.
         return {**row, "steps":[{**s,"observation":{k:v for k,v in s["observation"].items() if k!="draft"}}
                                 for s in row["steps"]], "final_draft":row["steps"][-1]["observation"]["draft"]}
+    @cached_property
+    def skill_context(self):
+        from multi_select import learning_rules
+        return learning_rules(self.inst, self.protocol, self.train)
+
     def induction(self, rid=None):
         if len(self.train)!=20: raise ValueError("Twenty public training trajectories are required")
         records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
@@ -152,7 +159,7 @@ class Env:
         else:
             objective = "Cite evidence for inclusion, exclusion and unresolved alternatives."
             evidence = "\n".join(compact(row) for row in records)
-        return [block("system", induction_system(self.system + "\n\n" + objective, single=rid is not None)),
+        return [block("system", induction_system(self.skill_context + "\n\n" + objective, single=rid is not None)),
                 block("user", evidence)]
 
     def reference_histories(self):

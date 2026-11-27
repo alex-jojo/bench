@@ -9,7 +9,7 @@ from experiment import BENCH, DATA, METHODS, NAMES, PR, block, compact, read, sa
 from experiments.four_systems.action_protocol import tool_catalog
 from experiments.gift_methods import action_generation
 from gift_inputs import GiftInputs
-from experiments.four_systems.public_rules import public_rules
+from multi_select import skill_case
 from skill_experiments.history_rewards import reward_guide
 from skill_experiments.case_queries import selection_query
 
@@ -25,7 +25,7 @@ class PolicyInputs:
         self.success = env.success
 
     def public_rules(self, instance):
-        return public_rules(instance)
+        return self.env.skill_context
 
     def analysis_messages(self, row):
         name = "success" if self.success(row) else "error"
@@ -62,15 +62,15 @@ class CreationInputs:
         self.env = env
 
     def public_rules(self, instance):
-        return public_rules(instance)
+        return self.env.skill_context
 
     def creation_inputs(self, question):
         if self.env.inst.startswith("GB"):
             return GiftInputs(DATA[self.env.inst].parent).creation_inputs(question)
-        _, user = self.env.start(question)
-        system = self.env.system
-        return {"query":selection_query(self.env.inst[:2], json.loads(user["content"])),
-                "context":system, "initial_observation":user["content"],
+        user = self.env.first_user(question)
+        case = skill_case(self.env.inst, self.env.protocol, json.loads(user["content"]))
+        return {"query":selection_query(self.env.inst[:2], case),
+                "context": self.env.skill_context, "initial_observation":compact(case),
                 "action_space":tool_catalog(self.env.inst)}
 
 
@@ -131,7 +131,7 @@ def pyramid(env, model, group):
             save(source/"L0"/ident/"SKILL.md",
                  f"---\nname: {ident}\ndescription: {json.dumps(heading)}\n---\n" + body)
         attempt = next_attempt(group/"builds")
-        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build", public_rules(env.inst)), BENCH/"skill_pyramid")
+        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build", env.skill_context), BENCH/"skill_pyramid")
         save(receipt_file, receipt)
     attempt = Path(receipt["receipt_path"]).parent.parent
     adapter = CreationInputs(env)
@@ -155,7 +155,7 @@ def native(env, model, mode):
     if len(env.train)!=20:
         raise ValueError("Twenty training records required")
     group = env.base / mode
-    rules = public_rules(env.inst)
+    rules = env.skill_context
     marker = group / "public_rules.txt"
     if marker.is_file():
         if marker.read_text(encoding="utf-8") != rules:

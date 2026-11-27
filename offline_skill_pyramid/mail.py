@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from .bridge import NativeModel, consolidate_group
 from .core import prepare, read, require, sha, tree, upstream, verify_prepared, write
+from skill_experiments.public_rules import skill_rules
 from skill_experiments.adapters import create_adapter
 from skill_experiments.case_queries import email_text
 from skill_experiments.model import HttpTransport, Settings
@@ -125,7 +126,7 @@ def optimizer_seeds(adapter, iid, out, model, metadata):
                        {"role": "assistant", "content": json.dumps({"action": step["action"]}, ensure_ascii=False)},
                        {"role": "user", "content": "Observation:\n" + json.dumps(step["observation"], ensure_ascii=False)}]
         write(out / "inputs" / (ident + ".json"), {"instruction": instruction, "history": history, "success": correct})
-        bridge = NativeModel(model, {**metadata, "trace": ident}, lambda: None, 200, public_rules=adapter.public_rules(iid), phase=lambda _: "seed/" + ident)
+        bridge = NativeModel(model, {**metadata, "trace": ident}, lambda: None, 200, public_rules=skill_rules(adapter, iid), phase=lambda _: "seed/" + ident)
         with native_optimizer_format_guard():
             skill = SkillOptimizer(model=bridge).optimize(task=task, draft=draft, history=history, success=correct, steps=1)
         if bridge.error:
@@ -155,7 +156,7 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
         source = prepared / group["group_path"] / "collection"
         source_hashes = group.get("collection_hashes") or tree(source)
         check_source()
-        builder = NativeModel(model, metadata, check_source, 200, public_rules=adapter.public_rules(iid))
+        builder = NativeModel(model, metadata, check_source, 200, public_rules=skill_rules(adapter, iid))
         consolidate_group(api, native_root, prepared, group, out / "build", builder, per_question=True)
         pyramid = out / "build/pyramid"
         frozen = read(out / "build/FROZEN.json")["pyramid_hashes"]
@@ -175,7 +176,7 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
                               action_space=json.dumps({"allowed_values_for_label": ["P0", "P1", "P2", "P3"]}))
             inputs["query"] += "\n\n" + email_text(question["initial_observation"]["email"])
             write(case / "CREATION_INPUT.json", inputs)
-            creator = NativeModel(model, {**metadata, "case": question["id"]}, check_source, 300, public_rules=adapter.public_rules(iid),
+            creator = NativeModel(model, {**metadata, "case": question["id"]}, check_source, 300, public_rules=skill_rules(adapter, iid),
                 phase=lambda messages: "create/" + json.loads(messages[-1]["content"])["stage"])
             before = len(model.calls)
             with patch.object(api, "_build_prompt_model", return_value=creator):

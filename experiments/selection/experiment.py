@@ -1,6 +1,7 @@
 """Single-response, exact-set evaluation for the four rule-learning environments."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from functools import cached_property
 import hashlib
 import json
 import os
@@ -94,6 +95,7 @@ class Model:
         return Generation(raw, final.strip(), reasoning, bool(sep) and "</think>" not in final, choice["finish_reason"])
 
 class Env:
+    protocol = "selection"
     record_mode = "combined"
     allow_grouped_success_reports = True
     def __init__(self, inst):
@@ -120,6 +122,11 @@ class Env:
         # The append-only draft is reconstructed exactly from these calls and feedback.
         return {**row, "steps":[{**s,"observation":{k:v for k,v in s["observation"].items() if k!="draft"}}
                                 for s in row["steps"]], "final_draft":row["steps"][-1]["observation"]["draft"]}
+    @cached_property
+    def skill_context(self):
+        from multi_select import learning_rules
+        return learning_rules(self.inst, self.protocol, self.train)
+
     def induction(self, rid=None):
         if len(self.train)!=20: raise ValueError("Twenty public training trajectories are required")
         records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
@@ -128,7 +135,7 @@ class Env:
         public = ("Use the recorded profile and evidence for each candidate to select the complete set of "
                   "applicable IDs for a new profile. With one record, keep inclusion and exclusion evidence "
                   "specific to that profile. Across records, infer the inclusion condition for each candidate.\n\n"
-                  + multi_select.public_rules(self.inst))
+                  + self.skill_context)
         if self.inst.startswith("PR"):
             public += "\n\n" + PR.prompts.INSPECTION_EVIDENCE
             evidence = PR.prompts.render_log(records)

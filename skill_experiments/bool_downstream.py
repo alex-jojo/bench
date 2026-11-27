@@ -9,6 +9,7 @@ from .adapters import jsonl
 from .case_queries import email_text
 from .bool_skills import DOWNSTREAM_METHODS, extraction_runtime
 from .model import RecordedModel, save
+from .public_rules import skill_rules
 
 
 def read_seeds(run, instance, adapter):
@@ -87,7 +88,10 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
         require(tree(collection) == frozen_seeds, "Frozen Qwen seed collection changed")
 
     meta = {"condition": "skillpyramid", "instance": instance}
-    rules = adapter.public_rules(instance) if adapter is not None else bool_protocol.public_rules(instance[:2])
+    if adapter is None:
+        from .bool_skills import evidence
+        adapter = evidence(instance)
+    rules = skill_rules(adapter, instance)
     builder = NativeModel(model, meta, check_seeds, 200, public_rules=rules)
     build = out / "build"
     consolidate_group(api, native_root, out, {"group_path": "."}, build, builder, per_question=True)
@@ -161,9 +165,7 @@ def prepare_method(args, adapter, seeds, cases, method, out):
                                                      public_context=adapter.merge_context(),
                                                      public_first=getattr(adapter, "family", None) == "state_prediction")
             else:
-                options = adapter.training(iid)[0]["initial_observation"]["options"]
-                public = bool_protocol.learning_context(iid[:2], options=options)
-                prompt = bool_protocol.merge_messages(public, seeds["parts"])
+                prompt = bool_protocol.merge_messages(skill_rules(adapter, iid), seeds["parts"])
             merged = model.generate(prompt, settings.extraction_tokens,
                                     {"condition": method, "phase": "merge", "instance": iid, "endpoint": "extraction"}).skill()
             save(out / "SKILL.md", merged)

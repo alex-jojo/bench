@@ -15,6 +15,7 @@ from .__main__ import load_config
 from .adapters import create_adapter, read
 from .model import ContextLimit, HttpTransport, IncompleteSkill, Settings, save
 from .pipeline import Pipeline
+from .public_rules import skill_rules
 from .tokenization import input_tokens
 
 
@@ -96,14 +97,12 @@ def merge_input(prepared, hashes, group, system):
         return merge_messages(key, parts, system, public_context=""), sources
     from . import bool_protocol
     if env == "order_checkout":
-        from order_checkout_env.environment import LABELS
-        public = bool_protocol.learning_context("OD", options=LABELS)
-        return bool_protocol.merge_messages(public, parts), sources
+        from .bool_skills import evidence
+        return bool_protocol.merge_messages(skill_rules(evidence(instance), instance), parts), sources
     adapter = evaluation_adapter(group)
     if env == "mail_mixed" and adapter.bool_protocol:
-        public = bool_protocol.learning_context("MX", options=bool_protocol.PRIORITIES)
-        return bool_protocol.merge_messages(public, parts), sources
-    return merge_messages(key, parts, system, public_context=adapter.public_rules(instance),
+        return bool_protocol.merge_messages(skill_rules(adapter, instance), parts), sources
+    return merge_messages(key, parts, system, public_context=skill_rules(adapter, instance),
                           public_first=env == "puzzle"), sources
 
 

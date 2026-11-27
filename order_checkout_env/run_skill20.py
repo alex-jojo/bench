@@ -92,7 +92,7 @@ def run_stage(run, store, stage, endpoint, counter):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         done = dest / ("FROZEN.json" if stage == "seeds" else "METRICS.json")
         previous = dest / "RUN.json"
-        public_hash = digest(bool_protocol.learning_context("OD").encode())
+        public_hash = digest(bool_protocol.training_context("OD", history(store)).encode())
         if previous.is_file():
             manifest = load(previous)
             if manifest.get("skill_schema") != SKILL_SCHEMA or manifest.get("public_rules_sha256") != public_hash:

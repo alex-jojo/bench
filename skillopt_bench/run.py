@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 
+from skill_experiments.public_rules import skill_rules
 from .benchmarks import BOOL, DATA, ROOT, history, load_adapter
 
 
@@ -49,10 +50,14 @@ def prepare(env, adapter, instance, destination):
     if len(ids) != 20 or len(set(ids)) != len(ids) or not all(re.fullmatch(r"[A-Za-z0-9_-]+", i) for i in ids):
         raise ValueError(f"Invalid training IDs for {instance}")
     rows = [result for result, _ in examples]
+    shared = skill_rules(adapter, instance)
+    if not all(shared in row["target_system_prompt"] for row in rows):
+        raise ValueError(f"Training histories omit the public skill context for {instance}")
     fingerprint = digest(json.dumps(examples, ensure_ascii=True, sort_keys=True).encode())
     if destination.exists():
         saved = json.loads((destination / "manifest.json").read_bytes())
-        if saved["fingerprint"] != fingerprint or json.loads((destination / "rollouts.json").read_bytes()) != rows:
+        if (saved["fingerprint"] != fingerprint or saved.get("skill_rules", shared) != shared
+                or json.loads((destination / "rollouts.json").read_bytes()) != rows):
             raise ValueError(f"Training inputs changed: choose a fresh --out for {instance}")
         for row, messages in examples:
             path = destination / "predictions" / row["id"] / "conversation.json"
@@ -64,7 +69,7 @@ def prepare(env, adapter, instance, destination):
             write_json(stage / "predictions" / row["id"] / "conversation.json", messages)
         write_json(stage / "rollouts.json", rows)
         write_json(stage / "manifest.json", {"environment": env, "instance": instance,
-                   "fingerprint": fingerprint, "count": len(rows), "successes": sum(r["hard"] for r in rows)})
+                   "fingerprint": fingerprint, "skill_rules": shared, "count": len(rows), "successes": sum(r["hard"] for r in rows)})
     return fingerprint
 
 
@@ -174,8 +179,13 @@ def train(args, prepared, destination, fingerprint, *, initial_skill="", history
                                 optimizer_api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY", "dummy"),
                                 optimizer_max_tokens=16384, optimizer_temperature=0, optimizer_timeout_seconds=1800)
     rows = json.loads((prepared / "rollouts.json").read_bytes())
+    manifest = prepared / "manifest.json"
+    prepared_rules = json.loads(manifest.read_bytes()).get("skill_rules") if manifest.is_file() else None
+    if prepared_rules is not None:
+        if public_rules is not None and public_rules not in prepared_rules:
+            raise ValueError("Requested rules differ from the prepared benchmark context")
+        public_rules = prepared_rules
     if public_rules is None:
-        # Programmatic callers can train directly on already-prepared rollouts.
         contexts = {row["target_system_prompt"] for row in rows}
         if len(contexts) != 1:
             raise ValueError("Prepared histories must share one public task context")
@@ -219,7 +229,7 @@ def evaluate(args, adapter, instance, folder):
     skill = (folder / "frozen/SKILL.md").read_bytes()
     if digest(skill) != frozen["sha256"]:
         raise ValueError(f"Frozen skill changed for {instance}")
-    if frozen["settings"].get("public_rules") != adapter.public_rules(instance):
+    if frozen["settings"].get("public_rules") != skill_rules(adapter, instance):
         raise ValueError("Frozen skill predates the current public rules; train in a fresh output directory")
     source = json.loads((folder / "prepared/manifest.json").read_bytes())
     if (source["environment"], source["instance"], source["fingerprint"]) != (
@@ -333,7 +343,7 @@ def main():
             fingerprint = prepare(args.env, adapter, instance, folder / "prepared")
             if args.stage == "train":
                 train(args, folder / "prepared", folder / "frozen", fingerprint,
-                      rounds=args.rounds, min_edit_budget=args.min_edit_budget, public_rules=adapter.public_rules(instance))
+                      rounds=args.rounds, min_edit_budget=args.min_edit_budget, public_rules=skill_rules(adapter, instance))
         print(f"{args.stage} {args.env}/{instance} OK", flush=True)
 
 

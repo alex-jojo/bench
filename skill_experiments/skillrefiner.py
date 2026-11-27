@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from .public_rules import with_public_rules
+from .public_rules import skill_rules, with_public_rules
 from .model import IncompleteSkill, save, validate_english
 from .history_rewards import reward_guide
 from .skillrefiner_format import format_response
@@ -14,7 +14,8 @@ from .skillrefiner_state import PROMPTS_FILE, STATE_SUMMARY, summary_messages, u
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
 PUBLIC_RULES_V2 = "upstream_skillrefiner_public_rules_v2"
-PROTOCOL = "upstream_skillrefiner_json_format_v3"
+JSON_FORMAT_V3 = "upstream_skillrefiner_json_format_v3"
+PROTOCOL = "upstream_skillrefiner_qwen_context_v4"
 
 
 def digest(data):
@@ -43,18 +44,23 @@ def history_events(history):
             *(("step", step) for step in steps), ("terminal", terminal)]
 
 
-def inputs(adapter, instance, *, state_summaries=None):
+def inputs(adapter, instance, *, state_summaries=None, aligned=True):
     traces, rewards = [], {}
     prompts = {}
     if state_summaries is None:
         state_summaries = uses_state_summaries(adapter)
-    if hasattr(adapter, "public_rules"):
-        rules = adapter.public_rules(instance)
+    records = adapter.training(instance)
+    if aligned:
+        rules = skill_rules(adapter, instance, records)
+    elif instance[:2] in ("GB", "MR", "OL", "PR") and getattr(adapter, "name", None) not in ("pr01", "pr01_legacy_eight"):
+        if getattr(adapter, "protocol", None) == "selection":
+            from multi_select import public_rules
+        else:
+            from experiments.four_systems.public_rules import public_rules
+        rules = public_rules(instance)
     else:
-        # Historical multi-select integrations supply just the training callbacks and seed.
-        from .family_inputs import FamilyInputs
-        rules = FamilyInputs("multi_select", instance, protocol=getattr(adapter, "protocol", None)).merge_context()
-    for record in adapter.training(instance):
+        rules = adapter.public_rules(instance)
+    for record in records:
         trace_id = f"{instance}/{adapter.training_id(record)}"
         reward = adapter.success(record)
         if trace_id in rewards or type(reward) is not bool:
@@ -103,7 +109,7 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
     run = json.loads((folder / "run.json").read_bytes())
     protocol = run.get("protocol")
     known_protocol = protocol in {"synthetic_binary_feedback_v2", "synthetic_binary_feedback_v3",
-                                  "synthetic_binary_feedback_v4", "upstream_skillrefiner_v1", PUBLIC_RULES_V2, PROTOCOL}
+                                  "synthetic_binary_feedback_v4", "upstream_skillrefiner_v1", PUBLIC_RULES_V2, JSON_FORMAT_V3, PROTOCOL}
     if protocol is None:
         known_protocol = run.get("synthetic_summary_prompt") == "synthetic_correctness_only_v1"
     if expected_protocol is not None and protocol != expected_protocol:
@@ -112,8 +118,8 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
     profile = run.get("summary_prompt")
     if profile != receipt.get("summary_prompt") or profile not in (None, STATE_SUMMARY):
         raise ValueError(f"Inconsistent SkillRefiner summary prompt for {instance}")
-    evidence = {name: digest(value) for name, value in inputs(adapter, instance, state_summaries=profile == STATE_SUMMARY).items()}
-    if protocol not in (PUBLIC_RULES_V2, PROTOCOL):
+    evidence = {name: digest(value) for name, value in inputs(adapter, instance, state_summaries=profile == STATE_SUMMARY, aligned=protocol == PROTOCOL).items()}
+    if protocol not in (PUBLIC_RULES_V2, JSON_FORMAT_V3, PROTOCOL):
         evidence.pop("public_rules.txt")
     archived = {name: digest((folder / "inputs" / name).read_bytes()) for name in evidence}
     if require_actual and receipt.get("source") != "actual_model_api":
