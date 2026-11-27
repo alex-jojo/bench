@@ -11,6 +11,7 @@ from experiments.gift_methods import action_generation
 from gift_inputs import GiftInputs
 from experiments.four_systems.public_rules import public_rules
 from skill_experiments.history_rewards import reward_guide
+from skill_experiments.case_queries import selection_query
 
 
 class PolicyInputs:
@@ -68,7 +69,7 @@ class CreationInputs:
             return GiftInputs(DATA[self.env.inst].parent).creation_inputs(question)
         _, user = self.env.start(question)
         system = self.env.system
-        return {"query":system.split("### Task\n\n",1)[1].split("\n\n",1)[0],
+        return {"query":selection_query(self.env.inst[:2], json.loads(user["content"])),
                 "context":system, "initial_observation":user["content"],
                 "action_space":tool_catalog(self.env.inst)}
 
@@ -117,7 +118,7 @@ def wait_for_seeds(env):
 
 def pyramid(env, model, group):
     from build_native import build, tree_hashes
-    from run_pair import PyramidModel, task_skill, verified_leaf
+    from run_pair import PyramidModel, case_skill, verified_leaf
     receipt_file = group / "receipt.json"
     if receipt_file.is_file():
         receipt = read(receipt_file)
@@ -142,9 +143,8 @@ def pyramid(env, model, group):
         futures = []
         for q in env.tests:
             dest = group/"cases"/q["id"]/"skill.md"
-            if not dest.is_file():
-                save(dest, task_skill(attempt, adapter, q, receipt, model))
-            futures.append(players.submit(env.play, "skillpyramid_offline", q, dest.read_text(), model))
+            skill = case_skill(attempt, adapter, q, receipt, model, dest)
+            futures.append(players.submit(env.play, "skillpyramid_offline", q, skill, model))
         for f in futures:
             f.result()
     if tree_hashes(Path(receipt["pyramid_dir"])) != receipt["pyramid_files"]:

@@ -8,6 +8,7 @@ from .public_rules import with_public_rules
 from .execution_reference import with_reference
 from .adapters import jsonl
 from .induction_prompts import induction_system
+from .case_queries import puzzle_text, selection_query
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -341,12 +342,39 @@ class FamilyInputs:
     def retrieval_query(messages):
         return messages[1]["content"]
 
+    def pyramid_query(self, case):
+        """Describe the public decision for the native keyword retriever."""
+        if self.family == "multi_select":
+            return selection_query(self.prefix, case)
+        if self.family == "dependency":
+            fields = ("target", "required_output", "starting_stock", "resources", "remaining_calls",
+                      "installed", "required", "pinned", "objective", "available_releases")
+            return json.dumps({key: case[key] for key in fields if key in case}, ensure_ascii=False)
+        if self.prefix == "P":
+            question = case["question"]
+            board, button = question["before"], question["action"]
+            layout = read(self.history_path.parents[1] / "layout.json")
+            tiles = {tile["button"]: tile for tile in layout["tiles"]}
+            clicked = board[layout["state_order"].index(button)]
+            return "Predict the next board. " + puzzle_text(board, button, tiles) + f" Clicked cell value: {clicked}."
+        before, action = case["before"], case["action"]
+        if self.prefix == "TK":
+            from tank_env.public import comparison
+            return (f"Predict the levels after opening valve {action}. Starting levels: {before}. "
+                    f"Comparison: {comparison(before, action)}.")
+        if self.prefix == "Q":
+            from queue_editor_env.public import branch
+            color = self.instructions["inspection_colors"][action]
+            return (f"Predict the queue after pressing {action}. Inspect color {color}. "
+                    f"Position case: {branch(before, action, self.instance)}. Current queue: {' '.join(before)}.")
+        pair = self.instructions["inspection_pairs"][action]
+        return f"Predict the tracks after pressing {action}. Inspect station pair {pair}. Current tracks: {', '.join(before)}."
+
     def creation_inputs(self, messages):
         observation = self.retrieval_query(messages)
         case = json.loads(observation)
         system = messages[0]["content"]
-        task = system.partition("### Task\n")[2].strip().split("\n", 1)[0]
-        return {"query": case.get("target") or case.get("instruction") or task or system.split("\n", 1)[0],
+        return {"query": self.pyramid_query(case),
                 "initial_observation": observation, "context": system,
                 "action_space": json.dumps(case["tools"]) if "tools" in case else ""}
 

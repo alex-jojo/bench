@@ -6,6 +6,7 @@ from unittest.mock import patch
 from offline_skill_pyramid.core import inspect_finals, load_calls, read, require, tree, upstream, wrap
 from . import bool_protocol
 from .adapters import jsonl
+from .case_queries import email_text
 from .bool_skills import DOWNSTREAM_METHODS, extraction_runtime
 from .model import RecordedModel, save
 
@@ -52,9 +53,8 @@ def public_cases(instance, adapter):
 
 
 def retrieval_text(family, observation):
-    from .bge_top5 import public_text
     if family == "MX":
-        return public_text("mail_mixed", {"initial_observation": observation})
+        return email_text(observation["email"])
     value = observation[bool_protocol.INPUT_FIELDS[family]]
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
 
@@ -101,7 +101,8 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
             inputs = adapter.creation_inputs(obs)
         else:
             neutral, _ = bool_protocol.messages(instance[:2], obs)
-            inputs = {"query": obs["task"], "initial_observation": json.dumps(obs, ensure_ascii=False),
+            inputs = {"query": obs["task"] + "\n\n" + retrieval_text(instance[:2], obs),
+                      "initial_observation": json.dumps(obs, ensure_ascii=False),
                       "context": neutral["content"], "action_space": json.dumps({"allowed_values_for_label": obs["options"]})}
         case = out / "cases" / qid
         save(case / "CREATION_INPUT.json", inputs)

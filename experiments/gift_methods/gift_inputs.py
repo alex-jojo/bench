@@ -3,11 +3,11 @@ import json
 from pathlib import Path
 
 from gift_box_env.dataset import compact, format_records, histories, prompt, questions
+from skill_experiments.case_queries import selection_query
 
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 INSTANCES = tuple(f"GB{i:02}" for i in range(1, 13))
-GOAL = "Pack exactly one unit of each required shelf item for this order and seal the box."
 CONTEXT = """Each store uses a fixed policy. Each of the eight items can be unconditional,
 conditional on at most two Boolean order attributes, or never required. The five attributes
 are birthday, member, first_order, gift_wrap and courier. A false courier value means pickup.
@@ -64,7 +64,8 @@ class GiftInputs:
         return (PROMPTS / (stage + "_system.txt")).read_text(encoding="utf-8")
 
     def creation_inputs(self, question):
-        return {"query": GOAL, "context": CONTEXT, "initial_observation": compact(question["initial"]),
+        return {"query": selection_query("GB", question["initial"]), "context": CONTEXT,
+                "initial_observation": compact(question["initial"]),
                 "action_space": compact(ACTIONS)}
 
 

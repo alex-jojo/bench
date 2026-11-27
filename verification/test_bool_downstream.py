@@ -170,6 +170,14 @@ class BooleanDownstreamTest(unittest.TestCase):
             with self.subTest(iid=iid):
                 seeds = self.seeds(iid)
                 output = self.downstream(iid, "skillpyramid", seeds, "--config", "fixture", "--pyramid-root", NATIVE)
+                cases = bool_downstream.public_cases(iid, bool_skills.evidence(iid))
+                queries = []
+                for qid, obs in cases.items():
+                    creation = json.loads((output / "cases" / qid / "CREATION_INPUT.json").read_bytes())
+                    self.assertEqual(json.loads(creation["initial_observation"]), obs)
+                    self.assertIn(bool_downstream.retrieval_text(iid[:2], obs), creation["query"])
+                    queries.append(creation["query"])
+                self.assertEqual(len(set(queries)), len(cases))
                 originals = sorted((seeds / "individual_skills").glob("*.md"))
                 self.assertEqual(len(originals), 20)
                 for path in originals:

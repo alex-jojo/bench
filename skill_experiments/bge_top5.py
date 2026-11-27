@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .__main__ import load_config
 from .adapters import create_adapter, read
+from .case_queries import email_text, puzzle_text
 from .model import save
 from .qwen_embedding import WEIGHTS, INSTRUCTION, POOLING, QwenEncoder
 from .qwen_merge20 import ENGLISH_SEEDS, merge_input
@@ -40,19 +41,13 @@ def adapter_for(env):
 
 def public_text(env, row):
     if env == "mail_mixed":
-        email = row["initial_observation"]["email"]
-        return f"Sender role: {email['from']['role']}\nSubject: {email['subject']}\n\n{email['body']}"
+        return email_text(row["initial_observation"]["email"])
     state = row["initial"]
     if env == "pr01_suite":
         profile = state["application"]["profile"]
         return "\n".join(f"{k}: {profile[k]}" for k in sorted(profile))
     resources = json.dumps(state["resources"], ensure_ascii=False, sort_keys=True)
     return f"Target: {state['target']}\nStarting stock: {state['starting_stock']}\nResources: {resources}"
-
-
-def puzzle_text(board, button, tiles):
-    tile = tiles[button]
-    return f"Click glyph {tile['glyph']}; button {button} at row {tile['row']}, column {tile['column']}. Board before click: {board}."
 
 
 def retrieval_inputs(env, adapter, iid, questions, sources, match):

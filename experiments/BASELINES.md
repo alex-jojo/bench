@@ -31,6 +31,8 @@ For each instance, run `qwen_twenty` once. Each of the twenty Qwen induction pro
 | Retrieve five | Use the public test question to retrieve five of the twenty skill texts. Pass those five skills to the evaluator. |
 | SkillPyramid | Use the twenty skills as the leaves of the offline pyramid. Build it once per instance and use it to create a task skill for each test question. |
 
+The shared SkillPyramid runners rank nodes using public details of the current case, such as the email text, order profile, or starting state and requested action. The per-case `CREATION_INPUT.json` records the retrieval query. The `FRAMEWORK_CONSTRUCTION` and `DETAIL_INSTANTIATION` requests record the nodes supplied to the model.
+
 The [Boolean runner](../bool/README.md#reuse-the-twenty-new-skills) prepares the three sets of test prompts from one seed directory with `downstream --method all`. Its retrieval method ID is `bge_top5`; the default encoder is Qwen. The [four-family runners](README.md) also have a legacy `qwen_twenty` evaluation that attaches all twenty skills directly. Omit that extra score when reporting this ten-condition comparison.
 
 ### Run the shared-skill conditions in the other three families
