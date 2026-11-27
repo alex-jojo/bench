@@ -160,17 +160,23 @@ def public_episodes(data):
     return episodes
 
 
-def render_log(episodes, *, include_reward_guide=True):
-    """Full native action/feedback JSON; write repeated instructions once."""
+def historical_instructions(episodes):
+    """Return the public opening fields shared by all supplied training episodes."""
     if not episodes:
         raise ValueError("at least one public episode is required")
     common_keys = ("environment", "request", "tool_call_budget", "protocol")
     common = {k: deepcopy(episodes[0]["initial"][k]) for k in common_keys}
+    if any(any(row["initial"][k] != common[k] for k in common_keys) for row in episodes):
+        raise ValueError("episodes have different public initial instructions")
+    return common
+
+
+def render_log(episodes, *, include_reward_guide=True):
+    """Full native action/feedback JSON; write repeated instructions once."""
+    common = historical_instructions(episodes)
     records = deepcopy(episodes)
     for row in records:
-        if any(row["initial"][k] != common[k] for k in common_keys):
-            raise ValueError("episodes have different public initial instructions")
-        row["initial"] = {k: v for k, v in row["initial"].items() if k not in common_keys}
+        row["initial"] = {k: v for k, v in row["initial"].items() if k not in common}
     instructions = ("Independent historical episodes; state resets between records. "
                     "Common initial instructions apply to every episode. ")
     if include_reward_guide:

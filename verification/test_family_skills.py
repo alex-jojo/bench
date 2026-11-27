@@ -33,12 +33,24 @@ class FamilySkillsTest(unittest.TestCase):
                         self.assertEqual(skill[0]["content"].count(interface["common_instructions"]), 1)
                         self.assertNotIn('"tools":', skill[0]["content"])
                         self.assertEqual(body["tools"], interface["tools"])
+                    elif family == "multi_select":
+                        self.assertIn(adapter.selection.system, skill[0]["content"])
                     else:
                         self.assertIn(adapter.public_rules(iid), skill[0]["content"])
                     self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})
                     self.assertEqual(body, json.loads(direct[1]["content"]))
                     self.assertNotIn("fixture skill", str(direct))
-                    self.assertEqual(adapter.creation_inputs(direct)["initial_observation"], direct[1]["content"])
+                    creation = adapter.creation_inputs(direct)
+                    if family == "multi_select":
+                        expected = json.loads(direct[1]["content"])
+                        if adapter.prefix == "MR":
+                            del expected["devices"]
+                        elif adapter.prefix == "OL":
+                            del expected["catalog"]
+                        self.assertEqual(json.loads(creation["initial_observation"]), expected)
+                        self.assertEqual(creation["context"], adapter.merge_context())
+                    else:
+                        self.assertEqual(creation["initial_observation"], direct[1]["content"])
                 # Floor-plan histories can be added independently per instance.
                 if adapter.prefix == "FP":
                     path = adapter.history_path
@@ -107,7 +119,7 @@ class FamilySkillsTest(unittest.TestCase):
             skill = interactive.skill_messages(case["id"], direct, "Learned from public histories.")
             for messages in (direct, given, raw, skill):
                 self.assertEqual(messages[0], direct[0])
-                self.assertIn(interactive.merge_context(), messages[0]["content"])
+                self.assertIn(env.system, messages[0]["content"])
                 body = json.loads(messages[1]["content"])
                 body.pop("reference_context", None)
                 self.assertEqual(body, json.loads(user["content"]))

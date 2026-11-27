@@ -4,6 +4,8 @@ Compare ten conditions within each environment, instance and evaluation protocol
 
 SkillOpt, SkillRefiner, Trace2Skill and SkillPyramid use the public rules of the selected environment and protocol at each generative stage. This includes conditional calls such as ranking excess SkillOpt edits, auditing a negative SkillRefiner proposal, repairing a Trace2Skill patch, and building a parent skill in SkillPyramid. The model retains its stage-specific response format. For a new comparison, generate the leaves with the current induction prompts and use a fresh output directory. Published frozen leaves and historical scores retain their original training conditions.
 
+Use the public information in the same instance and protocol's single-trajectory Qwen input when writing, updating or merging skills. Boolean training supplies its four exact labels. Gift-box training supplies the item ID to name mapping from its training shelf. Interactive supplier review supplies the six check meanings. The selection protocol uses its own public review instructions. Meeting-room and letter training records supply switch and section evidence without an executor catalog. Offline construction and per-question skill creation follow the same catalog visibility. The executor still receives the complete current case. Intermediate evidence, minibatches, retrieval and output formats follow each method.
+
 ## General baselines
 
 | Condition | Evidence available at test time |

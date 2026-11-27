@@ -15,8 +15,8 @@ from .pipeline_test_support import mail_fixture, pr01_fixture, reference_text, r
 class FakeTraceExtractor:
     """Orchestration test double; real upstream is tested separately, never scored."""
     def extract(self, adapter, instance, folder, model):
-        from .public_rules import with_public_rules
-        messages = with_public_rules(adapter.analysis_messages(adapter.training(instance)[0]), adapter.public_rules(instance))
+        from .public_rules import skill_rules, with_public_rules
+        messages = with_public_rules(adapter.analysis_messages(adapter.training(instance)[0]), skill_rules(adapter, instance))
         model.generate(messages, model.settings.extraction_tokens,
                        {"endpoint": "extraction", "instance": instance, "condition": "trace2skill", "phase": "analysis/" + adapter.training_id(adapter.training(instance)[0])})
         return "# Offline trace-extraction stub\n"

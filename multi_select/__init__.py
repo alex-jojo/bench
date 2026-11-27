@@ -72,6 +72,37 @@ def public_rules(instance):
     return public_task(instance) + "\n\n" + reward_guide(instance)
 
 
+def learning_rules(instance, protocol, records=None):
+    """Public context present during single-history Qwen induction for this protocol."""
+    if protocol == "interactive":
+        from experiments.four_systems.public_rules import public_rules as interactive_rules
+        rules = interactive_rules(instance)
+    elif protocol == "selection":
+        rules = public_rules(instance)
+    else:
+        raise ValueError(f"Unknown multi-select training protocol: {protocol}")
+    if instance.startswith("GB"):
+        rows = histories(instance) if records is None else records
+        shelf = rows[0]["initial"]["shelf"]
+        if not shelf or any(row["initial"]["shelf"] != shelf for row in rows):
+            raise ValueError(f"Inconsistent training shelf for {instance}")
+        return rules + "\n\nShelf (item ID to name): " + compact(shelf)
+    if instance.startswith("PR"):
+        from parallel_review_env.review_prompts import historical_instructions
+        rows = histories(instance) if records is None else records
+        return rules + "\n\nHistorical initial instructions: " + compact(historical_instructions(rows))
+    return rules
+
+
+def skill_case(instance, protocol, case):
+    """Keep the current case, omitting executor-only catalogs from skill creation."""
+    visible = dict(case)
+    if instance.startswith(("MR", "OL")) or (protocol == "selection" and instance.startswith("PR")):
+        visible.pop("catalog", None)
+        visible.pop("devices", None)
+    return visible
+
+
 def system_message(instance):
     answer = (PACKAGE / "answer_format.txt").read_text(encoding="utf-8").strip()
     return f"{public_rules(instance)}\n\n### Answer\n\n{answer}"

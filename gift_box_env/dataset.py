@@ -83,12 +83,13 @@ def execution_messages(root, ident, condition="direct", skill=None):
 
 
 def induction_messages(root, trace=None):
+    from multi_select import learning_rules
     records = histories(root)
+    rules = learning_rules(Path(root).name, "interactive", records)
     if trace is not None:
         records = [record for record in records if record["id"] == trace]
         if len(records) != 1:
             raise ValueError(f"Unknown or duplicate trajectory: {trace}")
-    from experiments.four_systems.public_rules import public_rules
-    public = public_rules(Path(root).name) + "\n\n" + prompt("induction") + "\n\n" + prompt("interface")
+    public = rules + "\n\n" + prompt("induction") + "\n\n" + prompt("interface")
     return [{"role": "system", "content": induction_system(public, single=trace is not None)},
             {"role": "user", "content": format_records(records)}]

@@ -173,9 +173,9 @@ def main(*, families=False):
             parser.error("Pooled induction uses all twenty trajectories.")
         if args.method != "qwen_one" and args.trace not in by_id:
             parser.error("Select one historical ID with --trace, for example H01.")
-        from .public_rules import with_public_rules
+        from .public_rules import skill_rules, with_public_rules
         if args.method == "trace2skill":
-            msgs = with_public_rules(adapter.analysis_messages(by_id[args.trace]), adapter.public_rules(args.instance))
+            msgs = with_public_rules(adapter.analysis_messages(by_id[args.trace]), skill_rules(adapter, args.instance, rows))
         else:
             msgs = adapter.induction_messages(args.instance, args.trace)
         print(json.dumps(msgs, ensure_ascii=False, indent=2))

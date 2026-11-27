@@ -31,8 +31,8 @@ class GiftInputs:
         self.data = Path(data)
 
     def public_rules(self, instance):
-        from experiments.four_systems.public_rules import public_rules
-        return public_rules(instance)
+        from multi_select import learning_rules
+        return learning_rules(instance, "interactive", self.training(instance))
 
     def training(self, instance):
         return histories(self.data / instance)

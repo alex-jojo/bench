@@ -6,13 +6,13 @@ from pathlib import Path
 import time
 
 from experiment import BENCH, METHODS, NAMES, block, compact, read, save, work
-from multi_select import public_task
-from multi_select import public_rules
+from multi_select import public_task, skill_case
 from skill_experiments.history_rewards import reward_guide
 from skill_experiments.case_queries import selection_query
 
 
 class PolicyInputs:
+    protocol = "selection"
     record_mode = "combined"
     allow_grouped_success_reports = True
 
@@ -23,7 +23,7 @@ class PolicyInputs:
         self.success = env.success
 
     def public_rules(self, instance):
-        return public_rules(instance)
+        return self.env.skill_context
 
     def induction_messages(self, instance, trace_id=None):
         if instance != self.env.inst:
@@ -66,11 +66,11 @@ class CreationInputs:
         self.env = env
 
     def public_rules(self, instance):
-        return public_rules(instance)
+        return self.env.skill_context
 
     def creation_inputs(self, question):
-        system = self.env.system
-        case = self.env.question(question)
+        system = self.env.skill_context
+        case = skill_case(self.env.inst, self.env.protocol, self.env.question(question))
         return {"query":selection_query(self.env.inst[:2], case),
                 "context":system, "initial_observation":compact(case),
                 # Selection is a single JSON response. Its format is already in context.
@@ -128,7 +128,7 @@ def pyramid(env, model, group):
             save(source/"L0"/ident/"SKILL.md",
                  f"---\nname: {ident}\ndescription: {json.dumps(heading)}\n---\n" + body)
         attempt = next_attempt(group/"builds")
-        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build", public_rules(env.inst)), BENCH/"skill_pyramid")
+        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build", env.skill_context), BENCH/"skill_pyramid")
         save(receipt_file, receipt)
     attempt = Path(receipt["receipt_path"]).parent.parent
     adapter = CreationInputs(env)
@@ -150,7 +150,7 @@ def native(env, model, mode):
     if len(env.train)!=20:
         raise ValueError("Twenty training records required")
     group = env.base / mode
-    rules = public_rules(env.inst)
+    rules = env.skill_context
     marker = group / "public_rules.txt"
     if marker.is_file():
         if marker.read_text(encoding="utf-8") != rules:

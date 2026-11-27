@@ -36,6 +36,6 @@ def selection_query(prefix, case):
             "MR": "Set up the meeting room", "OL": "Prepare the onboarding letter"}[prefix]
     query = goal + ". Current profile: " + (", ".join(facts) or "no active flags") + "."
     if prefix == "MR" and "on" in case:
-        devices = [case["devices"][key] for key in sorted(case["on"])]
+        devices = sorted(case["on"])
         query += " Devices already on: " + (", ".join(devices) or "none") + "."
     return query

@@ -21,8 +21,17 @@ def response(client, request, **kwargs):
     from .benchmarks import load_adapter
     env = sys.argv[2]
     instance = sys.argv[sys.argv.index("--instance") + 1]
-    rules = load_adapter(env, DATA[env]).public_rules(instance)
-    assert rules in system or rules in user, f"Missing {instance} public rules on {sys.argv[1]} call"
+    from skill_experiments.public_rules import skill_rules
+    adapter = load_adapter(env, DATA[env])
+    if sys.argv[1] == "train":
+        rules = skill_rules(adapter, instance)
+        assert rules in system or rules in user, f"Missing {instance} public training context"
+    elif env == "workflow":
+        interface = json.loads(adapter.public_rules(instance))
+        assert interface["common_instructions"] in system and json.loads(user)["tools"] == interface["tools"]
+    else:
+        rules = adapter.public_rules(instance)
+        assert rules in system or rules in user, f"Missing {instance} execution rules"
     edits = [{"op": "append", "content": f"Transport fixture {i}."} for i in range(5)]
     if "analyst" in system.lower() or "failure-analysis" in system.lower():
         assert "recorded benchmark task" in user and "[step " in user
