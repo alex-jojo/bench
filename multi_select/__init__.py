@@ -77,7 +77,7 @@ def learning_rules(instance, protocol, records=None):
     """Public context present during single-history Qwen induction for this protocol."""
     if protocol == "interactive":
         from experiments.four_systems.public_rules import public_rules as interactive_rules
-        rules = interactive_rules(instance)
+        rules = interactive_rules(instance, for_skill_creation=True)
     elif protocol == "selection":
         rules = public_rules(instance)
     else:
@@ -89,15 +89,19 @@ def learning_rules(instance, protocol, records=None):
             raise ValueError(f"Inconsistent training shelf for {instance}")
         return rules + "\n\nShelf (item ID to name): " + compact(shelf)
     if instance.startswith("PR"):
-        from parallel_review_env.review_prompts import historical_instructions
+        from parallel_review_env.review_prompts import historical_instructions, review_skill_observation
         rows = histories(instance) if records is None else records
-        return rules + "\n\nHistorical initial instructions: " + compact(historical_instructions(rows))
+        initial = review_skill_observation(historical_instructions(rows))
+        return rules + "\n\nHistorical initial instructions: " + compact(initial)
     return rules
 
 
 def skill_case(instance, protocol, case):
     """Keep the current case, omitting executor-only catalogs from skill creation."""
     visible = dict(case)
+    if instance.startswith("PR") and protocol == "interactive":
+        from parallel_review_env.review_prompts import review_skill_observation
+        visible["initial_observation"] = review_skill_observation(case["initial_observation"])
     if instance.startswith(("MR", "OL")) or (protocol == "selection" and instance.startswith("PR")):
         visible.pop("catalog", None)
         visible.pop("devices", None)

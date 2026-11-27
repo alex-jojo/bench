@@ -177,7 +177,8 @@ class LocalModel:
 
     def prepare_messages(self, messages, *, authoring):
         from skill_experiments.public_rules import with_public_rules
-        return with_public_rules(english_messages(messages, authoring=authoring), self.public_rules)
+        rules = self.authoring_rules if authoring else self.public_rules
+        return with_public_rules(english_messages(messages, authoring=authoring), rules)
 
     def generate_raw(self, messages, budget):
         """Return the raw response and native thinking split for recorded transports."""

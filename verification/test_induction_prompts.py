@@ -108,7 +108,9 @@ class SharedInductionTests(unittest.TestCase):
         for trace in (None, gift.train[0]["id"]):
             system = gift.induction(trace)[0]["content"]
             self.assertIn(prompt("induction"), system)
-            self.assertIn(gift.system, system)
+            self.assertIn(gift.skill_context, system)
+            self.assertNotIn("Example action shape", system)
+            self.assertIn("Example action shape", gift.system)
         for family in multi_select.DATA:
             selection = Selection(family + "01")
             self.assertIn("complete set of applicable IDs", selection.induction()[0]["content"]

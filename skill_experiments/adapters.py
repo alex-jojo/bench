@@ -63,7 +63,8 @@ class PR01Adapter:
         return jsonl(self.data / "public/test/questions.jsonl")
 
     def induction_messages(self, instance, trace_id=None):
-        return with_public_rules(self.prompts.induction_messages(self.data, trace_id), self.public_rules(instance))
+        return with_public_rules(self.prompts.induction_messages(self.data, trace_id),
+                                 self.prompts.REVIEW_RULES + self.prompts.TRAINING_CONTEXT)
 
     def analysis_messages(self, row):
         return self.prompts.analysis_messages(row, self.prompt_dir)

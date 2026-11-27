@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from skill_experiments import bool_downstream, bool_skills
+from skill_experiments import bool_downstream, bool_protocol, bool_skills
 from skill_experiments.model import Settings, save
 from skill_experiments.pipeline_test_support import offline, response
 
@@ -216,7 +216,10 @@ class BooleanDownstreamTest(unittest.TestCase):
                 queries = []
                 for qid, obs in cases.items():
                     creation = json.loads((output / "cases" / qid / "CREATION_INPUT.json").read_bytes())
-                    self.assertEqual(json.loads(creation["initial_observation"]), obs)
+                    task = bool_protocol.TASKS["MX"][0] if iid.startswith("MX") else obs["task"]
+                    self.assertEqual(json.loads(creation["initial_observation"]), {**obs, "task": task})
+                    self.assertEqual(creation["context"], bool_protocol.learning_context(iid[:2], options=obs["options"]))
+                    self.assertNotIn("Output Contract", str(creation))
                     self.assertIn(bool_downstream.retrieval_text(iid[:2], obs), creation["query"])
                     queries.append(creation["query"])
                 self.assertEqual(len(set(queries)), len(cases))

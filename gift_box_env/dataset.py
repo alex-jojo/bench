@@ -91,6 +91,6 @@ def induction_messages(root, trace=None):
         records = [record for record in records if record["id"] == trace]
         if len(records) != 1:
             raise ValueError(f"Unknown or duplicate trajectory: {trace}")
-    public = rules + "\n\n" + prompt("induction") + "\n\n" + prompt("interface")
+    public = rules + "\n\n" + prompt("induction")
     return [{"role": "system", "content": induction_system(public, single=trace is not None)},
             {"role": "user", "content": format_records(records)}]

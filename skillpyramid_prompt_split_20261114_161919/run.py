@@ -12,6 +12,7 @@ import traceback
 from zoneinfo import ZoneInfo
 
 from build_native import build, tree_hashes, REVISION
+from creation_inputs import AUTHORING_PROTOCOL, authoring_rules
 
 BENCH = Path(__file__).resolve().parents[1]
 import english_driver as driver
@@ -93,6 +94,7 @@ def inputs(env, *, check_gpu=True, gpu=None):
 def checked_run(path, env):
     manifest = read(Path(path) / 'MANIFEST.json')
     if (manifest.get('input_protocol') != driver.PROTOCOL or manifest.get('environment') != env
+            or (env == 'pr01_suite' and manifest.get('authoring_protocol') != AUTHORING_PROTOCOL)
             or manifest.get('public_snapshot_sha256') != driver.PUBLIC_SHA or manifest.get('seed_index_sha256') != driver.SEED_SHA):
         raise ValueError(f'Resuming or reusing builds requires a matching English-edition run: {path}')
 
@@ -114,7 +116,8 @@ def main(args):
     write(root / "MANIFEST.json", {"environment": args.env, "gpu": gpu, "gpu_uuid": uuid,
           "weights": str(WEIGHTS), "upstream": str(UPSTREAM), "revision": REVISION, "entrypoint": "skill_pyramid.run_pipeline.main",
           "stages": ["a","b","c","d"], "model_transport": "in_process_transformers", "model_api_calls": False,
-          "language": "en", "creation_prompt": "English public domain context and observation, frozen retrieval query and action space",
+          "language": "en", "authoring_protocol": AUTHORING_PROTOCOL,
+          "creation_prompt": "English public domain context and observation, frozen retrieval query and action space",
           "settings": {"context": 32768, "build_create_tokens": 16384, "answer_tokens": 4096,
                        "temperature": 0.6, "top_p": 0.95, "top_k": 20, "thinking": True},
           "planned": 144, "tasks": tasks, "driver": str(Path(driver.__file__).resolve()),
@@ -133,7 +136,9 @@ def main(args):
     results = {}
     for task in tasks:
         iid = task["item"]["instance"]
-        model.public_rules = driver.adapter_for(task["item"]).public_rules(iid)
+        adapter = driver.adapter_for(task["item"])
+        model.public_rules = adapter.public_rules(iid)
+        model.authoring_rules = authoring_rules(adapter, task["item"])
         folder = root / "groups" / iid
         folder.mkdir(parents=True, exist_ok=True)
         result_path = folder / "INSTANCE_RESULT.json"

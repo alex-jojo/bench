@@ -42,6 +42,7 @@ class LearningContextTests(unittest.TestCase):
                     self.assertEqual(visible, all(v.casefold() in rules.casefold() for v in names))
                     self.assertEqual(rules, adapter.merge_context())
                     self.assertEqual(rules, creation["context"])
+                    self.assertNotRegex(str(creation).lower(), r"one json object per turn|example action shape|send the final action on its own turn")
                     self.assertEqual(visible, all(v.casefold() in str(creation).casefold() for v in names))
                     self.assertTrue(all(v.casefold() in str(case).casefold() for v in names))
                     for rollout, events in history(family.lower(), env, iid):

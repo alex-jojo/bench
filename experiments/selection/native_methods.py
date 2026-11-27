@@ -73,7 +73,6 @@ class CreationInputs:
         case = skill_case(self.env.inst, self.env.protocol, self.env.question(question))
         return {"query":selection_query(self.env.inst[:2], case),
                 "context":system, "initial_observation":compact(case),
-                # Selection is a single JSON response. Its format is already in context.
                 "action_space": ""}
 
 

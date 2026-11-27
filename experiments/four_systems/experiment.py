@@ -156,7 +156,7 @@ class Env:
             evidence = gd.format_records(records)
         elif self.inst.startswith("PR"):
             objective = PR.prompts.INDUCTION_CONTEXT
-            evidence = PR.prompts.render_log(records)
+            evidence = PR.prompts.render_log(records, for_skill_creation=True)
         else:
             objective = "Cite evidence for inclusion, exclusion and unresolved alternatives."
             evidence = "\n".join(compact(row) for row in records)

@@ -157,7 +157,8 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
         source = prepared / group["group_path"] / "collection"
         source_hashes = group.get("collection_hashes") or tree(source)
         check_source()
-        builder = NativeModel(model, metadata, check_source, 200, public_rules=skill_rules(adapter, iid))
+        rules = skill_rules(adapter, iid)
+        builder = NativeModel(model, metadata, check_source, 200, public_rules=rules)
         consolidate_group(api, native_root, prepared, group, out / "build", builder, per_question=True)
         pyramid = out / "build/pyramid"
         frozen = read(out / "build/FROZEN.json")["pyramid_hashes"]
@@ -166,18 +167,19 @@ def evaluate_group(api, native_root, adapter, prepared, group, out, settings, co
         def task_skill(question):
             require(tree(pyramid) == frozen, "Frozen pyramid changed")
             case = out / "cases" / question["id"]
-            neutral, current = adapter.session(iid, question).messages("none", "")
-            inputs = {"query": "Classify the current business email under this instance's convention and submit_priority once.",
-                      "context": "# mail_mixed environment\n" + neutral["content"],
-                      "initial_observation": current["content"],
-                      "action_space": json.dumps({"name": "submit_priority", "arguments": {
-                          "email_id": "current email ID", "priority": "P0|P1|P2|P3", "reason": "brief string"}})}
+            observation = question["initial_observation"]
             if adapter.bool_protocol:
-                inputs.update(query="Classify this email and return one JSON label.",
-                              action_space=json.dumps({"allowed_values_for_label": ["P0", "P1", "P2", "P3"]}))
-            inputs["query"] += "\n\n" + email_text(question["initial_observation"]["email"])
+                from skill_experiments.bool_downstream import boolean_creation_inputs
+                from skill_experiments.bool_protocol import PRIORITIES
+                inputs = boolean_creation_inputs("MX", {**observation, "options": list(PRIORITIES)}, rules)
+            else:
+                task = "Determine the priority of this email under the organization's policy."
+                inputs = {"query": task + "\n\n" + email_text(observation["email"]), "context": rules,
+                          "initial_observation": json.dumps({**observation, "task": task}, ensure_ascii=False),
+                          "action_space": json.dumps({"name": "submit_priority", "arguments": {
+                              "email_id": "current email ID", "priority": "P0|P1|P2|P3", "reason": "brief string"}})}
             write(case / "CREATION_INPUT.json", inputs)
-            creator = NativeModel(model, {**metadata, "case": question["id"]}, check_source, 300, public_rules=skill_rules(adapter, iid),
+            creator = NativeModel(model, {**metadata, "case": question["id"]}, check_source, 300, public_rules=rules,
                 phase=lambda messages: "create/" + json.loads(messages[-1]["content"])["stage"])
             before = len(model.calls)
             with patch.object(api, "_build_prompt_model", return_value=creator):
