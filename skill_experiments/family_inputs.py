@@ -70,6 +70,8 @@ class FamilyInputs:
             raise ValueError("Choose interactive or selection for a multi-select family")
         self.protocol = (protocol or "interactive") if family == "multi_select" else None
         self.skill_schema = f"{family}/{self.prefix}/qwen-trajectories-v1"
+        if family == "state_prediction" and self.prefix == "R":
+            self.skill_schema += "/counterfactual-v2"
         if self.protocol:
             self.skill_schema += "/" + self.protocol
 
@@ -117,6 +119,9 @@ class FamilyInputs:
             rows = SuiteAdapter(WORKSHOP).training(self.instance)
         else:
             rows = jsonl(path) if path.suffix == ".jsonl" else read(path)
+        if self.family == "state_prediction" and self.prefix == "R":
+            from rail_junction_env.counterfactual import relabel_histories
+            rows = relabel_histories(self.instance, read(path.with_name("inspection_pairs.json")), rows)
         if self.family == "dependency" and self.prefix == "R":
             from report_refresh_env.grouped import inventory_order
             rows = [{**row, "initial": inventory_order(row["initial"])} for row in rows]
@@ -167,9 +172,9 @@ class FamilyInputs:
             return public_context(self.instance)
         if self.family == "state_prediction" and self.prefix == "R":
             from rail_junction_env.prompts import BRANCH_GUIDE, map_rules
-            pairs = read(self.history_path.with_name("inspection_pairs.json"))
+            from rail_junction_env.counterfactual import PAIRS
             return {"task": map_rules(),
-                    "inspection_pairs": pairs, "branch_guide": BRANCH_GUIDE}
+                    "inspection_pairs": dict(PAIRS), "branch_guide": BRANCH_GUIDE}
         raise ValueError(f"No public training interface for {self.family}/{self.instance}")
 
     def merge_context(self):
@@ -265,17 +270,18 @@ class FamilyInputs:
             data = self.history_path.parents[2]
             rules = puzzle_prompts.rule_context(data) if given_rules else ""
             return {q["id"]: puzzle_prompts.messages_for(data, q["id"], rules) for q in PuzzleDataset(data).questions()}
-        rows = read(self.history_path.with_name("questions.json"))
         public = self.merge_context()
         if self.prefix == "R":
+            from rail_junction_env.counterfactual import questions
             from rail_junction_env.prompts import prediction_messages
             pairs = self.instructions["inspection_pairs"]
             extra = {}
             if given_rules:
                 from rail_junction_env.run_baselines import instance_rules
                 extra["rules"] = instance_rules(iid, pairs)
-            return {q["id"]: prediction_messages({"before": q["before"], "action": q["action"], **extra},
-                                                  environment=public) for q in rows}
+            return {stimulus: prediction_messages({"before": q["before"], "action": q["action"], **extra},
+                                                  environment=public) for stimulus, q in questions(iid).items()}
+        rows = read(self.history_path.with_name("questions.json"))
         if self.prefix == "TK":
             from tank_env.public import PredictionSession
             condition = "given_rules" if given_rules else "direct"

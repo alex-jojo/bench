@@ -5,7 +5,8 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from .build_histories import KEYS, ROOT, read_rules
+from .build_histories import KEYS, read_rules
+from .counterfactual import PAIRS, aligned_rules, answers, questions
 from .prompts import map_context, prediction_messages
 from .scoring import parse_map, rescore
 
@@ -17,6 +18,7 @@ def read(path):
 def instance_rules(instance, pairs, table=None):
     if table is None:
         table = read_rules()[instance]
+    _, table = aligned_rules(instance, table)
     rules = {}
     for key, (pair, *edits) in zip(KEYS, table):
         assert pairs[key] == pair
@@ -28,19 +30,18 @@ def instance_rules(instance, pairs, table=None):
 def build_cases():
     jobs = []
     for instance, table in read_rules().items():
-        folder = ROOT / "data" / instance
-        pairs = read(folder / "public/inspection_pairs.json")
-        rules = instance_rules(instance, pairs, table)
-        answers = read(folder / "private/answers.json")
-        for q in read(folder / "public/questions.json"):
-            seed = int.from_bytes(hashlib.sha256(f"{instance}/{q['id']}".encode()).digest()[:4], "big") % (2**31-1)
+        rules = instance_rules(instance, PAIRS, table)
+        gold = answers(instance)
+        for stimulus, q in questions(instance).items():
             for condition in ("direct", "given_rules"):
+                seed_key = stimulus if condition == "direct" else f"{instance}/{stimulus}"
+                seed = int.from_bytes(hashlib.sha256(seed_key.encode()).digest()[:4], "big") % (2**31-1)
                 user = {}
                 if condition == "given_rules":
                     user["rules"] = rules
                 user.update(before=q["before"], action=q["action"])
-                messages = prediction_messages(user, environment=map_context(pairs))
-                jobs.append((condition, instance, q["id"], messages, seed, answers[q["id"]]))
+                messages = prediction_messages(user, environment=map_context(PAIRS))
+                jobs.append((condition, instance, stimulus, messages, seed, gold[stimulus]))
     return jobs
 
 
@@ -55,7 +56,13 @@ def requests_and_answers():
 def export(out):
     out.mkdir(parents=True, exist_ok=True)
     with (out / "requests.jsonl").open("w", encoding="utf-8") as stream:
+        seen_direct = set()
         for job, _ in requests_and_answers():
+            if job["condition"] == "direct":
+                if job["id"] in seen_direct:
+                    continue
+                seen_direct.add(job["id"])
+                job = {**job, "instance": "shared"}
             print(json.dumps(job), file=stream)
 
 
@@ -64,15 +71,19 @@ def score(out):
     results = []
     for job, expected in requests_and_answers():
         condition, instance, case = job["condition"], job["instance"], job["id"]
-        raw = read(out / "responses" / condition / instance / (case + ".json"))
+        source = "shared" if condition == "direct" else instance
+        raw = read(out / "responses" / condition / source / (case + ".json"))
         assert raw["model"] == job["request"]["model"]
         choice, = raw["choices"]
         content = choice["message"].get("content")
+        if content and ("<think>" in content or "</think>" in content):
+            from skill_experiments.model import split_response
+            _, content, _ = split_response(raw)
         predicted = parse_map(content)
         correct = predicted == sorted(expected)
         counts = summary.setdefault(condition, {}).setdefault(instance, Counter())
         counts.update(total=1, correct=int(correct), invalid=int(predicted is None))
-        results.append(dict(condition=condition, instance=instance, id=case, expected=expected,
+        results.append(dict(condition=condition, instance=instance, id=case, stimulus=case, expected=expected,
                             content=content, predicted=predicted, correct=correct,
                             finish_reason=choice["finish_reason"]))
     assert len(results) == len({(v["condition"], v["instance"], v["id"]) for v in results}) == 288

@@ -18,6 +18,40 @@ class CounterfactualTests(unittest.TestCase):
             self.assertTrue(maps.isdisjoint(training))
             self.assertTrue(maps.isdisjoint(encode(q["before"]) for q in questions))
 
+    def test_default_runners_use_the_published_split(self):
+        from skill_experiments.family_inputs import FamilyInputs
+        from .counterfactual import PAIRS, world_data
+        from .build_histories import read_rules
+        from .run_baselines import build_cases
+
+        assigned = read(OUT / "private/cases.json")
+        expected = {(world, row["stimulus"]): row["after"]
+                    for world, rows in assigned.items() for row in rows}
+        jobs = build_cases()
+        self.assertEqual(len(jobs), 2 * len(expected))
+        direct = {}
+        for condition, world, stimulus, prompt, seed, answer in jobs:
+            self.assertEqual(answer, expected[world, stimulus])
+            if condition == "direct":
+                self.assertEqual(direct.setdefault(stimulus, (prompt, seed)), (prompt, seed))
+        self.assertEqual(len(direct), 30)
+        for world, native in read_rules().items():
+            adapter = FamilyInputs("state_prediction", world)
+            self.assertEqual(adapter.histories, world_data(world, native)[2])
+            self.assertEqual(adapter.instructions["inspection_pairs"], PAIRS)
+            cases = adapter.public_cases()
+            self.assertEqual(set(cases), {r["stimulus"] for r in assigned[world]})
+            context = adapter.merge_context()
+            prompts = [adapter.induction_messages(world, h["id"]) for h in adapter.histories]
+            for stimulus, neutral in cases.items():
+                self.assertEqual(neutral, direct[stimulus][0])
+                prompts.extend((adapter.history_messages(stimulus),
+                                adapter.skill_messages(stimulus, neutral, "sample skill")))
+            for system, user in prompts:
+                self.assertTrue(system["content"].startswith(context))
+                self.assertEqual(system["content"].count(context), 1)
+                self.assertNotIn(context, user["content"])
+
     def test_public_inputs_and_training_evidence(self):
         questions = read(OUT / "public/questions.json")
         cases = read(OUT / "private/cases.json")
@@ -28,17 +62,18 @@ class CounterfactualTests(unittest.TestCase):
             self.assertEqual(len({row["stimulus"] for row in rows}), 12)
             self.assertEqual(len(rows), 12)
             first = rows[0]["stimulus"]
-            evidence = json.loads(messages(instance, first, "histories")[1]["content"])
-            self.assertEqual(len(evidence["histories"]), 20)
+            user = json.loads(messages(instance, first, "histories")[1]["content"])
+            evidence = json.loads(user["reference_context"]["content"])
+            self.assertEqual(len(evidence["trajectories"]), 20)
             edits = {}
-            for history in evidence["histories"]:
+            for history in evidence["trajectories"]:
                 self.assertNotIn("instance_id", history)
                 seen.update(frozenset(history[k]) for k in ("initial", "goal"))
                 for step in history["steps"]:
                     before, after = (frozenset(step[k]) for k in ("before", "after"))
                     seen.update((before, after))
                     key = step["key"]
-                    cond = key, relationship(before, evidence["inspection_pairs"][key])
+                    cond = key, relationship(before, questions[first]["inspection_pairs"][key])
                     change = after - before, before - after
                     self.assertEqual(edits.setdefault(cond, change), change)
             self.assertEqual(len(edits), 9)
@@ -46,10 +81,10 @@ class CounterfactualTests(unittest.TestCase):
                 stimulus = row["stimulus"]
                 prompt = messages(instance, stimulus, "direct")
                 q = json.loads(prompt[1]["content"])
-                self.assertEqual(q, questions[stimulus])
-                self.assertEqual(set(q), {"inspection_pairs", "before", "action"})
+                self.assertEqual(q, {k: questions[stimulus][k] for k in ("before", "action")})
+                self.assertEqual(set(q), {"before", "action"})
                 before, gold = frozenset(q["before"]), frozenset(row["after"])
-                pair = q["inspection_pairs"][q["action"]]
+                pair = questions[stimulus]["inspection_pairs"][q["action"]]
                 cond = q["action"], relationship(before, pair)
                 add, remove = edits[cond]
                 self.assertEqual((before | add) - remove, gold)

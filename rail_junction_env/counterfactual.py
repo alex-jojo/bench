@@ -5,12 +5,11 @@ from collections import defaultdict
 from itertools import combinations, permutations
 
 from .build_histories import BITS, KEYS, MAPS, ROOT, branch, read_rules, track_list, transitions
-from .prompts import prediction_messages
 
 
 OUT = ROOT / "counterfactual"
 PAIRS = dict(zip(KEYS, ("AB", "CD", "BE")))
-WORLD = tuple(read_rules())
+WORLD = tuple(f"R{i:02}" for i in range(1, 13))
 # Index into the four public-layout-preserving renamings for each instance.
 ALIGNMENTS = (0, 3, 1, 2, 1, 1, 0, 1, 1, 0, 0, 1)
 BRANCHES = ("direct", "indirect", "disconnected")
@@ -55,14 +54,19 @@ def native_test_maps():
     return reserved
 
 
-def world_data(instance, table):
+def aligned_rules(instance, table):
     aliases, by_pair = alignment(instance, table)
-    keys = {key: KEYS[list(PAIRS.values()).index(edge(row[0], aliases))]
-            for key, row in zip(KEYS, table)}
     rules = [[pair, *(edit[0] + edge(edit[1:], aliases) for edit in by_pair[pair][1:])]
              for pair in PAIRS.values()]
-    folder = ROOT / "data" / instance / "public"
-    histories = read(folder / "histories.json")
+    return aliases, rules
+
+
+def relabel_histories(instance, native_pairs, histories):
+    """Map public training evidence using only the public button assignments."""
+    layout = [[native_pairs[key]] for key in KEYS]
+    aliases, _ = alignment(instance, layout)
+    key_for_pair = {pair: key for key, pair in PAIRS.items()}
+    keys = {key: key_for_pair[edge(pair, aliases)] for key, pair in native_pairs.items()}
     for h in histories:
         del h["instance_id"]
         for step in h["steps"]:
@@ -71,6 +75,13 @@ def world_data(instance, table):
             for field in ("initial", "goal", "before", "after"):
                 if field in item:
                     item[field] = sorted(edge(t, aliases) for t in item[field])
+    return histories
+
+
+def world_data(instance, table):
+    aliases, rules = aligned_rules(instance, table)
+    folder = ROOT / "data" / instance / "public"
+    histories = relabel_histories(instance, read(folder / "inspection_pairs.json"), read(folder / "histories.json"))
     previous = {encode(q["before"]) for q in read(folder / "questions.json")}
     return aliases, rules, histories, previous
 
@@ -151,19 +162,25 @@ def build():
         dest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+def questions(instance):
+    """Return the assigned public stimuli; keep assignment and scoring metadata off the wire."""
+    stimuli = read(OUT / "public/questions.json")
+    return {row["stimulus"]: stimuli[row["stimulus"]]
+            for row in read(OUT / "private/cases.json")[instance]}
+
+
+def answers(instance):
+    return {row["stimulus"]: row["after"] for row in read(OUT / "private/cases.json")[instance]}
+
+
 def messages(instance, stimulus, condition):
-    question = read(OUT / "public/questions.json")[stimulus]
-    if condition != "direct":
-        _, rules, histories, _ = world_data(instance, read_rules()[instance])
-        if condition == "histories":
-            question["histories"] = histories
-        elif condition == "given_rules":
-            question["rules"] = {key: {case: ("add " if edit[0] == "+" else "remove ") + edit[1:]
-                                        for case, edit in zip(BRANCHES, row[1:])}
-                                 for key, row in zip(KEYS, rules)}
-        else:
-            raise ValueError(condition)
-    return prediction_messages(question)
+    from skill_experiments.family_inputs import FamilyInputs
+    adapter = FamilyInputs("state_prediction", instance)
+    if condition == "histories":
+        return adapter.history_messages(stimulus)
+    if condition in ("direct", "given_rules"):
+        return adapter.prediction_cases(given_rules=condition == "given_rules")[stimulus]
+    raise ValueError(condition)
 
 
 if __name__ == "__main__":

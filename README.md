@@ -46,7 +46,7 @@ Each test question gives the current state in `before` and one move in `action`.
 | [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
 | [Tank transitions](tank_env/README.md) | TK01–TK12 | Predict all four water levels after opening one specified valve. |
 | [Queue Editor](queue_editor_env/README.md) | Q01–Q12 | Predict the complete six-card queue after one key press. |
-| [Rail Junction](rail_junction_env/README.md) | R01–R12 | Predict the complete track map after one button press. |
+| [Rail Junction](rail_junction_env/README.md) | R01–R12 | Predict the complete track map on the counterfactual split (144 items across 30 matched stimuli). |
 
 
 BR01 business lookup is [archived](archives/2026-11-20_br01_business_lookup/README.md).
