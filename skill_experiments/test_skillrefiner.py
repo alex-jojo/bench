@@ -14,7 +14,8 @@ from .pipeline import Pipeline
 from .pipeline_test_support import mail_fixture, response
 from .skillrefiner import SkillRefiner, inputs, load_skill
 from .skillrefiner_format import format_response
-from .skillrefiner_state import PROMPTS_FILE, summary_messages, uses_state_summaries
+from . import skillrefiner_state as legacy_state
+from . import skillrefiner_summary as single_summary
 
 
 class RefinerTest(unittest.TestCase):
@@ -33,22 +34,54 @@ class RefinerTest(unittest.TestCase):
                                      training_id=family.training_id, training=family.training,
                                      public_rules=family.public_rules, seed=lambda: "Public seed",
                                      success=lambda r: bool(r.get("terminal_reward", r.get("reward"))))
-            prompts = json.loads(inputs(frozen, iid)[PROMPTS_FILE])
+            prompts = json.loads(inputs(frozen, iid)[single_summary.PROMPTS_FILE])
+            historical = json.loads(inputs(frozen, iid, summary_profile=legacy_state.STATE_SUMMARY)[legacy_state.PROMPTS_FILE])
             for row in rows:
                 with self.subTest(instance=iid, trace=row["id"]):
                     baseline = single[row["id"]]
                     system, user = prompts[iid + "/" + row["id"]]
-                    self.assertEqual([system, user], summary_messages(family, iid, row, rules))
+                    self.assertEqual([system, user], single_summary.from_single_baseline(baseline))
+                    self.assertEqual(historical[iid + "/" + row["id"]], legacy_state.summary_messages(family, iid, row, rules))
                     self.assertEqual(user, baseline[1])
                     self.assertEqual(system["content"].split("### Summary output")[0],
                                      baseline[0]["content"].split("### Skill output")[0])
                     self.assertEqual(system["content"].count(rules), 1)
             with self.assertRaisesRegex(ValueError, "Baseline evidence differs"):
-                summary_messages(frozen, iid, {**rows[0], "steps": []}, rules)
+                inputs(SimpleNamespace(**{**vars(frozen), "training": lambda _: [{**rows[0], "steps": []}]}), iid)
             if iid == "P01":
                 puzzle = PuzzleAdapter(family.history_path.parents[3])
-                self.assertEqual(json.loads(inputs(puzzle, iid)[PROMPTS_FILE]), prompts)
-        self.assertFalse(uses_state_summaries(FamilyInputs("dependency", "R01")))
+                self.assertEqual(json.loads(inputs(puzzle, iid)[single_summary.PROMPTS_FILE]), prompts)
+        self.assertFalse(legacy_state.uses_state_summaries(FamilyInputs("dependency", "R01")))
+
+    def test_summary_contract_preserves_single_history_requirements(self):
+        from .bool_skills import evidence
+        from .family_inputs import FamilyInputs
+        from .induction_prompts import SINGLE
+
+        families = [FamilyInputs("multi_select", prefix + "01", protocol=mode)
+                    for prefix in ("GB", "PR", "MR", "OL") for mode in ("interactive", "selection")]
+        families += [FamilyInputs("dependency", iid) for iid in ("R01", "W01", "CU01", "CU01S")]
+        # Floor Plan ships its public interface before its training histories.
+        floor = FamilyInputs("dependency", "FP01")
+        floor.histories = [{"id": f"H{i:02}", "steps": [], "instance_id": "FP01"} for i in range(1, 21)]
+        families.append(floor)
+        adapters = [(a.instance, a) for a in families]
+        adapters += [(iid, evidence(iid)) for iid in ("MX01", "OD01", "CO01", "HT01")]
+        for iid, adapter in adapters:
+            with self.subTest(iid=iid, schema=getattr(adapter, "skill_schema", None)):
+                row = adapter.training(iid)[0]
+                baseline = adapter.induction_messages(iid, adapter.training_id(row))
+                system, user = single_summary.from_single_baseline(baseline)
+                self.assertEqual(user, baseline[1])
+                self.assertIn(SINGLE, system["content"])
+                self.assertNotIn("Markdown skill", system["content"])
+                self.assertIn(single_summary.OUTPUT, system["content"])
+                for sentence in ("A failed episode can contain correct individual steps.",
+                                 "Cite supporting trajectory IDs.", "Preserve exact tool names and item IDs.",
+                                 "Cite observed steps without copying work-order IDs."):
+                    self.assertEqual(sentence in system["content"], sentence in baseline[0]["content"])
+                with self.assertRaisesRegex(ValueError, "single-history"):
+                    single_summary.from_single_baseline(adapter.induction_messages(iid))
 
     def test_format_recovery_preserves_field_contents(self):
         skill = '# Title\r\n\r\nKeep "quotes", a literal \\n, and a tab\tbefore this text.'
@@ -86,10 +119,11 @@ class RefinerTest(unittest.TestCase):
             if meta["endpoint"] == "test":
                 answer = {"thought": "Offline fixture.", "action": {"name": "submit_priority",
                           "arguments": {"email_id": meta["case"], "priority": "P1"}}}
-            elif "--- TRACE START ---" in prompt:
-                self.assertIn("invoked", prompt)
-                self.assertIn("initial_observation", prompt)
-                outcome = "incorrect" if "FAILED its downstream evaluation" in prompt else "correct"
+            elif meta.get("format_stage") == "summary":
+                self.assertIn(single_summary.OUTPUT, prompt)
+                row = json.loads(payload["messages"][1]["content"].splitlines()[-1])
+                correct = row["feedback"]["correct"] if "feedback" in row else row["task_success"]
+                outcome = "correct" if correct else "incorrect"
                 counts[outcome] += 1
                 themes = [
                     "Measure the height and canopy spread of the oak.",
