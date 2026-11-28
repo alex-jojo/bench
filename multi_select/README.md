@@ -9,11 +9,13 @@ Each instance represents one store, organization, venue or company with a fixed 
 | Meeting-room setup | [MR](MR/system.txt) | [MR01–MR12](../meeting_room_env/data/) | Which devices should be on at the end? |
 | Onboarding letters | [OL](OL/system.txt) | [OL01–OL12](../onboarding_letter_env/data/) | Which sections belong in the letter? |
 
-The [message builder](__init__.py) combines each environment’s public task context with the [shared answer format](answer_format.txt). Every instance and every execution baseline in that environment receives the same system message.
+The [message builder](__init__.py) combines each environment’s public task context with the [shared answer format](answer_format.txt). Interactive and single-response prompts share [five public fact definitions per environment](scenarios.py). The definitions map the wording in a work order to the fields used by the instance policy, including Boolean values and the supplier profile's named categories.
 
 Each of the 48 instances contains 20 labeled historical trajectories and 12 test cases, giving 960 trajectories and 576 held-out cases. The first user message presents the case as an English gift-counter order, procurement request, room booking or welcome-letter assignment. Interactive work orders include the shelf, documents, switch positions or mail-merge fields needed to use the tools. Single-response cases present the profile in prose and ask for the applicable catalog IDs. In both protocols, reference material follows the same work order. Training histories retain the original actions, observations and outcomes.
 
 ## Run a case
+
+For new GB, PR, MR, and OL experiments, use the prompt builders from `main` and run held-out cases through the interactive protocol by default. Use the original prompt revision to reproduce an archived run.
 
 In GB, MR and OL, `steps[].observation.reward` labels individual actions in the training histories. Each required item, initially incorrect switch or required letter section can earn credit once per episode. The final outcome grades the complete result separately. Held-out cases provide no step scores for the current problem.
 

@@ -1,7 +1,7 @@
 """Generate and verify paired public histories on held-out training bookings."""
 import json
 
-from .core import DEVICES, FIELDS, INSTANCES, Room, data_for, grade, initial_observation, messages, questions
+from .core import DEVICES, FIELDS, INSTANCES, ROOT, Room, data_for, grade, initial_observation, questions
 from .core import step_reward as claim_training_reward
 from .recover import FLAGS, PROFILES, recover
 from .venues import target_for
@@ -19,9 +19,10 @@ LEGACY_PREFIX = "Prepare this room for the booked meeting.\n"
 
 def replay_messages(record, instance, prefix=""):
     """Reconstruct the original structured training interface for replay."""
-    conversation = messages(record, "direct", instance)
-    conversation[1]["content"] = prefix + json.dumps(initial_observation(record, instance))
-    return conversation
+    system = "\n\n".join((ROOT / name).read_text(encoding="utf-8").strip()
+                         for name in ("interface.txt", "single_step.txt"))
+    return [{"role": "system", "content": system},
+            {"role": "user", "content": prefix + json.dumps(initial_observation(record, instance))}]
 
 
 def build_history(instance="MR01"):

@@ -21,7 +21,7 @@ from offline_skill_pyramid.case_creation import create_case_skill
 from gift_box_env.core import Box
 from experiments.gift_methods import action_generation
 from experiments.process_rewards import ProcessScore
-from gift_box_env.dataset import compact, execution_messages, induction_messages, questions
+from gift_box_env.dataset import execution_messages, induction_messages, live_observation, questions
 from gift_inputs import GiftInputs, INSTANCES, preflight
 
 
@@ -236,7 +236,7 @@ def play(data, store, case, skill, model, folder):
         history.append(scorer.annotate({"action": action, "event": event, "finish": output.finish}))
         save(folder / "episode.json", history)
         messages.extend([{"role": "assistant", "content": output.final},
-                         {"role": "user", "content": "Observation\n" + compact(event)}])
+                         {"role": "user", "content": live_observation(event)}])
     replay = Box()
     for step in history:
         if replay.step(step["action"]) != step["event"]:

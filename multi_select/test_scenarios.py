@@ -3,11 +3,30 @@ import unittest
 
 from experiments.four_systems.experiment import Env
 from meeting_room_env.core import DEVICES
-from multi_select import INSTANCES, messages
+from multi_select import INSTANCES, messages, question
 from onboarding_letter_env.core import CATALOG
 
 
 class ScenarioTests(unittest.TestCase):
+    def test_systems_define_every_public_fact_and_value(self):
+        for family in ("GB", "PR", "MR", "OL"):
+            instance = family + "01"
+            env = Env(instance)
+            system = env.execution_system(show_step_rewards=False)
+            selection = messages(instance, "Q01")[0]["content"]
+            heading = "### Fact definitions\n\n"
+            with self.subTest(family=family):
+                self.assertEqual(system.count(heading), 1)
+                self.assertEqual(selection.count(heading), 1)
+                glossary = system.split(heading)[1].split("\n\n")[0]
+                self.assertIn(heading + glossary + "\n\n", selection)
+                profiles = [question(instance, case["id"])["profile"] for case in env.tests]
+                entries = dict(line.removeprefix("- ").split(" is ", 1) for line in glossary.splitlines())
+                self.assertEqual(entries.keys(), profiles[0].keys())
+                for field, definition in entries.items():
+                    for value in {profile[field] for profile in profiles}:
+                        self.assertRegex(definition, r"\b" + str(value).lower() + r"\b")
+
     def test_all_work_orders(self):
         for instance in INSTANCES:
             env = Env(instance)
@@ -21,8 +40,8 @@ class ScenarioTests(unittest.TestCase):
                         p = initial["order"]
                         birthday = "Yes" if p["birthday"] else "No"
                         wrap = "Yes" if p["gift_wrap"] else "No"
-                        facts = ["A store member" if p["member"] else "without a store membership",
-                                 "first order" if p["first_order"] else "another order",
+                        facts = ["is a store member." if p["member"] else "has no store membership.",
+                                 "first purchase from this store." if p["first_order"] else "bought from this store before.",
                                  "requested courier delivery" if p["courier"] else "collect it at the counter"]
                         if birthday == wrap:
                             facts.append(f'"{birthday}" for both "Birthday occasion" and "Gift wrapping"')

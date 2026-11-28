@@ -1,6 +1,6 @@
 # System prompts for four rule-learning environments
 
-Each section provides the environment-specific text. The runner fills the tool catalog and appends the shared single-action protocol for live execution.
+Each section provides the environment-specific text. The runner fills in the public fact definitions and tool catalog and appends the shared single-action protocol for live execution.
 
 ## Gift-box packing
 
@@ -8,13 +8,15 @@ Each section provides the environment-specific text. The runner fills the tool c
 
 Pack and seal the gift box for the current order. The shelf lists the available items. Use the current observation and any supplied reference material.
 
+{{fact_definitions}}
+
 ### Historical records
 
 Each recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the sealed box shows exactly which items were required and how many units of each. When two attempts have the same order attributes, compare the quantities in their final boxes.
 
 ### Policy
 
-This store uses one fixed packing policy. The five order attributes are birthday, member, first_order, gift_wrap, and courier. For courier, true means delivery and false means pickup. Decide whether each shelf item belongs in the box. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
+This store uses one fixed packing policy. Decide whether each shelf item belongs in the box. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
 
 ### Available tools
 
@@ -32,13 +34,15 @@ Call seal when the box contains exactly one unit of every required item and no o
 
 Review the current supplier application and submit a report. The inspect tool description explains each check. Use the current observation and any supplied reference material.
 
+{{fact_definitions}}
+
 ### Historical records
 
 Each recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the submitted report gives the exact set of applicable checks. Both successful and failed attempts also provide inspection evidence. On the first successful inspection of a check for the correct application, reward 1 means applicable and reward 0 means inapplicable. Repeated inspections, invalid calls, and submission can also earn 0. An uninspected check has no label. A defective material can earn 1 because it still requires inspection.
 
 ### Policy
 
-This organization uses one fixed review policy. The five application attributes are settlement_region, settlement_channel, data_access, onsite_service, and supplier_tier. Decide whether each check applies to the application. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
+This organization uses one fixed review policy. Decide whether each check applies to the application. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
 
 ### Available tools
 
@@ -56,13 +60,15 @@ Call submit_report after inspecting every applicable check. Include each applica
 
 Set up the room for the current booking and confirm that it is ready. The device catalog identifies the switches. Use the current observation and any supplied reference material.
 
+{{fact_definitions}}
+
 ### Historical records
 
 Each recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the final on-list gives the exact target state of every device, including any device that started in the correct state. When two attempts have the same booking attributes, compare their final on-lists, even if their starting settings differ.
 
 ### Policy
 
-This venue uses one fixed setup policy. The five booking attributes are presentation, remote_attendees, training, large_meeting, and breakout_groups. Decide whether each device should be on when the room is ready. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
+This venue uses one fixed setup policy. Decide whether each device should be on when the room is ready. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
 
 ### Available tools
 
@@ -80,13 +86,15 @@ Call ready when every required device is on and every other device is off. If th
 
 Prepare and submit the onboarding letter for the employee in the work order. The catalog lists the available sections and their fields. Use the current observation and any supplied reference material.
 
+{{fact_definitions}}
+
 ### Historical records
 
 Each recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the final draft gives the exact set of required sections, with the correct values for that employee. When two attempts use the same work order, compare both the section IDs and their field values. A letter can fail with the right section IDs if a field value is wrong.
 
 ### Policy
 
-This company uses one fixed policy for including sections. The five work-order attributes are cohort_training, company_equipment, cross_city_move, support_requested, and normally_remote. Decide whether each catalog section belongs in the letter. The reference sheet supplies values for all sections, including those that do not apply. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
+This company uses one fixed policy for including sections. Decide whether each catalog section belongs in the letter. The reference sheet supplies values for all sections, including those that do not apply. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
 
 ### Available tools
 

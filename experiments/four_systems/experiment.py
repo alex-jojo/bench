@@ -225,7 +225,7 @@ class Env:
             following="Observation:\n"+json.dumps(event,ensure_ascii=False)
             return event,following,session.done
         event=session.step(final if usable else None)
-        following="Observation\n"+(compact(event) if self.inst.startswith("GB") else json.dumps(event))
+        following=gd.live_observation(event) if self.inst.startswith("GB") else "Observation\n"+json.dumps(event)
         return event,following,session.status!="open"
     def grade(self,s,q):
         if self.inst.startswith("PR"): return s.grade()
@@ -237,7 +237,10 @@ class Env:
 
     def execution_system(self, *, show_step_rewards):
         rules = public_rules(self.inst, show_step_rewards=True) if show_step_rewards else self.system
-        return "\n\n".join((rules, PROTOCOL, TURN_REMINDER))
+        parts = [rules, PROTOCOL, TURN_REMINDER]
+        if self.inst.startswith("GB"):
+            parts.append(gd.PACKING_REMINDER)
+        return "\n\n".join(parts)
 
     def opening_messages(self, user, method, context, *, show_step_rewards):
         system = self.execution_system(show_step_rewards=show_step_rewards)
@@ -289,7 +292,8 @@ class Env:
             else:
                 row.update(reward=session.env._last_reward, points=session.env.points)
             if show_step_rewards:
-                following = "Observation\n" + compact({**event, "reward": row["reward"]})
+                live_event = {**event, "reward": row["reward"]}
+                following = gd.live_observation(live_event) if self.inst.startswith("GB") else "Observation\n" + compact(live_event)
             log.append(row)
             save(folder/"episode.json",log)
             messages.extend([block("assistant",output.final),block("user",following)])

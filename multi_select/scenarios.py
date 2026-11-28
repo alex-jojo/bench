@@ -1,16 +1,45 @@
-"""English work orders rendered from public case facts for the two execution protocols."""
+"""English work orders and public fact definitions for the two execution protocols."""
+
+
+FACT_DEFINITIONS = {
+    "GB": """- birthday is true when "Birthday occasion" is marked Yes on the order slip and false when it is marked No.
+- member is true when the customer is a store member and false when they have no store membership.
+- first_order is true for the customer's first purchase from this store and false when they have bought here before.
+- gift_wrap is true when "Gift wrapping" is marked Yes on the order slip and false when it is marked No.
+- courier is true for courier delivery and false for pickup at the counter.""",
+    "PR": """- settlement_region is domestic when payments are settled domestically and overseas when they are settled abroad.
+- settlement_channel is direct for direct payment and platform for payment through a platform.
+- data_access is none when the supplier has no data access, anonymous for access to anonymous data, or personal for access to personal data.
+- onsite_service is true when the supplier's staff will work on site and false when they will provide all services off site.
+- supplier_tier is the tier named in the application, either standard or premium.""",
+    "MR": """- presentation is true when a presentation is planned and false when none is planned.
+- remote_attendees is true when anyone will join remotely and false when everyone will attend in person.
+- training is true for a training session and false for a regular meeting with no training session.
+- large_meeting is true when the organizer describes the group as large and false when they describe it as small.
+- breakout_groups is true when attendees will split into smaller groups and false when they will stay together as one group.""",
+    "OL": """- cohort_training is true when the employee will attend cohort training and false when they will not attend.
+- company_equipment is true when the company will issue equipment to the employee and false when it will issue none.
+- cross_city_move is true when the employee is moving from another city and false when they are staying in the same city.
+- support_requested is true when the employee has requested relocation support and false when they have made no such request.
+- normally_remote is true when the employee usually works remotely and false when they usually work on site.""",
+}
+
+
+def fact_definitions(instance):
+    return "### Fact definitions\n\n" + FACT_DEFINITIONS[instance[:2]]
 
 
 def gift_order(order):
-    customer = "A store member" if order["member"] else "A customer without a store membership"
-    purchase = "their first order with us" if order["first_order"] else "another order with us"
+    customer = "The customer is a store member." if order["member"] else "The customer has no store membership."
+    purchase = ("This is their first purchase from this store." if order["first_order"]
+                else "They have bought from this store before.")
     delivery = ("They requested courier delivery." if order["courier"]
                 else "They'll collect it at the counter.")
     occasion = "Yes" if order["birthday"] else "No"
     wrap = "Yes" if order["gift_wrap"] else "No"
     choices = (f'"{occasion}" for both "Birthday occasion" and "Gift wrapping"'
                if occasion == wrap else f'"{occasion}" for "Birthday occasion" and "{wrap}" for "Gift wrapping"')
-    return f"{customer} has placed {purchase}. {delivery} On the order slip, they marked {choices}."
+    return f"{customer} {purchase} {delivery} On the order slip, they marked {choices}."
 
 
 def supplier_profile(profile, supplier="The supplier"):

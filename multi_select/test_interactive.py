@@ -39,6 +39,8 @@ class ScriptedModel:
         self.first_messages = None
 
     def generate(self, messages, budget, metadata):
+        if self.first_messages is not None:
+            assert messages[0] == self.first_messages[0]
         if self.first_messages is None:
             self.first_messages = messages[:2]
         if len(messages) > 2:
@@ -68,6 +70,7 @@ class InteractiveTests(unittest.TestCase):
                         self.assertTrue(first['content'].startswith('# '))
                         self.assertIn('12 calls', first['content'])
                         self.assertIn('work order', prompt)
+                        self.assertEqual('only after a successful pack call' in prompt, family == 'GB')
                         for observation in model.observations:
                             for field in observation:
                                 self.assertIn(field, prompt)

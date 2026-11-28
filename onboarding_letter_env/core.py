@@ -40,9 +40,9 @@ def initial_observation(case, company):
 
 
 def messages(case, condition, company="OL01"):
-    from multi_select.scenarios import letter_task
+    from multi_select.scenarios import fact_definitions, letter_task
     data = data_for(company)
-    parts = [(ROOT / "interface.txt").read_text(encoding="utf-8").strip()]
+    parts = [(ROOT / "interface.txt").read_text(encoding="utf-8").strip(), fact_definitions(company)]
     if condition not in ("direct", "given_rules"):
         raise ValueError(condition)
     parts.append((ROOT / "single_step.txt").read_text(encoding="utf-8").strip())

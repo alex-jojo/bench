@@ -1,6 +1,7 @@
 """Cross-check the twelve fixtures, submissions and all reachable terminal configurations."""
 import json
 
+from multi_select.scenarios import fact_definitions
 from .core import BUDGET, DEVICES, FIELDS, INSTANCES, ROOT, Room, data_for, grade, messages, questions
 from .history import verify_history
 from .venues import POLICIES, policy_text, target_for
@@ -21,6 +22,7 @@ def verify(instance="MR01"):
     policy = (data / "private/policy.txt").read_text(encoding="utf-8")
     assert policy == policy_text(instance)
     protocol = (ROOT / "single_step.txt").read_text(encoding="utf-8").strip()
+    interface = (ROOT / "interface.txt").read_text(encoding="utf-8").strip()
     assert [c["id"] for c in cases] == list(answers) == [f"Q{i:02d}" for i in range(1, 13)]
     assert len({(tuple(c["booking"].values()), tuple(c["initial_on"])) for c in cases}) == 12
     for case in cases:
@@ -29,8 +31,7 @@ def verify(instance="MR01"):
         target = target_for(case["booking"], instance)
         assert sorted(target) == answers[case["id"]]
         direct, given = (messages(case, c, instance) for c in ("direct", "given_rules"))
-        base = (ROOT / "interface.txt").read_text(encoding="utf-8").strip()
-        assert direct[0]["content"] == base + "\n\n" + protocol
+        assert direct[0]["content"] == "\n\n".join((interface, fact_definitions(instance), protocol))
         assert given[0] == direct[0]
         observation = direct[1]["content"]
         assert given[1]["content"] == observation + "\n\n### Reference material (rules)\n\n" + policy.strip()

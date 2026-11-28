@@ -9,6 +9,11 @@ from .core import clauses
 
 PACKAGE = Path(__file__).resolve().parent
 DEFAULT_DATA = PACKAGE / "data" / "GB01"
+PACKING_REMINDER = (
+    "Choose the next action from the current box contents. An item enters the box only after a successful pack call. "
+    "If a required item is missing, call pack for one missing item and wait for the updated box. "
+    "Call seal only when the observed box contains exactly one of each required item and nothing else."
+)
 
 
 def read_json(path):
@@ -42,6 +47,13 @@ def compact(value):
     return json.dumps(value, ensure_ascii=True, separators=(",", ":"))
 
 
+def live_observation(event):
+    heading = "Observation"
+    if event["status"] == "open":
+        heading += " (use the box below to choose your next action)"
+    return heading + "\n" + compact(event)
+
+
 def recorded_experience(records):
     return "<recorded_experience>\n" + "\n".join(map(compact, records)) + "\n</recorded_experience>"
 
@@ -69,7 +81,7 @@ def execution_messages(root, ident, condition="direct", skill=None):
     from experiments.four_systems.public_rules import public_rules
     from multi_select.scenarios import gift_task
     from skill_experiments.public_rules import with_public_rules
-    system = prompt("execution") + "\n\n" + prompt("interface")
+    system = "\n\n".join((prompt("execution"), prompt("interface"), PACKING_REMINDER))
     body = gift_task(question(root, ident))
     if condition == "direct20":
         body = with_reference(body, "experiences", recorded_experience(histories(root)))
