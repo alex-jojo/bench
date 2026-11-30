@@ -1,6 +1,6 @@
 # Report refresh and the workflow-dependency family
 
-The existing workshop is the reference for episode boundaries, resource accounting and scores. The accompanying `mechanisms.json` specifies twelve reporting policy designs and six diagnostic orders for their matched pairs. [The R01 test release](README.md) implements the first policy and its twelve held-out orders. This document is for benchmark authors.
+The existing workshop is the reference for episode boundaries, resource accounting and scores. The accompanying `mechanisms.json` specifies twelve reporting policy designs and six diagnostic orders for their matched pairs. [The R01 test release](../tasks/dependency/grouped-ledger/README.md) implements the first policy and its twelve held-out orders. This document is for benchmark authors.
 
 ## 1. Shared family contract
 

@@ -15,4 +15,4 @@ The [episode records](episodes.jsonl) contain the actor's final output for every
 python -B -m report_refresh_env.replay_baseline
 ```
 
-The command verifies the frozen fixture checksums, reconstructs the actor messages, applies the recorded actions, then compares transcript checksums, terminal grades and aggregate scores with the published results. To inspect a new order in either condition, see the [environment instructions](../../README.md).
+The command verifies the frozen fixture checksums, reconstructs the actor messages, applies the recorded actions, then compares transcript checksums, terminal grades and aggregate scores with the published results. To inspect a new order in either condition, see the [environment instructions](../../../tasks/dependency/grouped-ledger/README.md).

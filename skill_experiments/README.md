@@ -25,7 +25,7 @@ Dataset fixtures and shared source are available from the repository root. Model
 
 `tokenization.py` supplies shared token counting. Puzzle source snapshots include the environment and instance configs.
 
-Puzzle uses `english_transition_v3_format`. To compare mail's earlier short direct prompt use `--minimal-direct`. For Qwen Merge20 and native SkillPyramid see the [email guide](../email_classification_env/README.md).
+Puzzle uses `english_transition_v3_format`. To compare mail's earlier short direct prompt use `--minimal-direct`. For Qwen Merge20 and native SkillPyramid see the [email guide](../tasks/boolean/email-priority/README.md).
 
 Adapters specify data, messages, interactions, termination and grading. The shared runner handles request recording, preflight, skill freezing, failure handling and reporting.
 

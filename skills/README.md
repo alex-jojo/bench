@@ -1,0 +1,25 @@
+# Published frozen skills
+
+The English edition documents four collections of Qwen skills used as leaves for SkillPyramid. Each collection has 12 instances with 20 skills per instance. The original skill texts live in experiment storage. The repository ships a [SHA-256 index](../skillpyramid_prompt_split_20261114_161919/english_seed_hashes.json) for the 720 supplier, board and workshop leaves. The 240 mail leaves use the `PREPARED.json` receipt delivered with the mail collection.
+
+| Task family | Environment and instances | Collection key | Verification source |
+| --- | --- | --- | --- |
+| Boolean | [Email priority](../tasks/boolean/email-priority/README.md), MX01–MX12 | `mail_mixed` | [Prepared mail receipt loader](../offline_skill_pyramid/mail.py) |
+| Multi-select | [Supplier review](../tasks/multi_select/supplier-review/README.md), PR01–PR12 | `pr01_suite` | [Published hashes](../skillpyramid_prompt_split_20261114_161919/english_seed_hashes.json) |
+| State prediction | [Board transitions](../tasks/state_prediction/board/README.md), P01–P12 | `puzzle` | [Published hashes](../skillpyramid_prompt_split_20261114_161919/english_seed_hashes.json) |
+| Dependency | [Workshop](../tasks/dependency/workshop/README.md), W01–W12 | `workflow_dependency` | [Published hashes](../skillpyramid_prompt_split_20261114_161919/english_seed_hashes.json) |
+
+## Locate a frozen leaf
+
+From the repository root, print the expected files and SHA-256 digests for one instance. For mail, supply the prepared collection at its documented path to read the digests. The lookup reports whether each file is present in this checkout.
+
+```sh
+python -m skills multi_select PR01
+python -m skills boolean MX01
+```
+
+The native snapshot loader expects `storage/skill_pyramid/english_seeds_v1/<collection>/prepared/groups/<collection>/<instance>/collection/L0/<trajectory>/SKILL.md`. The mail loader expects `storage/skill_pyramid/mail_core12_english_v1/prepared/groups/mail_mixed/<instance>/collection/L0/<trajectory>/SKILL.md`. Replaying a published run also requires its matching data and protocol. W12 uses the released workshop mechanism. See the [snapshot loader](../skillpyramid_prompt_split_20261114_161919/english_driver.py) and [release notes](../ENGLISH_EDITION.md#frozen-skills-and-verification).
+
+## Skills produced by a new run
+
+The [ten comparison conditions](../baselines/README.md) describe which methods use the original trajectories or a shared set of freshly generated leaves. For a new instance-wide skill, pass its frozen `SKILL.md` to the evaluator with `--skill-file`. Top-five retrieval and SkillPyramid use `--case-skills` with one `<case>/TASK_SKILL.md` per held-out case. SkillRefiner uses its selected v5 skill and matching `FROZEN.json`. A training prompt, initial skill template or reported score alone does not identify a published learned skill.

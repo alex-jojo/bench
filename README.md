@@ -2,11 +2,16 @@
 
 Bench evaluates how well an agent can learn an instance's rules from past trajectories and apply them to held-out cases. The four task families share an evaluation command. Each environment supplies its own data, model interface and grader.
 
-| What are you looking for? | Where to start |
+| Directory | What's inside |
 | --- | --- |
-| Tasks and data | Browse [Boolean classification](#boolean-rule-classification-bool), [multi-select](#multi-select-rule-learning), [dependency](#dependency-environments) or [state prediction](#one-step-state-prediction). Each family lists its environments and instance IDs. |
-| Methods and skills | The [baseline comparison](experiments/BASELINES.md) describes ten conditions and their inputs. Controls use the task, rules or histories directly. Methods such as `qwen_one` produce one skill per instance. Retrieve-five and SkillPyramid supply one skill per held-out case. |
-| Evaluation and results | Run `python -m skill_experiments eval FAMILY INSTANCE METHOD` with a fresh `--out` directory. The [PR01 walkthrough](#supplier-review-walkthrough-pr01) connects the inputs to a frozen skill, grades and transcripts. |
+| [`tasks/`](tasks/README.md) | Training evidence, held-out cases, execution protocols and graders for [Boolean classification](tasks/boolean/README.md), [multi-select](tasks/multi_select/README.md), [dependency](tasks/dependency/README.md) and [state prediction](tasks/state_prediction/README.md). |
+| [`baselines/`](baselines/README.md) | The ten comparison conditions, the inputs each can see and the implementations that produce skills. |
+| [`skills/`](skills/README.md) | Published frozen collections by family and instance, with file paths, SHA-256 records and storage requirements. |
+| [`evaluation/`](evaluation/README.md) | The shared solver, native grading adapters and replay code behind `python -m skill_experiments eval FAMILY INSTANCE METHOD`. |
+| [`experiments/`](experiments/README.md) and [`verification/`](verification/) | Experiment launchers, protocol-specific runs and offline release checks. |
+| [Release notes](ENGLISH_EDITION.md) and [`archives/`](archives/) | Dataset editions, historical variants and reproduction instructions. |
+
+The [PR01 walkthrough](#supplier-review-walkthrough-pr01) follows one procurement organization from its public training data to the score for each held-out application.
 
 ## Supplier review walkthrough (PR01)
 
@@ -36,57 +41,7 @@ python -m skill_experiments eval multi_select PR01 qwen_one --protocol interacti
   --skill-file "$run/skill/SKILL.md" --tokenizer storage/models/Qwen3-4B --out "$run/eval"
 ```
 
-Open `$run/eval/metrics.json` for the number correct (`correct`), the number scored (`total`) and the number requested (`planned`). Its `skill_sha256_by_case` entries identify the skill used on each case. Open `$run/eval/cases/Q01/episode.json` for the first case's opening messages, actions, observations and final grade. See the [supplier review scoring rules](parallel_review_env/suite.py) and [shared evaluator](experiments/baseline_eval.py) for how these results are produced.
-
-## Task catalog
-
-Use the family as well as the instance ID when identifying a run. For example, `dependency R01` selects Grouped Ledger and `state_prediction R01` selects Rail Junction.
-
-### [Boolean rule classification (`bool`)](bool/README.md)
-
-Each case gives one complete observation. Six Boolean facts and the instance's ordered rules determine which of four labels to submit.
-
-| Environment | Instances | Task |
-| --- | --- | --- |
-| [Email priority](email_classification_env/README.md) | MX01–MX12 | Classify a complete email under the instance's priority policy. |
-| [Checkout promotions](order_checkout_env/README.md) | OD01–OD12 | Select the promotion that applies to a store order. |
-| [Code review routing](code_review_routing_pilot/README.md) | CO01–CO12 | Route a single changed file to its owning team. |
-| [Hotel booking](hotel_booking_env/README.md) | HT01–HT12 | Select a contract hotel for a business trip. |
-
-### [Multi-select rule learning](multi_select/README.md)
-
-Each English work order describes five profile attributes and lists the candidates. New GB, PR, MR and OL evaluations use the interactive protocol by default. The model completes the order using the environment's tools. The single-response protocol asks for all applicable IDs in one JSON response and scores an exact set match. See the [answer format](multi_select/answer_format.txt). Archived runs use their original protocol.
-
-| Environment | Instances | Select |
-| --- | --- | --- |
-| [Gift-box packing](multi_select/GB/system.txt) | GB01–GB12 | Items that belong in the box |
-| [Supplier review](multi_select/PR/system.txt) | PR01–PR12 | Checks that apply to the supplier |
-| [Meeting-room setup](multi_select/MR/system.txt) | MR01–MR12 | Devices that should be on |
-| [Onboarding letters](multi_select/OL/system.txt) | OL01–OL12 | Sections that belong in the letter |
-
-### Dependency environments
-
-Each instance has a fixed dependency graph. The agent must complete the prerequisites for the requested output before submitting it.
-
-| Environment | Instances | Task |
-| --- | --- | --- |
-| [Workshop processing](workflow_dependency_env/README.md) | W01–W12 | Process a workpiece in a valid order and submit it for acceptance. |
-| [Grouped ledger report preparation](report_refresh_env/README.md) | R01–R12 | Process a supplier ledger and publish the requested report. |
-| [Component upgrade](component_upgrade_env/README.md) | CU01–CU12 | Install the requested typesetting components across twelve supplier dependency graphs. |
-| [Floor plan](floor_plan_env/README.md) | FP01–FP12 | Process drawing fragments and deliver the requested floor, wall, door, or complete model. |
-
-The [CU01S export-only component upgrade](component_upgrade_single_env/README.md) is listed separately as an additional variant.
-
-### One-step state prediction
-
-Each test question gives the current state in `before` and one move in `action`. Submit one JSON object with the single field `next_state`. A question earns one point when the response has the required format and the complete state matches the answer. The board, water levels and card queue have fixed orders. Rail tracks form an unordered set of undirected edges. Public prompts describe how to classify the pre-action state. In Board, Tank and Queue Editor, each instance supplies twenty histories of four to eight actions. Together they identify the state-dependent effects within the simulator's rule family. The held-out questions use fresh inputs. For all four environments, `given_rules` supplies the effects explicitly. In that condition, each question includes a top-level `rules` JSON object and instructions for applying it.
-
-| Environment | Instances | Task |
-| --- | --- | --- |
-| [Board transitions](state_prediction_env/README.md) | P01–P12 | Predict the complete board after one click. |
-| [Tank transitions](tank_env/README.md) | TK01–TK12 | Predict all four water levels after opening one specified valve. |
-| [Queue Editor](queue_editor_env/README.md) | Q01–Q12 | Predict the complete six-card queue after one key press. |
-| [Rail Junction](rail_junction_env/README.md) | R01–R12 | Predict the complete track map on the counterfactual split (144 items across 30 matched stimuli). |
+Open `$run/eval/metrics.json` for the number correct (`correct`), the number scored (`total`) and the number requested (`planned`). Its `skill_sha256_by_case` entries identify the skill used on each case. Open `$run/eval/cases/Q01/episode.json` for the first case's opening messages, actions, observations and final grade. See the [supplier review scoring rules](parallel_review_env/suite.py) and [shared evaluator](evaluation/baseline_eval.py) for how these results are produced.
 
 ## Run locally
 

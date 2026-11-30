@@ -1,6 +1,6 @@
 # Offline integration of Qwen20 skills
 
-Use `python -B -m offline_skill_pyramid.mail` for mail construction and evaluation. `check` verifies 144 questions and the seeds for MX01–MX12. `run` invokes native `skill_create` for each question. See the [mail guide](../email_classification_env/README.md) for seed sources.
+Use `python -B -m offline_skill_pyramid.mail` for mail construction and evaluation. `check` verifies 144 questions and the seeds for MX01–MX12. `run` invokes native `skill_create` for each question. See the [mail guide](../tasks/boolean/email-priority/README.md) for seed sources.
 
 All benchmark SkillPyramid runners use the same offline builder, `skill_pyramid.api.build_pyramid`. This includes Boolean, state prediction, dependency, both multi-select protocols (GB, PR, MR and OL), and the standalone Gift, Checkout, Mail, Puzzle, supplier review and Workflow runners. Each benchmark builds from its instance's twenty training skills. Formal evaluation retrieves from the frozen tree with BM25 (top five) and calls native `skill_create` for the held-out case. The test case never updates the tree.
 

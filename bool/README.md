@@ -4,10 +4,10 @@ In the `bool` family, the model reads one complete observation and submits one o
 
 | Environment | Input | Output | Balanced dataset |
 | --- | --- | --- | --- |
-| [MX · Email priority](../email_classification_env/README.md) | One email | Priority P0–P3 | [MX01–MX12](../storage/balanced_mail_order_en_v1/mail/instances/) |
-| [OD · Checkout promotions](../order_checkout_env/README.md) | One order | Checkout promotion | [OD01–OD12](../storage/balanced_mail_order_en_v1/order/instances/) |
-| [CO · Code review routing](../code_review_routing_pilot/README.md) | One changed file path | Owning team | [CO01–CO12](../code_review_routing_pilot/data12_balanced/) |
-| [HT · Hotel booking](../hotel_booking_env/README.md) | One business trip | Contract hotel | [HT01–HT12](../hotel_booking_env/public/en/) |
+| [MX · Email priority](../tasks/boolean/email-priority/README.md) | One email | Priority P0–P3 | [MX01–MX12](../storage/balanced_mail_order_en_v1/mail/instances/) |
+| [OD · Checkout promotions](../tasks/boolean/checkout-promotions/README.md) | One order | Checkout promotion | [OD01–OD12](../storage/balanced_mail_order_en_v1/order/instances/) |
+| [CO · Code review routing](../tasks/boolean/code-review-routing/README.md) | One changed file path | Owning team | [CO01–CO12](../code_review_routing_pilot/data12_balanced/) |
+| [HT · Hotel booking](../tasks/boolean/hotel-booking/README.md) | One business trip | Contract hotel | [HT01–HT12](../hotel_booking_env/public/en/) |
 
 For example, [store OD01](../storage/balanced_mail_order_en_v1/order/instances/OD01/author/policy.json) awards double points if the customer is a member and the order includes a store-brand item. If that rule matches, the decision is complete even when a later rule also matches.
 
