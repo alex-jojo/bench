@@ -423,3 +423,18 @@ class FamilyInputs:
             skill = skill_text(skill)
         payload = json.loads(self.retrieval_query(neutral))
         return chat(neutral[0]["content"], with_reference(payload, "skill", skill))
+
+
+class StateRefinementInputs(FamilyInputs):
+    """Public evidence and frozen seed used by the four-environment state launcher."""
+
+    @staticmethod
+    def success(row):
+        return bool(row["terminal_reward"] if "terminal_reward" in row else row["reward"])
+
+    def seed(self):
+        return (f"---\nname: {self.instance.lower()}-next-state\n"
+                "description: Predict the complete state after one action.\n---\n\n"
+                "## Transition rules\n\nInfer how the requested action changes the pre-action state. "
+                "Compare the recorded before and after states within each applicable case. Cite supporting "
+                "observations and identify unresolved effects. A failed attempt can contain valid transitions.\n")

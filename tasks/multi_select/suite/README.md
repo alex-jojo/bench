@@ -47,7 +47,7 @@ The executor receives the initial task, issues one tool call and sees the result
 
 All four interactive environments share one token budget per turn across a reasoning request and a final action request. GB records `gb-choice-v1` and restricts the final call to its public action list. PR records `pr-json-object-v1`, and MR and OL record `two-stage-json-object-v1`. These three decoders require a single JSON object. The executor validates the tool and arguments and applies the usual episode budget and native grading. Use a fresh results directory when comparing decoding protocols.
 
-In interactive GB `given_rules`, the work order and each live observation end with the observed box contents and a question about the next tool call. The run records this prompt as `gb-observed-box-next-action-v1` in `turn_prompt`.
+For every interactive GB method, the work order and each nonterminal observation end with the observed box contents and a question about the next tool call. The run records this prompt as `gb-observed-box-next-action-v1` in `turn_prompt`.
 
 `trajectories.jsonl` contains one record per completed test case. Each record uses the corresponding training history's fields, including `steps[].action`, `steps[].observation.reward` and the family's terminal `task_success`. PR keeps its nested inspection observation, MR its booking and initial switches, and OL its full work order and drafts. A malformed response can appear as raw text and an incomplete generation as `null`. The raw response text and the tool error are saved in the per-case `episode.json`.
 

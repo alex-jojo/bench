@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import time
 
-from experiment import BENCH, METHODS, NAMES, block, compact, save, work
+from experiments.selection.experiment import BENCH, METHODS, NAMES, block, compact, save, work
 from multi_select import public_task, skill_case
 from skill_experiments.history_rewards import reward_guide
 from skill_experiments.case_queries import selection_query

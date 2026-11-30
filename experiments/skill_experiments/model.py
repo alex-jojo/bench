@@ -15,6 +15,10 @@ import urllib.request
 DEFAULT_SOLVER_TEMPERATURE = 0.0
 
 
+def test_token_budget(family):
+    return 4096 if family == "state_prediction" else 8192
+
+
 class IncompleteSkill(ValueError):
     pass
 

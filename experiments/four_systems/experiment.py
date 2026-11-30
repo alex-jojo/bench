@@ -8,8 +8,6 @@ import os
 from pathlib import Path
 import sys
 import threading
-import time
-from urllib.error import HTTPError, URLError
 from urllib.request import build_opener, ProxyHandler, Request
 
 HERE = Path(__file__).resolve().parent
@@ -17,8 +15,9 @@ BENCH = HERE.parents[1]
 METHODS = HERE.parent / "gift_methods"
 ROOT = Path(os.environ.get("BENCH_RUN_DIR", BENCH / "results" / HERE.name)).resolve()
 sys.path[:0] = [str(METHODS), str(BENCH), str(BENCH / "baselines/upstream/skill_pyramid")]
+from evaluation.request_ledger import send_request
 from multi_select import instance_dir
-from skill_experiments.model import ContextLimit, Generation, Settings, save
+from skill_experiments.model import ContextLimit, Generation, Settings, save, test_token_budget
 from skill_experiments.pipeline import concatenate
 from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 from gift_box_env import core as gift, dataset as gd
@@ -56,11 +55,12 @@ ACTION_GENERATORS = {PR_PROTOCOL: generate_pr_action, action_generation.PROTOCOL
 
 class Model:
     def __init__(self, inst, group, port=None, *, base_url=None, tokenizer_path=None,
-                 model_name="Qwen3-4B", temperature=Settings.temperature, numbered_calls=False):
+                 model_name="Qwen3-4B", temperature=Settings.temperature, numbered_calls=False, test_tokens=None, context_window=Settings.context_window):
         from transformers import AutoTokenizer
         self.inst, self.group = inst, group
         self.tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path or BENCH / "storage/models/Qwen3-4B"), local_files_only=True)
-        self.settings = Settings(model=model_name, test_tokens=8192, temperature=temperature)
+        self.settings = Settings(model=model_name, test_tokens=test_token_budget("multi_select") if test_tokens is None else test_tokens,
+                                 temperature=temperature, context_window=context_window)
         self.calls = []
         self.numbered_calls = numbered_calls
         self.lock = threading.Lock()
@@ -75,16 +75,8 @@ class Model:
             headers["Authorization"] = "Bearer " + os.environ["OPENAI_COMPATIBLE_API_KEY"]
         request = Request(self.base_url + "/completions", data=compact(payload).encode(),
                           headers=headers)
-        for retry in range(4):
-            try:
-                with self.http.open(request, timeout=1800) as reply:
-                    return json.load(reply)
-            except (URLError, TimeoutError, ConnectionError) as error:
-                if isinstance(error, HTTPError) and error.code < 500 and error.code != 429:
-                    raise
-                if retry == 3:
-                    raise
-                time.sleep(2**retry)
+        with self.http.open(request, timeout=self.settings.timeout) as reply:
+            return json.load(reply)
 
     def generate(self, messages, budget, metadata):
         phase = metadata["phase"]
@@ -112,11 +104,15 @@ class Model:
                                    f"in the {self.settings.context_window}-token context window")
             params = dict(model=self.settings.model, max_tokens=min(budget, available), seed=seed,
                           temperature=self.settings.temperature, top_p=.95, top_k=20, stop_token_ids=[151645,151643], n=1)
+            def post(payload):
+                stage = "reasoning" if payload.get("return_token_ids") else "answer"
+                return send_request(dest, stage, payload["max_tokens"], lambda: self.post(payload), attempts=4)
+
             if generator is not None:
-                return generator(self.post, self.tokenizer, ids, messages, params, metadata, dest, self.recorded_endpoint)
+                return generator(post, self.tokenizer, ids, messages, params, metadata, dest, self.recorded_endpoint)
             save(dest / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),
                                              endpoint=self.recorded_endpoint, metadata=metadata))
-            raw = self.post({**params, "prompt": ids})
+            raw = post({**params, "prompt": ids})
             if raw["model"] != self.settings.model or raw["usage"]["prompt_tokens"] != len(ids):
                 raise ValueError("Unexpected model or tokenizer")
             save(dest / "response.json", raw)
@@ -247,7 +243,7 @@ class Env:
         return "\n\n".join(parts)
 
     def turn_prompt(self, method):
-        return gd.OBSERVED_BOX_PROMPT if self.inst.startswith("GB") and method == "given_rules" else None
+        return gd.OBSERVED_BOX_PROMPT if self.inst.startswith("GB") else None
 
     def opening_messages(self, user, method, context, *, show_step_rewards, observed_box=None):
         system = self.execution_system(show_step_rewards=show_step_rewards)
@@ -258,7 +254,7 @@ class Env:
         elif context:
             kind = "skill"
         else:
-            return [block("system", system), user]
+            kind, context = "none", ""
         body = with_reference(user["content"], kind, context)
         if observed_box is not None:
             body = gd.with_next_action(body, observed_box)

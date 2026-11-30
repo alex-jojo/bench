@@ -98,6 +98,10 @@ class PuzzleAdapter:
     def prompt_sources(self):
         return [Path(puzzle_prompts.__file__), *sorted(self.prompt_dir.glob("*"))]
 
+    def public_runtime_sources(self):
+        import state_transition_protocol
+        return [Path(state_transition_protocol.__file__)]
+
     def runtime_sources(self):
         from state_prediction_env.adapter import PuzzleAdapter as EnvironmentAdapter
         return [Path(__file__), *EnvironmentAdapter(self.data).runtime_sources()]

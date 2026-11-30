@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 import shutil
+from tempfile import TemporaryDirectory
 
 from .public_rules import with_public_rules
 from .adapters import create_adapter
@@ -50,6 +51,7 @@ class Pipeline:
         self.results = {}
         self.owns_output = False
         self.shared_test = shared_test
+        self.evaluator_data = Path(adapter.data).resolve() if hasattr(adapter, "data") else None
 
     def context(self, instance, condition):
         if condition == "direct":
@@ -64,21 +66,36 @@ class Pipeline:
     def prepare(self):
         self.out.mkdir(parents=True, exist_ok=False)
         self.owns_output = True
-        # Run from a frozen data snapshot. Author-only backend files stay outside
-        # model messages, and private keys are first read only by rules/grade APIs.
-        shutil.copytree(self.adapter.data, self.out / "provenance/data", ignore=shutil.ignore_patterns("__pycache__"))
-        self.adapter = create_adapter(self.adapter.name, self.out / "provenance/data", getattr(self.adapter, "prompt_dir", None))
+        # Only explicitly public evidence belongs in the distributable data snapshot.
+        public = self.out / "provenance/data"
+        public.mkdir(parents=True)
+        evaluator_hashes = hashes(self.adapter.data)
+        for relative in evaluator_hashes:
+            path = Path(relative)
+            parts = path.parts[:-1]
+            if {"private", "author"}.intersection(parts):
+                continue
+            mail_training = (self.adapter.name.startswith("mail") and path.parent.name == "training20"
+                             and path.name in ("trajectories.jsonl", "LABEL_CONTRACT.json"))
+            if "public" in parts or mail_training:
+                save(public / path, (self.adapter.data / path).read_bytes())
         from . import induction_prompts
         sources = [*self.adapter.prompt_sources(), Path(induction_prompts.__file__)]
         for path in sources:
             target = self.out / "provenance/prompts" / path.name
             save(target, path.read_bytes())
         runtime_sources = list(self.adapter.runtime_sources())
+        public_runtime = list(getattr(self.adapter, "public_runtime_sources", lambda: [])())
         if self.shared_test is not None:
-            from experiments import baseline_eval, baseline_suites
+            from evaluation import baseline_eval, baseline_suites, request_ledger
+            from experiments import constrained_actions
             from experiments.four_systems import experiment
-            runtime_sources += [Path(module.__file__) for module in (baseline_eval, baseline_suites, experiment)]
-        for path in runtime_sources:
+            shared_sources = [Path(module.__file__) for module in
+                              (baseline_eval, baseline_suites, request_ledger, constrained_actions, experiment)]
+            runtime_sources.extend(shared_sources)
+            public_runtime.extend(shared_sources)
+        # The remaining runtime sources can contain author mechanisms and stay hash-only.
+        for path in public_runtime:
             save(self.out / "provenance/environment_code" / path.name, path.read_bytes())
         shutil.copytree(Path(__file__).resolve().parent, self.out / "provenance/skill_experiments",
                         ignore=shutil.ignore_patterns("__pycache__"))
@@ -93,12 +110,13 @@ class Pipeline:
             "environment_prompt_dir": str(getattr(self.adapter, "prompt_dir", "")),
             "policy_access": "given_rules context only; test gold/backend scoring never inserted into prompts",
             "per_trace_skills": "twenty independent complete first outputs, concatenated verbatim without summarization",
-            "data_sha256": hashes(self.out / "provenance/data"),
+            "data_sha256": hashes(public), "evaluator_data_sha256": evaluator_hashes,
+            "evaluator_data": str(self.evaluator_data),
             "source_sha256": hashes(Path(__file__).resolve().parent),
             "trace_adapter_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in trace_sources},
             "prompt_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in sources},
             "environment_sources_sha256": {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in runtime_sources},
-            "model_calls_at_prepare": 0, "automatic_retries": 0}
+            "model_calls_at_prepare": 0}
         if self.shared_test is not None:
             from experiments.baseline_eval import PROTOCOL
             manifest["evaluation_protocol"] = PROTOCOL
@@ -206,12 +224,11 @@ class Pipeline:
                     skills[qid] = question_context(question) if question_context else (context if kind == "skill" else "")
                 except (ContextLimit, IncompleteSkill) as exc:
                     save(folder / "cases" / qid / "CREATION_ERROR.json", {"case": qid, "tested": False, "reason": str(exc)})
-            metadata = {}
-            if condition == "skillrefiner":
-                from .skillrefiner_format import refinement_summary
-                metadata = refinement_summary(folder / "refinement")
+            refinement = folder / "refinement" if condition == "skillrefiner" else None
             metrics = evaluate(suite, condition, skills, folder / "evaluation", model=self.settings.model,
-                               metadata=metadata, **self.shared_test)
+                               refinement_dir=refinement, require_actual=self.model.actual,
+                               test_tokens=self.settings.test_tokens, context_window=self.settings.context_window,
+                               **self.shared_test)
             for row in metrics["cases"]:
                 case = row["id"]
                 episode = json.loads((folder / "evaluation/cases" / case / "episode.json").read_bytes())
@@ -222,6 +239,10 @@ class Pipeline:
             metrics["skipped_tests"] = len(metrics["missing_cases"])
             save(folder / "METRICS.json", metrics)
             return metrics
+        refinement_metadata = {}
+        if condition == "skillrefiner":
+            refinement_metadata = skillrefiner.verified_refinement(folder / "refinement", self.adapter, instance, (context,),
+                                            require_actual=self.model.actual)
         questions = self.adapter.questions(instance)
         if question_context is None:
             save(folder / "CONTEXT.txt", context)
@@ -310,9 +331,7 @@ class Pipeline:
                 selected = [row for row in results if row["transition"] == group]
                 passed = sum(row["success"] for row in selected)
                 metrics["transition_groups"][group] = {"correct": passed, "total": len(selected), "accuracy": passed / len(selected)}
-        if condition == "skillrefiner":
-            from .skillrefiner_format import refinement_summary
-            metrics.update(refinement_summary(folder / "refinement"))
+        metrics.update(refinement_metadata)
         save(folder / "METRICS.json", metrics)
         return metrics
 
@@ -377,6 +396,27 @@ class Pipeline:
         save(self.out / "SUMMARY.md", "\n".join(lines) + "\n")
 
     def run(self, *, prepare_only=False):
+        # Grading and oracle prompts need the complete, frozen dataset. Keep this
+        # working copy in the evaluator's temporary directory, outside the result.
+        with TemporaryDirectory() as scratch:
+            data = Path(scratch) / self.evaluator_data.name
+            shutil.copytree(self.evaluator_data, data, ignore=shutil.ignore_patterns("__pycache__"))
+            original = self.adapter
+            self.adapter = create_adapter(original.name, data, getattr(original, "prompt_dir", None))
+            try:
+                return self._run(prepare_only)
+            finally:
+                self.adapter = original
+
+    def call_counts(self):
+        from evaluation.request_ledger import request_counts
+        counts = request_counts(self.out / "conditions")
+        counts["logical_model_calls"] += len(self.model.calls)
+        if self.model.actual:
+            counts["physical_api_requests"] += len(self.model.calls)
+        return counts
+
+    def _run(self, prepare_only):
         try:
             self.prepare()
             if prepare_only:
@@ -406,18 +446,19 @@ class Pipeline:
             self.progress(status="complete")
             save(self.out / "CALL_LEDGER.json", self.model.calls)
             from .audit import audit_run
-            audit_run(self.out, self.model.counter)
+            audit_run(self.out, self.model.counter, evaluator_data=self.adapter.data)
             test_requests = sum(row.get("recorded_test_requests", 0) for instance in self.results.values()
                                 for row in instance.values())
-            calls = len(self.model.calls) + test_requests
-            save(self.out / "COMPLETE.json", {"completed": True, "model_calls": calls,
-                "shared_test_requests": test_requests, "actual_model_calls": calls if self.model.actual else 0,
-                "automatic_retries": 0})
+            counts = self.call_counts()
+            save(self.out / "COMPLETE.json", {"completed": True, "model_calls": counts["logical_model_calls"],
+                "shared_test_requests": test_requests,
+                "actual_model_calls": counts["physical_api_requests"] if self.model.actual else 0, **counts})
             return self.results
         except BaseException as exc:
             if self.owns_output:
+                counts = self.call_counts()
                 save(self.out / "FATAL.json", {"error": type(exc).__name__ + ": " + str(exc),
-                     "model_calls": len(self.model.calls), "automatic_retries": 0})
+                     "model_calls": counts["logical_model_calls"], **counts})
             raise
         finally:
             if self.owns_output:

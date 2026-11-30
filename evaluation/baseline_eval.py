@@ -1,16 +1,18 @@
 """Evaluate a baseline artifact with the task family's shared execution protocol."""
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 from functools import partial
 import hashlib
 import json
 import os
+from tempfile import mkdtemp
 from pathlib import Path
 from uuid import uuid4
 
+from .request_ledger import request_counts, send_request
 from .baseline_suites import CONTROLS, FAMILIES, METHODS, Suite
 from experiments.constrained_actions import JSON_PROTOCOL, generate_json_action
-from skill_experiments.model import DEFAULT_SOLVER_TEMPERATURE, ContextLimit, Settings, publish, save, split_response
+from skill_experiments.model import DEFAULT_SOLVER_TEMPERATURE, ContextLimit, Settings, publish, save, split_response, test_token_budget
 from skill_experiments.pipeline import observation_message
 
 PROTOCOL = "shared_baseline_evaluation_v1"
@@ -57,7 +59,7 @@ def chat_turn(client, settings, messages, budget, seed, folder, *, isolate_vllm_
     save(folder / "request.json", payload)
     from openai import BadRequestError
     try:
-        raw = client.chat.completions.create(**payload).model_dump()
+        raw = send_request(folder, "answer", budget, lambda: client.chat.completions.create(**payload), attempts=3).model_dump()
     except BadRequestError as error:
         if error.code != "context_length_exceeded":
             raise
@@ -93,7 +95,9 @@ def two_stage_turn(client, settings, messages, budget, seed, folder, *, tokenize
 
     def post(payload):
         try:
-            return client.post("/completions", cast_to=object, body=payload)
+            stage = "reasoning" if payload.get("return_token_ids") else "answer"
+            return send_request(folder, stage, payload["max_tokens"],
+                                lambda: client.post("/completions", cast_to=object, body=payload), attempts=3)
         except BadRequestError as error:
             if error.code != "context_length_exceeded":
                 raise
@@ -160,8 +164,22 @@ def run_interactive_case(suite, qid, method, skill, folder, runner, feedback, *,
     return row
 
 
+@contextmanager
+def evaluation_output(destination):
+    with publish(destination) as stage:
+        try:
+            yield stage
+        except BaseException:
+            # Keep failed HTTP attempts available for accounting and diagnosis.
+            failed = Path(mkdtemp(prefix=destination.name + ".failed-", dir=destination.parent))
+            stage.rename(failed / "run")
+            save(failed / "request_counts.json", request_counts(failed / "run"))
+            raise
+
+
 def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=None, metadata=None,
-             cases=None, feedback="hidden", isolate_vllm_cache=False):
+             cases=None, feedback="hidden", isolate_vllm_cache=False, test_tokens=None,
+             context_window=Settings.context_window, refinement_dir=None, require_actual=True):
     if len(suite.questions) != 12:
         raise ValueError(f"Expected twelve distinct held-out cases for {suite.instance}")
     cases = list(suite.questions if cases is None else cases)
@@ -173,23 +191,36 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
         raise ValueError("vLLM cache isolation is supported for non-interactive evaluation")
     if destination.exists():
         raise FileExistsError(f"Choose a fresh output directory: {destination}")
+    if method == "skillrefiner":
+        from skill_experiments.skillrefiner import verified_refinement
+        if refinement_dir is None:
+            # The staged state worker writes method/frozen and scores method/test/<case>.
+            if destination.parent.name != "test" or cases != [destination.name]:
+                raise ValueError("SkillRefiner evaluation requires the selected frozen refinement directory")
+            refinement_dir = destination.parent.parent / "frozen"
+        folder = Path(refinement_dir)
+        verified = verified_refinement(folder, suite.refinement_adapter(folder), suite.instance,
+                                       skills.values(), require_actual=require_actual)
+        metadata = {**(metadata or {}), **verified}
     missing = [q for q in cases if q not in skills]
     settings = Settings(model=model, temperature=DEFAULT_SOLVER_TEMPERATURE,
-                        test_tokens=4096 if suite.family == "state_prediction" else 8192)
+                        test_tokens=test_token_budget(suite.family) if test_tokens is None else test_tokens,
+                        context_window=context_window)
     generate = partial(chat_turn, isolate_vllm_cache=True) if isolate_vllm_cache else chat_turn
     answer_protocol = None
-    with publish(destination) as stage, ExitStack() as stack:
+    with evaluation_output(destination) as stage, ExitStack() as stack:
         if suite.protocol == "interactive":
             from experiments.four_systems.experiment import ACTION_PROTOCOLS, Model
             answer_protocol = ACTION_PROTOCOLS[suite.prefix]
             env = suite.interactive
             env.base = stage / "native"
             runner = Model(suite.instance, stage, base_url=base_url, tokenizer_path=tokenizer,
-                           model_name=model, temperature=settings.temperature, numbered_calls=True)
+                           model_name=model, temperature=settings.temperature, numbered_calls=True,
+                           test_tokens=settings.test_tokens, context_window=settings.context_window)
         else:
             from openai import OpenAI
             client = stack.enter_context(OpenAI(base_url=base_url, api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY", "dummy"),
-                                                timeout=settings.timeout))
+                                                timeout=settings.timeout, max_retries=0))
             if suite.family in ("boolean", "state_prediction", "multi_select"):
                 from transformers import AutoTokenizer
                 path = tokenizer or Path(__file__).resolve().parents[1] / "storage/models/Qwen3-4B"
@@ -217,7 +248,7 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
         metrics = {**(metadata or {}), "evaluation_protocol": PROTOCOL, "family": suite.family,
                    "instance": suite.instance, "protocol": suite.protocol, "method": method, "model": model,
                    "endpoint": base_url, "feedback": feedback, "case_ids": cases,
-                   "settings": {k: getattr(settings, k) for k in ("test_tokens", "temperature", "top_p", "top_k", "enable_thinking")},
+                   "settings": {k: getattr(settings, k) for k in ("test_tokens", "context_window", "temperature", "top_p", "top_k", "enable_thinking")},
                    "planned": len(cases), "total": len(rows),
                    "correct": correct, "accuracy": correct / len(rows) if rows else None,
                    "status": "partial" if missing else "complete", "missing_cases": missing,
@@ -248,6 +279,7 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
             metrics["report_score_version"] = rows[0]["grade"]["report_score_version"]
         request_files = "calls/*/*request.json" if suite.protocol == "interactive" else "cases/*/turn-*/*request.json"
         metrics["recorded_test_requests"] = sum(1 for _ in stage.glob(request_files))
+        metrics.update(request_counts(stage))
         save(stage / "metrics.json", metrics)
     return metrics
 
@@ -268,6 +300,7 @@ def main(argv=None):
     parser.add_argument("--isolate-vllm-cache", action="store_true",
                         help="Send a unique cache_salt on each non-interactive vLLM request")
     parser.add_argument("--tokenizer", type=Path, help="Local model tokenizer for two-stage decoding")
+    parser.add_argument("--test-tokens", type=int, help="Output-token limit per test turn (defaults to the family budget)")
     parser.add_argument("--feedback", choices=("hidden", "step"), default="hidden")
     args = parser.parse_args(argv)
     if not args.base_url or args.out.exists():
@@ -281,15 +314,14 @@ def main(argv=None):
     if any(case not in suite.questions for case in cases):
         parser.error("Unknown held-out case")
     skills = case_skills(args.method, cases, args.skill_file, args.case_skills)
-    metadata = {}
+    refinement_dir = None
     if args.method == "skillrefiner":
-        from skill_experiments.skillrefiner_format import refinement_summary
-        receipt = json.loads(args.skill_file.with_name("FROZEN.json").read_bytes())
-        if receipt.get("sha256") != sha(next(iter(skills.values()))) or receipt.get("instance") != args.instance:
-            raise ValueError("SkillRefiner receipt does not match the frozen skill and instance")
-        metadata = refinement_summary(args.skill_file.parent)
+        refinement_dir = args.skill_file.parent
+        if (refinement_dir / "refinement/FROZEN.json").is_file():
+            refinement_dir = refinement_dir / "refinement"
     result = evaluate(suite, args.method, skills, args.out, model=args.model, base_url=args.base_url,
-                      cases=cases, metadata=metadata, feedback=args.feedback, tokenizer=args.tokenizer,
+                      cases=cases, refinement_dir=refinement_dir, feedback=args.feedback, tokenizer=args.tokenizer,
+                      test_tokens=args.test_tokens,
                       isolate_vllm_cache=args.isolate_vllm_cache)
     print(f"{result['correct']}/{result['total']} correct; {result['total']}/{result['planned']} scored")
     return int(result["status"] != "complete")

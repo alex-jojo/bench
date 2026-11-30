@@ -12,7 +12,7 @@ from .model import Settings, configured_response, hashes, save
 from .pipeline import concatenate, observation_message
 
 
-def audit_run(root, counter):
+def audit_run(root, counter, *, evaluator_data=None):
     root = Path(root)
     manifest = read(root / "manifest.json")
     if hashes(root / "provenance/data") != manifest["data_sha256"]:
@@ -23,7 +23,12 @@ def audit_run(root, counter):
                            **manifest.get("trace_adapter_sources_sha256", {})}.items():
         if hashlib.sha256(Path(path).read_bytes()).hexdigest() != expected:
             raise ValueError("environment prompt source changed")
-    adapter = create_adapter(manifest["environment"], root / "provenance/data", manifest.get("environment_prompt_dir") or None)
+    data = root / "provenance/data"
+    if "evaluator_data_sha256" in manifest:
+        data = Path(evaluator_data or manifest["evaluator_data"])
+        if not data.is_dir() or hashes(data) != manifest["evaluator_data_sha256"]:
+            raise ValueError("Controlled evaluator dataset does not match the frozen hashes")
+    adapter = create_adapter(manifest["environment"], data, manifest.get("environment_prompt_dir") or None)
     settings = Settings(**manifest["settings"])
     ledger = read(root / "CALL_LEDGER.json")
     responses, test_calls = {}, {}

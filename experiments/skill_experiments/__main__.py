@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from .adapters import create_adapter
-from .model import HttpTransport, Settings, save
+from .model import HttpTransport, Settings, save, test_token_budget
 from .pipeline import CONDITIONS, SUPPORTED, Pipeline
 from .trace2skill import UpstreamTrace2Skill
 
@@ -61,7 +61,7 @@ def main(argv=None, *, default_config=None, default_conditions=None):
     counter = token_counter(config["tokenizer"])
     if args.mode == "audit":
         from .audit import audit_run
-        print(json.dumps(audit_run(config["out"], counter), ensure_ascii=False))
+        print(json.dumps(audit_run(config["out"], counter, evaluator_data=config["data"]), ensure_ascii=False))
         return
     adapter = create_adapter(config["environment"], config["data"], config.get("prompt_dir"))
     endpoints = config.get("endpoints", {})
@@ -76,7 +76,8 @@ def main(argv=None, *, default_config=None, default_conditions=None):
         if base and not base.endswith("/v1"):
             base += "/v1"
         shared = {"base_url": base, "tokenizer": config["tokenizer"]}
-        settings.test_tokens = 4096 if family == "state_prediction" else 8192
+        if "test_tokens" not in config.get("settings", {}):
+            settings.test_tokens = test_token_budget(family)
     if args.mode == "run":
         phases = ["test"] + (["extraction"] if any(c in conditions for c in ("qwen_one", "qwen_twenty", "trace2skill", "skillrefiner")) else [])
         outputs = {"test": settings.test_tokens,

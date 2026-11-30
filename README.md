@@ -73,7 +73,11 @@ The [dataset notes](tasks/EDITIONS.md) identify variants, the version-matched Wo
 
 ## Model evaluations
 
-For instance-wide skills, pass `--skill-file` to the shared evaluator. For `bge_top5` and `skillpyramid`, pass `--case-skills` pointing to a directory containing `<case>/TASK_SKILL.md` for each case. New SkillRefiner jobs use the [v5 launcher](experiments/skillrefiner_v5/README.md). Report the receipt's `refinement_format_status` separately from scoring coverage.
+For instance-wide skills, pass `--skill-file` to the shared evaluator. For `bge_top5` and `skillpyramid`, pass `--case-skills` pointing to a directory containing `<case>/TASK_SKILL.md` for each case. New SkillRefiner jobs use the [v5 launcher](experiments/skillrefiner_v5/README.md). Report the receipt's `refinement_format_status` separately from scoring coverage. SkillRefiner scoring verifies the frozen skill, official proposal, v5 run and receipt, stage counts, and the archived inputs against the selected training profile before inference. Pass the selected attempt's `SKILL.md` to the CLI, or supply its directory as `refinement_dir` to `evaluate()`.
+
+The shared evaluator reports `logical_model_calls` for turns that dispatch a request, `physical_api_requests` for transport attempts across decoding stages, and `automatic_retries` for repeat attempts. Each turn's `http_attempts/` records the stage, token cap and outcome. A terminal transport failure preserves the attempt records under a sibling `<destination>.failed-*` directory. The configured test budget is an upper bound. Two-stage request files record the effective turn budget and each stage's actual request cap.
+
+The skill extraction pipeline stores public evidence in `provenance/data`. Its manifest records SHA256 digests for the complete evaluator dataset and runtime sources, including author-only mechanism configurations. Run `audit` with the matching dataset in the config to replay grading. Oracle contexts, raw model messages and graded transcripts can contain hidden rules or outcomes and require separate review before publication.
 
 Mount local Qwen weights at `storage/models/Qwen3-4B/`. Install the dependencies for the chosen method and configure its endpoint URL, physical GPU index and GPU UUID. Relative paths in a configuration resolve against the configuration file. CLI paths resolve against the working directory. Use a fresh output directory for each run. Shell wrappers use `BENCH_PYTHON`, then `.venv/bin/python`, then Python on `PATH`.
 

@@ -68,6 +68,36 @@ class PipelineChecks(unittest.TestCase):
             self.assertTrue(all(row["step"] == 1 for row in posted if row["endpoint"] == "test") if name == "mail" else
                             any(row.get("step", 0) > 1 for row in posted))
 
+    def test_prepare_keeps_private_grader_outside_results(self):
+        pipeline, _ = self.pipeline("mail", "public_snapshot", ["direct"])
+        pipeline.run(prepare_only=True)
+        public = pipeline.out / "provenance/data"
+        manifest = read(pipeline.out / "manifest.json")
+        answer = "instances/MX01/test12/author/answer_key.json"
+        self.assertIn(answer, manifest["evaluator_data_sha256"])
+        self.assertNotIn(answer, manifest["data_sha256"])
+        self.assertFalse((public / answer).exists())
+        self.assertTrue((public / "instances/MX01/training20/trajectories.jsonl").is_file())
+        self.assertTrue((self.mail / answer).is_file())
+
+    def test_board_suite_prepares_before_any_model_request(self):
+        from .published_benchmarks import DATA
+        run = Pipeline(create_adapter("puzzle", DATA["puzzle"]), self.base / "puzzle",
+                       Settings(), lambda _: 17, None, conditions=["direct"])
+        run.run(prepare_only=True)
+        self.assertEqual(len(run.instances), 12)
+        self.assertEqual(run.model.calls, [])
+        sources = read(run.out / "manifest.json")["environment_sources_sha256"]
+        import state_transition_protocol
+        from hashlib import sha256
+        protocol = Path(state_transition_protocol.__file__)
+        self.assertEqual(sources[str(protocol)], sha256(protocol.read_bytes()).hexdigest())
+        self.assertEqual((run.out / "provenance/environment_code/state_transition_protocol.py").read_bytes(),
+                         protocol.read_bytes())
+        self.assertTrue(any(Path(path).name == "P01.json" for path in sources))
+        self.assertFalse((run.out / "provenance/environment_code/P01.json").exists())
+        self.assertFalse((run.out / "provenance/data/P01/private/answers.json").exists())
+
     def test_prepare_uses_no_transport_and_reports_dynamic_test_counts(self):
         for name, count in (("mail", 2), ("pr01", 3)):
             pipeline, posted = self.pipeline(name, "prepare_" + name)

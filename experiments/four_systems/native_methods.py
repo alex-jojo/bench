@@ -5,10 +5,10 @@ import os
 from pathlib import Path
 import time
 
-from experiment import BENCH, DATA, METHODS, NAMES, PR, block, compact, save, work
+from experiments.four_systems.experiment import BENCH, DATA, METHODS, NAMES, PR, block, compact, save, work
 from experiments.four_systems.action_protocol import tool_catalog
 from experiments.gift_methods import action_generation
-from gift_inputs import GiftInputs
+from experiments.gift_methods.gift_inputs import GiftInputs
 from multi_select import skill_case
 from skill_experiments.history_rewards import reward_guide
 from skill_experiments.case_queries import selection_query

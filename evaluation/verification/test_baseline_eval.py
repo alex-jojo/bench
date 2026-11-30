@@ -70,6 +70,9 @@ class SharedEvaluation(unittest.TestCase):
                                        isolate_vllm_cache=family != "multi_select")
                     self.assertEqual(metrics["recorded_test_requests"], len(sent))
                     self.assertEqual(len(sent), 2 * metrics["test_model_calls"])
+                    self.assertEqual(metrics["physical_api_requests"], len(sent))
+                    self.assertEqual(metrics["logical_model_calls"], metrics["test_model_calls"])
+                    self.assertEqual(metrics["automatic_retries"], 0)
                     if family != "multi_select":
                         self.assertEqual(len({request["cache_salt"] for request in sent}), len(sent))
                     self.assertEqual(metrics["total"], 1)
@@ -114,6 +117,109 @@ class SharedEvaluation(unittest.TestCase):
                 save(out / "metrics.json", {"cases": [row], "case_ids": [qid], "model": "fixture", "settings": {},
                                             "correct": int(row["success"]), "total": 1, "missing_cases": [], "feedback": "hidden"})
                 self.assertEqual(replay(suite, method, {qid: ""}, out)["total"], 1)
+
+    def test_two_stage_limit_records_the_effective_turn_budget(self):
+        import httpx
+
+        suite = Suite("boolean", "MX01")
+        case = next(iter(suite.questions))
+        def respond(client, request, **kwargs):
+            payload = json.loads(request.content)
+            action = "structured_outputs" in payload
+            choice = {"text": "{}" if action else "reason", "token_ids": [5], "finish_reason": "stop"}
+            return httpx.Response(200, request=request, json={"model": "fixture", "choices": [choice],
+                                  "usage": {"prompt_tokens": len(payload["prompt"])}})
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, {"transformers": self.tokenizer_fixture()}), patch.object(
+                httpx.Client, "send", respond):
+            out = Path(tmp) / "run"
+            metrics = evaluate(suite, "direct", {case: ""}, out, model="fixture", base_url="http://fixture.invalid",
+                               cases=[case], test_tokens=64, context_window=32)
+            self.assertEqual(metrics["settings"]["test_tokens"], 64)
+            request = json.loads((out / "cases" / case / "turn-01/reasoning-request.json").read_bytes())
+            self.assertEqual(request["effective_turn_budget"], 30)
+            self.assertLess(request["settings"]["max_tokens"], 30)
+
+    def test_skillrefiner_checks_the_bundle_before_opening_a_client(self):
+        from skill_experiments.model import save
+        from skill_experiments.skillrefiner import PROTOCOL, REVISION, digest, prepare
+        from skill_experiments.skillrefiner_format import REJECTION_EFFECT
+        from skill_experiments.skillrefiner_summary import PROFILE
+
+        suite = Suite("state_prediction", "P01")
+        qid = next(iter(suite.questions))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "bundle"
+            raw = b"Offline provenance fixture"
+            evidence = prepare(suite.adapter, suite.instance, folder)
+            run = dict(instance=suite.instance, revision=REVISION, protocol=PROTOCOL,
+                       input_sha256=evidence, summary_prompt=PROFILE)
+            counts = {key: dict(valid=1, rejected=0, repaired=0) for key in REJECTION_EFFECT}
+            receipt = dict(run, sha256=digest(raw), source="offline_mock", format_counts=counts,
+                           format_status="complete")
+            save(folder / "SKILL.md", raw)
+            save(folder / "JSON_FORMAT.json", {"counts": counts})
+            save(folder / "official/combined/proposed_skill.md", raw)
+            save(folder / "FROZEN.json", receipt)
+            save(folder / "run.json", run)
+
+            def score(**options):
+                return evaluate(suite, "skillrefiner", {qid: raw.decode()}, Path(tmp) / "eval",
+                                refinement_dir=folder, model="fixture", base_url="http://fixture.invalid",
+                                cases=[qid], **options)
+
+            with patch("openai.OpenAI", side_effect=RuntimeError("client constructed")) as client:
+                with self.assertRaisesRegex(ValueError, "live evaluation"):
+                    score()
+                with self.assertRaisesRegex(RuntimeError, "client constructed"):
+                    score(require_actual=False)
+                staged = Path(tmp) / "skillrefiner"
+                staged.mkdir()
+                folder.rename(staged / "frozen")
+                folder = staged / "frozen"
+                with self.assertRaisesRegex(RuntimeError, "client constructed"):
+                    evaluate(suite, "skillrefiner", {qid: raw.decode()}, staged / "test" / qid, cases=[qid],
+                             model="fixture", base_url="http://fixture.invalid", require_actual=False)
+                client.reset_mock()
+                for file, changed in (("run.json", dict(run, revision="wrong")),
+                                      ("FROZEN.json", dict(receipt, protocol="legacy")),
+                                      ("inputs/traces.jsonl", b"wrong training data"),
+                                      ("JSON_FORMAT.json", {"counts": {}}),
+                                      ("official/combined/proposed_skill.md", b"different skill")):
+                    with self.subTest(file=file):
+                        path = folder / file
+                        original = path.read_bytes()
+                        save(path, changed)
+                        with self.assertRaises(ValueError):
+                            score(require_actual=False)
+                        client.assert_not_called()
+                        save(path, original)
+
+    def test_retries_and_failed_evaluation_keep_physical_attempts(self):
+        import httpx
+        from urllib.error import HTTPError
+        from experiments.four_systems.experiment import Model
+        from evaluation.request_ledger import request_counts
+
+        suite = Suite("boolean", "MX01")
+        case = next(iter(suite.questions))
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, {"transformers": self.tokenizer_fixture()}), patch(
+                "evaluation.request_ledger.time.sleep"), patch.object(httpx.Client, "send", autospec=True) as send:
+            send.side_effect = lambda client, req, **kw: httpx.Response(503, request=req, json={"error": "offline"})
+            path = Path(tmp) / "run"
+            from openai import InternalServerError
+            with self.assertRaises(InternalServerError):
+                evaluate(suite, "direct", {case: ""}, path, model="fixture", base_url="http://fixture.invalid", cases=[case])
+            failed, = Path(tmp).glob("run.failed-*")
+            self.assertFalse(path.exists())
+            self.assertEqual(send.call_count, 3)
+            self.assertEqual(request_counts(failed), {"logical_model_calls": 1, "physical_api_requests": 3, "automatic_retries": 2})
+
+            model = Model("GB01", path, numbered_calls=True)
+            response = {"model": model.settings.model, "usage": {"prompt_tokens": 2},
+                        "choices": [{"text": "reason</think>seal", "finish_reason": "stop"}]}
+            with patch.object(model, "post", side_effect=[HTTPError("url", 503, "busy", {}, None), response]):
+                model.generate([], 100, {"phase": "test"})
+            self.assertEqual(request_counts(path), {"logical_model_calls": 1, "physical_api_requests": 2, "automatic_retries": 1})
 
     def test_floor_plan_cli_isolates_each_vllm_request(self):
         import httpx

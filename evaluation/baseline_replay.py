@@ -4,9 +4,10 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 
+from .request_ledger import request_counts
 from .baseline_eval import completion_result, decode, run_case, run_interactive_case, sha
 from experiments.constrained_actions import JSON_PROTOCOL
-from skill_experiments.model import Settings
+from skill_experiments.model import Settings, test_token_budget
 
 
 def read(path):
@@ -15,7 +16,12 @@ def read(path):
 
 def replay(suite, method, contexts, source):
     metrics = read(source / "metrics.json")
-    settings = Settings(model=metrics["model"], **metrics["settings"])
+    recorded_settings = dict(metrics["settings"])
+    recorded_settings.setdefault("test_tokens", test_token_budget(suite.family))
+    settings = Settings(model=metrics["model"], **recorded_settings)
+    if "physical_api_requests" in metrics:
+        if any(metrics.get(key) != count for key, count in request_counts(source).items()):
+            raise ValueError("Transport attempt records differ from the evaluation metrics")
     with tempfile.TemporaryDirectory() as temp:
         scratch = Path(temp)
         if suite.protocol == "interactive":
@@ -37,7 +43,7 @@ def replay(suite, method, contexts, source):
                     _, sep, text = choice["text"].partition("</think>")
                     final, closed = text.strip(), bool(sep) and "</think>" not in text
                 return SimpleNamespace(final=final, closed=closed, finish=choice["finish_reason"])
-            runner = SimpleNamespace(settings=Settings(test_tokens=8192), generate=generate)
+            runner = SimpleNamespace(settings=settings, generate=generate)
         for row in metrics["cases"]:
             qid = row["id"]
             folder = source / "cases" / qid

@@ -54,6 +54,32 @@ class Suite:
                 env = "puzzle" if self.prefix == "P" else "workflow"
                 self.adapter = adapter or load_adapter(env, DATA[env])
 
+    def refinement_adapter(self, folder):
+        """Select a trusted producer from the dataset and the published seed."""
+        adapter = self.adapter
+        if self.prefix == "PR" and self.protocol == "interactive" and adapter is None:
+            adapter = self.interactive.review
+        if adapter is not None and hasattr(adapter, "seed"):
+            # Board and supplier review also have a family-wide training launcher.
+            if self.prefix not in ("P", "PR") or adapter.seed().encode() == (folder / "inputs/seed_skill.md").read_bytes():
+                return adapter
+        if self.family == "boolean":
+            from skill_experiments.bool_skills import evidence
+            return evidence(self.instance)
+        if self.family == "multi_select":
+            if self.protocol == "interactive":
+                from experiments.four_systems.native_methods import PolicyInputs
+                return PolicyInputs(self.interactive)
+            from experiments.selection.native_methods import PolicyInputs
+            return PolicyInputs(self.inputs.selection)
+        if self.family == "state_prediction":
+            from skill_experiments.family_inputs import StateRefinementInputs
+            return StateRefinementInputs(self.family, self.instance)
+        if self.prefix == "CU":
+            from component_upgrade_env.skill_adapter import ComponentAdapter
+            return ComponentAdapter(self.inputs)
+        raise ValueError(f"No published SkillRefiner training profile for {self.family}/{self.instance}")
+
     @cached_property
     def questions(self):
         iid = self.instance

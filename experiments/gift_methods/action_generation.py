@@ -3,10 +3,11 @@ import json
 
 from gift_box_env.core import SHELF
 from experiments.constrained_actions import generate_constrained
+from skill_experiments.model import test_token_budget
 
 
 PROTOCOL = "gb-choice-v1"
-TEST_TOKENS = 8192
+TEST_TOKENS = test_token_budget("multi_select")
 WORKERS = 2
 _calls = [{"tool": "pack", "arguments": {"item": item}} for item in SHELF]
 _calls.append({"tool": "seal", "arguments": {}})

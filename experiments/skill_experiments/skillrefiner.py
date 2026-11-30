@@ -158,7 +158,22 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
             or (folder / "official/combined/proposed_skill.md").read_bytes() != raw
             or not raw.strip()):
         raise ValueError(f"SkillRefiner skill or its training provenance differs for {instance}")
+    if protocol == PROTOCOL and (run.get("instance") != instance or run.get("revision") != REVISION
+                                 or run.get("input_sha256") != evidence or profile != single_summary.PROFILE):
+        raise ValueError(f"SkillRefiner run configuration differs for {instance}")
     return raw.decode()
+
+
+def verified_refinement(folder, adapter, instance, skills, *, require_actual):
+    from .skillrefiner_format import refinement_summary
+    metadata = refinement_summary(folder)
+    frozen = load_skill(folder, adapter, instance, require_actual=require_actual, expected_protocol=PROTOCOL)
+    counts = json.loads((folder / "JSON_FORMAT.json").read_bytes())["counts"]
+    if counts != json.loads((folder / "FROZEN.json").read_bytes())["format_counts"]:
+        raise ValueError("Refinement format counts differ from the stage audit")
+    if any(text != frozen for text in skills):
+        raise ValueError("Evaluation context differs from the verified SkillRefiner output")
+    return metadata
 
 
 class SkillRefiner:

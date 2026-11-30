@@ -44,7 +44,7 @@ class ScriptedModel:
         if self.first_messages is None:
             self.first_messages = messages[:2]
         if len(messages) > 2:
-            self.observations.append(json.loads(messages[-1]['content'].split('\n', 1)[1]))
+            self.observations.append(json.loads(messages[-1]['content'].split('\n\nObserved box now:', 1)[0].split('\n', 1)[1]))
         output = next(self.replies)
         return SimpleNamespace(closed=output is not None, finish='length' if output is None else 'stop',
                                final=output or '')
@@ -63,6 +63,10 @@ class InteractiveTests(unittest.TestCase):
         original = env.case_opening(case, "given_rules", rules, show_step_rewards=False, turn_prompt=None)
         expected = {**original[1], "content": with_next_action(original[1]["content"], case["initial"]["box"])}
         self.assertEqual(opening("GB01", qid, "given_rules"), [original[0], expected])
+        for method, context in (("direct", ""), ("direct20", ""), ("skill", "Frozen skill")):
+            plain = env.case_opening(case, method, context, show_step_rewards=False, turn_prompt=None)
+            actual = env.case_opening(case, method, context, show_step_rewards=False)
+            self.assertEqual(actual[1]["content"], with_next_action(plain[1]["content"], case["initial"]["box"]))
         for feedback in ("hidden", "step"):
             with self.subTest(feedback=feedback), TemporaryDirectory() as tmp:
                 out = Path(tmp) / "run"
@@ -159,7 +163,9 @@ class InteractiveTests(unittest.TestCase):
             result = env.play('skill', case, skill, model)
             system, user = model.first_messages
             self.assertNotIn(skill, system['content'])
-            self.assertEqual(user['content'], env.first_user(case)['content'] + '\n\n### Reference material (skill)\n\n' + skill)
+            from gift_box_env.dataset import with_next_action
+            reference = env.first_user(case)['content'] + '\n\n### Reference material (skill)\n\n' + skill
+            self.assertEqual(user['content'], with_next_action(reference, case['initial']['box']))
             self.assertTrue(model.observations)
             self.assertTrue(all('reference_context' not in row for row in model.observations))
             cached = env.play('skill', case, skill, ScriptedModel([]))

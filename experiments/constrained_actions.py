@@ -27,7 +27,8 @@ def generate_constrained(post, tokenizer, ids, messages, params, metadata, folde
             if isolate_vllm_cache:
                 settings = {**settings, "cache_salt": uuid4().hex}
             save(folder / (stage + "request.json"), dict(messages=messages, settings=settings,
-                 input_tokens=len(prompt), endpoint=port, metadata=metadata, protocol=protocol))
+                 input_tokens=len(prompt), endpoint=port, metadata=metadata, protocol=protocol,
+                 effective_turn_budget=params["max_tokens"]))
             raw = post({**settings, "prompt": prompt})
             if raw["model"] != params["model"] or raw["usage"]["prompt_tokens"] != len(prompt):
                 raise ValueError(f"Unexpected model or tokenizer during {protocol}")
