@@ -2,6 +2,8 @@
 from itertools import combinations, product
 import json
 
+from multi_select.training_design import record_label
+
 from .core import BUDGET, COMPANIES, data_for, FIELDS, Letter, grade, messages, read_rows
 from .policies import POLICIES, policy_text
 from .fixtures import FLAGS, SUBMIT, test_specs, expected, section, write
@@ -57,12 +59,16 @@ def verify(company="OL01"):
             assert not letter.step('{} {}')["ok"]
         assert letter.status == "exhausted" and grade(letter,key)["partial_score"] == 0
 
-    examples, paired = {}, {}
+    examples = {}
+    assert sum(row["task_success"] for row in training) == 10
     for row in training:
         case = row["work_order"]
         profile = tuple(case["flags"][k] for k in FLAGS)
         assert profile not in test_profiles
         letter = Letter()
+        labels = examples.setdefault(profile, {})
+        seen = set()
+        assert 4 <= len(row["steps"]) <= 8
         remaining = expected(case, company).copy()
         for step in row["steps"]:
             action = step["action"]
@@ -71,26 +77,30 @@ def verify(company="OL01"):
             earned = False
             if live["ok"] and action["tool"] == "write_section":
                 args = action["arguments"]
-                earned = remaining.pop(args["section"], None) == args["fields"]
+                key = args["section"]
+                earned = remaining.pop(key, None) == args["fields"]
+                if key not in seen and args["fields"] == section(case, key):
+                    value = bool(step["observation"]["reward"])
+                    record_label(labels, key, value)
+                seen.add(key)
             assert type(step["observation"]["reward"]) is int
             assert step["observation"] == {**live, "reward": int(earned)}
         assert row["task_success"] == grade(letter, expected(case, company))["task_success"]
-        paired.setdefault(profile, []).append(row["task_success"])
         if row["task_success"]:
-            examples[profile] = {item["section"] for item in letter.draft}
-    assert len(paired) == 10 and all(sorted(pair) == [False, True] for pair in paired.values())
+            for key in FIELDS:
+                record_label(labels, key, key in seen)
     profiles = list(product((False, True), repeat=5))
     candidates = {tuple((mask >> (2*p[i] + p[j])) & 1 for p in profiles)
                   for i,j in combinations(range(5), 2) for mask in range(16)}
     for k in FIELDS:
         matches = [rule for rule in candidates
-                   if all(rule[profiles.index(p)] == (k in keys) for p,keys in examples.items())]
+                   if all(rule[profiles.index(p)] == labels[k] for p, labels in examples.items() if k in labels)]
         assert len(matches) == 1
         for case in cases:
             profile = tuple(case["flags"][flag] for flag in FLAGS)
             assert matches[0][profiles.index(profile)] == (k in answers[case["id"]])
     return dict(reference_passes=len(cases), terminal_sets_checked=len(cases)*256, training_replays=len(training),
-                training_successes=len(examples), training_failures=10, train_test_profile_overlap=0,
+                training_successes=10, training_failures=10, train_test_profile_overlap=0,
                 candidate_rules=len(candidates), uniquely_identified_section_rules=len(FIELDS))
 
 

@@ -1,5 +1,7 @@
 """Construct probes for the revised W12 mechanism from processing rules, before evaluation."""
+from pathlib import Path
 import json
+from .workshop_histories import history
 
 from workflow_dependency_env import core
 from workflow_dependency_env.instances import load_mechanism
@@ -24,7 +26,7 @@ def recipes():
     for node, parents in rules.items():
         goal = next((key for key, required in config["goals"].items() if required == [node]), "local:" + node)
         examples.append((ancestors(parents), goal, [node, "S"], True))
-    for start in ({"A"}, {"C"}):
+    for start in ({"A", "C"}, {"C", "D"}):
         examples.append((start, "I", core.shortest_plan(config, start, "I"), True))
     for node, parents in rules.items():
         for missing in parents:
@@ -34,16 +36,11 @@ def recipes():
         stock = ancestors(required) - set(required)
         examples.append((stock, goal, ["S"], False))
 
+    test_file = (Path(__file__).resolve().parents[3] / "storage/workshop/suites/"
+                 "w01_suite12_four_gpu6_20261109_v1/data/private/W12/TEST_TASKS.json")
+    held_out = {(frozenset(t["initial_nodes"]), t["goal_key"]) for t in json.loads(test_file.read_bytes())}
     for n, (stock, goal, symbols, good) in enumerate(examples, 1):
-        ident = f"R{n:02}"
-        task = core.make_task("W12", ident, stock, goal, "training")
-        episode = core.Episode(config, task)
-        steps = []
-        for symbol in symbols:
-            command = core.command(symbol, task["work_order_id"], goal)
-            result = episode.step(json.dumps(command))
-            steps.append({"action": result["call"], "observation": result["observation"]})
-        grade = episode.grade()
-        if grade["task_success"] != good:
-            raise ValueError(f"Invalid W12 evidence probe {ident}")
-        yield {"id": ident, "steps": steps, "terminal": grade}, core.Episode(config, task), episode.messages()
+        if not good and symbols[-1] != "S" and (frozenset(stock), goal) in held_out:
+            goal = next("local:" + node for node in core.NODES if symbols[-1] in ancestors([node])
+                        and (frozenset(stock), "local:" + node) not in held_out)
+        yield history(config, f"R{n:02}", stock, goal, symbols, good, held_out)

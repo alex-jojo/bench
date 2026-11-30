@@ -46,14 +46,14 @@ def scenarios(suite, world):
     # Goals expressed as tool names use that tool's advertised output.
     return [
         ((), outer, [outer, publish], [*catalog, middle]),
-        ((), middle, [outer, middle, publish], [second]),
+        ((), middle, [outer, middle, publish], [outer, second]),
         ((), inner, [*expanded, publish], [outer, inner]),
-        ((first,), second, [second, publish], [first]),
-        ((outer, middle, *catalog), mapping, [inner, mapping, publish], [mapping]),
-        ((*expanded, first), mapping, [second, mapping, publish], [mapping]),
-        ((*expanded, *catalog), totals, [mapping, totals, publish], [totals]),
+        ((first,), second, [second, publish], [outer, first]),
+        ((outer, middle, first), mapping, [second, inner, mapping, publish], [second, mapping]),
+        (expanded, mapping, [first, second, mapping, publish], [first, mapping]),
+        ((*expanded, first), totals, [second, mapping, totals, publish], [second, totals]),
         (catalog, "source_rows", [*expanded, publish], [outer, middle, publish]),
-        (expanded, first, [first, publish], [publish]),
+        ((outer, middle), first, [inner, first, publish], [inner, publish]),
         ((outer, first), mapping, [middle, second, inner, mapping, publish],
          [second, middle, inner, mapping, totals, publish]),
     ]
@@ -95,7 +95,13 @@ def build(suite, world):
         initial = public_order(case)["initial"]
         initial["work_order_id"] = f"ledger-{world.lower()}-training-{i+1:02}"
         initial["listed_tool_order"] = list(tools)
-        records.append(execute(suite, world, initial, i+1, success if i < 10 else failure))
+        names = list(success if i < 10 else failure)
+        if len(names) <= 3:
+            names.insert(0, "inspect")
+        if len(names) == 3:
+            names.insert(2, "inspect")
+        require(4 <= len(names) <= 8, f"Invalid training length for {world}/{i+1}")
+        records.append(execute(suite, world, initial, i+1, names))
     return records
 
 

@@ -1,6 +1,6 @@
 # Runner-native dependency training trajectories
 
-Each archive contains twenty scripted CPU episodes per instance, ten successful and ten failed. Each record starts from its own training work order. The evaluator uses separate test orders. The manifest records the source and zero model calls. Fields that require a model response or tokenizer measurement contain JSON null.
+Each archive contains twenty scripted CPU episodes per instance, ten successful and ten failed. Each episode contains four to eight tool calls. A submission counts as one call. A fatal processing error ends the episode on the failing call. Each record starts from its own training work order. The evaluator uses separate test orders. The manifest records the source and zero model calls. Fields that require a model response or tokenizer measurement contain JSON null.
 
 | Archive | Instances | Per-case files |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ python -B -m dependency_trajectories verify
 
 Verification regenerates the records on CPU, checks each action, public receipt and outcome, and checks the files against the published archives. It then reads the public opening, actions and receipts back from each archive. The [planner](public_plans.py) receives only that instance's public examples and the next public test order. It receives no test answer keys, author-only transitions, reference rules or grades. The backend grades the proposed actions after the planner returns them. [Verification results](data/verification.json) list every test case, its action count and the archive checksum.
 
-For Workshop and component installation, the planner infers sufficient processing and submission conditions from observed inventories, including the prerequisites evidenced by supplied stock. The ledger verifier learns reachable state transitions. For CU01S, the planner ranks publicly observed working installations under the order's exact constraints and optimization objective. This check establishes solvability of the released work orders from these examples. Model learning performance requires a separate model run.
+For Workshop and component installation, the planner infers sufficient processing and submission conditions from observed inventories, including the prerequisites evidenced by supplied stock. The ledger verifier learns reachable state transitions. For CU01S, the planner ranks publicly observed working installations under the order's exact constraints and optimization objective. The verifier also checks the entire reachable Workshop and Ledger transition behavior, each component's prerequisite closure, and every CU01S release pair. CU01S training checks report the first incompatible link on a failed probe. Together with successful probes they identify all six links and all 38 version-pair entries, which determine export compatibility for all 432 installations. Model learning performance requires a separate model run.
 
 ## Build an individual environment
 

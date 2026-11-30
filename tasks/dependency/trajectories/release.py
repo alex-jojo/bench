@@ -33,6 +33,8 @@ def generate(family, worlds, records_by_world=None):
                     raise ValueError(f"Duplicate training case {world}/{ident}")
                 ids.add(ident)
                 actions = [s["action"] for s in record["steps"]]
+                if not 4 <= len(actions) <= 8:
+                    raise ValueError(f"Expected 4 to 8 actions in {world}/{ident}, got {len(actions)}")
                 grade = emit_case(archive, layout, world, ident, ep, opening, actions)
                 actual = public_history(archive, layout, world, ident)[1]
                 expected = [(s["action"], s["observation"]) for s in record["steps"]]

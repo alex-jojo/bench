@@ -47,7 +47,7 @@ The last command writes the public orders and a separate author report with all 
 
 ### Training histories for grouped ledger v10
 
-Each [instance directory](source/data/grouped_training_v10/public/instances) contains `TRAINING20.jsonl` and its checksum contract. Give a learner only its own JSONL file. Each line follows the workshop history format: an initial work order, numbered actions with public observations and rewards, and a terminal grade. R01–R10 are successful attempts, and R11–R20 are failed attempts on the same ten starting orders with fresh IDs. For example, R05 and R15 contrast completing the last expansion before mapping with attempting the mapping immediately. The IDs in these files are local history numbers. Training uses separate supplier data, and no training inventory/goal combination occurs on any of the 144 evaluation orders.
+Each [instance directory](source/data/grouped_training_v10/public/instances) contains `TRAINING20.jsonl` and its checksum contract. Give a learner only its own JSONL file. Each line follows the workshop history format: an initial work order, numbered actions with public observations and rewards, and a terminal grade. R01–R10 are successful attempts, and R11–R20 are failed attempts on the same ten starting orders with fresh IDs. For example, R05 and R15 contrast completing the last expansion before mapping with attempting the mapping before that expansion. The IDs in these files are local history numbers. Training uses separate supplier data, and no training inventory/goal combination occurs on any of the 144 evaluation orders.
 
 ```sh
 python -B -m report_refresh_env.grouped_histories build

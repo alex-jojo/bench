@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from .core import (CALL_LIMIT, FEATURES, PUBLIC_RELEASES, REQUIRES, Episode, feasible_states,
+from .core import (CALL_LIMIT, TRAINING_CALL_LIMIT, FEATURES, PUBLIC_RELEASES, REQUIRES, Episode, feasible_states,
                    messages, optimal, permitted, probe, public_interface, rank, rule_card)
 from .fixtures import CASES, FEWEST, HIGHEST
 
@@ -61,8 +61,8 @@ def probe_design():
         remaining -= evidence
     return chosen, {"candidate_single_bit_flips": len(universe),
                     "observable_by_feature_checks": observable_count, "distinct_witness_probes": len(chosen),
-                    "scope": "One allowed-release membership flip on fixed CU01S edges and available releases. "
-                             "Inference of an arbitrary topology or multi-edge changes is outside this check."}
+                    "scope": "Single-bit mutation coverage on fixed CU01S edges. The public-receipt verifier separately "
+                             "recovers the chain and complete compatibility table."}
 
 
 def training():
@@ -79,18 +79,23 @@ def training():
         goal = valid[i % len(valid)]
         target = ("Runtime", "Text", "PDF", "Font", "Layout")[i % 5]
         case = {"work_order_id": f"CU01S-R{i+1:02}", "request": "Qualify the maintenance snapshot for the requested component release.",
-                "installed": starting, "required": {target: goal[target]}, "pinned": [],
+                "installed": starting, "required": {target: goal[target]}, "pinned": [], "call_budget": TRAINING_CALL_LIMIT, "diagnose_failed_checks": True,
                 "objective": FEWEST if i % 3 else HIGHEST}
         ep = Episode(case)
         steps = []
         def act(name, state):
             obj = command(case, name, patch(starting, state))
             steps.append({"action": obj["action"], "observation": ep.step(json.dumps(obj))})
-        for j in (i, i+20):
-            if j < len(witnesses):
-                act("check_upgrade", witnesses[j])
-        if not steps:
-            act("check_upgrade", starting)
+        # Include every compatibility witness, then compare distinct installations.
+        # The rotating working configurations cover every successful release combination.
+        checks = witnesses[i::20]
+        for state in [goal, *valid, *witnesses[i % len(witnesses):], *witnesses]:
+            if len(checks) >= 3 + i % 5:
+                break
+            if state not in checks:
+                checks.append(state)
+        for state in checks:
+            act("check_upgrade", state)
         good = optimal(case)[0]
         submission = dict(good)
         if i % 2:
@@ -173,12 +178,17 @@ def verify():
         assert not any(s in optimal(right) for s in optimal(left))
     records, certificate = training()
     for record in records:
+        assert 4 <= len(record["steps"]) <= 8
         ep = Episode(record["initial"])
         for step in record["steps"]:
             assert ep.step(json.dumps({"action": step["action"]})) == step["observation"]
         assert ep.done and ep.grade["success"] == record["outcome"]["task_success"]
     probes = [(r["initial"]["installed"] | step["action"]["arguments"]["changes"], step["observation"]["feature_checks"])
               for r in records for step in r["steps"] if step["action"]["name"] == "check_upgrade"]
+    from dependency_trajectories.identifiability import export_behavior
+    public = [(json.loads(messages(r["initial"], "direct")[1]["content"]),
+               [(step["action"], step["observation"]) for step in r["steps"]]) for r in records]
+    certificate.update(export_behavior(public))
     detected = 0
     for releases in REQUIRES.values():
         for contract in releases.values():

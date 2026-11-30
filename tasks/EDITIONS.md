@@ -2,6 +2,10 @@
 
 The [task catalog](README.md) lists the maintained environments, public inputs and native graders. The [published skill index](../skills/README.md) locates the historical Qwen leaves. Run commands from the root of this checkout.
 
+## Four-to-eight-call training histories
+
+The four interactive multi-select environments, Workshop, Grouped Ledger, Component Upgrade and CU01S use twenty public training histories per instance. Each history records four to eight tool calls, including a terminal submission when one occurs. Each instance has ten successful and ten failed histories. The [multi-select verifier](multi_select/suite/verify_training.py) and the [dependency verification report](dependency/trajectories/data/verification.json) cover rule recovery from public evidence. To reproduce evaluations or frozen skills that used the previous short histories, check out [the previous revision](https://github.com/alex-jojo/bench/tree/d5c94de6e047fc527566ed868cee441adbfe8e3c).
+
 ## Boolean rule classification
 
 The [family guide](boolean/suite/README.md) groups the balanced MX, OD, CO and HT datasets and documents their native prompt and submission formats.

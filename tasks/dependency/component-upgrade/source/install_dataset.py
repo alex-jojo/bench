@@ -61,25 +61,38 @@ def command(case, name):
 
 
 def training(instance="CU01"):
-    successes = [
-        ((), ("Runtime",)), (("Runtime",), ("Glyph",)), (("Glyph",), ("Font",)),
-        (("Font",), ("Text",)), (("Text",), ("Layout", "Screen")), (("Layout",), ("PDF",)),
-        (("PDF",), ("Export",)), (("Screen",), ("Preview",)), (("Text",), ("Raster",)),
-        (("Raster",), ("Print", "Font")),
-    ]
     graph = GRAPHS[instance]
-    edges = [(child, parent) for child, parents in sorted(graph.items()) for parent in parents]
     records = []
-    for i, (child, parent) in enumerate(edges):
+    children = sorted(c for c, parents in graph.items() if parents)
+    for i, child in enumerate(children):
         for good in (True, False):
             ident = f"{instance}-R{len(records)+1:02}"
             if good:
-                case = order(ident, *successes[i])
-                actions = plan(case, reverse=bool(i % 2))
+                # Isolate one target's complete prerequisite chain. Very long chains
+                # start with the already demonstrated common root in stock.
+                supplied = ["Runtime"] if len(prerequisites([child], graph)) > 7 else []
+                case = order(ident, supplied, [child])
+                actions = plan(case)
+                if len(actions) == 3:
+                    actions.insert(1, "inspect")
             else:
-                # Supply the parent's own inputs, then attempt the child too early.
-                case = order(ident, graph[parent], ("Runtime", child))
-                actions = ["install_" + child.lower()]
+                # Do real installation work, then attempt a not-yet-enabled package.
+                case = order(ident, (), (child, "Runtime"))
+                ready = set()
+                actions = []
+                for turn in range(2 + i % 4):
+                    choices = sorted(c for c, parents in graph.items() if c not in ready and set(parents) <= ready)
+                    chosen = choices[(i + turn) % len(choices)]
+                    ready.add(chosen)
+                    actions.append("install_" + chosen.lower())
+                blocked = sorted(c for c in graph if c not in ready and not set(graph[c]) <= ready)
+                if blocked:
+                    premature = child if child in blocked else blocked[i % len(blocked)]
+                    actions.append("install_" + premature.lower())
+                else:
+                    actions.append(actions[-1])
+                if len(actions) < 4:
+                    actions.insert(1, "inspect")
             ep = Episode(case)
             steps = []
             for index, name in enumerate(actions, 1):
@@ -170,17 +183,11 @@ def verify(instance="CU01"):
     supplied = {r["initial"]["work_order_id"] for r in records}
     assert supplied == {f"{instance}-R{i:02}" for i in range(1, 21)}
     assert {case["work_order_id"] for case in cases}.isdisjoint(supplied)
-    observed_edges = set()
-    for record in records:
-        if not record["outcome"]["task_success"]:
-            action, = record["steps"]
-            assert action["observation"]["operation"]["status"] == "candidate_void"
-            child = INSTALL[action["action"]["name"]]
-            parent, = graph[child]
-            expected_stock = order(record["id"], graph[parent], (child,))
-            assert record["initial"]["starting_stock"] == public_order(expected_stock)["starting_stock"]
-            observed_edges.add((child, parent))
-    assert observed_edges == {(c, p) for c, parents in graph.items() for p in parents}
+    from dependency_trajectories.identifiability import component_closures
+    histories = [(r["initial"] | {"tools": TOOLS}, [(s["action"], s["observation"]) for s in r["steps"]])
+                 for r in records]
+    assert all(4 <= len(turns) <= 8 for _, turns in histories)
+    component_closures(histories)
     assert not any((r["initial"]["starting_stock"], r["initial"]["required_output"]) ==
                    (public_order(c)["starting_stock"], public_order(c)["required_output"])
                    for r in records for c in cases)

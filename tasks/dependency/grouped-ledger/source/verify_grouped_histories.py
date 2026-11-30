@@ -2,11 +2,11 @@
 
 from collections import defaultdict
 from itertools import combinations
-import re
+from .grouped import inventory_order
 
 
 def inventory(initial):
-    return frozenset(re.findall(r"\(([a-z_]+)\)", initial["starting_stock"]))
+    return frozenset(inventory_order(initial)["starting_stock"])
 
 
 def subsets(items):

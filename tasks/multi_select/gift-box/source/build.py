@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from random import Random
 
+from multi_select.training_design import contrast_design
+
 from .core import Box, grade, observation, profile_for, required_items
 from .core import step_reward as training_reward
 from .dataset import compact
@@ -68,22 +70,28 @@ def build(root, store="GB01"):
     write_json(root / "private/policy.json", policy)
     rng = Random(8590 + int(store[2:]))
     histories = []
-    for i, (number, edit) in enumerate(zip(TRAIN, store_edits(store, policy)), 1):
-        profile = profile_for(number)
-        expected = required_items(profile, policy)
-        altered = expected.copy()
-        sign, item = edit
-        if sign == "+":
-            assert item not in expected
-            altered.append(item)
+    allowed = [n for n in range(32) if n not in test_profiles(store)]
+
+    def contents(n):
+        return required_items(profile_for(n), policy)
+
+    design = contrast_design(TRAIN, allowed, lambda n: len(contents(n)))
+    for (positive, negative, probes), edit in zip(design, store_edits(store, policy), strict=True):
+        altered = contents(negative).copy()
+        if probes:
+            altered = list(probes)
+        elif edit[0] == "+":
+            altered.append(edit[1])
+        elif len(altered) > 3:
+            altered.remove(edit[1])
         else:
-            altered.remove(item)
-        scripts = [(True, expected.copy()), (False, altered)]
+            altered.append("x")
+        scripts = [(True, positive, contents(positive)), (False, negative, altered)]
         rng.shuffle(scripts)
-        for success, items in scripts:
+        for success, number, items in scripts:
             rng.shuffle(items)
-            record = replay(profile, items, f"R{len(histories)+1:02}", f"T{i:02}", expected)
-            assert record["outcome"]["task_success"] == success
+            record = replay(profile_for(number), items, f"R{len(histories)+1:02}", f"profile-{number:02}", contents(number))
+            assert 4 <= len(record["steps"]) <= 8 and record["outcome"]["task_success"] == success
             histories.append(record)
     write(root / "public/training/trajectories.jsonl", "".join(compact(x) + "\n" for x in histories))
     tests, answers = [], {}

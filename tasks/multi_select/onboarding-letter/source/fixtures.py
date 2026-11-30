@@ -1,7 +1,10 @@
 """Generate paired company work orders and scripted, outcome-labeled training histories."""
 from datetime import date, timedelta
+from itertools import product
 import json
 import random
+
+from multi_select.training_design import contrast_design
 
 from .core import COMPANIES, data_for, FIELDS, Letter, grade
 from .core import step_reward as training_reward
@@ -58,7 +61,11 @@ SUBMIT = {"tool": "submit", "arguments": {}}
 def history(case, failure, run_id, company="OL01"):
     target = expected(case, company)
     rows = list(target.items())
-    if failure == "omit":
+    if failure in ("abcx", "defy"):
+        rows = [(key, section(case, key)) for key in failure]
+    elif failure == "omit" and len(rows) <= 3:
+        rows.append(("y", section(case, "y")))
+    elif failure == "omit":
         rows.pop()
     elif failure == "extra":
         rows.append(("x", section(case, "x")))
@@ -79,7 +86,7 @@ def history(case, failure, run_id, company="OL01"):
         event = letter.step(action)
         steps.append(dict(action=action, observation={**event, "reward": training_reward(action, event, target)}))
     passed = grade(letter, target)["task_success"]
-    assert passed == (failure is None)
+    assert 4 <= len(steps) <= 8 and passed == (failure is None)
     return dict(id=run_id, source="scripted", work_order=case, steps=steps, task_success=passed)
 
 
@@ -116,10 +123,18 @@ def build(company="OL01"):
     records = []
     # The extra remote, non-training profile distinguishes OL02's training rule.
     profiles = {"OL01": TRAIN, "OL02": ("00101", *TRAIN[1:])}.get(company, SUITE_TRAIN)
-    for i, bits in enumerate(profiles):
-        case = order(f"T{i+1:02d}", bits, 20+i)
-        failure = ("omit", "extra", "duplicate", "value")[i % 4]
-        for fault in ((failure, None) if i % 2 else (None, failure)):
+    held_out = {bits for bits, _ in TESTS}
+    allowed = ["".join(bits) for bits in product("01", repeat=5) if "".join(bits) not in held_out]
+
+    def size(bits):
+        return len(expected(order("training", bits, 20), company))
+
+    for i, (positive, negative, probes) in enumerate(contrast_design(profiles, allowed, size)):
+        failure = probes or ("omit", "extra", "duplicate", "value")[i % 4]
+        pair = [(positive, None), (negative, failure)]
+        for bits, fault in (reversed(pair) if i % 2 else pair):
+            number = int(bits, 2)
+            case = order(f"T{number:02d}", bits, 20 + number)
             records.append(history(case, fault, f"R{len(records)+1:02d}", company))
     write_rows(data / "public/training/trajectories.jsonl", records)
 
