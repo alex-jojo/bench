@@ -42,6 +42,7 @@ class SharedEvaluation(unittest.TestCase):
             self.assertEqual(main([*args, "--out", str(root / "isolated"), "--isolate-vllm-cache"]), 0)
 
             metrics = json.loads((root / "isolated" / "metrics.json").read_bytes())
+            self.assertEqual(metrics["settings"]["temperature"], 0.0)
             self.assertEqual(metrics["correct"], 1)
             self.assertEqual(metrics["cache_isolation"], "vllm_per_request")
             self.assertEqual(len(requests), 4)
@@ -51,6 +52,7 @@ class SharedEvaluation(unittest.TestCase):
                 saved_salt = json.loads(expected.read_bytes())["extra_body"]["cache_salt"]
                 self.assertEqual(isolated.pop("cache_salt"), saved_salt)
                 self.assertEqual(isolated, shared)
+                self.assertEqual(shared["temperature"], 0.0)
                 salts.append(saved_salt)
             self.assertEqual(len(set(salts)), 2)
 
@@ -117,6 +119,7 @@ class SharedEvaluation(unittest.TestCase):
                                     convert_tokens_to_ids=lambda _: 3, encode=lambda *a, **kw: [4])
         transformers = SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **kw: tokenizer))
         def post(runner, payload):
+            self.assertEqual(payload["temperature"], 0.0)
             choice = {"text": "{}", "token_ids": [5], "finish_reason": "stop"}
             return {"model": payload["model"], "usage": {"prompt_tokens": len(payload["prompt"])}, "choices": [choice]}
         for env, iid in (("mail", "MX01"), ("pr", "PR01")):

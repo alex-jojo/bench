@@ -31,7 +31,7 @@ def successful_actions(instance, case, target):
 
 
 class ScriptedModel:
-    settings = SimpleNamespace(model='offline_replay', test_tokens=8192)
+    settings = SimpleNamespace(model='offline_replay', test_tokens=8192, temperature=0.0)
 
     def __init__(self, replies):
         self.replies = iter(replies)
@@ -63,8 +63,12 @@ class InteractiveTests(unittest.TestCase):
                         out = Path(tmp) / instance / mode
                         model = ScriptedModel(['invalid JSON', None, *map(json.dumps, actions)])
                         argv = ['multi_select', 'interactive', instance, case['id'], '--out', str(out), '--feedback', mode]
-                        with patch('sys.argv', argv), patch('multi_select.interactive.Model', return_value=model), redirect_stdout(StringIO()):
+                        with (patch('sys.argv', argv),
+                              patch('multi_select.interactive.Model', return_value=model) as make_model,
+                              redirect_stdout(StringIO())):
                             main()
+                        self.assertEqual(make_model.call_args.kwargs['temperature'], 0.0)
+                        self.assertEqual(json.loads((out / 'run.json').read_bytes())['temperature'], 0.0)
                         system, first = model.first_messages
                         prompt = system['content']
                         self.assertTrue(first['content'].startswith('# '))

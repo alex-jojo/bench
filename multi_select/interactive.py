@@ -2,7 +2,7 @@
 import json
 
 from experiments.four_systems.experiment import ACTION_PROTOCOLS, Env, Model
-from skill_experiments.model import save
+from skill_experiments.model import DEFAULT_SOLVER_TEMPERATURE, save
 from . import instance_dir
 
 
@@ -37,11 +37,12 @@ def run(args):
     out = args.out.resolve()
     if out.exists():
         raise FileExistsError(f'Choose a new run directory: {out}')
-    model = Model(args.instance, out, port=args.port)
+    model = Model(args.instance, out, port=args.port, temperature=DEFAULT_SOLVER_TEMPERATURE)
     out.mkdir(parents=True, exist_ok=False)
     env.base = out
     metadata = {'protocol': 'interactive_trajectory_v1', 'instance': args.instance, 'condition': args.condition,
-                'model': model.settings.model, 'feedback': args.feedback, 'cases': [q['id'] for q in cases]}
+                'model': model.settings.model, 'temperature': model.settings.temperature,
+                'feedback': args.feedback, 'cases': [q['id'] for q in cases]}
     if args.instance[:2] in ACTION_PROTOCOLS:
         metadata['action_protocol'] = ACTION_PROTOCOLS[args.instance[:2]]
     save(out / 'run.json', metadata)

@@ -54,11 +54,12 @@ ACTION_GENERATORS = {PR_PROTOCOL: generate_pr_action, action_generation.PROTOCOL
 
 
 class Model:
-    def __init__(self, inst, group, port=None, *, base_url=None, tokenizer_path=None, model_name="Qwen3-4B", numbered_calls=False):
+    def __init__(self, inst, group, port=None, *, base_url=None, tokenizer_path=None,
+                 model_name="Qwen3-4B", temperature=Settings.temperature, numbered_calls=False):
         from transformers import AutoTokenizer
         self.inst, self.group = inst, group
         self.tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path or BENCH / "storage/models/Qwen3-4B"), local_files_only=True)
-        self.settings = Settings(model=model_name, test_tokens=8192)
+        self.settings = Settings(model=model_name, test_tokens=8192, temperature=temperature)
         self.calls = []
         self.numbered_calls = numbered_calls
         self.lock = threading.Lock()
@@ -90,6 +91,8 @@ class Model:
         protocol = metadata.get("action_protocol")
         generator = ACTION_GENERATORS[protocol] if protocol else None
         cache_parts = [phase, messages, budget, seed]
+        if self.settings.temperature != Settings.temperature:
+            cache_parts.append(self.settings.temperature)
         if protocol:
             cache_parts.append(protocol)
         key = hashlib.sha256(compact(cache_parts).encode()).hexdigest()
@@ -107,7 +110,7 @@ class Model:
                 raise ContextLimit(f"{phase}: {len(ids)} input tokens leave no room for generation "
                                    f"in the {self.settings.context_window}-token context window")
             params = dict(model=self.settings.model, max_tokens=min(budget, available), seed=seed,
-                          temperature=.6, top_p=.95, top_k=20, stop_token_ids=[151645,151643], n=1)
+                          temperature=self.settings.temperature, top_p=.95, top_k=20, stop_token_ids=[151645,151643], n=1)
             if generator is not None:
                 return generator(self.post, self.tokenizer, ids, messages, params, metadata, dest, self.recorded_endpoint)
             save(dest / "request.json", dict(messages=messages, settings=params, input_tokens=len(ids),
