@@ -31,6 +31,14 @@ def build_history(instance="MR01"):
         booking = dict(zip(FIELDS, (digit == "1" for digit in flags), strict=True))
         target = target_for(booking, instance)
         pair = (target, target ^ {flipped}) if i % 2 == 0 else (target ^ {flipped}, target)
+        # Both contrasts must need at least three actual switch changes.
+        switches = set(initial)
+        for device in sorted(DEVICES):
+            if min(len(switches ^ desired) for desired in pair) >= 3:
+                break
+            if device != flipped and (device in switches) == (device in target):
+                switches.symmetric_difference_update({device})
+        initial = sorted(switches)
         for objective in pair:
             room = Room(initial)
             actions = [{"tool": "set_device", "arguments": {"device": d, "on": d in objective}}
@@ -101,6 +109,7 @@ def verify_history(instance="MR01"):
         assert row == {"id": history["id"], "task_success": history["task_success"]}
         path = directory / (row["id"] + ".jsonl")
         steps = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        assert 4 <= len(steps) <= 8
         opening = steps[0]["request"]["messages"][1]["content"]
         # Older frozen replays introduced the same JSON observation with this sentence.
         initial = json.loads(opening.removeprefix(LEGACY_PREFIX))

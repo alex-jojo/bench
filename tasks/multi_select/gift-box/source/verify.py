@@ -2,6 +2,8 @@
 from collections import Counter, defaultdict
 from itertools import combinations
 
+from multi_select.training_design import record_label
+
 from .core import BUDGET, Box, FIELDS, SHELF, grade, observation, profile_for, required_items
 from .dataset import histories, questions, read_json
 
@@ -23,38 +25,34 @@ def candidate_rules():
 
 
 def recover(records):
-    groups = defaultdict(list)
+    observed = defaultdict(dict)
+    assert len(records) == len({r["id"] for r in records}) == 20
+    assert sum(r["outcome"]["task_success"] for r in records) == 10
     for record in records:
-        assert set(record) == {"id", "task_id", "source", "initial", "steps", "outcome"}
-        assert record["source"] == "synthetic_script_environment_replay"
-        assert set(record["outcome"]) == {"task_success"} and type(record["outcome"]["task_success"]) is bool
         n = profile_number(record["initial"])
         session = Box()
+        seen = set()
+        assert 4 <= len(record["steps"]) <= 8
         for row in record["steps"]:
-            live = session.step(row["action"])
-            assert "reward" not in live
+            action = row["action"]
+            live = session.step(action)
             recorded = row["observation"].copy()
-            assert type(recorded.pop("reward")) is int
-            assert recorded == live
+            reward = recorded.pop("reward")
+            assert live["ok"] and recorded == live and type(reward) is int
+            if action["tool"] == "pack":
+                item = action["arguments"]["item"]
+                if item not in seen:
+                    record_label(observed[n], item, bool(reward))
+                seen.add(item)
         assert session.status == "sealed"
-        groups[n].append((record["outcome"]["task_success"], session.items))
-    assert len(groups) == 10 and len(records) == len({r["id"] for r in records}) == 20
-    observed, added = {}, Counter()
-    for n, pair in groups.items():
-        assert sorted(ok for ok, _ in pair) == [False, True]
-        target = next(items for ok, items in pair if ok)
-        bad = next(items for ok, items in pair if not ok)
-        assert len(set(target)) == len(target)
-        excess, missing = Counter(bad) - Counter(target), Counter(target) - Counter(bad)
-        assert sum(excess.values()) + sum(missing.values()) == 1
-        added.update(excess)
-        observed[n] = set(target)
-    assert added["x"] >= 1 and added["y"] >= 1
+        if record["outcome"]["task_success"]:
+            for item in SHELF:
+                record_label(observed[n], item, item in seen)
     candidates = candidate_rules()
     assert len(candidates) == 112
     recovered = {}
     for item in SHELF:
-        fits = [rule for rule in candidates if all(rule[n] == (item in contents) for n, contents in observed.items())]
+        fits = [rule for rule in candidates if all(rule[n] == labels[item] for n, labels in observed.items() if item in labels)]
         assert len(fits) == 1, (item, len(fits))
         recovered[item] = fits[0]
     return observed, recovered

@@ -10,7 +10,7 @@ from .revised_w12 import recipes
 from component_upgrade_single_env.fixtures import CASES as SINGLE_TESTS
 from report_refresh_env import grouped_histories as ledger
 from workflow_dependency_env import core as workshop
-from workflow_dependency_env.history_protocol import report_history
+from . import workshop_histories
 
 ROOT = Path(__file__).resolve().parents[3]
 WORKSHOP = ROOT / "storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data"
@@ -28,17 +28,10 @@ def sources(family, world, records=None):
     if family == "workshop_revised":
         yield from recipes()
     elif family == "workshop":
-        config = load(WORKSHOP / "private" / world / "MECHANISM.json")
-        goals = {workshop.goal_description(k)[1]: k for k in [*config["goals"], *("local:"+n for n in workshop.NODES)]}
-        records = lines(WORKSHOP / "public/instances" / world / "TRAINING20.jsonl")
-        for r in records:
-            initial = r["initial"]
-            nodes = [n for n, label in workshop.OUTPUTS.items() if label + " is already present" in initial["starting_stock"]]
-            task = workshop.make_task(world, r["id"], nodes, goals[initial["target_code"]], "training")
-            if workshop.public_initial(task) != initial:
-                raise ValueError(f"Opening differs from released training case {world}/{r['id']}")
-            ep = workshop.Episode(config, task)
-            yield report_history(r), ep, ep.messages()
+        directory = WORKSHOP / "private" / world
+        config = load(directory / "MECHANISM.json")
+        designs = load(Path(__file__).with_name("workshop_probes.json"))[world]
+        yield from workshop_histories.recipes(config, load(directory / "TEST_TASKS.json"), designs)
     elif family == "ledger":
         suite = ledger.GroupedSuite()
         for n in range(1, 11):

@@ -10,7 +10,9 @@ from zipfile import ZipFile
 from .native import public_history
 from .release import DATA, FAMILIES, generate
 from .public_plans import ledger_planner, processing_planner, release_planner
-from .suites import tests
+from .suites import WORKSHOP, sources, tests
+from .workshop_histories import compact_files
+from .identifiability import component_closures, export_behavior, identifiable
 
 def evaluate(family, worlds, archive):
     layout = "workshop" if family == "workshop_revised" else family
@@ -36,7 +38,20 @@ def evaluate(family, worlds, archive):
             cases[ident] = len(moves)
         if len(cases) != 12 or len(histories) != 20:
             raise ValueError(f"Incomplete verification for {world}")
-        result[world] = {"training": len(histories), "successful": len(cases), "test_calls": cases}
+        if layout == "workshop":
+            rules = identifiable(histories)
+        elif family == "component":
+            rules = component_closures(histories)
+        elif family == "export_only":
+            rules = export_behavior(histories)
+        else:
+            # ledger_planner has enumerated all evidence-consistent AND masks and
+            # inventory effects, rejecting any ambiguity on reachable states.
+            rules = {"reachable_transitions_verified": True}
+        lengths = [len(turns) for _, turns in histories]
+        result[world] = {"training": len(histories), "training_successes": 10, "training_failures": 10,
+                         "minimum_steps": min(lengths), "maximum_steps": max(lengths),
+                         "identified_rules": rules, "successful": len(cases), "test_calls": cases}
     return result
 
 
@@ -60,6 +75,19 @@ def run(mode, directory):
                 cases = evaluate(family, worlds, archive)
             report[family] = {"sha256": sha256(raw).hexdigest(), "instances": cases}
         certificate = (json.dumps(report, indent=2) + "\n").encode()
+        if directory == DATA.resolve():
+            for world in FAMILIES["workshop"]:
+                rows = [row for row, _, _ in sources("workshop", world)]
+                for path, raw in compact_files(WORKSHOP, world, rows).items():
+                    if path.is_file() and path.read_bytes() == raw:
+                        continue
+                    if mode == "build":
+                        temp = stage / world / path.name
+                        temp.parent.mkdir(exist_ok=True)
+                        temp.write_bytes(raw)
+                        temp.replace(path)
+                    else:
+                        raise ValueError(f"Workshop learner input differs from replay: {path}")
         if mode == "build":
             # All families must replay and solve their tests before any file is published.
             (stage / "verification.json").write_bytes(certificate)

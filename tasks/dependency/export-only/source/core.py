@@ -18,8 +18,15 @@ REQUIRES = {
 PUBLIC_RELEASES = {k: sorted(v) for k, v in sorted(REQUIRES.items())}
 FEATURES = ("Export",)
 CALL_LIMIT = 3
+TRAINING_CALL_LIMIT = 8
 FIXTURE = "Aa9"
 EXPECTED = {"Export": "PDF[65 97 57]"}
+
+
+class IncompatibleRelease(ValueError):
+    def __init__(self, package, dependency):
+        super().__init__("Incompatible component release")
+        self.link = (package, dependency)
 
 
 def render(package, state, document):
@@ -28,19 +35,21 @@ def render(package, state, document):
         return " ".join(str(ord(c)) for c in document)
     child, allowed = next(iter(requirements.items()))
     if state[child] not in allowed:
-        raise ValueError("Incompatible component release")
+        raise IncompatibleRelease(package, child)
     payload = render(child, state, document)
     formats = {"Export": "PDF"}
     return f"{formats[package]}[{payload}]" if package in formats else payload
 
 
-def probe(state):
+def probe(state, *, failed_links=None):
     checks = {}
     for name in FEATURES:
         try:
             checks[name] = render(name, state, FIXTURE) == EXPECTED[name]
-        except ValueError:
+        except IncompatibleRelease as exc:
             checks[name] = False
+            if failed_links is not None:
+                failed_links[name] = list(exc.link)
     return checks
 
 
@@ -136,8 +145,10 @@ def messages(case, condition):
         "work_order_id": case["work_order_id"], "target": case["request"],
         "installed": case["installed"], "required": case["required"], "pinned": case["pinned"],
         "objective": case["objective"], "available_releases": interface["available_releases"],
-        "submission_tool": interface["submission_tool"], "remaining_calls": interface["call_budget"], "tools": interface["tools"],
+        "submission_tool": interface["submission_tool"], "remaining_calls": case.get("call_budget", interface["call_budget"]), "tools": interface["tools"],
     }
+    if case.get("diagnose_failed_checks"):
+        body["check_feedback"] = "A failed temporary export check reports the first incompatible component and its dependency."
     if condition == "given_rules":
         body["reference_context"] = {"kind": "rules", "content": rule_card()}
     elif condition != "direct":
@@ -158,7 +169,7 @@ def distinct_keys(pairs):
 class Episode:
     def __init__(self, case):
         self.case = case
-        self.remaining = CALL_LIMIT
+        self.remaining = case.get("call_budget", CALL_LIMIT)
         self.done = False
         self.grade = {"success": False, "submitted": False, "reason": "budget_exhausted"}
 
@@ -183,9 +194,12 @@ class Episode:
             if any(k not in PUBLIC_RELEASES or type(v) is not int or v not in PUBLIC_RELEASES[k] for k, v in updates.items()):
                 raise ValueError("Unknown component or unavailable release")
             state = self.case["installed"] | updates
-            checks = probe(state)
+            failed_links = {} if name == "check_upgrade" and self.case.get("diagnose_failed_checks") else None
+            checks = probe(state, failed_links=failed_links)
             if name == "check_upgrade":
                 observation = {"feature_checks": checks}
+                if failed_links:
+                    observation["failed_link"] = failed_links["Export"]
             else:
                 self.done = True
                 meets = permitted(self.case, state)

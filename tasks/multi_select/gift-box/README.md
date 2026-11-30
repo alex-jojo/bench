@@ -71,7 +71,7 @@ Each store uses the same five order attributes, eight stock items, tools and sco
 
 Every pair shares its twelve public test observations byte for byte. Six anchor orders (Q02, Q03, Q06, Q09, Q10 and Q11) are identical at the same IDs across all twelve stores. The answers to these six orders distinguish all twelve policies. Each store has held-out single-attribute contrasts for the card, sample, ribbon and cushioning. For example, GB11 and GB12 expose the same Q07 order. GB11 delivers `abe` and GB12 delivers `abf`.
 
-All stores train on the same ten profiles, with one successful and one unsuccessful replay per profile. Each successful box gives one exact label for every item. Two failures per store add only the sticker, two add only the coaster, two add another unneeded item, and four omit one unit. Held-out profiles are disjoint from these ten. Training prompts and skills are store-local. Use the store and case ID together to identify a scored delivery.
+Each store has ten successful and ten failed training boxes. Every replay uses four to eight calls, including sealing. A successful box labels the complete shelf. For a profile that requires only two items, two failed boxes probe complementary shelf items. First-pack rewards identify which items apply. Successful demonstrations use richer profiles distinct from held-out orders.
 
 ## Rebuild and verify
 
@@ -83,4 +83,4 @@ python -B -m gift_box_env.build --suite --out gift-suite-rebuilt
 python -B -m gift_box_env --data gift-suite-rebuilt verify-suite
 ```
 
-The verifier replays the recorded actions and recovers each item's rule from successful training boxes across all 112 Boolean functions of up to two order attributes. It then checks the recovered rules against the author fixtures, tries all 256 item subsets on every held-out order, and exercises duplicate units and the call budget.
+The verifier replays the recorded actions and recovers each item's rule from successful boxes and observed first-pack rewards across all 112 Boolean functions of up to two order attributes. It then checks the recovered rules against the author fixtures, tries all 256 item subsets on every held-out order, and exercises duplicate units and the call budget.
