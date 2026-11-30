@@ -263,7 +263,7 @@ class SharedEvaluation(unittest.TestCase):
         groups = {"boolean": ("MX01", "OD01", "CO01", "HT01"),
                   "multi_select": ("GB01", "PR01", "MR01", "OL01"),
                   "state_prediction": ("P01", "TK01", "Q01", "R01"),
-                  "dependency": ("W12", "CU01", "R01", "FP02", "CU01S")}
+                  "dependency": ("W12", "CU01", "R01", "FP02")}
         for family, instances in groups.items():
             for iid in instances:
                 with self.subTest(family=family, instance=iid):

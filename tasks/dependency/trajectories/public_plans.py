@@ -68,23 +68,3 @@ def ledger_planner(histories):
     learner = PublicLedger(samples, outputs)
     states = learner.reachable()
     return lambda order: min(learner.shortest_plans(order, states))
-
-
-def release_planner(histories):
-    working = []
-    for order, turns in histories:
-        for action, receipt in turns:
-            if receipt.get("feature_checks", {}).get("Export"):
-                working.append(order["installed"] | action["arguments"]["changes"])
-
-    def plan(order):
-        installed = order["installed"]
-        candidates = [state for state in working if all(state[k] == v for k, v in order["required"].items())
-                      and all(state[k] == installed[k] for k in order["pinned"])]
-        def rank(state):
-            changes = sum(v != installed[k] for k, v in state.items())
-            return (-state["PDF"] if order["objective"] == "highest_pdf_then_fewest_changes" else 0, changes)
-        best = min(candidates, key=rank)
-        return [{"name": "submit_upgrade", "arguments": {"work_order_id": order["work_order_id"],
-                 "changes": {k: v for k, v in best.items() if v != installed[k]}}}]
-    return plan

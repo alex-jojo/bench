@@ -96,12 +96,10 @@ class Suite:
         elif self.prefix == "FP":
             from floor_plan_env.protocol import cases_for
             return dict.fromkeys(cases_for(iid))
-        elif self.prefix == "CU":
+        else:
             from component_upgrade_env.install_dataset import ORDERS
             rows = ORDERS[iid]
-        else:
-            rows = read(self.inputs.history_path.with_name("questions.json"))
-        key = "work_order_id" if self.prefix in ("CU", "CU01S") else "id"
+        key = "work_order_id" if self.prefix == "CU" else "id"
         questions = {row[key]: row for row in rows}
         if len(questions) != len(rows):
             raise ValueError(f"Duplicate case ID for {iid}")
@@ -118,10 +116,7 @@ class Suite:
         if self.prefix == "FP":
             from floor_plan_env.protocol import ProtocolOrder
             return ProtocolOrder(self.instance, case)
-        if self.prefix == "CU":
-            from component_upgrade_env.installation import Episode
-        else:
-            from component_upgrade_single_env.core import Episode
+        from component_upgrade_env.installation import Episode
         return Episode(row)
 
     @cached_property
@@ -171,9 +166,6 @@ class Suite:
             return self.inputs.skill_messages(case, self.public[case], skill)
         if self.prefix == "CU":
             from component_upgrade_env.installation import messages
-            rules = messages(row, "given_rules")
-        elif self.prefix == "CU01S":
-            from component_upgrade_single_env.core import messages
             rules = messages(row, "given_rules")
         else:
             text = session.reference() if self.prefix == "FP" else self.ledger.reference(iid, "workshop")

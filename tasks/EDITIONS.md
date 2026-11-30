@@ -4,7 +4,7 @@ The [task catalog](README.md) lists the maintained environments, public inputs a
 
 ## Four-to-eight-call training histories
 
-The four interactive multi-select environments, Workshop, Grouped Ledger, Component Upgrade and CU01S use twenty public training histories per instance. Each history records four to eight tool calls, including a terminal submission when one occurs. Each instance has ten successful and ten failed histories. The [multi-select verifier](multi_select/suite/verify_training.py) and the [dependency verification report](dependency/trajectories/data/verification.json) cover rule recovery from public evidence. To reproduce evaluations or frozen skills that used the previous short histories, check out [the previous revision](https://github.com/alex-jojo/bench/tree/d5c94de6e047fc527566ed868cee441adbfe8e3c).
+The four interactive multi-select environments, Workshop, Grouped Ledger, Component Upgrade and Floor Plan use twenty public training histories per instance. Each history records four to eight tool calls, including a terminal submission when one occurs. Each instance has ten successful and ten failed histories. The [multi-select verifier](multi_select/suite/verify_training.py) and the [dependency verification report](dependency/trajectories/data/verification.json) cover rule recovery from public evidence. To reproduce evaluations or frozen skills that used the previous short histories, check out [the previous revision](https://github.com/alex-jojo/bench/tree/d5c94de6e047fc527566ed868cee441adbfe8e3c).
 
 ## Boolean rule classification
 
@@ -29,7 +29,6 @@ The [multi-select guide](multi_select/suite/README.md) lists the four datasets, 
 | Grouped ledger report preparation (R01–R12) | [Report preparation guide](dependency/grouped-ledger/README.md) | [Grouped ledger v10 work orders](dependency/grouped-ledger/source/data/grouped/evaluation/WORK_ORDERS.json) |
 | Component upgrade (CU01–CU12) | [Component installation](dependency/component-upgrade/README.md) | [Current training generator and held-out orders](dependency/component-upgrade/source/install_dataset.py) |
 | Floor plan (FP01–FP12) | [Office conventions](dependency/floor-plan/README.md) | [Released work orders](dependency/floor-plan/source/data/evaluation/) |
-| Export-only component upgrade (CU01S) | [Single-chain installation](dependency/export-only/README.md) | [v6 fixtures](dependency/export-only/source/data/fixtures_v6) |
 
 The versioned workshop dataset uses the original W12 mechanism and the [matching driver](dependency/workshop/editions/workshop_suite12_gpu6_20261109_v1/runtime/). The revised W12 definition and its tests live in `tasks/dependency/workshop/source/`. Pair the dataset with its matching backend.
 

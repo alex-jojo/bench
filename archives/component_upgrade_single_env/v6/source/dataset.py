@@ -1,12 +1,15 @@
 """Build and validate CU01S fixtures and model-free training replays."""
+from io import BytesIO
 import itertools
 import json
 import re
 from pathlib import Path
+from zipfile import ZipFile
 
 from .core import (CALL_LIMIT, TRAINING_CALL_LIMIT, FEATURES, PUBLIC_RELEASES, REQUIRES, Episode, feasible_states,
                    messages, optimal, permitted, probe, public_interface, rank, rule_card)
 from .fixtures import CASES, FEWEST, HIGHEST
+from .trajectory_checks import export_behavior, release_planner
 
 
 def patch(base, target):
@@ -185,10 +188,16 @@ def verify():
         assert ep.done and ep.grade["success"] == record["outcome"]["task_success"]
     probes = [(r["initial"]["installed"] | step["action"]["arguments"]["changes"], step["observation"]["feature_checks"])
               for r in records for step in r["steps"] if step["action"]["name"] == "check_upgrade"]
-    from dependency_trajectories.identifiability import export_behavior
     public = [(json.loads(messages(r["initial"], "direct")[1]["content"]),
                [(step["action"], step["observation"]) for step in r["steps"]]) for r in records]
     certificate.update(export_behavior(public))
+    plan = release_planner(public)
+    for case in CASES:
+        opening = json.loads(messages(case, "direct")[1]["content"])
+        ep = Episode(case)
+        for action in plan(opening):
+            ep.step(json.dumps({"action": action}))
+        assert ep.done and ep.grade["success"], case["work_order_id"]
     detected = 0
     for releases in REQUIRES.values():
         for contract in releases.values():
@@ -221,6 +230,22 @@ def build(out):
     dump(out / "private/answer_key.json", answers)
     dump(out / "private/verification.json", certificate)
     (out / "private/given_rules.txt").write_text(rule_card()+"\n", encoding="utf-8")
-    from dependency_trajectories.release import generate
-    (out / "native_training.zip").write_bytes(generate("export_only", ["CU01S"], {"CU01S": records}))
+    (out / "native_training.zip").write_bytes(native_training(records))
     return certificate
+
+
+
+def native_training(records):
+    from dependency_trajectories.native import emit_case, write
+
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as archive:
+        for record in records:
+            case = record["initial"]
+            actions = [step["action"] for step in record["steps"]]
+            emit_case(archive, "export_only", "CU01S", record["id"], Episode(case),
+                      messages(case, "direct"), actions)
+        write(archive, "manifest.json", {"instances": ["CU01S"], "source": "scripted_cpu_replay",
+              "model_calls": 0, "model_reasoning_present": False, "histories_per_instance": 20,
+              "condition": "scripted_direct"})
+    return buffer.getvalue()

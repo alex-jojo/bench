@@ -11,7 +11,8 @@ This directory preserves the retired standalone launchers and their historical t
 | Selection and four-system experiments, lanes, prefetchers, gift/room/letter pairs and the interactive trajectory CLI | `skill_experiments eval multi_select` with the default interactive protocol or explicit `--protocol selection` |
 | Checkout, routing and stand-alone mail skill comparisons | `skill_experiments eval boolean` |
 | Board and rail prediction runners | `skill_experiments eval state_prediction` |
-| Workshop drivers, grouped ledger workers, component upgrade, export-only and floor-plan reruns | `skill_experiments eval dependency` |
+| Workshop drivers, grouped ledger workers, component upgrade and floor-plan reruns | `skill_experiments eval dependency` |
+| CU01S export-only upgrade | [Archived fixtures and replay instructions](../component_upgrade_single_env/v6/README.md) |
 | Merge20, per-instance pyramid evaluation and the pipeline's legacy solver | Prepare frozen artifacts with the family skill commands and score the registered method with the shared evaluator |
 
 ```sh

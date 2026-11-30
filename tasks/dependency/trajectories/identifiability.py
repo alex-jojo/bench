@@ -1,6 +1,6 @@
 """Check equivalence of every evidence-consistent AND rule on reachable inventories."""
 from collections import defaultdict, deque
-from itertools import combinations, product
+from itertools import combinations
 
 from .public_plans import stock
 
@@ -87,48 +87,3 @@ def component_closures(histories):
         if not sufficient[target] or set.intersection(*sufficient[target]) != ancestors:
             raise ValueError(f"Public observations do not determine the prerequisites of {target}")
     return {"uniquely_recovered_ancestor_sets": len(necessary)}
-
-
-def export_behavior(histories):
-    """Recover the chain and every allowed release pair from public check receipts."""
-    releases = histories[0][0]["available_releases"]
-    edges = set()
-    accepted = []
-    forbidden = set()
-    for order, turns in histories:
-        for action, receipt in turns:
-            if action["name"] != "check_upgrade":
-                continue
-            proposal = order["installed"] | action["arguments"]["changes"]
-            if receipt["feature_checks"]["Export"]:
-                accepted.append(proposal)
-            else:
-                parent, child = receipt["failed_link"]
-                edges.add((parent, child))
-                forbidden.add((parent, proposal[parent], child, proposal[child]))
-
-    chain = ["Export"]
-    parents = dict(edges)
-    while chain[-1] in parents:
-        child = parents[chain[-1]]
-        if child in chain:
-            raise ValueError("Cycle in observed export failures")
-        chain.append(child)
-    if len(edges) != len(releases) - 1 or set(chain) != set(releases):
-        raise ValueError("Failed checks do not identify the entire export chain")
-    allowed = {(p, s[p], c, s[c]) for p, c in edges for s in accepted}
-    universe = {(p, a, c, b) for p, c in edges for a in releases[p] for b in releases[c]}
-    if allowed & forbidden or allowed | forbidden != universe:
-        raise ValueError("Public export probes leave unresolved or contradictory release pairs")
-    names = sorted(releases)
-    vectors = product(*(releases[k] for k in names))
-    known = {tuple(s[k] for k in names) for s in accepted}
-    total = 0
-    for versions in vectors:
-        s = dict(zip(names, versions))
-        works = all((p, s[p], c, s[c]) in allowed for p, c in edges)
-        if works != (versions in known):
-            raise ValueError("Recovered export table disagrees with the working installations")
-        total += 1
-    return {"identified_dependency_links": len(edges), "resolved_release_pairs": len(universe),
-            "classified_installations": total, "accepted_installations": len(known)}

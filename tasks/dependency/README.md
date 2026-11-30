@@ -11,7 +11,6 @@ Each instance defines prerequisites and acceptance rules. The grader runs the en
 
 The numbered links open the first instance. Substitute another listed instance ID in that path. Shared sources identify instances within the file or in the linked loader.
 
-## Additional editions
+## Revised Workshop edition
 
-- [Export-only component upgrade](export-only/README.md) is a single Component Upgrade variant, CU01S. See its [training histories](export-only/source/data/fixtures_v6/public/training.jsonl), [held-out cases](export-only/source/data/fixtures_v6/public/questions.json), [protocol](export-only/source/data/fixtures_v6/public/interface.json) and [grader](export-only/source/core.py).
-- [Revised W12](trajectories/README.md) is an alternative Workshop mechanism for instance W12. Each additional edition has twenty training trajectories and twelve held-out cases.
+[Revised W12](trajectories/README.md#revised-workshop-edition) is an alternative Workshop mechanism with twenty training trajectories and twelve held-out cases.

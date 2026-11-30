@@ -300,25 +300,7 @@ def component_installation(audit, args):
     assert generate("component", dataset.INSTANCES, training) == (DATA / "component.zip").read_bytes()
 
 
-def export_only(audit, args):
-    from tempfile import TemporaryDirectory
-    from component_upgrade_single_env import dataset
-    from dependency_trajectories.release import DATA
-
-    shipped = ROOT / "tasks/dependency/export-only/source/data/fixtures_v6"
-    with TemporaryDirectory() as tmp:
-        generated = Path(tmp) / "fixtures"
-        dataset.build(generated)
-        files = {p.relative_to(shipped) for p in shipped.rglob("*") if p.is_file()}
-        native = Path("native_training.zip")
-        assert {p.relative_to(generated) for p in generated.rglob("*") if p.is_file()} == files | {native}
-        for path in sorted(files):
-            assert (generated / path).read_text(encoding="utf-8") == (shipped / path).read_text(encoding="utf-8"), path
-        assert (generated / native).read_bytes() == (DATA / "export_only.zip").read_bytes()
-    audit_component(audit, read(shipped / "public/questions.json"), rows(shipped / "public/training.jsonl"))
-
-
-CHECKS = {"cu01": component_installation, "cu01s": export_only,
+CHECKS = {"cu01": component_installation,
           "mail": configured, "pr": configured, "puzzle": configured,
           "workflow": workflow, "order": order, "code_review": code_review,
           "gift_box": gift_box, "meeting_room": meeting_room, "hotel_booking": hotel_booking}

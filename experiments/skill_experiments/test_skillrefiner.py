@@ -86,7 +86,7 @@ class RefinerTest(unittest.TestCase):
 
         families = [FamilyInputs("multi_select", prefix + "01", protocol=mode)
                     for prefix in ("GB", "PR", "MR", "OL") for mode in ("interactive", "selection")]
-        families += [FamilyInputs("dependency", iid) for iid in ("R01", "W01", "CU01", "CU01S", "FP01")]
+        families += [FamilyInputs("dependency", iid) for iid in ("R01", "W01", "CU01", "FP01")]
         adapters = [(a.instance, a) for a in families]
         adapters += [(iid, evidence(iid)) for iid in ("MX01", "OD01", "CO01", "HT01")]
         for iid, adapter in adapters:

@@ -14,7 +14,6 @@ FAMILIES = {
     "workshop": [f"W{i:02}" for i in range(1, 13)],
     "ledger": [f"R{i:02}" for i in range(1, 13)],
     "component": [f"CU{i:02}" for i in range(1, 13)],
-    "export_only": ["CU01S"],
     "floor_plan": [f"FP{i:02}" for i in range(1, 13)],
     "workshop_revised": ["W12"],
 }
@@ -23,9 +22,6 @@ DATA = Path(__file__).resolve().parent / "data"
 
 def question_key(family, order):
     """Decision-relevant public inputs, independent of ID, wording and catalog ordering."""
-    if family == "export_only":
-        return (tuple(sorted(order["installed"].items())), tuple(sorted(order["required"].items())),
-                frozenset(order["pinned"]), order["objective"])
     inventory = {"ledger": ledger_stock, "floor_plan": drawing_stock}.get(family, stock)
     return frozenset(inventory(order)), frozenset(order["required_output"].split(" AND "))
 

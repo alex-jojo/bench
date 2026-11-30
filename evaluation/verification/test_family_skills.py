@@ -60,7 +60,7 @@ class FamilySkillsTest(unittest.TestCase):
 
     def test_all_public_cases_and_frozen_inputs(self):
         suites = [(family, f"{prefix}{n:02}") for family, prefixes in FAMILIES.items()
-                  for prefix in prefixes for n in range(1, 13)] + [("dependency", "CU01S")]
+                  for prefix in prefixes for n in range(1, 13)]
         for family, iid in suites:
             with self.subTest(family=family, instance=iid):
                 adapter = FamilyInputs(family, iid)

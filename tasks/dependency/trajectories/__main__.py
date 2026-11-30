@@ -10,17 +10,17 @@ from zipfile import ZipFile
 from floor_plan_env.inference import infer as infer_floor_plan
 from .native import layout_for, public_history, read
 from .release import DATA, FAMILIES, generate, question_key
-from .public_plans import ledger_planner, processing_planner, release_planner
+from .public_plans import ledger_planner, processing_planner
 from .suites import ROOT, WORKSHOP, sources, tests
 from .workshop_histories import compact_files
-from .identifiability import component_closures, export_behavior, identifiable
+from .identifiability import component_closures, identifiable
 
 def evaluate(family, worlds, archive):
     layout = layout_for(family)
     result = {}
     question_index = []
-    fields = ("work_order_id", "target", "starting_stock", "required_output", "installed",
-              "required", "pinned", "objective", "resources", "remaining_calls", "submission_tool")
+    fields = ("work_order_id", "target", "starting_stock", "required_output",
+              "resources", "remaining_calls", "submission_tool")
     for world in worlds:
         prefix = world + "/"
         ids = sorted({name.split("/")[1] for name in archive.namelist() if name.startswith(prefix)})
@@ -38,7 +38,7 @@ def evaluate(family, worlds, archive):
         if family == "floor_plan":
             plan, rules = infer_floor_plan(histories)
         else:
-            planner = {"ledger": ledger_planner, "export_only": release_planner}.get(family, processing_planner)
+            planner = ledger_planner if family == "ledger" else processing_planner
             plan = planner(histories)
         cases = {}
         for ident, ep, opening in tests(family, world):
@@ -61,8 +61,6 @@ def evaluate(family, worlds, archive):
             rules = identifiable(histories)
         elif family == "component":
             rules = component_closures(histories)
-        elif family == "export_only":
-            rules = export_behavior(histories)
         elif family == "ledger":
             # ledger_planner has enumerated all evidence-consistent AND masks and
             # inventory effects, rejecting any ambiguity on reachable states.

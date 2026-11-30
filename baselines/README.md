@@ -102,7 +102,7 @@ Run the commands from the repository root. Select the family explicitly because 
 | Family argument | Supported instances |
 | --- | --- |
 | `multi_select` | GB01–GB12, PR01–PR12, MR01–MR12, OL01–OL12 |
-| `dependency` | W01–W12 (released workshop edition), R01–R12 (grouped ledger), CU01–CU12, FP01–FP12, and the CU01S export-only variant |
+| `dependency` | W01–W12 (released workshop edition), R01–R12 (grouped ledger), CU01–CU12, and FP01–FP12 |
 | `state_prediction` | P01–P12, TK01–TK12, Q01–Q12, R01–R12 (rail junction) |
 
 The family skill commands use the interactive protocol for GB, PR, MR and OL. To reproduce the

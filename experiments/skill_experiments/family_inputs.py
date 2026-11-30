@@ -59,9 +59,7 @@ def chat(system, payload):
 class FamilyInputs:
     def __init__(self, family, instance, *, protocol=None):
         match = re.fullmatch(r"([A-Z]+)(0[1-9]|1[0-2])", instance)
-        if family == "dependency" and instance == "CU01S":
-            self.prefix = "CU01S"
-        elif match and match[1] in FAMILIES[family]:
+        if match and match[1] in FAMILIES[family]:
             self.prefix = match[1]
         else:
             raise ValueError(f"Unknown {family} instance: {instance}")
@@ -95,8 +93,6 @@ class FamilyInputs:
                 return ROOT / "tasks/dependency/grouped-ledger/source/data/grouped_training_v10/public/instances" / iid / "TRAINING20.jsonl"
             if self.prefix == "FP":
                 return ROOT / "tasks/dependency/floor-plan/source/data/public/instances" / iid / "TRAINING20.jsonl"
-            if self.prefix == "CU01S":
-                return ROOT / "tasks/dependency/export-only/source/data/fixtures_v6/public/training.jsonl"
             # The current CU runner generates deterministic public CPU replays.
             return None
         if self.prefix == "P":
@@ -161,9 +157,6 @@ class FamilyInputs:
             if self.prefix == "FP":
                 from floor_plan_env.protocol import INSTRUCTIONS, TOOLS
                 return {"common_instructions": INSTRUCTIONS, "tools": TOOLS}
-            if self.prefix == "CU01S":
-                from component_upgrade_single_env.core import public_interface
-                return public_interface()
         if self.prefix == "TK":
             from tank_env.public import PROTOCOL
             return {"protocol": PROTOCOL}
@@ -230,8 +223,7 @@ class FamilyInputs:
         system = induction_system(objective, single=trace_id is not None)
         if self.family == "state_prediction":
             return chat(self.merge_context() + "\n\n" + system, {"trajectories": rows})
-        interface = json.loads(self.pyramid_context) if self.prefix == "CU01S" else self.instructions
-        return chat(system, {"interface": interface, "trajectories": rows})
+        return chat(system, {"interface": self.instructions, "trajectories": rows})
 
     @cached_property
     def ledger(self):
@@ -331,9 +323,6 @@ class FamilyInputs:
         if self.prefix == "CU":
             from component_upgrade_env import install_dataset, installation
             return {q["work_order_id"]: installation.messages(q) for q in install_dataset.ORDERS[iid]}
-        if self.prefix == "CU01S":
-            from component_upgrade_single_env.core import messages as single_messages
-            return {q["work_order_id"]: single_messages(q, "direct") for q in read(self.history_path.with_name("questions.json"))}
         if self.prefix == "W":
             from workflow_dependency_env.core import opening_messages
             return {q["id"]: opening_messages(q["initial"])
@@ -391,10 +380,6 @@ class FamilyInputs:
 
     @cached_property
     def pyramid_context(self):
-        if self.prefix == "CU01S":
-            from component_upgrade_single_env.core import TASK, INSTALLATION_RULES
-            interface = {**self.instructions, "system": TASK + "\n\n" + INSTALLATION_RULES}
-            return json.dumps(interface, ensure_ascii=False, indent=2, sort_keys=True)
         return self.merge_context()
 
     def creation_inputs(self, messages):

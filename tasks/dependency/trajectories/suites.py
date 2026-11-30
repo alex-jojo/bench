@@ -5,10 +5,8 @@ from pathlib import Path
 from component_upgrade_env import install_dataset as cu
 from component_upgrade_env import installation
 from floor_plan_env import protocol as floor, training as floor_training
-from component_upgrade_single_env import core as single
 from workflow_dependency_env.instances import load_mechanism
 from .revised_w12 import recipes
-from component_upgrade_single_env.fixtures import CASES as SINGLE_TESTS
 from report_refresh_env import grouped_histories as ledger
 from workflow_dependency_env import core as workshop
 from . import workshop_histories
@@ -59,12 +57,6 @@ def sources(family, world, records=None):
             if installation.public_order(case) != initial:
                 raise ValueError(f"Component opening mismatch: {r['id']}")
             yield r, installation.Episode(case), installation.messages(case)
-    else:
-        if records is None:
-            records = lines(ROOT / "tasks/dependency/export-only/source/data/fixtures_v6/public/training.jsonl")
-        for r in records:
-            case = r["initial"]
-            yield r, single.Episode(case), single.messages(case, "direct")
 
 
 def tests(family, world):
@@ -90,6 +82,3 @@ def tests(family, world):
     elif family == "component":
         for case in cu.ORDERS[world]:
             yield case["work_order_id"], installation.Episode(case), installation.messages(case)
-    else:
-        for case in SINGLE_TESTS:
-            yield case["work_order_id"], single.Episode(case), single.messages(case, "direct")

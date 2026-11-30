@@ -125,10 +125,7 @@ def run_case(suite, case, method, skill, folder, settings, client, *, generate=N
             grade = suite.single_grade(case, final if usable else "")
             steps.append(step)
             break
-        if suite.prefix == "CU01S":
-            receipt = session.step(final if usable else "")
-            transition = {"observation": receipt, "parse_error": receipt.get("invalid_action")}
-        elif suite.prefix == "CU":
+        if suite.prefix == "CU":
             receipt = session.step(final, usable=usable)
             transition = {"observation": receipt, "parse_error": receipt.get("parse_error")}
         else:
@@ -138,7 +135,7 @@ def run_case(suite, case, method, skill, folder, settings, client, *, generate=N
         if session.done:
             grade = session.grade() if callable(session.grade) else session.grade
             break
-        feedback = (json.dumps(receipt) if suite.prefix == "CU01S" else observation_message(session, receipt))
+        feedback = observation_message(session, receipt)
         messages.extend([{"role": "assistant", "content": final if usable else ""},
                          {"role": "user", "content": feedback}])
     success = next(grade[k] for k in ("task_success", "success", "exact") if k in grade)
