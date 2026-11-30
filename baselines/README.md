@@ -23,6 +23,17 @@ The held-out solver uses temperature 0 for all methods and families, including e
 turn of interactive evaluation. The standalone `python -m multi_select interactive`
 command uses the same default. Skill generation uses its own sampling settings.
 
+The four Boolean, four state-prediction and four multi-select environments use
+two vLLM completions per held-out turn. The first produces reasoning. The second
+continues from those tokens and emits one JSON answer or tool call. Both share
+the original turn budget and use the same temperature and seed. Only the second
+response reaches the native environment or grader. GB constrains the final call
+to its public action list. The other environments constrain JSON object syntax.
+Point the evaluator at a vLLM completions endpoint and supply its matching local
+Qwen tokenizer with `--tokenizer` if absent from `storage/models/Qwen3-4B`.
+Metrics identify the decoder in `answer_protocol`. `test_model_calls` counts
+environment turns and `recorded_test_requests` counts the individual requests.
+
 ```sh
 python -m skill_experiments eval multi_select PR01 direct --out runs/pr01/direct
 python -m skill_experiments eval multi_select PR01 skillopt --skill-file learned/PR01/frozen/SKILL.md --out runs/pr01/skillopt

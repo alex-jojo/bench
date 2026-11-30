@@ -9,6 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .baseline_suites import CONTROLS, FAMILIES, METHODS, Suite
+from experiments.constrained_actions import JSON_PROTOCOL, generate_json_action
 from skill_experiments.model import DEFAULT_SOLVER_TEMPERATURE, ContextLimit, Settings, publish, save, split_response
 from skill_experiments.pipeline import observation_message
 
@@ -77,6 +78,32 @@ def decode(raw):
     return final, closed and finish == "stop", finish, raw
 
 
+def completion_result(raw):
+    choice, = raw["choices"]
+    return choice["text"], choice["finish_reason"] == "stop", choice["finish_reason"], raw
+
+
+def two_stage_turn(client, settings, messages, budget, seed, folder, *, tokenizer, isolate_vllm_cache):
+    from openai import BadRequestError
+    ids = tokenizer.apply_chat_template(messages, tokenize=True, add_generation_prompt=True,
+                                        enable_thinking=settings.enable_thinking)
+    params = dict(model=settings.model, seed=seed, temperature=settings.temperature, top_p=settings.top_p,
+                  top_k=settings.top_k, max_tokens=min(budget, settings.context_window - len(ids)),
+                  stop_token_ids=[151645, 151643], n=1)
+
+    def post(payload):
+        try:
+            return client.post("/completions", cast_to=object, body=payload)
+        except BadRequestError as error:
+            if error.code != "context_length_exceeded":
+                raise
+            raise ContextLimit(str(error)) from error
+
+    output = generate_json_action(post, tokenizer, ids, messages, params, {"turn_budget": budget}, folder,
+                                  str(client.base_url), isolate_vllm_cache=isolate_vllm_cache)
+    return completion_result(output.raw)
+
+
 def run_case(suite, case, method, skill, folder, settings, client, *, generate=None):
     from experiments.four_systems.experiment import stable_seed
     session = suite.session(case)
@@ -117,11 +144,11 @@ def run_case(suite, case, method, skill, folder, settings, client, *, generate=N
     return result
 
 
-def run_interactive_case(suite, qid, method, skill, folder, runner, feedback):
+def run_interactive_case(suite, qid, method, skill, folder, runner, feedback, **play_options):
     env = suite.interactive
     question = suite.questions[qid]
     context = env.rules() if method == "given_rules" else skill
-    grade = env.play(method, question, context, runner, show_step_rewards=feedback == "step")
+    grade = env.play(method, question, context, runner, show_step_rewards=feedback == "step", **play_options)
     if type(grade["exact"]) is not bool:
         raise ValueError(f"Missing grading key for {suite.instance}/{qid}")
     log = json.loads((env.base / method / "cases" / qid / "episode.json").read_bytes())
@@ -142,16 +169,18 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
     if feedback != "hidden" and suite.protocol != "interactive":
         raise ValueError("Step feedback applies only to interactive multi-select")
     if isolate_vllm_cache and suite.protocol == "interactive":
-        raise ValueError("vLLM cache isolation requires the chat-completions evaluation path")
+        raise ValueError("vLLM cache isolation is supported for non-interactive evaluation")
     if destination.exists():
         raise FileExistsError(f"Choose a fresh output directory: {destination}")
     missing = [q for q in cases if q not in skills]
     settings = Settings(model=model, temperature=DEFAULT_SOLVER_TEMPERATURE,
                         test_tokens=4096 if suite.family == "state_prediction" else 8192)
     generate = partial(chat_turn, isolate_vllm_cache=True) if isolate_vllm_cache else chat_turn
+    answer_protocol = None
     with publish(destination) as stage, ExitStack() as stack:
         if suite.protocol == "interactive":
-            from experiments.four_systems.experiment import Model
+            from experiments.four_systems.experiment import ACTION_PROTOCOLS, Model
+            answer_protocol = ACTION_PROTOCOLS[suite.prefix]
             env = suite.interactive
             env.base = stage / "native"
             runner = Model(suite.instance, stage, base_url=base_url, tokenizer_path=tokenizer,
@@ -160,6 +189,12 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
             from openai import OpenAI
             client = stack.enter_context(OpenAI(base_url=base_url, api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY", "dummy"),
                                                 timeout=settings.timeout))
+            if suite.family in ("boolean", "state_prediction", "multi_select"):
+                from transformers import AutoTokenizer
+                path = tokenizer or Path(__file__).resolve().parents[1] / "storage/models/Qwen3-4B"
+                encoder = AutoTokenizer.from_pretrained(str(path), local_files_only=True)
+                generate = partial(two_stage_turn, tokenizer=encoder, isolate_vllm_cache=isolate_vllm_cache)
+                answer_protocol = JSON_PROTOCOL
         rows = []
         for qid in cases:
             if qid not in skills:
@@ -190,18 +225,25 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
                    "format_errors": sum(r["format_errors"] for r in rows)}
         if isolate_vllm_cache:
             metrics["cache_isolation"] = "vllm_per_request"
+        if answer_protocol:
+            metrics["answer_protocol"] = answer_protocol
         for field in ("report_partial_score", "process_rate", "success_and_optimal",
                       "necessary_output_process_score", "qualified_call_efficiency"):
             if rows and all(field in r["grade"] for r in rows):
-                total = sum(r["grade"][field] for r in rows)
-                metrics["mean_" + field] = total / len(rows)
+                values = [r["grade"][field] for r in rows if r["grade"][field] is not None]
+                if len(values) != len(rows):
+                    metrics[field + "_scored_cases"] = len(values)
+                if not values:
+                    continue
+                total = sum(values)
+                metrics["mean_" + field] = total / len(values)
                 if field == "success_and_optimal":
                     metrics[field] = total
         if rows and "process_rate" in rows[0]["grade"]:
             metrics["full_process_cases"] = sum(row["grade"]["process_rate"] == 1 for row in rows)
         if rows and "report_score_version" in rows[0]["grade"]:
             metrics["report_score_version"] = rows[0]["grade"]["report_score_version"]
-        request_files = "calls/*/*request.json" if suite.protocol == "interactive" else "cases/*/turn-*/request.json"
+        request_files = "calls/*/*request.json" if suite.protocol == "interactive" else "cases/*/turn-*/*request.json"
         metrics["recorded_test_requests"] = sum(1 for _ in stage.glob(request_files))
         save(stage / "metrics.json", metrics)
     return metrics
@@ -221,8 +263,8 @@ def main(argv=None):
     parser.add_argument("--base-url", default=os.getenv("OPENAI_COMPATIBLE_BASE_URL"), help="Model API root ending in /v1")
     parser.add_argument("--model", default=os.getenv("OPENAI_COMPATIBLE_MODEL", "Qwen3-4B"))
     parser.add_argument("--isolate-vllm-cache", action="store_true",
-                        help="Send a unique cache_salt on each vLLM chat-completions request")
-    parser.add_argument("--tokenizer", type=Path, help="Local model tokenizer for interactive action decoding")
+                        help="Send a unique cache_salt on each non-interactive vLLM request")
+    parser.add_argument("--tokenizer", type=Path, help="Local model tokenizer for two-stage decoding")
     parser.add_argument("--feedback", choices=("hidden", "step"), default="hidden")
     args = parser.parse_args(argv)
     if not args.base_url or args.out.exists():

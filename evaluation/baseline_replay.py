@@ -4,7 +4,8 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace
 
-from .baseline_eval import decode, run_case, run_interactive_case, sha
+from .baseline_eval import completion_result, decode, run_case, run_interactive_case, sha
+from experiments.constrained_actions import JSON_PROTOCOL
 from skill_experiments.model import Settings
 
 
@@ -44,13 +45,27 @@ def replay(suite, method, contexts, source):
             if method not in ("direct", "given_rules", "direct20"):
                 assert sha(context) == metrics["skill_sha256_by_case"][qid]
             if suite.protocol == "interactive":
-                observed = run_interactive_case(suite, qid, method, context, scratch / qid, runner, metrics["feedback"])
+                first, _ = calls[f"{method}/test/{qid}/0"]
+                protocol = first["metadata"].get("action_protocol")
+                if "answer_protocol" in metrics:
+                    assert protocol == metrics["answer_protocol"]
+                observed = run_interactive_case(suite, qid, method, context, scratch / qid, runner,
+                                                metrics["feedback"], action_protocol=protocol)
                 assert observed == row
                 assert read(scratch / qid / "episode.json") == read(folder / "episode.json")
             else:
                 def recorded(client, settings, messages, budget, seed, turn):
                     original = folder / turn.name
                     request = read(original / "request.json")
+                    if metrics.get("answer_protocol") == JSON_PROTOCOL:
+                        reasoning = read(original / "reasoning-request.json")
+                        for stage in (reasoning, request):
+                            assert stage["messages"] == messages and stage["settings"]["seed"] == seed
+                            assert stage["metadata"]["turn_budget"] == budget and stage["protocol"] == JSON_PROTOCOL
+                            assert stage["settings"]["model"] == settings.model
+                        assert read(original / "reasoning-response.json")["model"] == settings.model
+                        assert request["input_tokens"] - reasoning["input_tokens"] + request["settings"]["max_tokens"] <= budget
+                        return completion_result(read(original / "response.json"))
                     assert request["messages"] == messages and request["seed"] == seed
                     assert request["max_tokens"] == budget and request["model"] == settings.model
                     return decode(read(original / "response.json"))

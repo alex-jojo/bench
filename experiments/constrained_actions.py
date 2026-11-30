@@ -1,27 +1,31 @@
 """Two-stage Qwen completions for interactive actions with constrained decoding."""
 import json
+from uuid import uuid4
 
-from skill_experiments.model import Generation, save
+from skill_experiments.model import ContextLimit, Generation, save
 
 
 PR_PROTOCOL = "pr-json-object-v1"
+JSON_PROTOCOL = "two-stage-json-object-v1"
 
 
 def generate_constrained(post, tokenizer, ids, messages, params, metadata, folder, port, *,
-                         protocol, constraint, reserve, use_remaining=False):
+                         protocol, constraint, reserve, use_remaining=False, isolate_vllm_cache=False):
     """Account for reasoning, the closing separator and the action within one turn."""
     close = tokenizer.convert_tokens_to_ids("</think>")
     separator = [close, *tokenizer.encode("\n\n", add_special_tokens=False)]
     available = params["max_tokens"] - len(separator)
     reasoning_budget = available - reserve
     if reasoning_budget < 1:
-        raise ValueError(f"Insufficient token budget for {protocol}")
+        raise ContextLimit(f"Insufficient token budget for {protocol}")
 
     def complete(stage, prompt, settings):
         response_path = folder / (stage + "response.json")
         if response_path.is_file():
             raw = json.loads(response_path.read_bytes())
         else:
+            if isolate_vllm_cache:
+                settings = {**settings, "cache_salt": uuid4().hex}
             save(folder / (stage + "request.json"), dict(messages=messages, settings=settings,
                  input_tokens=len(prompt), endpoint=port, metadata=metadata, protocol=protocol))
             raw = post({**settings, "prompt": prompt})
@@ -45,11 +49,13 @@ def generate_constrained(post, tokenizer, ids, messages, params, metadata, folde
     return Generation(raw, choice["text"], thinking["text"], True, choice["finish_reason"])
 
 
-def generate_pr_action(post, tokenizer, ids, messages, params, metadata, folder, port):
-    # Reserve room for a nested report. Shorter reasoning leaves more room for the action.
+def generate_json_action(post, tokenizer, ids, messages, params, metadata, folder, port, *,
+                         protocol=JSON_PROTOCOL, isolate_vllm_cache=False):
+    # Reserve room for a complete answer. Shorter reasoning leaves more room for JSON.
     reserve = min(1024, max(1, params["max_tokens"] // 2))
     output = generate_constrained(post, tokenizer, ids, messages, params, metadata, folder, port,
-                                  protocol=PR_PROTOCOL, reserve=reserve, use_remaining=True,
+                                  protocol=protocol, reserve=reserve, use_remaining=True,
+                                  isolate_vllm_cache=isolate_vllm_cache,
                                   constraint={"json": {"type": "object", "additionalProperties": True}})
     if output.finish == "length":
         return output  # The executor records an incomplete turn and charges one call.
@@ -60,7 +66,12 @@ def generate_pr_action(post, tokenizer, ids, messages, params, metadata, folder,
             raise ValueError(f"Invalid JSON constant: {value}")
         value = json.loads(output.final, parse_constant=invalid_constant)
     except ValueError as exc:
-        raise RuntimeError("PR decoder returned invalid JSON") from exc
+        raise RuntimeError(f"{protocol} returned invalid JSON") from exc
     if not isinstance(value, dict):
-        raise RuntimeError("PR decoder returned a non-object JSON value")
+        raise RuntimeError(f"{protocol} returned a non-object JSON value")
     return output
+
+
+def generate_pr_action(post, tokenizer, ids, messages, params, metadata, folder, port):
+    return generate_json_action(post, tokenizer, ids, messages, params, metadata, folder, port,
+                                protocol=PR_PROTOCOL)

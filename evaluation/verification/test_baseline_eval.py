@@ -20,6 +20,89 @@ class InteractiveFixture:
 
 
 class SharedEvaluation(unittest.TestCase):
+    def tokenizer_fixture(self):
+        tokenizer = SimpleNamespace(apply_chat_template=lambda *a, **kw: [10, 11],
+                                    convert_tokens_to_ids=lambda _: 3, encode=lambda *a, **kw: [4])
+        return SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **kw: tokenizer))
+
+    def test_two_stage_requests_and_replay_across_twelve_environments(self):
+        import httpx
+        from experiments.baseline_replay import replay
+
+        families = {"boolean": ("MX", "OD", "CO", "HT"), "state_prediction": ("P", "TK", "Q", "R"),
+                    "multi_select": ("GB", "PR", "MR", "OL")}
+        for family, prefixes in families.items():
+            for prefix in prefixes:
+                suite = Suite(family, prefix + "01")
+                # MR01/Q10 starts in its target state and has no process points to earn.
+                qid = "Q10" if prefix == "MR" else next(iter(suite.questions))
+                sent = []
+                terminal = {"GB": "seal", "MR": "ready", "OL": "submit"}
+                answer = "{}"
+                if prefix in terminal:
+                    answer = json.dumps({"tool": terminal[prefix], "arguments": {}}, separators=(",", ":"))
+
+                def reply(payload):
+                    sent.append(payload)
+                    if "structured_outputs" in payload:
+                        self.assertEqual(payload["prompt"], [10, 11, 5, 3, 4])
+                        self.assertEqual(sent[-2]["seed"], payload["seed"])
+                        self.assertLessEqual(3 + payload["max_tokens"], 4096 if family == "state_prediction" else 8192)
+                        choice = {"text": answer, "finish_reason": "stop"}
+                    else:
+                        self.assertEqual(payload["prompt"], [10, 11])
+                        choice = {"text": "reason", "token_ids": [5, 3], "finish_reason": "stop"}
+                    self.assertEqual(payload["temperature"], 0.0)
+                    return {"model": "fixture", "choices": [choice], "usage": {"prompt_tokens": len(payload["prompt"])}}
+
+                def http_send(client, request, **kwargs):
+                    self.assertEqual(request.url.path, "/v1/completions")
+                    return httpx.Response(200, request=request, json=reply(json.loads(request.content)))
+
+                with self.subTest(prefix=prefix), tempfile.TemporaryDirectory() as tmp, patch.dict(
+                        sys.modules, {"transformers": self.tokenizer_fixture()}), patch.object(
+                        httpx.Client, "send", http_send), patch("experiments.four_systems.experiment.Model.post",
+                                                              lambda model, payload: reply(payload)):
+                    out = Path(tmp) / "run"
+                    contexts = {qid: ""}
+                    metrics = evaluate(suite, "given_rules", contexts, out, model="fixture",
+                                       base_url="http://fixture.invalid/v1", cases=[qid],
+                                       isolate_vllm_cache=family != "multi_select")
+                    self.assertEqual(metrics["recorded_test_requests"], len(sent))
+                    self.assertEqual(len(sent), 2 * metrics["test_model_calls"])
+                    if family != "multi_select":
+                        self.assertEqual(len({request["cache_salt"] for request in sent}), len(sent))
+                    self.assertEqual(metrics["total"], 1)
+                    if prefix == "MR":
+                        self.assertEqual(metrics["correct"], 1)
+                        self.assertEqual(metrics["process_rate_scored_cases"], 0)
+                    self.assertEqual(replay(suite, "given_rules", contexts, out), metrics)
+
+    def test_replay_preserves_single_stage_meeting_room_protocol(self):
+        from experiments.baseline_eval import run_interactive_case
+        from experiments.baseline_replay import replay
+        from skill_experiments.model import Settings, save
+
+        suite = Suite("multi_select", "MR01")
+        qid = next(iter(suite.questions))
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            suite.interactive.base = out / "native"
+            def generate(messages, budget, metadata):
+                self.assertNotIn("action_protocol", metadata)
+                folder = out / "calls/1"
+                save(folder / "request.json", {"messages": messages, "metadata": metadata,
+                     "settings": {"seed": metadata["paired_seed"], "model": "fixture"}})
+                final = '{"tool":"ready","arguments":{}}'
+                save(folder / "response.json", {"choices": [{"text": "reason</think>" + final, "finish_reason": "stop"}]})
+                return SimpleNamespace(final=final, closed=True, finish="stop")
+            runner = SimpleNamespace(settings=Settings(test_tokens=8192), generate=generate)
+            row = run_interactive_case(suite, qid, "direct", "", out / "cases" / qid, runner, "hidden",
+                                       action_protocol=None)
+            save(out / "metrics.json", {"cases": [row], "case_ids": [qid], "model": "fixture", "settings": {},
+                                        "correct": int(row["success"]), "total": 1, "missing_cases": [], "feedback": "hidden"})
+            self.assertEqual(replay(suite, "direct", {qid: ""}, out)["total"], 1)
+
     def test_floor_plan_cli_isolates_each_vllm_request(self):
         import httpx
 
@@ -87,8 +170,10 @@ class SharedEvaluation(unittest.TestCase):
                     self.assertIn("Frozen fixture", openings["skillopt"][1]["content"])
                     self.assertNotEqual(openings["direct20"], openings["direct"])
                     self.assertNotEqual(openings["given_rules"], openings["direct"])
-                    with tempfile.TemporaryDirectory() as root, patch(
+                    with tempfile.TemporaryDirectory() as root, patch.dict(
+                            sys.modules, {"transformers": self.tokenizer_fixture()}), patch(
                             "experiments.four_systems.experiment.Model", InteractiveFixture), patch(
+                            "experiments.baseline_eval.two_stage_turn", return_value=("{}", True, "stop", {"model":"fixture"})), patch(
                             "experiments.baseline_eval.chat_turn", return_value=("{}", True, "stop", {"model":"fixture"})):
                         out = Path(root) / "eval"
                         metrics = evaluate(suite, "skillopt", {case: "Frozen fixture"}, out,
@@ -110,21 +195,22 @@ class SharedEvaluation(unittest.TestCase):
                 chat.context_limit_sent = True
                 return httpx.Response(400, request=request, json={"error": {
                     "code": "context_length_exceeded", "message": "Too many input tokens"}})
-            return httpx.Response(200, request=request, json={"model": payload["model"],
-                "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant",
-                             "content": '{"label":"P0"}', "reasoning_content": ""}}],
-                "usage": {"prompt_tokens": 10, "completion_tokens": 4, "total_tokens": 14}})
-
-        tokenizer = SimpleNamespace(apply_chat_template=lambda *a, **kw: [10, 11],
-                                    convert_tokens_to_ids=lambda _: 3, encode=lambda *a, **kw: [4])
-        transformers = SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **kw: tokenizer))
+            self.assertEqual(request.url.path, "/v1/completions")
+            if "structured_outputs" in payload:
+                self.assertEqual(payload["prompt"], [10, 11, 5, 3, 4])
+                choice = {"text": '{"label":"P0"}', "finish_reason": "stop"}
+            else:
+                self.assertEqual(payload["prompt"], [10, 11])
+                choice = {"text": "Reasoning", "token_ids": [5, 3], "finish_reason": "stop"}
+            return httpx.Response(200, request=request, json={"model": payload["model"], "choices": [choice],
+                "usage": {"prompt_tokens": len(payload["prompt"]), "completion_tokens": 2}})
         def post(runner, payload):
             self.assertEqual(payload["temperature"], 0.0)
             choice = {"text": "{}", "token_ids": [5], "finish_reason": "stop"}
             return {"model": payload["model"], "usage": {"prompt_tokens": len(payload["prompt"])}, "choices": [choice]}
         for env, iid in (("mail", "MX01"), ("pr", "PR01")):
             with self.subTest(env=env), tempfile.TemporaryDirectory() as temp, patch.object(
-                    httpx.Client, "send", chat), patch.dict(sys.modules, {"transformers": transformers}), patch(
+                    httpx.Client, "send", chat), patch.dict(sys.modules, {"transformers": self.tokenizer_fixture()}), patch(
                     "experiments.four_systems.experiment.Model.post", post):
                 out = Path(temp) / "run"
                 pipeline = Pipeline(load_adapter(env, DATA[env]), out, Settings(), lambda messages: 10, None,
@@ -147,7 +233,8 @@ class SharedEvaluation(unittest.TestCase):
             (root / "Q01/TASK_SKILL.md").write_text("Q01 skill", encoding="utf8")
             cases = ["Q01", "Q02"]
             skills = case_skills("bge_top5", cases, case_dir=root)
-            with patch("experiments.baseline_eval.chat_turn", return_value=(
+            with patch.dict(sys.modules, {"transformers": self.tokenizer_fixture()}), patch(
+                    "experiments.baseline_eval.two_stage_turn", return_value=(
                     '{"selected":[]}', True, "stop", {"model":"fixture"})):
                 result = evaluate(suite, "bge_top5", skills, root / "out", model="fixture",
                                   base_url="http://fixture.invalid/v1", cases=cases)

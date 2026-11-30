@@ -71,7 +71,7 @@ def main(argv=None, *, default_config=None, default_conditions=None):
     shared = None
     if family is not None and not args.legacy_evaluation:
         endpoint = endpoints.get("test", {})
-        base = endpoint.get("backend_url") if family == "multi_select" else None
+        base = endpoint.get("backend_url") if family in ("multi_select", "boolean", "state_prediction") else None
         base = (base or endpoint.get("base_url", "")).rstrip("/")
         if base and not base.endswith("/v1"):
             base += "/v1"

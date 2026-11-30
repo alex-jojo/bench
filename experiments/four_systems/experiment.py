@@ -30,7 +30,7 @@ from experiments.four_systems.trajectories import trajectory
 from multi_select.scenarios import gift_task, letter_task, room_task, supplier_task
 from experiments.process_rewards import ProcessScore, score_archive
 from experiments.gift_methods import action_generation
-from experiments.constrained_actions import PR_PROTOCOL, generate_pr_action
+from experiments.constrained_actions import JSON_PROTOCOL, PR_PROTOCOL, generate_json_action, generate_pr_action
 from skill_experiments.execution_reference import with_reference
 from skill_experiments.induction_prompts import induction_system
 
@@ -49,8 +49,9 @@ def block(role, content):
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
-ACTION_PROTOCOLS = {"PR": PR_PROTOCOL, "GB": action_generation.PROTOCOL}
-ACTION_GENERATORS = {PR_PROTOCOL: generate_pr_action, action_generation.PROTOCOL: action_generation.generate_action}
+ACTION_PROTOCOLS = {"PR": PR_PROTOCOL, "GB": action_generation.PROTOCOL, "MR": JSON_PROTOCOL, "OL": JSON_PROTOCOL}
+ACTION_GENERATORS = {PR_PROTOCOL: generate_pr_action, action_generation.PROTOCOL: action_generation.generate_action,
+                     JSON_PROTOCOL: generate_json_action}
 
 
 class Model:
@@ -257,9 +258,10 @@ class Env:
             return [block("system", system), user]
         return [block("system", system), block("user", with_reference(user["content"], kind, context))]
 
-    def play(self,method,q,context,model, *, show_step_rewards=False):
+    def play(self,method,q,context,model, *, show_step_rewards=False, action_protocol="default"):
         folder=self.base/method/"cases"/q["id"]
-        action_protocol = ACTION_PROTOCOLS.get(self.inst[:2])
+        if action_protocol == "default":
+            action_protocol = ACTION_PROTOCOLS[self.inst[:2]]
         protocol = {"action_protocol": action_protocol} if action_protocol else {}
         session,user=self.start(q)
         messages = self.opening_messages(user, method, context, show_step_rewards=show_step_rewards)
