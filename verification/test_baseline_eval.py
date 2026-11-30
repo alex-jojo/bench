@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from experiments.baseline_eval import case_skills, evaluate
+from experiments.baseline_eval import case_skills, evaluate, main
 from experiments.baseline_suites import CONTROLS, METHODS, Suite
 
 
@@ -20,6 +20,40 @@ class InteractiveFixture:
 
 
 class SharedEvaluation(unittest.TestCase):
+    def test_floor_plan_cli_isolates_each_vllm_request(self):
+        import httpx
+
+        requests = []
+
+        def chat(client, request, **kwargs):
+            payload = json.loads(request.content)
+            requests.append(payload)
+            action = "resolve_door_positions" if len(payload["messages"]) == 2 else "publish"
+            final = json.dumps({"action": {"name": action, "arguments": {"work_order_id": "floor-plan-02"}}})
+            return httpx.Response(200, request=request, json={"model": payload["model"], "choices": [{
+                "index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "</think>" + final},
+            }]})
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(httpx.Client, "send", chat):
+            root = Path(temp)
+            args = ["dependency", "FP01", "given_rules", "--case", "T02", "--model", "fixture",
+                    "--base-url", "http://fixture.invalid/v1"]
+            self.assertEqual(main([*args, "--out", str(root / "shared")]), 0)
+            self.assertEqual(main([*args, "--out", str(root / "isolated"), "--isolate-vllm-cache"]), 0)
+
+            metrics = json.loads((root / "isolated" / "metrics.json").read_bytes())
+            self.assertEqual(metrics["correct"], 1)
+            self.assertEqual(metrics["cache_isolation"], "vllm_per_request")
+            self.assertEqual(len(requests), 4)
+            salts = []
+            for turn, (shared, isolated) in enumerate(zip(requests[:2], requests[2:]), 1):
+                expected = root / "isolated" / "cases" / "T02" / f"turn-{turn:02}" / "request.json"
+                saved_salt = json.loads(expected.read_bytes())["extra_body"]["cache_salt"]
+                self.assertEqual(isolated.pop("cache_salt"), saved_salt)
+                self.assertEqual(isolated, shared)
+                salts.append(saved_salt)
+            self.assertEqual(len(set(salts)), 2)
+
     def test_families_and_conditions(self):
         groups = {"boolean": ("MX01", "OD01", "CO01", "HT01"),
                   "multi_select": ("GB01", "PR01", "MR01", "OL01"),
