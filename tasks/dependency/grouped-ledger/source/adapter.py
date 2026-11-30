@@ -89,7 +89,7 @@ class SuiteAdapter:
         return rule_reference(read_json(self.data / "private" / instance / "MECHANISM.json"), rules_format)
 
     def artifacts(self):
-        inputs = [ROOT / n for n in ("core.py", "adapter.py", "fixtures.py", "run_direct.py", "mechanisms.json")]
+        inputs = [ROOT / n for n in ("core.py", "adapter.py", "fixtures.py", "mechanisms.json")]
         for group in ("public", "evaluation", "private"):
             inputs.extend(sorted((self.data / group).rglob("*.json")))
         return inputs

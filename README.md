@@ -1,6 +1,6 @@
 # Bench
 
-Bench evaluates how well an agent can learn an instance's rules from past trajectories and apply them to held-out cases. The four task families share an evaluation command. Each environment supplies its own data, model interface and grader.
+Bench evaluates how well an agent can learn an instance's rules from past trajectories and apply them to held-out cases. Run all new held-out model evaluations with `python -m skill_experiments eval FAMILY INSTANCE METHOD`. Each environment supplies its own data, model interface and grader.
 
 | Directory | What's inside |
 | --- | --- |
@@ -8,7 +8,7 @@ Bench evaluates how well an agent can learn an instance's rules from past trajec
 | [`baselines/`](baselines/README.md) | The ten comparison conditions, the inputs each can see and the implementations that produce skills. |
 | [`skills/`](skills/README.md) | Published frozen collections by family and instance, with file paths, SHA-256 records and storage requirements. |
 | [`evaluation/`](evaluation/README.md) | The shared solver, native grading adapters and replay code behind `python -m skill_experiments eval FAMILY INSTANCE METHOD`. |
-| [`experiments/`](experiments/README.md) and [`evaluation/verification/`](evaluation/verification/) | Experiment launchers, protocol-specific runs and offline release checks. |
+| [`experiments/`](experiments/README.md) and [`evaluation/verification/`](evaluation/verification/) | Skill generation, evaluation adapters and offline release checks. |
 | [Release notes](tasks/EDITIONS.md) and [archive index](archives/README.md) | Dataset editions, historical variants and reproduction instructions. |
 | [`storage/`](storage/) | Shared datasets and mount points for model weights and external skill collections. |
 
@@ -81,7 +81,7 @@ The skill extraction pipeline stores public evidence in `provenance/data`. Its m
 
 Mount local Qwen weights at `storage/models/Qwen3-4B/`. Install the dependencies for the chosen method and configure its endpoint URL, physical GPU index and GPU UUID. Relative paths in a configuration resolve against the configuration file. CLI paths resolve against the working directory. Use a fresh output directory for each run. Shell wrappers use `BENCH_PYTHON`, then `.venv/bin/python`, then Python on `PATH`.
 
-- [Four-family evaluation runners and the gift-only native pair](experiments/README.md)
+- [Shared evaluation examples for the four families](experiments/README.md)
 - [Qwen runtime](experiments/qwen3_runtime/ENVIRONMENT.md)
 - [Shared experiments and Trace2Skill](experiments/skill_experiments/README.md)
 - [Pinned upstream versions](baselines/UPSTREAM.md)

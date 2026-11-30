@@ -2,7 +2,6 @@
 import argparse
 from collections import Counter
 import hashlib
-import importlib.util
 import json
 from pathlib import Path
 import re
@@ -137,14 +136,9 @@ def workflow(audit,args):
         if not (iid == "W12" and data.resolve() == (frozen_root / "data").resolve()):
             raise ValueError(f"Unrecognized dataset/mechanism mismatch for {iid} at {data}")
         if frozen is None:
-            path_copy = sys.path[:]
-            try:
-                spec = importlib.util.spec_from_file_location("bench_frozen_workflow_driver",frozen_root/"driver.py")
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                frozen = (mod.SuiteAdapter(data),mod.correct_rules)
-            finally:
-                sys.path[:] = path_copy
+            from workshop_suite12_gpu6_20261109_v1.driver import correct_rules as released_rules
+            from workshop_suite12_gpu6_20261109_v1.runtime.suite_adapter import SuiteAdapter as ReleasedSuite
+            frozen = ReleasedSuite(data), released_rules
         old,rule = frozen
         archived.append(iid)
         return old.session,rule(old,iid)

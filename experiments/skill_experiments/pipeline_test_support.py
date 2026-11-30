@@ -11,7 +11,9 @@ import unittest
 from unittest.mock import patch
 
 from .adapters import read
-from .model import save
+from . import skillrefiner
+from .model import ContextLimit, IncompleteSkill, save
+from .pipeline import Pipeline, observation_message
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -195,3 +197,106 @@ def reference_text(adapter, metadata):
     policy = read(adapter.root(instance) / "private/policy.json")
     _, steps, _ = pr01_script(case, policy)
     return json.dumps(steps[metadata["step"] - 1]["action"])
+
+
+class OfflinePipeline(Pipeline):
+    """Exercise archived transcript replay with the tests' in-memory transport."""
+
+    def evaluate(self, instance, condition, folder, kind, context, *, question_context=None):
+        if self.model.actual or self.shared_test is not None:
+            raise AssertionError("This fixture accepts offline transports only.")
+        refinement_metadata = {}
+        if condition == "skillrefiner":
+            refinement_metadata = skillrefiner.verified_refinement(folder / "refinement", self.adapter, instance, (context,),
+                                            require_actual=self.model.actual)
+        questions = self.adapter.questions(instance)
+        if question_context is None:
+            save(folder / "CONTEXT.txt", context)
+        context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
+        if (folder / "SKILL.md").is_file():
+            if hashlib.sha256((folder / "SKILL.md").read_bytes()).hexdigest() != context_hash:
+                raise RuntimeError("frozen skill bytes changed")
+        results = []
+        creation_failures = []
+        for question in questions:
+            ident = question["id"]
+            context_path = folder / "CONTEXT.txt"
+            if question_context is not None:
+                try:
+                    context = question_context(question)
+                except (ContextLimit, IncompleteSkill) as exc:
+                    save(folder / "cases" / ident / "CREATION_ERROR.json",
+                         {"case": ident, "tested": False, "reason": str(exc)})
+                    creation_failures.append(ident)
+                    continue
+                context_path = folder / "cases" / ident / "TASK_SKILL.md"
+                save(context_path, context)
+                context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
+            session = self.adapter.session(instance, question)
+            messages = session.messages(kind, context)
+            # Validate the task template and observations separately from a generated skill.
+            language_messages = (session.messages(kind, "Skill reference")
+                                 if condition == "skillrefiner" else None)
+            steps = []
+            self.progress(condition=condition, instance=instance, phase="test", current_case=ident)
+            for index in range(1, session.max_calls + 1):
+                if hashlib.sha256(context_path.read_bytes()).hexdigest() != context_hash:
+                    raise RuntimeError("reference context changed during evaluation")
+                result = self.model.generate(messages, self.settings.test_tokens,
+                    {"endpoint": "test", "instance": instance, "condition": condition, "phase": "test", "case": ident, "step": index},
+                    language_messages=language_messages)
+                transition = session.step(result.final, usable=result.closed)
+                steps.append({"step": index, "final": result.final, **transition})
+                save(folder / "cases" / ident / "STEPS.json", steps)
+                # Native reasoning is archived, but never replayed as future history.
+                messages.extend([{"role": "assistant", "content": result.final},
+                                 {"role": "user", "content": observation_message(session, transition["observation"])}])
+                if language_messages is not None:
+                    language_messages = [messages[-1]]
+                if session.done:
+                    break
+            if not session.done:
+                raise RuntimeError("environment failed to terminate within its declared call budget")
+            grade = session.grade()
+            if self.adapter.name == "workflow_dependency":
+                grade["success"] = grade["task_success"]
+            case_result = {"id": ident, **grade, "model_calls": len(steps),
+                           "format_errors": sum(row["parse_error"] is not None for row in steps)}
+            save(folder / "cases" / ident / "RESULT.json", case_result)
+            results.append(case_result)
+        correct = sum(r["success"] for r in results)
+        metrics = {"status": "complete", "correct": correct, "total": len(results),
+                   "accuracy": correct / len(results) if results else None, "test_model_calls": sum(r["model_calls"] for r in results),
+                   "format_errors": sum(r["format_errors"] for r in results)}
+        if creation_failures:
+            metrics.update(status="partial", planned=len(questions), failed_cases=creation_failures,
+                           skipped_tests=len(creation_failures))
+        if results and all("process_rate" in row for row in results):
+            metrics["mean_process_rate"] = sum(r["process_rate"] for r in results) / len(results)
+            metrics["full_process_cases"] = sum(r["process_rate"] == 1 for r in results)
+        if results and all("report_partial_score" in row for row in results):
+            metrics["mean_report_partial_score"] = sum(r["report_partial_score"] for r in results) / len(results)
+            metrics["report_score_version"] = results[0]["report_score_version"]
+        if results and all("answer_success" in row for row in results):
+            metrics["answer_correct"] = sum(r["answer_success"] for r in results)
+            metrics["answer_accuracy"] = metrics["answer_correct"] / len(results)
+            metrics["initial_points"] = sum(r["initial_points"] for r in results)
+            metrics["new_process_points"] = sum(r["process_points"] for r in results)
+            metrics["zero_reward_calls"] = sum(r["zero_reward_calls"] for r in results)
+        if results and all("test_group" in row for row in results):
+            metrics["test_groups"] = {}
+            for group in sorted({row["test_group"] for row in results}):
+                selected = [row for row in results if row["test_group"] == group]
+                metrics["test_groups"][group] = {
+                    "correct": sum(row["success"] for row in selected), "total": len(selected),
+                    "answer_correct": sum(row["answer_success"] for row in selected),
+                    "model_calls": sum(row["model_calls"] for row in selected)}
+        if results and all("transition" in row for row in results):
+            metrics["transition_groups"] = {}
+            for group in sorted({row["transition"] for row in results}):
+                selected = [row for row in results if row["transition"] == group]
+                passed = sum(row["success"] for row in selected)
+                metrics["transition_groups"][group] = {"correct": passed, "total": len(selected), "accuracy": passed / len(selected)}
+        metrics.update(refinement_metadata)
+        save(folder / "METRICS.json", metrics)
+        return metrics

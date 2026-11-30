@@ -8,7 +8,7 @@ import unittest
 from .pipeline_test_support import (mail_fixture, pr01_fixture, reference_text, response,
                                     temporary_directory, verified_upstream, offline)
 from .model import Settings
-from .pipeline import Pipeline
+from .pipeline_test_support import OfflinePipeline as Pipeline
 from .public_rules import skill_rules
 from .adapters import MailAdapter, create_adapter, read
 from .trace2skill import UpstreamTrace2Skill

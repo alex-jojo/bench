@@ -57,6 +57,6 @@ Each order has one image, eleven work units and thirteen calls. Installing an al
 
 Use the `build` command above to generate the current suite locally. Orders, public tool receipts, and terminal grades use the grouped-report contract. Joint deliveries encode every required output in the string `required_output`, joined by ` AND `. The archive includes the [v5 single-action edition](../../../archives/component_upgrade_env/data/installation_suite_v5_single_action/), the [original twelve-instance edition](../../../archives/component_upgrade_env/data/installation_suite_v5/), and [single-instance fixtures v1–v5](../../../archives/component_upgrade_env/data/). Each installation suite includes public questions and histories and private rules and answer keys for each instance.
 
-The paired runners evaluate all twelve suppliers by default (288 episodes). Select individual suppliers with `--instances CU02 CU07`, or the original 24 episodes with `--instances CU01`. The vLLM runner uses up to 24 concurrent episodes by default. The run manifest records the selected instances. Audit a run with the source snapshot that produced it.
+Use `python -m skill_experiments eval dependency CU01 direct --out runs/cu01/direct` to evaluate a supplier. Select `given_rules` for the paired condition and choose a separate output directory.
 
 See the [earlier single-action evaluation](../../../archives/component_upgrade_env/evaluations/v5_single_action_20261123/README.md) for results from that edition.

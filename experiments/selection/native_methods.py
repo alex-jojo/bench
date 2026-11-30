@@ -1,14 +1,7 @@
-"""Native Trace2Skill evolution and frozen SkillPyramid construction and retrieval."""
-from concurrent.futures import ThreadPoolExecutor
-import json
-import os
-from pathlib import Path
-import time
-
-from experiments.selection.experiment import BENCH, METHODS, NAMES, block, compact, save, work
-from multi_select import public_task, skill_case
+"""Public training evidence for the native skill methods."""
+from experiments.selection.experiment import METHODS, NAMES, block, compact
+from multi_select import public_task
 from skill_experiments.history_rewards import reward_guide
-from skill_experiments.case_queries import selection_query
 
 
 class PolicyInputs:
@@ -21,6 +14,9 @@ class PolicyInputs:
         self.training = env.training
         self.training_id = env.training_id
         self.success = env.success
+
+    def instances(self):
+        return [self.env.inst]
 
     def public_rules(self, instance):
         return self.env.skill_context
@@ -59,99 +55,3 @@ class PolicyInputs:
         common = common.replace("inclusion rules and packing calls", "applicability rules and ID selection")
         return ("Learn a reusable policy for " + NAMES[self.env.inst].lower()
                 + ". Cite observed evidence for every proposed change.\n\n" + common)
-
-
-class CreationInputs:
-    def __init__(self, env):
-        self.env = env
-
-    def public_rules(self, instance):
-        return self.env.skill_context
-
-    def creation_inputs(self, question):
-        system = self.env.skill_context
-        case = skill_case(self.env.inst, self.env.protocol, self.env.question(question))
-        return {"query":selection_query(self.env.inst[:2], case),
-                "context":system, "initial_observation":compact(case),
-                "action_space": ""}
-
-
-def next_attempt(root):
-    root.mkdir(parents=True, exist_ok=True)
-    number = 1
-    while True:
-        dest = root / f"attempt-{number:03d}"
-        try:
-            dest.mkdir()
-            return dest
-        except FileExistsError:
-            number += 1
-
-
-def trace(env, model, group):
-    from skill_experiments.trace2skill import UpstreamTrace2Skill
-    dest = group / "context.md"
-    if not dest.is_file():
-        adapter = PolicyInputs(env)
-        driver = UpstreamTrace2Skill(BENCH / "baselines/upstream/Trace2Skill")
-        learned = driver.extract(adapter, env.inst, next_attempt(group/"extraction"), model)
-        save(dest, learned)
-    skill = dest.read_text()
-    work(env.tests, lambda q: env.play("trace2skill", q, skill, model))
-
-
-def wait_for_seeds(env):
-    paths = {r["id"]:env.base/"induction"/(r["id"]+".md") for r in env.train}
-    if len(paths) != 20:
-        raise ValueError("Expected twenty distinct training trajectories")
-    log = env.base.parents[1] / "logs" / (env.inst[:2] + "-qwen.log")
-    while not all(p.is_file() for p in paths.values()):
-        if log.is_file() and ("FINISHED "+env.inst[:2]+" qwen") in log.read_text():
-            raise ValueError("Qwen seed generation ended with missing artifacts for " + env.inst)
-        time.sleep(20)
-    return paths
-
-
-def pyramid(env, model, group):
-    from offline_skill_pyramid.bridge import build
-    from offline_skill_pyramid.core import tree as tree_hashes
-    from run_pair import PyramidModel, cached_build, schedule_cases, verified_leaf
-    receipt_file = group / "receipt.json"
-    receipt = cached_build(group, env.inst, BENCH / "baselines/upstream/skill_pyramid")
-    if receipt is None:
-        source = group / "seeds"
-        for rid, path in wait_for_seeds(env).items():
-            body = verified_leaf(env, rid, path, compact)
-            ident = env.inst.lower() + "-" + rid.lower()
-            heading = next((line.strip("# ") for line in body.splitlines() if line.startswith("#")), rid)
-            save(source/"L0"/ident/"SKILL.md",
-                 f"---\nname: {ident}\ndescription: {json.dumps(heading)}\n---\n" + body)
-        attempt = next_attempt(group/"builds")
-        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build", env.skill_context), BENCH/"baselines/upstream/skill_pyramid")
-        save(receipt_file, receipt)
-    attempt = Path(receipt["receipt_path"]).parent.parent
-    adapter = CreationInputs(env)
-    # Native skill creation temporarily patches a process-wide model factory.
-    # Only evaluation is concurrent in this process.
-    with ThreadPoolExecutor(max_workers=3) as players:
-        schedule_cases(env, model, group, attempt, adapter, receipt, players)
-    if tree_hashes(Path(receipt["pyramid_dir"])) != receipt["pyramid_files"]:
-        raise ValueError("Evaluation changed the frozen SkillPyramid")
-
-
-def native(env, model, mode):
-    if len(env.train)!=20:
-        raise ValueError("Twenty training records required")
-    group = env.base / mode
-    rules = env.skill_context
-    marker = group / "public_rules.txt"
-    if marker.is_file():
-        if marker.read_text(encoding="utf-8") != rules:
-            raise ValueError("Public rules changed. Use a fresh BENCH_RUN_DIR.")
-    elif group.exists() and any(group.iterdir()):
-        raise ValueError("Unversioned native extraction. Use a fresh BENCH_RUN_DIR.")
-    else:
-        save(marker, rules)
-    if mode=="trace2skill": trace(env, model, group)
-    elif mode=="skillpyramid_offline": pyramid(env, model, group)
-    else: raise ValueError(mode)

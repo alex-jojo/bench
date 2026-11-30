@@ -29,10 +29,6 @@ Run from the workspace root:
 
 ```sh
 python -B -m onboarding_letter_env.verify
-python -B -m onboarding_letter_env.run_pair --url http://127.0.0.1:8000 --output runs/ol01 --workers 6
-python -B -m onboarding_letter_env.run_pair --score --output runs/ol01
-python -B -m onboarding_letter_env.run_pair --company OL02 --url http://127.0.0.1:8000 --output runs/ol02 --workers 6
-python -B -m onboarding_letter_env.run_pair --company OL02 --score --output runs/ol02
+python -m skill_experiments eval multi_select OL01 direct --out runs/ol01/direct
+python -m skill_experiments eval multi_select OL01 given_rules --out runs/ol01/rules
 ```
-
-The score command checks each saved request and observation on replay and fills in missing process scores in older case JSONL files. Each scored turn records `reward` and cumulative `points` beside the public `event`. RESULTS.json contains the submitted letters, process totals and terminal grades. Restart an interrupted run using the same output directory and settings after its previous runner exits.

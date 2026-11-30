@@ -345,6 +345,54 @@ class SharedEvaluation(unittest.TestCase):
                 audit = json.loads((out / "AUDIT.json").read_bytes())
                 self.assertEqual(audit["shared_evaluation_turns_replayed"], metrics["test_model_calls"])
 
+    def test_transient_windows_publish_lock_preserves_finished_output(self):
+        from skill_experiments.model import publish
+
+        rename = Path.rename
+        locked = PermissionError("directory in use")
+        locked.winerror = 5
+        calls = []
+
+        def publish_after_unlock(path, destination):
+            calls.append(path)
+            if len(calls) == 1:
+                raise locked
+            return rename(path, destination)
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(Path, "rename", publish_after_unlock), patch("time.sleep"):
+            out = Path(temp) / "eval"
+            with publish(out) as stage:
+                (stage / "metrics.json").write_bytes(b"{}")
+            self.assertEqual((out / "metrics.json").read_bytes(), b"{}")
+            self.assertEqual(calls, [stage, stage])
+            with self.assertRaises(OSError):
+                with publish(out) as other:
+                    (other / "metrics.json").write_bytes(b"overwritten")
+            self.assertEqual((out / "metrics.json").read_bytes(), b"{}")
+
+    def test_training_seeds_are_frozen_without_scoring(self):
+        from skill_experiments.model import Settings
+        from skill_experiments.pipeline import Pipeline
+        from skill_experiments.pipeline_test_support import response
+        from skillopt_bench.benchmarks import DATA, load_adapter
+
+        def extract(payload, metadata):
+            self.assertEqual(metadata["endpoint"], "extraction")
+            return response("A reusable mail rule.", payload["max_tokens"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "run"
+            pipeline = Pipeline(load_adapter("mail", DATA["mail"]), out, Settings(), lambda _: 17, extract,
+                                conditions=["qwen_twenty"], instances=["MX01"], shared_test={})
+            result = pipeline.run()["MX01"]["qwen_twenty"]
+            self.assertEqual(result, {"status": "extracted", "planned": 0})
+            folder = out / "conditions/qwen_twenty/instances/MX01"
+            self.assertEqual(len(list((folder / "individual_skills").glob("*.md"))), 20)
+            self.assertFalse((folder / "evaluation").exists())
+            self.assertEqual(json.loads((out / "AUDIT.json").read_bytes())["cases_replayed"], 0)
+            with self.assertRaisesRegex(ValueError, "Unknown held-out comparison method"):
+                evaluate(None, "qwen_twenty", {}, out, model="fixture", base_url="unused")
+
     def test_selection_and_missing_case_skill(self):
         suite = Suite("multi_select", "PR01", protocol="selection")
         with tempfile.TemporaryDirectory() as temp:

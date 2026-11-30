@@ -1,30 +1,32 @@
-"""Full-suite evaluation of the four aligned system prompts."""
-import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
+"""Native interactive episodes and model transport used by the shared evaluator."""
+
+if __name__ == "__main__":
+    raise SystemExit("This evaluator is archived. Use python -m skill_experiments eval FAMILY INSTANCE METHOD --out DIR.")
+
 from functools import cached_property
 import hashlib
 import json
 import os
 from pathlib import Path
-import sys
 import threading
 from urllib.request import build_opener, ProxyHandler, Request
 
 HERE = Path(__file__).resolve().parent
+
 BENCH = HERE.parents[1]
+
 METHODS = HERE.parent / "gift_methods"
+
 ROOT = Path(os.environ.get("BENCH_RUN_DIR", BENCH / "results" / HERE.name)).resolve()
-sys.path[:0] = [str(METHODS), str(BENCH), str(BENCH / "baselines/upstream/skill_pyramid")]
 from evaluation.request_ledger import send_request
 from multi_select import instance_dir
-from skill_experiments.model import ContextLimit, Generation, Settings, save, test_token_budget
-from skill_experiments.pipeline import concatenate
+from skill_experiments.model import ContextLimit, DEFAULT_SOLVER_TEMPERATURE, Generation, Settings, save, test_token_budget
 from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
 from gift_box_env import core as gift, dataset as gd
 from meeting_room_env import core as room
 from onboarding_letter_env import core as letter
 from experiments.four_systems.action_protocol import PROTOCOL, TURN_REMINDER
-from experiments.four_systems.public_rules import FAMILIES, NAMES, SYSTEMS, public_rules
+from experiments.four_systems.public_rules import FAMILIES, NAMES, public_rules
 from experiments.four_systems.trajectories import trajectory
 from multi_select.scenarios import gift_task, letter_task, room_task, supplier_task
 from experiments.process_rewards import ProcessScore, score_archive
@@ -34,28 +36,40 @@ from skill_experiments.execution_reference import with_reference
 from skill_experiments.induction_prompts import induction_system
 
 PORTS = {i:18820+(list(FAMILIES).index(i[:2])+int(i[2:])-1)%3 for i in NAMES}
+
 DATA = {i: instance_dir(i) for i in NAMES if not i.startswith("PR")}
+
 PR = PR01SuiteAdapter(BENCH / "storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data")
+
 
 def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
 def rows(path):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+
+
 def stable_seed(label):
     return int.from_bytes(hashlib.sha256(label.encode()).digest()[:4], "big") % (2**31)
+
+
 def block(role, content):
     return {"role": role, "content": content}
+
+
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 ACTION_PROTOCOLS = {"PR": PR_PROTOCOL, "GB": action_generation.PROTOCOL, "MR": JSON_PROTOCOL, "OL": JSON_PROTOCOL}
+
 ACTION_GENERATORS = {PR_PROTOCOL: generate_pr_action, action_generation.PROTOCOL: action_generation.generate_action,
                      JSON_PROTOCOL: generate_json_action}
 
 
 class Model:
     def __init__(self, inst, group, port=None, *, base_url=None, tokenizer_path=None,
-                 model_name="Qwen3-4B", temperature=Settings.temperature, numbered_calls=False, test_tokens=None, context_window=Settings.context_window):
+                 model_name="Qwen3-4B", temperature=DEFAULT_SOLVER_TEMPERATURE, numbered_calls=False, test_tokens=None, context_window=Settings.context_window):
         from transformers import AutoTokenizer
         self.inst, self.group = inst, group
         self.tokenizer = AutoTokenizer.from_pretrained(str(tokenizer_path or BENCH / "storage/models/Qwen3-4B"), local_files_only=True)
@@ -119,7 +133,6 @@ class Model:
         choice, = raw["choices"]
         reasoning, sep, final = choice["text"].partition("</think>")
         return Generation(raw, final.strip(), reasoning, bool(sep) and "</think>" not in final, choice["finish_reason"])
-
 
 
 class Env:
@@ -333,49 +346,3 @@ class Env:
         save(folder/"RESULT.json",result)
         print(self.inst,method,q["id"],result["exact"],flush=True)
         return result
-
-def work(items,func,workers=4):
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures=[pool.submit(func,item) for item in items]
-        return [f.result() for f in futures]
-
-def fixed(inst,mode,port=None):
-    env=Env(inst)
-    model=Model(inst,env.base,port=port)
-    workers = action_generation.WORKERS if inst.startswith("GB") else 4
-    if mode == "given_rules":
-        rules = env.rules()
-        save(env.base / mode / "context.md", rules)
-        return work(env.tests, lambda q: env.play(mode, q, rules, model), workers=workers)
-    if mode=="baseline":
-        jobs=[(q,m) for q in env.tests for m in ("direct","given_rules")]
-        work(jobs,lambda job:env.play(job[1],job[0],env.rules() if job[1]=="given_rules" else "",model), workers=workers)
-    elif mode == "direct20":
-        work(env.tests, lambda q: env.play("direct20", q, "", model), workers=workers)
-    elif mode=="qwen":
-        def induce(rid):
-            name=rid or "all20"
-            dest=env.base/"induction"/(name+".md")
-            value = model.generate(env.induction(rid), 16384, {"phase": "induction/" + name}).skill()
-            if dest.exists():
-                if dest.read_text(encoding="utf-8") != value:
-                    raise ValueError("Cached skill differs from the current induction call. Set a new BENCH_RUN_DIR.")
-            else:
-                save(dest, value)
-            return value
-        ids=[r["id"] for r in env.train]
-        skills=work([None,*ids],induce)
-        ctxs={"qwen_one":skills[0],"qwen_twenty":concatenate(list(zip(ids,skills[1:])))}
-        for method,ctx in ctxs.items(): save(env.base/method/"context.md",ctx)
-        work([(q,k) for q in env.tests for k in ctxs], lambda j:env.play(j[1],j[0],ctxs[j[1]],model), workers=workers)
-    else:
-        from native_methods import native
-        native(env,model,mode)
-
-if __name__=="__main__":
-    parser=argparse.ArgumentParser()
-    parser.add_argument("instance",choices=NAMES)
-    parser.add_argument("mode",choices=["baseline","given_rules","direct20","qwen","trace2skill","skillpyramid_offline"])
-    parser.add_argument("--port",type=int,help="Override the vLLM port for this instance.")
-    args=parser.parse_args()
-    fixed(args.instance,args.mode,port=args.port)

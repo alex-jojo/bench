@@ -8,7 +8,8 @@ import unittest
 from .adapters import MailAdapter, create_adapter, read
 from .audit import audit_run
 from .model import ContextLimit, Settings, hashes
-from .pipeline import CONDITIONS, Pipeline
+from .pipeline import CONDITIONS
+from .pipeline_test_support import OfflinePipeline as Pipeline
 from .pipeline_test_support import mail_fixture, pr01_fixture, reference_text, response, temporary_directory, offline
 
 

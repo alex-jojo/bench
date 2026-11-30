@@ -26,7 +26,7 @@ See the [office conventions and protocol](source/design/instance-variants.md), [
 Use the shared baseline evaluator with request-level cache isolation for new Floor Plan runs on a vLLM V1 endpoint that supports `cache_salt`.
 
 ```sh
-python -m experiments.baseline_eval dependency FP01 given_rules \
+python -m skill_experiments eval dependency FP01 given_rules \
   --base-url http://127.0.0.1:18820/v1 --model Qwen3-4B \
   --isolate-vllm-cache --out results/fp-given-rules/FP01
 ```
@@ -35,20 +35,6 @@ Run the command for FP01 through FP12 with a fresh output directory for each off
 
 On GPU 0 of the 154 host, a 16-worker run with Qwen3-4B and vLLM 0.11.0 at benchmark revision `a13c9b4` scored 133 of 144 with request-level isolation, compared with 7 of 144 with shared prefixes. The prompts, seeds, sampling settings, and scoring protocol were held fixed. All 144 work orders were graded in both runs.
 
-## Reproduce the complete-stock evaluation
+## Historical complete-stock evaluation
 
-From the repository root on Linux, run the following command in the historical inference environment. Select a free physical GPU and the local checkpoint directory. The command validates the model files, starts vLLM on loopback, runs the evaluation, records the results and shuts down the service it started.
-
-```sh
-python -m floor_plan_env.rerun --gpu 0 --model /path/to/Qwen3-4B
-```
-
-The reference used an RTX 3090 (24 GiB), NVIDIA driver 550.163.01, Python 3.11, vLLM 0.11.0 and PyTorch 2.8.0+cu128. Use Qwen/Qwen3-4B revision `82d62bb073771e7a1ea59435f548908540217d1f`. The [package versions, model and tokenizer checksums, service environment and reference results](source/evaluations/complete_stock/provenance.json) accompany the [historical server and sampling settings](source/evaluations/v3_complete_stock.json). The model directory can also be selected with `FLOOR_PLAN_MODEL`. The original host path is the default.
-
-The full command submits all **576 episodes** in the [archived client submission order](source/evaluations/complete_stock/schedule.json), with 24 workers. It interleaves the original and next-action prompts, each under the direct and given-rules conditions. The original given-rules group had 126 successes in 143 graded episodes and one HTTP 400 (FP09-T06). Each episode waits for its own response before sending its next turn. Server batching, cache state and response timings can vary across runs, including with the same seeds.
-
-- Run `python -m floor_plan_env.rerun --verify` on CPU to validate all archived request bodies, completed-episode receipts, grades, error positions and aggregate results. This requires only Python 3.10+ and the repository.
-- Add `--smoke` to the GPU command to run the first paired work order. Add `--attach-pid PID` to use a running local historical service under the same user and Python environment. The runner checks its startup arguments, environment, GPU engine, checkpoint and endpoint. Only services launched by the command are stopped.
-- Use `--out NEW_DIRECTORY` to set the output location. The default is a new timestamped directory under `results/`. It contains the manifest, actual launch arguments and versions, episode schedule, a timestamped client dispatch journal, raw requests and responses, public receipts, grades, progress and final summary. API errors are recorded separately from graded failures. The command exits nonzero after recording a run with errors.
-
-The [historical record](source/evaluations/complete_stock/reference.zip) contains compact per-turn outputs, request and receipt checksums, terminal grades and the historical HTTP error. Its `request_write_order.jsonl` records the archive's observed local request-file write times as `[mtime_ns, zero_based_schedule_index, one_based_turn]`. Equal timestamps are ties. These timestamps describe client files; the server's internal execution order was not recorded.
+The [provenance record](../../../archives/standalone-evaluators/tasks/dependency/floor-plan/source/evaluations/complete_stock/provenance.json) identifies the model, package versions and reference results. The [archive](../../../archives/standalone-evaluators/README.md) identifies the matching runner and checkout.

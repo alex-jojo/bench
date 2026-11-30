@@ -15,31 +15,14 @@ def main():
                       help="Render the single-response prompt or the opening of a tool episode")
     grade = commands.add_parser("score")
     history = commands.add_parser("histories")
-    interact = commands.add_parser("interactive", help="Run native tool episodes and export held-out trajectories")
-    for sub in (show, grade, history, interact):
+    for sub in (show, grade, history):
         sub.add_argument("instance", choices=INSTANCES)
     for sub in (show, grade):
         sub.add_argument("case", choices=[f"Q{i:02d}" for i in range(1, 13)])
-    interact.add_argument("case", nargs="?", choices=[f"Q{i:02d}" for i in range(1, 13)],
-                          help="Run one case. Omit to run all twelve for this instance.")
-    interact.add_argument("--out", type=Path, required=True, help="New run directory")
-    interact.add_argument("--port", type=int, help="Local Qwen3 vLLM endpoint port")
-    interact.add_argument("--feedback", choices=("hidden", "step"), default="hidden",
-                          help="Show the model only the tool result (hidden) or also the current action's reward (step)")
-    for sub in (show, interact):
-        sub.add_argument("--condition", choices=["direct", "given_rules", "direct20", "skill"], default="direct")
-        sub.add_argument("--skill-file", type=Path)
+    show.add_argument("--condition", choices=("direct", "given_rules", "direct20", "skill"), default="direct")
+    show.add_argument("--skill-file", type=Path)
     grade.add_argument("--response", help="The model's final JSON response. Defaults to standard input.")
     args = parser.parse_args()
-    if args.command == "interactive":
-        from .interactive import run
-        if (args.condition == "skill") != (args.skill_file is not None):
-            parser.error("Use --condition skill together with --skill-file.")
-        try:
-            run(args)
-        except (ValueError, FileExistsError) as error:
-            parser.error(str(error))
-        return
     if args.command == "histories":
         for row in histories(args.instance):
             print(json.dumps(row, ensure_ascii=False))

@@ -1,11 +1,9 @@
-"""Reusable workflow driver; no model service or dataset is hardcoded."""
+"""Workshop inputs and offline verification of recorded episodes."""
 from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
-from types import SimpleNamespace
-
-from skill_experiments.model import ContextLimit, IncompleteSkill, Settings, save, split_response
+from skill_experiments.model import Settings, save, split_response
 from .core import TOOLS, goal_description, output_code
 from .instances import load_mechanism
 
@@ -64,150 +62,6 @@ def metrics(rows):
             "success_and_optimal": sum(r["success_and_optimal"] for r in rows),
             **{k: sum(r[v] for r in rows) / count if count else None for k, v in fields.items()},
             "test_model_calls": sum(r["model_calls"] for r in rows)}
-
-
-class Runner:
-    def __init__(self, adapter, model, out, config, *, trace_extractor=None):
-        self.adapter, self.model, self.out, self.config = adapter, model, Path(out), config
-        self.results, self.stage, self.case_rows = {}, {}, []
-        self.planned = {iid: len(adapter.questions(iid)) for iid in config["instances"]}
-        self.total = sum(self.planned.values()) * len(config["conditions"])
-        self.trace_extractor = trace_extractor
-
-    def progress(self, **extra):
-        self.stage.update(extra)
-        save(self.out / "progress.json", {"at": now(), "saved_or_started_model_calls": len(self.model.calls),
-             "completed_test_cases": len(self.case_rows), "planned_test_cases": self.total, **self.stage})
-        detail = " ".join(str(self.stage.get(k, "")) for k in ("condition", "instance", "phase", "case", "step"))
-        print(f"[{now()}] {detail} | completed={len(self.case_rows)}/{self.total} calls={len(self.model.calls)}", flush=True)
-
-    def generate(self, messages, budget, metadata):
-        self.progress(**{k: metadata.get(k, "") for k in ("condition", "instance", "phase", "case", "step")})
-        try:
-            return self.model.generate(messages, budget, metadata)
-        finally:
-            save(self.out / "CALL_LEDGER.json", self.model.calls)
-
-    def aggregate(self):
-        aggregate = {}
-        for condition in self.config["conditions"]:
-            rows = [r for r in self.case_rows if r["condition"] == condition]
-            states = [self.results.get(i, {}).get(condition, {}) for i in self.config["instances"]]
-            skipped = [i for i, s in zip(self.config["instances"], states) if s.get("status", "").startswith("skipped_")]
-            complete = all(s.get("status") == "complete" or s.get("status", "").startswith("skipped_") for s in states)
-            aggregate[condition] = {**metrics(rows), "planned": sum(self.planned.values()),
-                "status": ("complete_with_skips" if skipped else "complete") if complete else "running_or_pending",
-                "complete_instances": sum(s.get("status") == "complete" for s in states), "skipped_instances": skipped,
-                "denominator": "Actually evaluated questions; pending/skipped questions excluded and skips reported separately.",
-                "by_test_category": {category: metrics([r for r in rows if r["category"] == category])
-                                     for category in sorted({r["category"] for r in rows if r["category"] is not None})}}
-        save(self.out / "RESULTS.json", self.results)
-        save(self.out / "AGGREGATE.json", aggregate)
-
-    def extract(self, instance, condition, folder):
-        if condition == "trace2skill":
-            # The original combined evolver owns scheduling and user messages.
-            # Route its calls through the same progress/first-response ledger.
-            from .trace2skill import build_extractor
-            extractor = self.trace_extractor or build_extractor(self.config)
-            bridge = SimpleNamespace(settings=self.model.settings, calls=self.model.calls, generate=self.generate)
-            try:
-                context = extractor.extract(self.adapter, instance, folder / "trace2skill", bridge)
-            except (IncompleteSkill, ContextLimit) as exc:
-                save(folder / "EXTRACTION_FAILED.json", {"reason": str(exc), "partial_set_not_used": True,
-                     "first_responses_preserved": True, "no_retry": True})
-                return None
-            save(folder / "SKILL.md", context)
-            save(folder / "SKILL_INDEX.json", {"sha256": text_sha(context),
-                 "source": "trace2skill/SKILL_BUNDLE.json", "all_reference_files_included_verbatim": True})
-            return context
-        ids = [None] if condition == "qwen_one" else [r["id"] for r in self.adapter.training(instance)]
-        parts, failures = [], []
-        for ident in ids:
-            cap = self.model.settings.extraction_tokens if ident is None else self.model.settings.individual_tokens
-            generation = self.generate(self.adapter.induction_messages(instance, ident), cap,
-                {"endpoint": "extraction", "condition": condition, "instance": instance, "phase": "induction", "trace": ident or "all20"})
-            try:
-                skill = generation.skill()
-            except IncompleteSkill as exc:
-                failures.append({"trace": ident or "all20", "reason": str(exc), "source_call": self.model.calls[-1]["folder"]})
-                continue
-            parts.append((ident, skill))
-            save(folder / ("SKILL.md" if ident is None else "individual/" + ident + ".md"), skill)
-        if failures:
-            save(folder / "EXTRACTION_FAILED.json", {"failed_traces": failures, "complete_skills": len(parts),
-                 "partial_set_not_used": True, "first_responses_preserved": True, "no_retry": True})
-            return None
-        combined = parts[0][1] if condition == "qwen_one" else joined_skills(parts)
-        save(folder / "SKILL.md", combined)
-        save(folder / "SKILL_INDEX.json", {"sha256": text_sha(combined), "parts": [
-             {"trace": ident or "all20", "sha256": text_sha(skill), "bytes": len(skill.encode("utf-8"))} for ident, skill in parts],
-             "concatenation": "Complete first finals in training order, with external headings; no editing or compression."})
-        return combined
-
-    def evaluate(self, instance, condition, folder, kind, context):
-        save(folder / "CONTEXT.txt", context)
-        digest, questions = text_sha(context), self.adapter.questions(instance)
-        try:
-            for q in questions:
-                self.model.preflight(self.adapter.session(instance, q).messages(kind, context), self.model.settings.test_tokens)
-        except ContextLimit as exc:
-            result = {"status": "skipped_context_limit", "tested": 0, "skipped": len(questions), "reason": str(exc)}
-            save(folder / "SKIPPED.json", {**result, "no_truncation_or_resampling": True})
-            return result
-        # Optional author labels affect only category summaries, never model actions or scoring.
-        key = self.adapter.data / "private" / instance / "ANSWER_KEY.json"
-        categories = {r["id"]: r.get("category") for r in read(key)} if key.is_file() else {}
-        rows = []
-        for q in questions:
-            ep = self.adapter.session(instance, q)
-            messages, steps, ident = ep.messages(kind, context), [], q["id"]
-            for number in range(1, ep.max_calls + 1):
-                require(sha(folder / "CONTEXT.txt") == digest, "Frozen reference context changed")
-                generation = self.generate(messages, self.model.settings.test_tokens,
-                    {"endpoint": "test", "condition": condition, "instance": instance, "phase": "test", "case": ident, "step": number})
-                transition = ep.step(generation.final, usable=generation.closed)
-                steps.append({"step": number, "call_folder": self.model.calls[-1]["folder"], "final": generation.final, **transition})
-                save(folder / "cases" / ident / "STEPS.json", steps)
-                messages.extend([{"role": "assistant", "content": generation.final},
-                                 {"role": "user", "content": ep.observation_message(transition["observation"])}])
-                if ep.done:
-                    break
-            require(ep.done, "Environment did not terminate within the call budget")
-            row = {"id": ident, "instance": instance, "condition": condition, "category": categories.get(ident),
-                   "model_calls": len(steps), "format_errors": sum(s["parse_error"] is not None for s in steps), **ep.grade()}
-            save(folder / "cases" / ident / "RESULT.json", row)
-            rows.append(row)
-            self.case_rows.append(row)
-            self.aggregate()
-            current = [r for r in self.case_rows if r["condition"] == condition]
-            print(f"[CASE] {condition}/{instance}/{ident} success={row['task_success']} optimal={row['success_and_optimal']} "
-                  f"process={row['necessary_output_process_score']:.4f} | success={sum(r['task_success'] for r in current)}/{len(current)}", flush=True)
-        result = {"status": "complete", **metrics(rows)}
-        save(folder / "METRICS.json", result)
-        return result
-
-    def run(self):
-        save(self.out / "CALL_LEDGER.json", self.model.calls)
-        for condition in self.config["conditions"]:
-            for instance in self.config["instances"]:
-                folder = self.out / "conditions" / condition / "instances" / instance
-                folder.mkdir(parents=True, exist_ok=False)
-                self.progress(condition=condition, instance=instance, phase="prepare", case="", step="")
-                if condition == "none":
-                    kind, context = "none", ""
-                elif condition == "given_rules":
-                    kind, context = "rules", correct_rules(self.adapter, instance)
-                else:
-                    kind, context = "skill", self.extract(instance, condition, folder)
-                    if context is None:
-                        self.results.setdefault(instance, {})[condition] = {"status": "skipped_extraction_failed", "tested": 0,
-                                                                          "skipped": self.planned[instance]}
-                        self.aggregate()
-                        continue
-                self.results.setdefault(instance, {})[condition] = self.evaluate(instance, condition, folder, kind, context)
-                self.aggregate()
-        self.progress(phase="complete", case="", step="")
 
 
 def audit_run(adapter, out, config):

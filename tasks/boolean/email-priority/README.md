@@ -17,7 +17,6 @@ python -B -m skill_experiments prepare --config experiments/skill_experiments/co
 python -B tasks/boolean/email-priority/source/one_step_mail.py prepare --out results/direct_NEW
 python -B tasks/boolean/email-priority/source/run_mail_success_skill.py prepare --out results/trace2skill_NEW
 python -B tasks/boolean/email-priority/source/one_step_mail.py prepare --minimal-direct --out results/direct_minimal_NEW
-python -B -m skill_experiments.qwen_merge20 mail_mixed --offline-check
 python -B -m offline_skill_pyramid.mail check
 python -B -m offline_skill_pyramid.mail check --seeds optimizer
 ```
@@ -26,7 +25,7 @@ The shared default conditions are `direct`, `given_rules`, `direct20`, `qwen_one
 
 ### Qwen Merge20 and SkillPyramid
 
-Merge20 summarizes the instance's twenty single-record skills in one call and uses the resulting skill on all twelve tests. SkillPyramid builds one frozen pyramid per instance and uses native two-stage `skill_create` per question. With `--seeds optimizer`, SkillOptimizer creates success or failure skills from the original twenty records before the same build and evaluation. The standalone pyramid runner defaults to optimizer seeds.
+Merge20 summarizes the instance's twenty single-record skills in one call and uses the resulting skill on all twelve tests. SkillPyramid builds one frozen pyramid per instance and uses native two-stage `skill_create` per question.
 
 The English suite preserves IDs, six Boolean facts, grading and feedback. The default Qwen20, BGE and Merge20 seeds live in `storage/skill_pyramid/mail_core12_english_v1/prepared`. Twenty-eight seed quotations were translated and 212 seed bodies were preserved byte for byte. `ENGLISH_EDITION.json` records source and derivative hashes. The original responses and seeds remain in experiment storage.
 
@@ -36,13 +35,13 @@ After completing a fresh English Qwen20 run, import its outputs into a new direc
 python -B -m offline_skill_pyramid.mail prepare-seeds --source-run results/ENGLISH_QWEN20_RUN --prepared storage/skill_pyramid/mail_qwen20_new/prepared
 ```
 
-For model evaluation, copy `mail_mixed.json` beside the original and set `base_url`, `gpu_index` and `gpu_uuid` for test and extraction. The shared pipeline and pyramid accept `--config`. Merge20 accepts a single-endpoint `--endpoint-config`. Use new result directories.
+Run held-out cases with the shared evaluator. Set `OPENAI_COMPATIBLE_BASE_URL` to the model API root ending in `/v1`.
 
-```bash
-python -B -m skill_experiments run --config experiments/skill_experiments/configs/mail.local.json --out results/mail_run_NEW
-python -B -m skill_experiments.qwen_merge20 mail_mixed --endpoint-config endpoint.local.json
-python -B -m offline_skill_pyramid.mail run --config experiments/skill_experiments/configs/mail.local.json --out results/pyramid_NEW
+```sh
+python -m skill_experiments eval boolean MX01 direct --out runs/mx01/direct
 ```
+
+Use `--skill-file` with `qwen_merge20` or `--case-skills` with `skillpyramid`.
 
 ## Historical data
 

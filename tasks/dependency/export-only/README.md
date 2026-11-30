@@ -22,8 +22,8 @@ Q01, Q03 and Q07 through Q12 project the original work orders onto the export ch
 .venv/bin/python -B -m component_upgrade_single_env verify
 .venv/bin/python -B -m component_upgrade_single_env show CU01S-Q01 --condition given_rules
 .venv/bin/python -B -m component_upgrade_single_env play CU01S-Q02
-.venv/bin/python -B -m component_upgrade_single_env.run --url http://127.0.0.1:18308 --out results/cu01s-v6
-.venv/bin/python -B -m component_upgrade_single_env audit results/cu01s-v6
+python -m skill_experiments eval dependency CU01S direct --out runs/cu01s/direct
+python -m skill_experiments eval dependency CU01S given_rules --out runs/cu01s/rules
 ```
 
 The public fixtures contain twelve held-out work orders in six pairs and twenty training replays. Each training order allows eight calls. Its recorded trajectory contains three to seven distinct temporary checks and one submission. A failed training check reports the first incompatible component link. The ten successful and ten failed episodes identify the full chain and every compatible release pair. Training replays are excluded from both model conditions. The private fixtures include the answer key, mechanism, rule card and verification results. The offline verifier checks all 432 installations, all accepted solutions and the replayed training evidence.

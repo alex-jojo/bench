@@ -83,11 +83,8 @@ python -B -m meeting_room_env --instance MR10 play Q10 --condition direct
 
 To regenerate all fixtures, run `python -B -m meeting_room_env.build` and then `python -B -m meeting_room_env verify-suite`. Commands that select one venue default to MR01.
 
-For paired inference, point the runner at a vLLM service exposing Qwen3-4B and use a fresh output directory:
+Run held-out cases with the shared evaluator. Set `OPENAI_COMPATIBLE_BASE_URL` to the model API root ending in `/v1`.
 
 ```sh
-python -B -m meeting_room_env.run_pair --instance MR09 --url http://127.0.0.1:8000 --output runs/mr09_pair --workers 12
-python -B -m meeting_room_env.run_pair --instance MR09 --url http://127.0.0.1:8000 --output runs/mr09_pair --audit-only
+python -m skill_experiments eval multi_select MR09 direct --out runs/mr09/direct
 ```
-
-Each episode saves its raw model requests, responses, and switch observations. The audit command works offline and reconstructs both metrics from these logs.

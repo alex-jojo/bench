@@ -120,7 +120,7 @@ class BuildSuite:
         return ORDER_SET
 
     def artifacts(self):
-        return [ROOT / "build.py", ROOT / "adapter.py", ROOT / "core.py", ROOT / "run_direct.py",
+        return [ROOT / "build.py", ROOT / "adapter.py", ROOT / "core.py",
                 *sorted(DATA.rglob("*.json"))]
 
 

@@ -1,6 +1,6 @@
 # Held-out evaluation
 
-Run from the repository root with `python -m skill_experiments eval FAMILY INSTANCE METHOD --out DIRECTORY`. Use a fresh directory for each run. The [task catalog](../tasks/README.md) identifies the dataset, protocol and native grader for each environment. The [baseline guide](../baselines/README.md) lists valid methods, required skill files and endpoint settings.
+Use this evaluator for every new held-out model run. Run from the repository root with `python -m skill_experiments eval FAMILY INSTANCE METHOD --out DIRECTORY`. Use a fresh directory for each run. The [task catalog](../tasks/README.md) identifies the dataset, protocol and native grader for each environment. The [baseline guide](../baselines/README.md) lists valid methods, required skill files and endpoint settings.
 
 | Module | Responsibility |
 | --- | --- |

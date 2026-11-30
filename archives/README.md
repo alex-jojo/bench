@@ -20,3 +20,5 @@ If a command or manifest requires the original paths or script hashes, create a 
 ```sh
 git worktree add --detach ../bench-before-archive 08c68acedb5d60d6bf5e3caf39234622850a7cf7
 ```
+
+[Standalone evaluators](standalone-evaluators/README.md) records the retired model-running commands and their exact replay revision.

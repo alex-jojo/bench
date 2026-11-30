@@ -102,6 +102,11 @@ def audit_run(root, counter, *, evaluator_data=None):
                         from email_classification_env.mail_trace2skill_upstream import directory_context
                         assert hashes(folder / "trace2skill/skill") == read(bundle_path)["files_sha256"]
                         assert directory_context(folder / "trace2skill/skill") == context.encode("utf-8")
+            if metrics["status"] == "extracted":
+                assert condition == "qwen_twenty" and metrics["planned"] == 0
+                assert not (folder / "evaluation").exists()
+                assert not any(k[:2] == (instance, condition) for k in test_calls)
+                continue
             if manifest.get("evaluation_protocol"):
                 from experiments.baseline_replay import replay
                 from experiments.baseline_suites import Suite, adapter_family

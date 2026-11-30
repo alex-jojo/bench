@@ -20,8 +20,7 @@ This command accepts all ten methods in all four families. It uses the instance'
 questions, grading key and episode semantics. Set `OPENAI_COMPATIBLE_BASE_URL` to the API
 root ending in `/v1`, or pass `--base-url`. Use a fresh output directory for each run.
 The held-out solver uses temperature 0 for all methods and families, including every
-turn of interactive evaluation. The standalone `python -m multi_select interactive`
-command uses the same default. Skill generation uses its own sampling settings.
+turn of interactive evaluation. Skill generation uses its own sampling settings.
 
 The four Boolean, four state-prediction and four multi-select environments use
 two vLLM completions per held-out turn. The first produces reasoning. The second
@@ -59,10 +58,7 @@ Each output includes `metrics.json`, the case IDs, sampling settings, skill dige
 per-case transcripts, and the native grades. Scores from before
 `shared_baseline_evaluation_v1` retain their recorded protocol.
 
-The SkillOpt `eval` command uses this evaluator automatically. The shared pipeline's
-`run` command uses it for the published balanced mail, PR, puzzle and workflow suites;
-`--legacy-evaluation` replays the pipeline's earlier protocol. Environment-specific
-historical scripts are available for reproducing their original experiments.
+The SkillOpt evaluation wrapper and the supported `skill_experiments run` pipelines call the shared evaluator. Use the [historical checkout](../archives/standalone-evaluators/README.md) to reproduce standalone runs.
 
 SkillOpt, SkillRefiner, Trace2Skill and SkillPyramid use the public rules of the selected environment and protocol at each generative stage. This includes conditional calls such as ranking excess SkillOpt edits, auditing a negative SkillRefiner proposal, repairing a Trace2Skill patch, and building a parent skill in SkillPyramid. The model retains its stage-specific response format. For a new comparison, generate the leaves with the current induction prompts and use a fresh output directory. Published frozen leaves and historical scores retain their original training conditions.
 
@@ -97,7 +93,7 @@ For each instance, run `qwen_twenty` once. Each of the twenty Qwen induction pro
 
 The shared SkillPyramid runners rank nodes using public details of the current case, such as the email text, order profile, or starting state and requested action. The per-case `CREATION_INPUT.json` records the retrieval query. The `FRAMEWORK_CONSTRUCTION` and `DETAIL_INSTANTIATION` requests record the nodes supplied to the model.
 
-The [Boolean runner](../tasks/boolean/suite/README.md#reuse-the-twenty-new-skills) prepares the three sets of test prompts from one seed directory with `downstream --method all`. Its retrieval method ID is `bge_top5`; the default encoder is Qwen. The [four-family runners](../experiments/README.md) also have a legacy `qwen_twenty` evaluation that attaches all twenty skills directly. Omit that extra score when reporting this ten-condition comparison.
+The [Boolean runner](../tasks/boolean/suite/README.md#reuse-the-twenty-new-skills) prepares the three sets of test prompts from one seed directory with `downstream --method all`. Its retrieval method ID is `bge_top5`; the default encoder is Qwen. The twenty individual skills are training artifacts for the downstream methods.
 
 ### Run the shared-skill conditions in the other three families
 

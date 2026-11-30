@@ -32,6 +32,6 @@ All new Rail Junction evaluations use the published counterfactual split for R01
 
 The [public stimuli](source/counterfactual/public/questions.json) and [private assignments and answers](source/counterfactual/private/cases.json) define the split. The assignment IDs serve as evaluator metadata. The model sees the common layout and its assigned evidence. Histories, rules and answers all use the same station and button names. The previous nine-branch coverage split is archived under [data](source/data) for reproducing earlier results. Start a fresh results directory and learn skills from the current histories for new comparisons.
 
-Run `python -m rail_junction_env.counterfactual show R01 S01 histories` to inspect the default 20-history opening. Use `direct` for zero histories or `given_rules` for the explicit rule table. The baseline exporter sends one zero-history request per distinct stimulus and scores it against every assigned world. Evidence-conditioned methods run once per instance and assigned stimulus.
+Run `python -m rail_junction_env.counterfactual show R01 S01 histories` to inspect the default 20-history opening. Use `direct` for zero histories or `given_rules` for the explicit rule table.
 
-Custom runners should load prompts and histories through `FamilyInputs("state_prediction", instance)` and grade with `rail_junction_env.counterfactual.answers(instance)`. Run `python -m unittest rail_junction_env.test_counterfactual` to check the default loaders, alignment, training evidence and answers.
+Score each instance through `python -m skill_experiments eval state_prediction R01 direct --out runs/rail01/direct`. Run `python -m unittest rail_junction_env.test_counterfactual` to check the default loaders, alignment, training evidence and answers.

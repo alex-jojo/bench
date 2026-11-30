@@ -14,6 +14,28 @@ from verification.test_bool_downstream import FixtureEncoder, NATIVE, fixture_ru
 
 
 class FamilySkillsTest(unittest.TestCase):
+    def test_multiselect_trace_extraction_keeps_the_native_training_inputs(self):
+        from skill_experiments.trace2skill import UpstreamTrace2Skill
+
+        for iid in ("GB01", "PR01", "MR01", "OL01"):
+            for protocol in ("interactive", "selection"):
+                with self.subTest(instance=iid, protocol=protocol), tempfile.TemporaryDirectory() as tmp:
+                    out = Path(tmp) / "skill"
+                    args = ["family_skills", "multi_select", iid, "--protocol", protocol, "extract",
+                            "--method", "trace2skill", "--config", "fixture.json", "--out", str(out)]
+                    config = {"upstream": tmp, "endpoints": {}}
+                    with patch.object(sys, "argv", args), patch.object(bool_skills, "extraction_runtime",
+                            return_value=(config, Settings(), lambda _: 17, None)), patch.object(
+                            UpstreamTrace2Skill, "check"), patch.object(UpstreamTrace2Skill, "extract",
+                            return_value="Frozen fixture skill") as extract:
+                        family_skills.main()
+                    evidence, instance, _, _ = extract.call_args.args
+                    records = evidence.training(instance)
+                    self.assertEqual(len(records), 20)
+                    self.assertTrue(evidence.analysis_messages(records[0]))
+                    self.assertEqual((out / "SKILL.md").read_text(), "Frozen fixture skill")
+                    self.assertFalse((out / "evaluation").exists())
+
     def test_component_trace_analysis_uses_installation_outcomes(self):
         from component_upgrade_env.skill_adapter import ComponentAdapter
         from skill_experiments.public_rules import with_public_rules

@@ -4,7 +4,8 @@ from dataclasses import asdict
 import subprocess
 from pathlib import Path
 
-from .run_trace2skill import CheckoutEvidence, DATA_DIR, PROFILE, ROOT, list_instances, read
+from .environment import DATA_DIR, list_instances
+from .run_trace2skill import CheckoutEvidence, PROFILE, ROOT, read
 from skill_experiments.__main__ import token_counter
 from skill_experiments.model import ContextLimit, HttpTransport, IncompleteSkill, RecordedModel, Settings, save
 from skill_experiments.skillrefiner import PROTOCOL, SkillRefiner, prepare

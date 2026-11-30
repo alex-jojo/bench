@@ -17,7 +17,7 @@ python -m order_checkout_env submit --instance OD01 --case Q01 --label 'Free shi
 python -B -m unittest discover -s tasks/boolean/checkout-promotions/source/tests -v
 ```
 
-The balanced evaluation accepts one JSON object with a single `label` field containing the exact promotion name. The `messages` CLI and `python -m order_checkout_env.run_mail_style --show --store OD01 --case Q01 --condition given_rules` both render the shared Boolean evaluation messages.
+The balanced evaluation accepts one JSON object with a single `label` field containing the exact promotion name. The `messages` command renders the shared Boolean evaluation messages.
 
 Use a fresh session for each test order, including successive orders from the same store. Pass its messages to the model and submit the exact option text it returns:
 
@@ -30,13 +30,11 @@ messages = episode.messages()
 feedback = episode.submit("Free shipping")
 ```
 
-The environment and CLI require only the Python 3.10+ standard library. The English Direct runner reuses the local Qwen configuration and the two existing inference endpoints on GPUs 3 and 8. Once those endpoints are available, start a separate evaluation with a new output directory:
+Run held-out cases with the shared evaluator. Set `OPENAI_COMPATIBLE_BASE_URL` to the model API root ending in `/v1`.
 
-```bash
-python -m order_checkout_env.run_direct --out results/order_direct_english_run01 --endpoints /path/to/endpoints.local.json
+```sh
+python -m skill_experiments eval boolean OD01 direct --out runs/od01/direct
 ```
-
-The endpoint file is a JSON array. Each entry supplies `base_url`, `gpu_index` and `gpu_uuid` for one locally configured service. Without an explicit file the runner uses local services on GPU 3 and GPU 8.
 
 | Condition | Input |
 | --- | --- |

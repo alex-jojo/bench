@@ -5,13 +5,12 @@ import json
 from pathlib import Path
 import re
 import sys
-import zipfile
 from urllib.parse import urlparse
 
-from skill_experiments.model import HttpTransport, RecordedModel, Settings, save
+from skill_experiments.model import Settings, save
 from .adapter import SuiteAdapter
 from .instances import instances as available_instances
-from .runner import CONDITIONS, Runner, audit_run, correct_rules, now, read, require, sha
+from .runner import CONDITIONS, audit_run, correct_rules, now, read, require, sha
 
 POLICY = {"allow_foreign_processes": True, "minimum_free_with_foreign_mib": 4096,
           "sole_service_cache_floor_mib": 3072, "post_response_yield_seconds": 2,
@@ -192,45 +191,6 @@ def preflight(config_path, receipt_path):
     return {"passed": True, "new_model_calls": 0, "receipt": str(Path(receipt_path).resolve()), "dataset_counts": counts, **tokens}
 
 
-def execute(config_path, receipt_path):
-    from .runtime_guard import GuardedTransport, snapshot
-    config, receipt = load_config(config_path), read(receipt_path)
-    require(receipt["passed"] is True and receipt["config"] == config and
-            receipt["config_path"] == str(Path(config_path).resolve()), "Run needs a matching passed preflight receipt")
-    verify_manifest(receipt["frozen_inputs"])
-    adapter, _, _ = validate_data(config)
-    for phase in phases(config):
-        snapshot(config, phase, receipt["service_pins"][phase])
-    counter, out = real_counter(config["model_path"]), Path(config["out"])
-    # Atomic directory creation is the run lock. A failed/uncertain run remains for inspection.
-    out.mkdir(parents=True, exist_ok=False)
-    save(out / "CONFIG.json", config)
-    save(out / "PREFLIGHT.json", receipt)
-    save(out / "RUN_STATE.json", {"state": "running", "started_at": now(), "no_resume_or_generation_retry": True})
-    try:
-        verify = lambda: verify_manifest(receipt["frozen_inputs"])
-        transport = GuardedTransport(HttpTransport(config["endpoints"], Settings(**config["settings"])),
-                                     config, receipt["service_pins"], out, verify)
-        model = RecordedModel(out, Settings(**config["settings"]), counter, transport, actual=True, endpoints=config["endpoints"])
-        model.before_generate = verify
-        Runner(adapter, model, out, config).run()
-        verify()
-        audit = audit_run(adapter, out, config)
-        archive = out / "evidence.zip"
-        with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED) as target:
-            for file in sorted(out.rglob("*")):
-                if file.is_file() and file != archive and file.name != "RUN_STATE.json":
-                    target.write(file, file.relative_to(out).as_posix())
-        save(out / "RUN_STATE.json", {"state": "complete", "finished_at": now(), "audit": audit,
-                                     "archive_sha256": sha(archive), "no_resume_or_generation_retry": True})
-        return audit
-    except BaseException as exc:
-        save(out / "FATAL.json", {"at": now(), "error": type(exc).__name__ + ": " + str(exc),
-                                   "no_retry_or_resume": True, "preserved_first_responses": True})
-        save(out / "RUN_STATE.json", {"state": "failed_or_uncertain_no_retry", "at": now()})
-        raise
-
-
 def audit_output(out):
     out = Path(out)
     state = read(out / "RUN_STATE.json")
@@ -245,10 +205,9 @@ def audit_output(out):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
-    for command in ("preflight", "run"):
-        child = sub.add_parser(command)
-        child.add_argument("--config", required=True, type=Path)
-        child.add_argument("--receipt", required=True, type=Path)
+    child = sub.add_parser("preflight")
+    child.add_argument("--config", required=True, type=Path)
+    child.add_argument("--receipt", required=True, type=Path)
     child = sub.add_parser("audit")
     child.add_argument("--out", required=True, type=Path)
     training = sub.add_parser("build-training", help="Export runner-native scripted training logs")
@@ -266,10 +225,8 @@ def main(argv=None):
             result = {"file": str(args.out), "instances": FAMILIES[family]}
         elif args.command == "audit":
             result = audit_output(args.out)
-        elif args.command == "preflight":
-            result = preflight(args.config, args.receipt)
         else:
-            result = execute(args.config, args.receipt)
+            result = preflight(args.config, args.receipt)
         print(json.dumps(result, ensure_ascii=False), flush=True)
         return 0
     except Exception as exc:

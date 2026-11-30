@@ -30,6 +30,9 @@ class GiftInputs:
     def __init__(self, data):
         self.data = Path(data)
 
+    def instances(self):
+        return INSTANCES
+
     def public_rules(self, instance):
         from multi_select import learning_rules
         return learning_rules(instance, "interactive", self.training(instance))

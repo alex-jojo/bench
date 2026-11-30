@@ -180,6 +180,8 @@ def evaluation_output(destination):
 def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=None, metadata=None,
              cases=None, feedback="hidden", isolate_vllm_cache=False, test_tokens=None,
              context_window=Settings.context_window, refinement_dir=None, require_actual=True):
+    if method not in METHODS:
+        raise ValueError(f"Unknown held-out comparison method: {method}")
     if len(suite.questions) != 12:
         raise ValueError(f"Expected twelve distinct held-out cases for {suite.instance}")
     cases = list(suite.questions if cases is None else cases)

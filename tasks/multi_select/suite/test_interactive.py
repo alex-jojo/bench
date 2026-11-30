@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from experiments.four_systems.experiment import Env
 from multi_select import histories, instance_dir
-from multi_select.__main__ import main
+from evaluation.baseline_eval import main
 
 
 def call(tool, **arguments):
@@ -88,13 +88,13 @@ class InteractiveTests(unittest.TestCase):
                     return SimpleNamespace(final=next(actions), closed=True, finish="stop")
 
                 model = SimpleNamespace(settings=ScriptedModel.settings, generate=generate)
-                args = ["multi_select", "interactive", "GB01", qid, "--condition", "given_rules",
+                args = ["eval", "multi_select", "GB01", "given_rules", "--case", qid, "--base-url", "http://fixture/v1",
                         "--feedback", feedback, "--out", str(out)]
-                with patch("sys.argv", args), patch("multi_select.interactive.Model", return_value=model):
+                with patch("sys.argv", args), patch("experiments.four_systems.experiment.Model", return_value=model):
                     main()
                 self.assertEqual(len(observed), len(replies))
-                self.assertEqual(json.loads((out / "run.json").read_bytes())["turn_prompt"], OBSERVED_BOX_PROMPT)
-                result = json.loads((out / "given_rules" / "cases" / qid / "RESULT.json").read_bytes())
+                self.assertEqual(json.loads((out / "metrics.json").read_bytes())["turn_prompt"], OBSERVED_BOX_PROMPT)
+                result = json.loads((out / "native" / "given_rules" / "cases" / qid / "RESULT.json").read_bytes())
                 self.assertTrue(result["exact"])
 
     def test_cli_exports_native_history_and_only_the_requested_feedback(self):
@@ -108,13 +108,13 @@ class InteractiveTests(unittest.TestCase):
                     with self.subTest(instance=instance, feedback=mode):
                         out = Path(tmp) / instance / mode
                         model = ScriptedModel(['invalid JSON', None, *map(json.dumps, actions)])
-                        argv = ['multi_select', 'interactive', instance, case['id'], '--out', str(out), '--feedback', mode]
+                        argv = ['eval', 'multi_select', instance, 'direct', '--case', case['id'], '--base-url', 'http://fixture/v1', '--out', str(out), '--feedback', mode]
                         with (patch('sys.argv', argv),
-                              patch('multi_select.interactive.Model', return_value=model) as make_model,
+                              patch('experiments.four_systems.experiment.Model', return_value=model) as make_model,
                               redirect_stdout(StringIO())):
                             main()
                         self.assertEqual(make_model.call_args.kwargs['temperature'], 0.0)
-                        self.assertEqual(json.loads((out / 'run.json').read_bytes())['temperature'], 0.0)
+                        self.assertEqual(json.loads((out / 'metrics.json').read_bytes())['settings']['temperature'], 0.0)
                         system, first = model.first_messages
                         prompt = system['content']
                         self.assertTrue(first['content'].startswith('# '))
@@ -133,8 +133,8 @@ class InteractiveTests(unittest.TestCase):
                             self.assertNotIn('omits process rewards', prompt)
                         example, = [line for line in prompt.splitlines() if line.startswith('{"tool":')]
                         self.assertEqual(set(json.loads(example)), {'tool', 'arguments'})
-                        trace = json.loads((out / 'trajectories.jsonl').read_bytes())
-                        folder = out / 'direct/cases' / case['id']
+                        trace = json.loads((out / 'native/direct/cases' / case['id'] / 'trajectory.json').read_bytes())
+                        folder = out / 'native/direct/cases' / case['id']
                         self.assertEqual(trace, json.loads((folder / 'trajectory.json').read_bytes()))
                         self.assertEqual(trace.keys(), histories(instance)[0].keys())
                         self.assertTrue(trace.get('outcome', trace)['task_success'])

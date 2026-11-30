@@ -14,7 +14,7 @@ from email_classification_env.mail_trace2skill_upstream import load_mail_evolver
 from email_classification_env.skill_references import reference_issues, SkillPatchError
 from .adapters import create_adapter
 from .model import Settings, HttpTransport
-from .pipeline import Pipeline
+from .pipeline_test_support import OfflinePipeline as Pipeline
 from .trace2skill import UpstreamTrace2Skill
 
 ROOT = Path(__file__).resolve().parents[2]

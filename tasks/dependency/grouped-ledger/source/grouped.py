@@ -104,7 +104,7 @@ class GroupedSuite:
         return self.public["order_set"]
 
     def artifacts(self):
-        files = ("grouped.py", "grouped_ledger.py", "verify_grouped_orders.py", "core.py", "adapter.py", "run_direct.py")
+        files = ("grouped.py", "grouped_ledger.py", "verify_grouped_orders.py", "core.py", "adapter.py")
         return [*(ROOT / f for f in files), *sorted(DATA.rglob("*.json"))]
 
     def session(self, instance, question):

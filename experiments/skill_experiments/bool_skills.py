@@ -110,6 +110,21 @@ def extraction_runtime(config_path, method):
     return config, settings, token_counter(config["tokenizer"]), transport
 
 
+def multi_select_trace_inputs(inputs):
+    env = inputs.selection
+    if inputs.protocol == "selection":
+        from experiments.selection.native_methods import PolicyInputs
+    elif inputs.prefix == "GB":
+        from experiments.gift_methods.gift_inputs import GiftInputs
+        from multi_select import instance_dir
+        return GiftInputs(instance_dir(inputs.instance).parent)
+    elif inputs.prefix == "PR":
+        return env.review
+    else:
+        from experiments.four_systems.native_methods import PolicyInputs
+    return PolicyInputs(env)
+
+
 def main(*, families=False):
     if families:
         from .family_inputs import FAMILIES, FamilyInputs
@@ -126,11 +141,10 @@ def main(*, families=False):
         commands.add_parser("check", help="Validate local training and test inputs without a model")
     commands.add_parser("trajectories")
     prompts = commands.add_parser("messages")
-    methods = ("qwen_one", "qwen_twenty") if families else METHODS
-    prompts.add_argument("--method", choices=methods, required=True)
+    prompts.add_argument("--method", choices=METHODS, required=True)
     prompts.add_argument("--trace")
     run = commands.add_parser("extract")
-    run.add_argument("--method", choices=methods, required=True)
+    run.add_argument("--method", choices=METHODS, required=True)
     run.add_argument("--config", type=Path, required=True, help="Benchmark config with an extraction endpoint")
     run.add_argument("--out", type=Path, required=True)
     downstream = commands.add_parser("downstream", help="Use one freshly extracted qwen_twenty set")
@@ -154,7 +168,12 @@ def main(*, families=False):
             parser.error("--config is required for merge and SkillPyramid")
         run_downstream(args, adapter)
         return
-    rows = adapter.training(args.instance)
+    learner = adapter
+    if families and getattr(args, "method", None) == "trace2skill":
+        if args.family != "multi_select":
+            parser.error("Family Trace2Skill extraction requires multi_select.")
+        learner = multi_select_trace_inputs(adapter)
+    rows = learner.training(args.instance)
     if args.command == "check":
         cases = adapter.public_cases()
         if len(cases) != 12:
@@ -175,7 +194,7 @@ def main(*, families=False):
             parser.error("Select one historical ID with --trace, for example H01.")
         from .public_rules import skill_rules, with_public_rules
         if args.method == "trace2skill":
-            msgs = with_public_rules(adapter.analysis_messages(by_id[args.trace]), skill_rules(adapter, args.instance, rows))
+            msgs = with_public_rules(learner.analysis_messages(by_id[args.trace]), skill_rules(learner, args.instance, rows))
         else:
             msgs = adapter.induction_messages(args.instance, args.trace)
         print(json.dumps(msgs, ensure_ascii=False, indent=2))
@@ -188,7 +207,7 @@ def main(*, families=False):
     extractor = UpstreamTrace2Skill(config["upstream"]) if args.method == "trace2skill" else None
     if extractor is not None:
         extractor.check()
-    pipeline = Pipeline(adapter, args.out, settings, counter, transport,
+    pipeline = Pipeline(learner, args.out, settings, counter, transport,
                         conditions=[args.method], instances=[args.instance], actual=True,
                         endpoints=config["endpoints"], trace_extractor=extractor)
     args.out.mkdir(parents=True, exist_ok=False)

@@ -36,7 +36,16 @@ def publish(destination):
         work = Path(scratch) / "stage"
         work.mkdir()
         yield work
-        work.rename(destination)
+        # A Windows file scanner can briefly lock a completed episode directory.
+        for attempt in range(6):
+            try:
+                work.rename(destination)
+                break
+            except PermissionError as exc:
+                if (destination.exists() or getattr(exc, "winerror", None) not in (5, 32)
+                        or attempt == 5):
+                    raise
+                time.sleep(0.05 * 2**attempt)
 
 
 def save(path, value):

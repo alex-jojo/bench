@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 from .adapters import MailAdapter
 from .model import Settings
 from .model import RecordedModel, save
-from .pipeline import Pipeline
+from .pipeline_test_support import OfflinePipeline as Pipeline
 from .pipeline_test_support import mail_fixture, response
 from .skillrefiner import PROTOCOL, QWEN_CONTEXT_V4, SkillRefiner, inputs, load_skill
 from .skillrefiner_format import REJECTION_EFFECT, format_response, refinement_rollup, refinement_summary

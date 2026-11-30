@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from .public_rules import with_public_rules
 from .adapters import create_adapter
-from .model import ContextLimit, IncompleteSkill, RecordedModel, Settings, hashes, save
+from .model import ContextLimit, IncompleteSkill, RecordedModel, hashes, save
 from . import skillrefiner
 
 CONDITIONS = {"direct": "Direct", "given_rules": "Given rules", "direct20": "Twenty trajectories",
@@ -214,124 +214,30 @@ class Pipeline:
         return Suite(adapter_family(self.adapter), instance, adapter=self.adapter)
 
     def evaluate(self, instance, condition, folder, kind, context, *, question_context=None):
-        if self.shared_test is not None:
-            from experiments.baseline_eval import evaluate
-            suite = self.comparison_suite(instance)
-            save(folder / "CONTEXT.txt", context)
-            skills = {}
-            for qid, question in suite.questions.items():
-                try:
-                    skills[qid] = question_context(question) if question_context else (context if kind == "skill" else "")
-                except (ContextLimit, IncompleteSkill) as exc:
-                    save(folder / "cases" / qid / "CREATION_ERROR.json", {"case": qid, "tested": False, "reason": str(exc)})
-            refinement = folder / "refinement" if condition == "skillrefiner" else None
-            metrics = evaluate(suite, condition, skills, folder / "evaluation", model=self.settings.model,
-                               refinement_dir=refinement, require_actual=self.model.actual,
-                               test_tokens=self.settings.test_tokens, context_window=self.settings.context_window,
-                               **self.shared_test)
-            for row in metrics["cases"]:
-                case = row["id"]
-                episode = json.loads((folder / "evaluation/cases" / case / "episode.json").read_bytes())
-                save(folder / "cases" / case / "STEPS.json", episode["steps"])
-                save(folder / "cases" / case / "RESULT.json", {**row["grade"], **row})
-                if question_context:
-                    save(folder / "cases" / case / "TASK_SKILL.md", skills[case])
-            metrics["skipped_tests"] = len(metrics["missing_cases"])
-            save(folder / "METRICS.json", metrics)
-            return metrics
-        refinement_metadata = {}
-        if condition == "skillrefiner":
-            refinement_metadata = skillrefiner.verified_refinement(folder / "refinement", self.adapter, instance, (context,),
-                                            require_actual=self.model.actual)
-        questions = self.adapter.questions(instance)
-        if question_context is None:
-            save(folder / "CONTEXT.txt", context)
-        context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
-        if (folder / "SKILL.md").is_file():
-            if hashlib.sha256((folder / "SKILL.md").read_bytes()).hexdigest() != context_hash:
-                raise RuntimeError("frozen skill bytes changed")
-        results = []
-        creation_failures = []
-        for question in questions:
-            ident = question["id"]
-            context_path = folder / "CONTEXT.txt"
-            if question_context is not None:
-                try:
-                    context = question_context(question)
-                except (ContextLimit, IncompleteSkill) as exc:
-                    save(folder / "cases" / ident / "CREATION_ERROR.json",
-                         {"case": ident, "tested": False, "reason": str(exc)})
-                    creation_failures.append(ident)
-                    continue
-                context_path = folder / "cases" / ident / "TASK_SKILL.md"
-                save(context_path, context)
-                context_hash = hashlib.sha256(context.encode("utf-8")).hexdigest()
-            session = self.adapter.session(instance, question)
-            messages = session.messages(kind, context)
-            # Validate the task template and observations separately from a generated skill.
-            language_messages = (session.messages(kind, "Skill reference")
-                                 if condition == "skillrefiner" else None)
-            steps = []
-            self.progress(condition=condition, instance=instance, phase="test", current_case=ident)
-            for index in range(1, session.max_calls + 1):
-                if hashlib.sha256(context_path.read_bytes()).hexdigest() != context_hash:
-                    raise RuntimeError("reference context changed during evaluation")
-                result = self.model.generate(messages, self.settings.test_tokens,
-                    {"endpoint": "test", "instance": instance, "condition": condition, "phase": "test", "case": ident, "step": index},
-                    language_messages=language_messages)
-                transition = session.step(result.final, usable=result.closed)
-                steps.append({"step": index, "final": result.final, **transition})
-                save(folder / "cases" / ident / "STEPS.json", steps)
-                # Native reasoning is archived, but never replayed as future history.
-                messages.extend([{"role": "assistant", "content": result.final},
-                                 {"role": "user", "content": observation_message(session, transition["observation"])}])
-                if language_messages is not None:
-                    language_messages = [messages[-1]]
-                if session.done:
-                    break
-            if not session.done:
-                raise RuntimeError("environment failed to terminate within its declared call budget")
-            grade = session.grade()
-            if self.adapter.name == "workflow_dependency":
-                grade["success"] = grade["task_success"]
-            case_result = {"id": ident, **grade, "model_calls": len(steps),
-                           "format_errors": sum(row["parse_error"] is not None for row in steps)}
-            save(folder / "cases" / ident / "RESULT.json", case_result)
-            results.append(case_result)
-        correct = sum(r["success"] for r in results)
-        metrics = {"status": "complete", "correct": correct, "total": len(results),
-                   "accuracy": correct / len(results) if results else None, "test_model_calls": sum(r["model_calls"] for r in results),
-                   "format_errors": sum(r["format_errors"] for r in results)}
-        if creation_failures:
-            metrics.update(status="partial", planned=len(questions), failed_cases=creation_failures,
-                           skipped_tests=len(creation_failures))
-        if results and all("process_rate" in row for row in results):
-            metrics["mean_process_rate"] = sum(r["process_rate"] for r in results) / len(results)
-            metrics["full_process_cases"] = sum(r["process_rate"] == 1 for r in results)
-        if results and all("report_partial_score" in row for row in results):
-            metrics["mean_report_partial_score"] = sum(r["report_partial_score"] for r in results) / len(results)
-            metrics["report_score_version"] = results[0]["report_score_version"]
-        if results and all("answer_success" in row for row in results):
-            metrics["answer_correct"] = sum(r["answer_success"] for r in results)
-            metrics["answer_accuracy"] = metrics["answer_correct"] / len(results)
-            metrics["initial_points"] = sum(r["initial_points"] for r in results)
-            metrics["new_process_points"] = sum(r["process_points"] for r in results)
-            metrics["zero_reward_calls"] = sum(r["zero_reward_calls"] for r in results)
-        if results and all("test_group" in row for row in results):
-            metrics["test_groups"] = {}
-            for group in sorted({row["test_group"] for row in results}):
-                selected = [row for row in results if row["test_group"] == group]
-                metrics["test_groups"][group] = {
-                    "correct": sum(row["success"] for row in selected), "total": len(selected),
-                    "answer_correct": sum(row["answer_success"] for row in selected),
-                    "model_calls": sum(row["model_calls"] for row in selected)}
-        if results and all("transition" in row for row in results):
-            metrics["transition_groups"] = {}
-            for group in sorted({row["transition"] for row in results}):
-                selected = [row for row in results if row["transition"] == group]
-                passed = sum(row["success"] for row in selected)
-                metrics["transition_groups"][group] = {"correct": passed, "total": len(selected), "accuracy": passed / len(selected)}
-        metrics.update(refinement_metadata)
+        if self.shared_test is None:
+            raise ValueError("Held-out scoring requires the shared evaluator. Run skill_experiments eval.")
+        from experiments.baseline_eval import evaluate
+        suite = self.comparison_suite(instance)
+        save(folder / "CONTEXT.txt", context)
+        skills = {}
+        for qid, question in suite.questions.items():
+            try:
+                skills[qid] = question_context(question) if question_context else (context if kind == "skill" else "")
+            except (ContextLimit, IncompleteSkill) as exc:
+                save(folder / "cases" / qid / "CREATION_ERROR.json", {"case": qid, "tested": False, "reason": str(exc)})
+        refinement = folder / "refinement" if condition == "skillrefiner" else None
+        metrics = evaluate(suite, condition, skills, folder / "evaluation", model=self.settings.model,
+                           refinement_dir=refinement, require_actual=self.model.actual,
+                           test_tokens=self.settings.test_tokens, context_window=self.settings.context_window,
+                           **self.shared_test)
+        for row in metrics["cases"]:
+            case = row["id"]
+            episode = json.loads((folder / "evaluation/cases" / case / "episode.json").read_bytes())
+            save(folder / "cases" / case / "STEPS.json", episode["steps"])
+            save(folder / "cases" / case / "RESULT.json", {**row["grade"], **row})
+            if question_context:
+                save(folder / "cases" / case / "TASK_SKILL.md", skills[case])
+        metrics["skipped_tests"] = len(metrics["missing_cases"])
         save(folder / "METRICS.json", metrics)
         return metrics
 
@@ -354,6 +260,9 @@ class Pipeline:
                     "skipped_tests": sum(row.get("skipped_tests", 0) for row in rows),
                     "test_model_calls": sum(row.get("test_model_calls", 0) for row in rows),
                     "extraction_model_calls": sum(row["endpoint"] == "extraction" and row["condition"] == condition for row in self.model.calls)}
+            if self.shared_test is not None and condition == "qwen_twenty":
+                item["planned"] = 0
+                item["extracted_instances"] = sum(row.get("status") == "extracted" for row in rows)
             if scored and all("mean_process_rate" in row for row in scored):
                 item["mean_process_rate"] = sum(row["mean_process_rate"] * row["total"] for row in scored) / total
                 item["full_process_cases"] = sum(row["full_process_cases"] for row in scored)
@@ -384,7 +293,8 @@ class Pipeline:
                 cells.append((f"{r['mean_report_partial_score']:.1%} ({r['correct']}/{r['total']})" if "mean_report_partial_score" in r else
                               f"{r['correct']}/{r['total']}") if r.get("status") == "complete" else r.get("status", "pending"))
             lines.append("| " + instance + " | " + " | ".join(cells) + " |")
-        lines.append("| ALL | " + " | ".join((f"{aggregate[c]['mean_report_partial_score']:.1%} ({aggregate[c]['correct']}/{aggregate[c]['tested']})"
+        lines.append("| ALL | " + " | ".join((f"{aggregate[c]['extracted_instances']} extracted"
+            if "extracted_instances" in aggregate[c] else f"{aggregate[c]['mean_report_partial_score']:.1%} ({aggregate[c]['correct']}/{aggregate[c]['tested']})"
             if "mean_report_partial_score" in aggregate[c] else f"{aggregate[c]['correct']}/{aggregate[c]['tested']}") for c in self.conditions) + " |")
         if any("mean_report_partial_score" in r for r in aggregate.values()):
             lines += ["", "Percentage = mean partial report score; parentheses = strict fully correct / tested. Unsubmitted or invalid reports score zero."]
@@ -396,6 +306,8 @@ class Pipeline:
         save(self.out / "SUMMARY.md", "\n".join(lines) + "\n")
 
     def run(self, *, prepare_only=False):
+        if self.model.actual and self.shared_test is None and not prepare_only:
+            raise ValueError("Configure the shared evaluator before running held-out tests.")
         # Grading and oracle prompts need the complete, frozen dataset. Keep this
         # working copy in the evaluator's temporary directory, outside the result.
         with TemporaryDirectory() as scratch:
@@ -436,12 +348,16 @@ class Pipeline:
                             context = self.extract(instance, condition, folder)
                         except IncompleteSkill as exc:
                             self.results[instance][condition] = {"status": "extraction_failed", "reason": str(exc),
-                                "skipped_tests": len(self.adapter.questions(instance))}
+                                "skipped_tests": 0 if self.shared_test is not None and condition == "qwen_twenty" else len(self.adapter.questions(instance))}
                             save(folder / "EXTRACTION_FAILURE.json", self.results[instance][condition])
                             self.summary()
                             continue
                         kind = "skill"
-                    self.results[instance][condition] = self.evaluate(instance, condition, folder, kind, context)
+                    if self.shared_test is not None and condition == "qwen_twenty":
+                        save(folder / "CONTEXT.txt", context)
+                        self.results[instance][condition] = {"status": "extracted", "planned": 0}
+                    else:
+                        self.results[instance][condition] = self.evaluate(instance, condition, folder, kind, context)
                     self.summary()
             self.progress(status="complete")
             save(self.out / "CALL_LEDGER.json", self.model.calls)

@@ -15,7 +15,7 @@ python -B -m report_refresh_env verify --mode grouped
 python -B -m report_refresh_env.replay_baseline
 ```
 
-Qwen3-4B completed 14 of 144 orders (9.7%) with the public work order alone and 135 of 144 (93.8%) with the instance rules. The [baseline](source/baselines/qwen3_4b_v10/README.md) includes the recorded actions, episode grades and generation settings. The [v10 design](source/RECONCILIATION_DESIGN.md) describes the paired orders and dependency graphs.
+Qwen3-4B completed 14 of 144 orders (9.7%) with the public work order alone and 135 of 144 (93.8%) with the instance rules. The [archived baseline](../../../archives/standalone-evaluators/tasks/dependency/grouped-ledger/source/baselines/qwen3_4b_v10/README.md) includes the recorded actions, episode grades and generation settings. The [v10 design](source/RECONCILIATION_DESIGN.md) describes the paired orders and dependency graphs.
 
 ## Empty workbook orders
 
@@ -30,7 +30,7 @@ python -B -m report_refresh_env play --instance R02 --case T01
 python -B -m report_refresh_env verify
 ```
 
-The GPU runner `python -m report_refresh_env.run_direct` also defaults to build orders and accepts `--instance R01` or `--instance R02`. Select `--condition direct` or `--condition given_rules` and supply its usual model, GPU, settings and output arguments. For Python callers, `get_suite("build")` provides the same questions and sessions as the CLI. Verification tries direct publication and each possible creation followed by publication against both policies.
+For Python callers, `get_suite("build")` provides the same questions and sessions as the CLI. Verification tries direct publication and each possible creation followed by publication against both policies.
 
 ## Grouped ledger orders
 

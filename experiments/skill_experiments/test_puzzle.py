@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from .adapters import create_adapter, read
 from .model import Settings
-from .pipeline import Pipeline
+from .pipeline_test_support import OfflinePipeline as Pipeline
 from .trace2skill import UpstreamTrace2Skill
 from .pipeline_test_support import (puzzle_fixture, response, temporary_directory, verified_upstream,
                                     optional_directory, offline)

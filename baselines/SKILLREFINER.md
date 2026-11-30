@@ -1,6 +1,6 @@
 # Offline SkillRefiner for mail and checkout
 
-Each instance has 20 synthetic historical submissions with binary feedback and 12 separate test cases. The `skillrefiner` condition freezes a skill for each instance and reuses it for all 12 cases. `seed_only` evaluates the same initial public skill.
+Each instance has 20 synthetic historical submissions with binary feedback and 12 separate test cases. The `skillrefiner` condition freezes a skill for each instance and reuses it for all 12 cases.
 
 ## Runtime
 
@@ -29,7 +29,7 @@ python -B -m skill_experiments run --config /path/to/mail.local.json --condition
 python -B -m skill_experiments audit --config /path/to/mail.local.json --out results/mail_sr
 python -B -m order_checkout_env.run_skillrefiner prepare --instances OD01 --out results/order_sr_prepare
 python -B -m order_checkout_env.run_skillrefiner build --instances OD01 --gpu 4 --out results/order_sr
-python -B -m order_checkout_env.run_mail_style --store OD01 --condition skillrefiner --source results/order_sr --gpu 4 --out results/order_sr_test
+python -m skill_experiments eval boolean OD01 skillrefiner --skill-file results/order_sr/instances/OD01/SKILL.md --out results/order_sr_test
 ```
 
 Use distinct output directories for each independent shard. For mail, `--instances MX01` selects a shard. Without a selector the default mail suite covers MX01 through MX12. For the installed-worker and scorer regression tests, run `BENCH_TEST_SKILLREFINER=1 python -B -m unittest skill_experiments.test_skillrefiner`.
@@ -48,7 +48,7 @@ Each new SkillRefiner run uses the same single-history induction messages as the
 
 Model choices and token limits are benchmark settings. For the balanced English mail run these are Qwen3-4B with thinking enabled, Qwen3-Embedding-0.6B on CPU, an 8192-token refinement cap, and a 4096-token test cap. The per-instance inputs consist of synthetic demonstrations with binary correctness feedback.
 
-When upstream returns no proposed skill, the run records an extraction failure and the number of skipped refined-skill tests. The mail CLI returns status 2 on partial coverage. A separately identified `seed_only` control can evaluate the original seed on those cases. Report refined-skill coverage and the control separately. See `AGGREGATE.json`, `AUDIT.json`, and the per-instance `refinement/FROZEN.json`.
+When upstream returns no proposed skill, the run records an extraction failure and the number of skipped refined-skill tests. The mail CLI returns status 2 on partial coverage. See `AGGREGATE.json`, `AUDIT.json`, and the per-instance `refinement/FROZEN.json`.
 
 Historical protocols named `synthetic_binary_feedback_v2` through `synthetic_binary_feedback_v4` used benchmark-specific refinement behavior. The 34/144 result at commit `4ba2443` belongs to v4 and includes two independent extraction reruns. Compare protocol identifiers when using archived results.
 
@@ -63,7 +63,7 @@ For Board, Tank, Queue Editor and Rail Junction, the baseline asks the model to 
 Use the runtime and embedding setup above. Configure the endpoints in the selected config and choose a fresh output directory for each invocation.
 
 ```sh
-python -B -m skill_experiments run --config experiments/skill_experiments/configs/puzzle.json --instances P01 --conditions seed_only skillrefiner --out results/puzzle-refinement
-python -B -m skill_experiments run --config experiments/skill_experiments/configs/workflow_skillrefiner.example.json --instances W01 --conditions seed_only skillrefiner --out results/workshop-refinement
-python -B -m skill_experiments run --config experiments/skill_experiments/configs/pr01_af_twelve.example.json --instances PR01 --conditions seed_only skillrefiner --out results/supplier-refinement
+python -B -m skill_experiments run --config experiments/skill_experiments/configs/puzzle.json --instances P01 --conditions skillrefiner --out results/puzzle-refinement
+python -B -m skill_experiments run --config experiments/skill_experiments/configs/workflow_skillrefiner.example.json --instances W01 --conditions skillrefiner --out results/workshop-refinement
+python -B -m skill_experiments run --config experiments/skill_experiments/configs/pr01_af_twelve.example.json --instances PR01 --conditions skillrefiner --out results/supplier-refinement
 ```

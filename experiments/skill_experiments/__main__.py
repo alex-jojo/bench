@@ -41,7 +41,6 @@ def main(argv=None, *, default_config=None, default_conditions=None):
     parser.add_argument("mode", choices=("prepare", "run", "audit", "eval"))
     parser.add_argument("--config", type=Path, default=default_config, required=default_config is None)
     parser.add_argument("--minimal-direct", action="store_true", help="mail direct control with the task-only prompt")
-    parser.add_argument("--legacy-evaluation", action="store_true", help="Replay the original test protocol for an archived experiment")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--conditions", nargs="+", choices=tuple(SUPPORTED))
     parser.add_argument("--instances", nargs="+")
@@ -57,22 +56,24 @@ def main(argv=None, *, default_config=None, default_conditions=None):
         if not args.out:
             config["out"] += "_minimal"
     instances = args.instances or config.get("instances")
-    options = dict(config.get("settings", {}))
-    if args.legacy_evaluation:
-        options.setdefault("test_tokens", 4096)
-    settings = Settings(**options)
-    counter = token_counter(config["tokenizer"])
+    settings = Settings(**config.get("settings", {}))
     if args.mode == "audit":
         from .audit import audit_run
-        print(json.dumps(audit_run(config["out"], counter, evaluator_data=config["data"]), ensure_ascii=False))
+        print(json.dumps(audit_run(config["out"], token_counter(config["tokenizer"]), evaluator_data=config["data"]), ensure_ascii=False))
         return
+    from evaluation.baseline_suites import METHODS, adapter_family
     adapter = create_adapter(config["environment"], config["data"], config.get("prompt_dir"))
+    family = adapter_family(adapter)
+    if args.mode == "run":
+        if family is None:
+            parser.error("This dataset has no shared evaluator. Select a published family and instance.")
+        if any(c not in METHODS and c != "qwen_twenty" for c in conditions):
+            parser.error("Select registered methods to score. qwen_twenty is available for extraction only.")
+    counter = token_counter(config["tokenizer"])
     endpoints = config.get("endpoints", {})
     transport = HttpTransport(endpoints, settings)
-    from experiments.baseline_suites import adapter_family
-    family = adapter_family(adapter)
     shared = None
-    if family is not None and not args.legacy_evaluation:
+    if family is not None:
         endpoint = endpoints.get("test", {})
         base = endpoint.get("backend_url") if family in ("multi_select", "boolean", "state_prediction") else None
         base = (base or endpoint.get("base_url", "")).rstrip("/")
@@ -80,7 +81,7 @@ def main(argv=None, *, default_config=None, default_conditions=None):
             base += "/v1"
         shared = {"base_url": base, "tokenizer": config["tokenizer"]}
     if args.mode == "run":
-        phases = ["test"] + (["extraction"] if any(c in conditions for c in ("qwen_one", "qwen_twenty", "trace2skill", "skillrefiner")) else [])
+        phases = (["test"] if any(c in METHODS for c in conditions) else []) + (["extraction"] if any(c in conditions for c in ("qwen_one", "qwen_twenty", "trace2skill", "skillrefiner")) else [])
         outputs = {"test": settings.test_tokens,
                    "extraction": settings.extraction_cap(conditions)}
         health = transport.check(phases, outputs)

@@ -41,11 +41,4 @@ v3 prompt checks and the six-condition mail/native-ID PR01 checks use generated
 fixtures and run without them. The obsolete BR01 business-tracing test is
 archived separately; it is not part of the current four environments.
 
-Workflow W01–W12 keeps its native execution/scoring driver while sharing the
-pinned Trace2Skill extractor. Run `python -B -m unittest discover -s
-tasks/dependency/workshop/source/tests -v` from the repository root. Its Trace2Skill
-checks use OFFLINE_ONLY fixtures, block network connections and exercise the
-actual pinned Combined evolver with mock replies. They cover 240 analysis
-inputs, separate phase budgets, reference bundles, extraction failures and
-saved-record tampering. Optional upstream checks skip explicitly if the
-pinned checkout is absent. These are code checks, not model accuracy results.
+The shared evaluation regressions cover the released workshop backend. Run `python -m unittest verification.test_baseline_eval workflow_dependency_env.tests.test_environment` for solver and native environment checks. The archived workflow-driver tests require the matching historical checkout.

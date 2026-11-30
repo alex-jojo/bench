@@ -36,31 +36,24 @@ The direct condition supplies the public case alone. The given-rules condition a
 
 ## Interactive test trajectories
 
-Run the same held-out case with the original tools using the Qwen3 vLLM setup in the [experiment guide](../../../experiments/README.md). Select one of `direct`, `given_rules`, `direct20` or `skill`. For `skill`, also pass `--skill-file` with the skill for that instance. Omit the case ID to run all twelve cases in the instance. Choose a new output directory for each run.
+Run held-out cases with the shared evaluator. Set `OPENAI_COMPATIBLE_BASE_URL` to the model API root ending in `/v1`.
 
 ```sh
-python -m multi_select interactive GB01 Q01 --condition direct --out results/gb01-hidden
-python -m multi_select interactive GB01 Q01 --condition direct --feedback step --out results/gb01-step
+python -m skill_experiments eval multi_select GB01 direct --out runs/gb01/direct
 ```
 
-The executor receives the initial task, issues one tool call and sees the resulting state before choosing its next action. The original submission and 12-call budget end the episode. By default the executor sees tool results and the grader records step rewards privately. `--feedback step` also sends the current action's reward to the executor. The terminal grade is computed after the episode. `run.json` records which feedback the executor received.
+Use `--case Q01` to run one case or `--protocol selection` for a single-response evaluation.
+
+The executor receives the initial task, issues one tool call and sees the resulting state before choosing its next action. The original submission and 12-call budget end the episode. By default the executor sees tool results and the grader records step rewards privately. `--feedback step` also sends the current action's reward to the executor. The terminal grade is computed after the episode. `metrics.json` records which feedback the executor received.
 
 All four interactive environments share one token budget per turn across a reasoning request and a final action request. GB records `gb-choice-v1` and restricts the final call to its public action list. PR records `pr-json-object-v1`, and MR and OL record `two-stage-json-object-v1`. These three decoders require a single JSON object. The executor validates the tool and arguments and applies the usual episode budget and native grading. Use a fresh results directory when comparing decoding protocols.
 
 For every interactive GB method, the work order and each nonterminal observation end with the observed box contents and a question about the next tool call. The run records this prompt as `gb-observed-box-next-action-v1` in `turn_prompt`.
 
-`trajectories.jsonl` contains one record per completed test case. Each record uses the corresponding training history's fields, including `steps[].action`, `steps[].observation.reward` and the family's terminal `task_success`. PR keeps its nested inspection observation, MR its booking and initial switches, and OL its full work order and drafts. A malformed response can appear as raw text and an incomplete generation as `null`. The raw response text and the tool error are saved in the per-case `episode.json`.
+`native/<method>/cases/<case>/trajectory.json` contains the completed trajectory. Each record uses the corresponding training history's fields, including `steps[].action`, `steps[].observation.reward` and the family's terminal `task_success`. PR keeps its nested inspection observation, MR its booking and initial switches, and OL its full work order and drafts. A malformed response can appear as raw text and an incomplete generation as `null`. The raw response text and the tool error are saved in the per-case `episode.json`.
 
 ## Scoring and paired baselines
 
 The `selected_ids_v1` protocol accepts one JSON object with a single `selected` array. IDs are case-sensitive. Their order is unrestricted. Missing, extra, unknown or duplicate IDs earn zero credit, as does an incomplete or malformed final response. For GB01/Q01, both tea (`a`) and cookies (`b`) are required, so the example above earns full credit.
 
-The results below used the earlier structured JSON case prompts. Qwen3-4B was evaluated on the same 576 cases per condition, using a matching per-case sampling seed, thinking enabled, temperature 0.6, top-p 0.95, top-k 20 and a 4,096-token output limit. The table counts exact matches, including invalid and truncated responses in the denominator.
-
-| Environment | Direct | Given rules |
-| --- | ---: | ---: |
-| GB | 1/144 | 144/144 |
-| PR | 0/144 | 142/144 |
-| MR | 2/144 | 144/144 |
-| OL | 0/144 | 144/144 |
-| **All** | **3/576 (0.52%)** | **574/576 (99.65%)** |
+The [archived selection results](../../../archives/standalone-evaluators/selection-results.md) report the earlier structured prompts and their original sampling settings.

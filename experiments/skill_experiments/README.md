@@ -12,7 +12,7 @@ During evaluation, the first user message with a learned skill is a JSON object 
 
 The `tasks/boolean/email-priority/source/prompts/mail_mixed_english_v4_trace2skill` profile supplies the email-specific induction guidance, test prompts and analysis prompts. Balanced MX induction combines that guidance with the shared Qwen template. In all four Boolean environments, Trace2Skill receives the six public fact definitions, ordered conditions, default branch and allowed condition syntax during trajectory analysis, MAP, MERGE, translation and verification. The routing and hotel adapters use the executor's public definitions, including the routing path examples and hotel time thresholds. `profile_manifest.json` documents template origins and hashes. Only given-rules calls and grading use the private policies or answers.
 
-`configs/mail_mixed.json` selects MX01–MX12 with twelve tests and twenty histories per instance. It enables six conditions by default. Use `--conditions` to select a subset. This configuration assigns 16K to analysis and verification, 8K to evolution and 4K to testing.
+`configs/mail_mixed.json` selects MX01–MX12 with twelve tests and twenty histories per instance. It enables six conditions by default. Use `--conditions` to select a subset. Shared extraction uses 16,384 output tokens per call by default, and held-out evaluation uses 8,192 per turn.
 
 ```bash
 python -B -m skill_experiments prepare --config experiments/skill_experiments/configs/mail_mixed.json --out results/mail_mixed_prepare_NEW
@@ -25,7 +25,7 @@ Dataset fixtures and shared source are available from the repository root. Model
 
 `tokenization.py` supplies shared token counting. Puzzle source snapshots include the environment and instance configs.
 
-Puzzle uses `english_transition_v3_format`. To compare mail's earlier short direct prompt use `--minimal-direct`. For Qwen Merge20 and native SkillPyramid see the [email guide](../../tasks/boolean/email-priority/README.md).
+Puzzle uses `english_transition_v3_format`. The earlier short mail prompt is available in the historical checkout. For Qwen Merge20 and native SkillPyramid see the [email guide](../../tasks/boolean/email-priority/README.md).
 
 Adapters specify data, messages, interactions, termination and grading. The shared runner handles request recording, preflight, skill freezing, failure handling and reporting.
 
@@ -37,10 +37,10 @@ Adapters specify data, messages, interactions, termination and grading. The shar
 | `given_rules` | Full policy | None |
 | `direct20` | All twenty historical records | None |
 | `qwen_one` | One skill from all twenty records | One call |
-| `qwen_twenty` | Twenty independent skills concatenated verbatim | Twenty calls |
+| `qwen_twenty` | Twenty independent training skills for downstream methods | Twenty calls |
 | `trace2skill` | Complete upstream skill directory | Analysis, MAP, MERGE, translation and verification |
 
-All six conditions use the same test questions, model and execution settings for an instance. Each test starts fresh.
+Use the shared evaluator for all scored conditions. Generate the twenty individual skills with the family extraction command. Each test starts fresh.
 
 ## Implementation
 

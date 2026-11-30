@@ -11,7 +11,7 @@ from unittest.mock import patch
 from .adapters import create_adapter, read
 from .mixed_mail_adapter import MixedMailAdapter
 from .model import Settings, save
-from .pipeline import Pipeline
+from .pipeline_test_support import OfflinePipeline as Pipeline
 from .pipeline_test_support import (mail_fixture, jsonl, offline, response,
                                     temporary_directory, verified_upstream)
 from .trace2skill import UpstreamTrace2Skill

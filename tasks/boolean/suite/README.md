@@ -13,7 +13,7 @@ For example, [store OD01](../../../storage/balanced_mail_order_en_v1/order/insta
 
 Each environment has 12 instances, each with 20 historical submissions and 12 held-out cases. A successful historical submission confirms the submitted label. A failed submission rules out that label for the observation. The four environments contain 576 held-out instance–case pairs in total.
 
-The [Qwen3-4B evaluation](evaluations/2026-11-23/README.md) includes the exact Direct and Given Rules prompts, per-case submissions and scores before and after the prompt clarifications. [Skill trajectory examples](examples/) show one historical submission from each environment.
+The [archived Qwen3-4B evaluation](../../../archives/standalone-evaluators/tasks/boolean/suite/evaluations/2026-11-23/README.md) includes the exact Direct and Given Rules prompts, per-case submissions and scores before and after the prompt clarifications. [Skill trajectory examples](examples/) show one historical submission from each environment.
 
 ## Native prompts and scoring
 

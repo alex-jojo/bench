@@ -37,29 +37,17 @@ Run the environment checks:
 python -B -m unittest discover -s tasks/dependency/workshop/source/tests -v
 ```
 
-The environment and basic runner tests use the Python standard library. Trace2Skill integration needs the pinned clean submodule and `experiments/skill_experiments/requirements-trace-adapter.txt`. Model evaluation also needs the local tokenizer and inference service.
+The environment tests use the Python standard library. Trace2Skill integration needs the pinned clean submodule and `experiments/skill_experiments/requirements-trace-adapter.txt`. Model evaluation also needs the local tokenizer and inference service.
 
-## Experiment runner
+## Evaluate the released workshop suite
 
-Copy `configs/run.example.json` into your experiment directory and set data, output, tokenizer, service source, ports and physical GPU UUIDs. Paths resolve relative to the configuration. Test and extraction can share an existing endpoint or use separate ones.
+Run held-out cases with the shared evaluator. Set `OPENAI_COMPATIBLE_BASE_URL` to the model API root ending in `/v1`.
 
-The dataset includes `public/INDEX.json`, `public/TRAINING_SHARED.json`, per-instance `TRAINING20.jsonl` and `TRAINING_CONTRACT.json`, evaluation questions and private mechanisms. The adapter validates the dataset version against the configured mechanisms.
-
-```bash
-python -B -m workflow_dependency_env preflight --config run.json --receipt preflight.json
-python -B -m workflow_dependency_env run --config run.json --receipt preflight.json
-python -B -m workflow_dependency_env audit --out results/workflow_new_run
+```sh
+python -m skill_experiments eval dependency W01 direct --out runs/w01/direct
 ```
 
-`preflight` verifies data, tokenizer, service health and GPU identity without sending a generation request. `run` needs a matching receipt and a fresh output directory. Input and runtime identity and complete request budgets are checked before dispatch.
-
-The five conditions run serially: `none`, `given_rules`, `qwen_one`, `qwen_twenty`, `trace2skill`. Select a subset in the configuration. `qwen_one` induces one skill from twenty records. `qwen_twenty` concatenates the twenty independent complete outputs in record order. Defaults are 16K output for induction and 4K for execution, native thinking and fresh history for each case.
-
-Trace2Skill sends ten successful and ten failed records to the corresponding analyzers. `CombinedParallelSkillEvolver` receives the parsed items, runs its own MAP, MERGE, translation and verification, and freezes the main skill and referenced files. Tests receive those texts and use the environment's normal feedback and grading.
-
-Configure `upstream` for Trace2Skill. Analysis and verification budgets default to `extraction_tokens` and may be overridden separately. The example uses 16K throughout extraction, with `trace_max_calls=200` per instance. Preflight checks twenty analysis inputs, upstream revision, source hashes and service capacity. Each later evolution request also gets a full context check.
-
-The shipped `workshop_suite12_gpu6_20261109_v1` data match W01–W11 and the original W12. Use the driver in that snapshot for its W12. A run on the revised W12 needs separately matched data and trajectories.
+The shared suite selects the released W12 mechanism and its matching trajectories. Historical experiments are recorded below.
 
 ### Qwen3-4B report-format baseline
 
