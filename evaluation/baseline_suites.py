@@ -78,6 +78,9 @@ class Suite:
         if self.prefix == "CU":
             from component_upgrade_env.skill_adapter import ComponentAdapter
             return ComponentAdapter(self.inputs)
+        if self.family == "dependency" and self.prefix in ("R", "FP"):
+            from skill_experiments.family_inputs import DependencyRefinementInputs
+            return DependencyRefinementInputs(self.family, self.instance)
         raise ValueError(f"No published SkillRefiner training profile for {self.family}/{self.instance}")
 
     @cached_property

@@ -140,6 +140,32 @@ class SharedEvaluation(unittest.TestCase):
             self.assertEqual(request["effective_turn_budget"], 30)
             self.assertLess(request["settings"]["max_tokens"], 30)
 
+    def test_skillrefiner_reconstructs_ledger_and_floor_plan_training_inputs(self):
+        from skill_experiments.family_inputs import WORKSHOP
+        from skill_experiments.skillrefiner import inputs
+        from skill_experiments.skillrefiner_summary import PROMPTS_FILE, from_single_baseline
+        from workflow_dependency_env.adapter import SuiteAdapter
+
+        seed = SuiteAdapter(WORKSHOP).seed().encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            for prefix, result_field in (("R", "terminal"), ("FP", "outcome")):
+                for number in range(1, 13):
+                    iid = f"{prefix}{number:02}"
+                    with self.subTest(instance=iid):
+                        suite = Suite("dependency", iid)
+                        data = inputs(suite.refinement_adapter(Path(tmp)), iid)
+                        public = suite.inputs
+                        rows = {f"{iid}/{row['id']}": row for row in public.training(iid)}
+                        self.assertEqual(data["seed_skill.md"], seed)
+                        self.assertEqual(data["public_rules.txt"].decode(), public.public_rules(iid))
+                        self.assertEqual(json.loads(data["binary_rewards.json"]),
+                                         {key: row[result_field]["task_success"] for key, row in rows.items()})
+                        traces = [json.loads(line) for line in data["traces.jsonl"].splitlines()]
+                        self.assertEqual({t["trace_id"]: json.loads(t["spans"][0]["output_text"]) for t in traces}, rows)
+                        self.assertEqual(json.loads(data[PROMPTS_FILE]), {
+                            key: from_single_baseline(public.induction_messages(iid, row["id"]))
+                            for key, row in rows.items()})
+
     def test_skillrefiner_checks_the_bundle_before_opening_a_client(self):
         from skill_experiments.model import save
         from skill_experiments.skillrefiner import PROTOCOL, REVISION, digest, prepare

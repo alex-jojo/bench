@@ -410,6 +410,18 @@ class FamilyInputs:
         return chat(neutral[0]["content"], with_reference(payload, "skill", skill))
 
 
+class DependencyRefinementInputs(FamilyInputs):
+    """Grouped Ledger and Floor Plan use their public histories and the shared work-order seed."""
+
+    def success(self, row):
+        result_field = {"R": "terminal", "FP": "outcome"}[self.prefix]
+        return row[result_field]["task_success"]
+
+    def seed(self):
+        from workflow_dependency_env.adapter import SuiteAdapter
+        return SuiteAdapter(WORKSHOP).seed()
+
+
 class StateRefinementInputs(FamilyInputs):
     """Public evidence and frozen seed used by the four-environment state launcher."""
 

@@ -50,6 +50,10 @@ status separately from test coverage. Direct, given-rules and direct20 load thei
 from the native suite. Floor Plan direct20 requires the office's published twenty public
 training trajectories. If they are mounted separately, use `--histories TRAINING20.jsonl`.
 
+For Grouped Ledger and Floor Plan, v5 training jobs can pass
+`DependencyRefinementInputs("dependency", instance)` from `skill_experiments.family_inputs`
+to SkillRefiner. The shared evaluator uses the same work-order seed and public histories to verify the frozen skill.
+
 Multi-select defaults to interactive episodes with hidden step rewards. The interactive
 executor requires the matching local tokenizer (override with `--tokenizer`) and the vLLM
 completions endpoint for its native action decoding. Select `--protocol selection`
