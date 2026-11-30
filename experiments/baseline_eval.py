@@ -1,10 +1,12 @@
 """Evaluate a baseline artifact with the task family's shared execution protocol."""
 import argparse
 from contextlib import ExitStack
+from functools import partial
 import hashlib
 import json
 import os
 from pathlib import Path
+from uuid import uuid4
 
 from .baseline_suites import CONTROLS, FAMILIES, METHODS, Suite
 from skill_experiments.model import ContextLimit, Settings, publish, save, split_response
@@ -44,11 +46,13 @@ def case_skills(method, cases, skill_file=None, case_dir=None):
     return skills
 
 
-def chat_turn(client, settings, messages, budget, seed, folder):
+def chat_turn(client, settings, messages, budget, seed, folder, *, isolate_vllm_cache=False):
     payload = dict(model=settings.model, messages=messages, temperature=settings.temperature,
                    top_p=settings.top_p, max_tokens=budget, seed=seed,
                    extra_body={"top_k": settings.top_k,
                                "chat_template_kwargs": {"enable_thinking": settings.enable_thinking}})
+    if isolate_vllm_cache:
+        payload["extra_body"]["cache_salt"] = uuid4().hex
     save(folder / "request.json", payload)
     from openai import BadRequestError
     try:
@@ -129,7 +133,7 @@ def run_interactive_case(suite, qid, method, skill, folder, runner, feedback):
 
 
 def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=None, metadata=None,
-             cases=None, feedback="hidden"):
+             cases=None, feedback="hidden", isolate_vllm_cache=False):
     if len(suite.questions) != 12:
         raise ValueError(f"Expected twelve distinct held-out cases for {suite.instance}")
     cases = list(suite.questions if cases is None else cases)
@@ -137,10 +141,13 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
         raise ValueError("Expected distinct published case IDs")
     if feedback != "hidden" and suite.protocol != "interactive":
         raise ValueError("Step feedback applies only to interactive multi-select")
+    if isolate_vllm_cache and suite.protocol == "interactive":
+        raise ValueError("vLLM cache isolation requires the chat-completions evaluation path")
     if destination.exists():
         raise FileExistsError(f"Choose a fresh output directory: {destination}")
     missing = [q for q in cases if q not in skills]
     settings = Settings(model=model, test_tokens=4096 if suite.family == "state_prediction" else 8192)
+    generate = partial(chat_turn, isolate_vllm_cache=True) if isolate_vllm_cache else chat_turn
     with publish(destination) as stage, ExitStack() as stack:
         if suite.protocol == "interactive":
             from experiments.four_systems.experiment import Model
@@ -162,7 +169,7 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
                 if suite.protocol == "interactive":
                     row = run_interactive_case(suite, qid, method, skill, folder, runner, feedback)
                 else:
-                    row = run_case(suite, qid, method, skill, folder, settings, client)
+                    row = run_case(suite, qid, method, skill, folder, settings, client, generate=generate)
             except ContextLimit as error:
                 missing.append(qid)
                 save(folder / "unscored.json", {"id": qid, "reason": "context_limit", "detail": str(error)})
@@ -179,6 +186,8 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
                    "skill_sha256_by_case": {q: sha(skills[q]) for q in cases if skills.get(q)},
                    "cases": rows, "test_model_calls": sum(r["model_calls"] for r in rows),
                    "format_errors": sum(r["format_errors"] for r in rows)}
+        if isolate_vllm_cache:
+            metrics["cache_isolation"] = "vllm_per_request"
         for field in ("report_partial_score", "process_rate", "success_and_optimal",
                       "necessary_output_process_score", "qualified_call_efficiency"):
             if rows and all(field in r["grade"] for r in rows):
@@ -209,6 +218,8 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--base-url", default=os.getenv("OPENAI_COMPATIBLE_BASE_URL"), help="Model API root ending in /v1")
     parser.add_argument("--model", default=os.getenv("OPENAI_COMPATIBLE_MODEL", "Qwen3-4B"))
+    parser.add_argument("--isolate-vllm-cache", action="store_true",
+                        help="Send a unique cache_salt on each vLLM chat-completions request")
     parser.add_argument("--tokenizer", type=Path, help="Local model tokenizer for interactive action decoding")
     parser.add_argument("--feedback", choices=("hidden", "step"), default="hidden")
     args = parser.parse_args(argv)
@@ -231,7 +242,8 @@ def main(argv=None):
             raise ValueError("SkillRefiner receipt does not match the frozen skill and instance")
         metadata = refinement_summary(args.skill_file.parent)
     result = evaluate(suite, args.method, skills, args.out, model=args.model, base_url=args.base_url,
-                      cases=cases, metadata=metadata, feedback=args.feedback, tokenizer=args.tokenizer)
+                      cases=cases, metadata=metadata, feedback=args.feedback, tokenizer=args.tokenizer,
+                      isolate_vllm_cache=args.isolate_vllm_cache)
     print(f"{result['correct']}/{result['total']} correct; {result['total']}/{result['planned']} scored")
     return int(result["status"] != "complete")
 
