@@ -246,7 +246,10 @@ class Env:
             parts.append(gd.PACKING_REMINDER)
         return "\n\n".join(parts)
 
-    def opening_messages(self, user, method, context, *, show_step_rewards):
+    def turn_prompt(self, method):
+        return gd.OBSERVED_BOX_PROMPT if self.inst.startswith("GB") and method == "given_rules" else None
+
+    def opening_messages(self, user, method, context, *, show_step_rewards, observed_box=None):
         system = self.execution_system(show_step_rewards=show_step_rewards)
         if method == "direct20":
             kind, context = "experiences", self.reference_histories()
@@ -256,15 +259,28 @@ class Env:
             kind = "skill"
         else:
             return [block("system", system), user]
-        return [block("system", system), block("user", with_reference(user["content"], kind, context))]
+        body = with_reference(user["content"], kind, context)
+        if observed_box is not None:
+            body = gd.with_next_action(body, observed_box)
+        return [block("system", system), block("user", body)]
 
-    def play(self,method,q,context,model, *, show_step_rewards=False, action_protocol="default"):
+    def case_opening(self, case, method, context, *, show_step_rewards, turn_prompt="default"):
+        if turn_prompt == "default":
+            turn_prompt = self.turn_prompt(method)
+        observed_box = case["initial"]["box"] if turn_prompt == gd.OBSERVED_BOX_PROMPT else None
+        return self.opening_messages(self.first_user(case), method, context, show_step_rewards=show_step_rewards,
+                                     observed_box=observed_box)
+
+    def play(self,method,q,context,model, *, show_step_rewards=False, action_protocol="default", turn_prompt="default"):
         folder=self.base/method/"cases"/q["id"]
         if action_protocol == "default":
             action_protocol = ACTION_PROTOCOLS[self.inst[:2]]
         protocol = {"action_protocol": action_protocol} if action_protocol else {}
+        if turn_prompt == "default":
+            turn_prompt = self.turn_prompt(method)
         session,user=self.start(q)
-        messages = self.opening_messages(user, method, context, show_step_rewards=show_step_rewards)
+        messages = self.opening_messages(user, method, context, show_step_rewards=show_step_rewards,
+                                         observed_box=session.items if turn_prompt == gd.OBSERVED_BOX_PROMPT else None)
         system_sha = hashlib.sha256(messages[0]["content"].encode()).hexdigest()
         prompt_sha = hashlib.sha256(compact(messages).encode()).hexdigest()
         if (folder/"RESULT.json").exists():
@@ -299,6 +315,8 @@ class Env:
             if show_step_rewards:
                 live_event = {**event, "reward": row["reward"]}
                 following = gd.live_observation(live_event) if self.inst.startswith("GB") else "Observation\n" + compact(live_event)
+            if turn_prompt == gd.OBSERVED_BOX_PROMPT and not done:
+                following = gd.with_next_action(following, event["box"])
             log.append(row)
             save(folder/"episode.json",log)
             messages.extend([block("assistant",output.final),block("user",following)])

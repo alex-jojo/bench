@@ -21,7 +21,7 @@ def opening(instance, case_id, condition, skill=None):
     case = next((q for q in env.tests if q['id'] == case_id), None)
     if case is None:
         raise ValueError(f'Unknown test case: {case_id}')
-    return env.opening_messages(env.first_user(case), condition, reference(env, condition, skill), show_step_rewards=False)
+    return env.case_opening(case, condition, reference(env, condition, skill), show_step_rewards=False)
 
 
 def run(args):
@@ -45,6 +45,8 @@ def run(args):
                 'feedback': args.feedback, 'cases': [q['id'] for q in cases]}
     if args.instance[:2] in ACTION_PROTOCOLS:
         metadata['action_protocol'] = ACTION_PROTOCOLS[args.instance[:2]]
+    if turn_prompt := env.turn_prompt(args.condition):
+        metadata['turn_prompt'] = turn_prompt
     save(out / 'run.json', metadata)
     if context:
         save(out / args.condition / 'context.md', context)

@@ -112,7 +112,7 @@ class Suite:
         if self.protocol == "interactive":
             env = self.interactive
             context = env.rules() if kind == "rules" else skill
-            return env.opening_messages(env.first_user(row), method, context, show_step_rewards=False)
+            return env.case_opening(row, method, context, show_step_rewards=False)
         if self.protocol == "selection":
             from multi_select import messages
             return messages(iid, case, method if method in CONTROLS else "skill", skill=skill or None)

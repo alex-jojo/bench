@@ -51,6 +51,48 @@ class ScriptedModel:
 
 
 class InteractiveTests(unittest.TestCase):
+    def test_given_rules_gb_uses_observed_box_after_rules_and_live_calls(self):
+        from gift_box_env.dataset import OBSERVED_BOX_PROMPT, with_next_action
+        from multi_select.interactive import opening
+
+        env = Env("GB01")
+        qid = "Q04"
+        case = next(q for q in env.tests if q["id"] == qid)
+        rules = env.rules()
+        target = json.loads((instance_dir("GB01") / "private/answers.json").read_bytes())[qid]
+        original = env.case_opening(case, "given_rules", rules, show_step_rewards=False, turn_prompt=None)
+        expected = {**original[1], "content": with_next_action(original[1]["content"], case["initial"]["box"])}
+        self.assertEqual(opening("GB01", qid, "given_rules"), [original[0], expected])
+        for feedback in ("hidden", "step"):
+            with self.subTest(feedback=feedback), TemporaryDirectory() as tmp:
+                out = Path(tmp) / "run"
+                replies = ["invalid JSON", *map(json.dumps, successful_actions("GB01", case, target))]
+                actions = iter(replies)
+                observed = []
+
+                def generate(messages, budget, metadata):
+                    if not observed:
+                        self.assertEqual(messages[-1], expected)
+                    else:
+                        content = messages[-1]["content"]
+                        observation, _ = content.split("\n\nObserved box now:", 1)
+                        event = json.loads(observation.split("\n", 1)[1])
+                        self.assertEqual(content, with_next_action(observation, event["box"]))
+                        self.assertEqual(event["box"], target[:len(observed) - 1])
+                        self.assertEqual("reward" in event, feedback == "step")
+                    observed.append(messages[-1])
+                    return SimpleNamespace(final=next(actions), closed=True, finish="stop")
+
+                model = SimpleNamespace(settings=ScriptedModel.settings, generate=generate)
+                args = ["multi_select", "interactive", "GB01", qid, "--condition", "given_rules",
+                        "--feedback", feedback, "--out", str(out)]
+                with patch("sys.argv", args), patch("multi_select.interactive.Model", return_value=model):
+                    main()
+                self.assertEqual(len(observed), len(replies))
+                self.assertEqual(json.loads((out / "run.json").read_bytes())["turn_prompt"], OBSERVED_BOX_PROMPT)
+                result = json.loads((out / "given_rules" / "cases" / qid / "RESULT.json").read_bytes())
+                self.assertTrue(result["exact"])
+
     def test_cli_exports_native_history_and_only_the_requested_feedback(self):
         with TemporaryDirectory() as tmp:
             for family in ('GB', 'PR', 'MR', 'OL'):

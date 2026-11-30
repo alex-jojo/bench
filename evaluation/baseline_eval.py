@@ -144,17 +144,18 @@ def run_case(suite, case, method, skill, folder, settings, client, *, generate=N
     return result
 
 
-def run_interactive_case(suite, qid, method, skill, folder, runner, feedback, **play_options):
+def run_interactive_case(suite, qid, method, skill, folder, runner, feedback, *, turn_prompt="default", **play_options):
     env = suite.interactive
     question = suite.questions[qid]
     context = env.rules() if method == "given_rules" else skill
-    grade = env.play(method, question, context, runner, show_step_rewards=feedback == "step", **play_options)
+    grade = env.play(method, question, context, runner, show_step_rewards=feedback == "step",
+                     turn_prompt=turn_prompt, **play_options)
     if type(grade["exact"]) is not bool:
         raise ValueError(f"Missing grading key for {suite.instance}/{qid}")
     log = json.loads((env.base / method / "cases" / qid / "episode.json").read_bytes())
     row = {"id": qid, "tested": True, "success": grade["exact"], "grade": grade,
            "model_calls": len(log), "format_errors": sum(not turn["usable"] for turn in log)}
-    opening = env.opening_messages(env.first_user(question), method, context, show_step_rewards=feedback == "step")
+    opening = env.case_opening(question, method, context, show_step_rewards=feedback == "step", turn_prompt=turn_prompt)
     save(folder / "episode.json", {"initial_messages": opening, "steps": log, "result": row})
     return row
 
@@ -227,6 +228,8 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
             metrics["cache_isolation"] = "vllm_per_request"
         if answer_protocol:
             metrics["answer_protocol"] = answer_protocol
+        if suite.protocol == "interactive" and (turn_prompt := env.turn_prompt(method)):
+            metrics["turn_prompt"] = turn_prompt
         for field in ("report_partial_score", "process_rate", "success_and_optimal",
                       "necessary_output_process_score", "qualified_call_efficiency"):
             if rows and all(field in r["grade"] for r in rows):

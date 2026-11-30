@@ -9,6 +9,7 @@ from .core import clauses
 
 PACKAGE = Path(__file__).resolve().parent
 DEFAULT_DATA = PACKAGE / "data" / "GB01"
+OBSERVED_BOX_PROMPT = "gb-observed-box-next-action-v1"
 PACKING_REMINDER = (
     "Choose the next action from the current box contents. An item enters the box only after a successful pack call. "
     "If a required item is missing, call pack for one missing item and wait for the updated box. "
@@ -52,6 +53,13 @@ def live_observation(event):
     if event["status"] == "open":
         heading += " (use the box below to choose your next action)"
     return heading + "\n" + compact(event)
+
+
+def with_next_action(content, box):
+    return (f"{content}\n\nObserved box now: {compact(box)}\n"
+            "Which ONE tool call should execute now? If a required item is missing from the observed box, "
+            "choose one missing item and call pack. Choose seal only when the observed box already "
+            "contains exactly the required items.")
 
 
 def recorded_experience(records):

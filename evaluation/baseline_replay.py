@@ -50,7 +50,8 @@ def replay(suite, method, contexts, source):
                 if "answer_protocol" in metrics:
                     assert protocol == metrics["answer_protocol"]
                 observed = run_interactive_case(suite, qid, method, context, scratch / qid, runner,
-                                                metrics["feedback"], action_protocol=protocol)
+                                                metrics["feedback"], action_protocol=protocol,
+                                                turn_prompt=metrics.get("turn_prompt"))
                 assert observed == row
                 assert read(scratch / qid / "episode.json") == read(folder / "episode.json")
             else:

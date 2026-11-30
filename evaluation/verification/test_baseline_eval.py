@@ -73,35 +73,47 @@ class SharedEvaluation(unittest.TestCase):
                     if family != "multi_select":
                         self.assertEqual(len({request["cache_salt"] for request in sent}), len(sent))
                     self.assertEqual(metrics["total"], 1)
+                    if prefix == "GB":
+                        from gift_box_env.dataset import OBSERVED_BOX_PROMPT
+                        self.assertEqual(metrics["turn_prompt"], OBSERVED_BOX_PROMPT)
+                        episode = json.loads((out / "cases" / qid / "episode.json").read_bytes())
+                        first = next((out / "calls").glob("000001/request.json"))
+                        self.assertEqual(episode["initial_messages"], json.loads(first.read_bytes())["messages"])
                     if prefix == "MR":
                         self.assertEqual(metrics["correct"], 1)
                         self.assertEqual(metrics["process_rate_scored_cases"], 0)
                     self.assertEqual(replay(suite, "given_rules", contexts, out), metrics)
 
-    def test_replay_preserves_single_stage_meeting_room_protocol(self):
+    def test_replay_preserves_archived_interactive_prompts_and_protocols(self):
         from experiments.baseline_eval import run_interactive_case
         from experiments.baseline_replay import replay
         from skill_experiments.model import Settings, save
 
-        suite = Suite("multi_select", "MR01")
-        qid = next(iter(suite.questions))
-        with tempfile.TemporaryDirectory() as tmp:
-            out = Path(tmp)
-            suite.interactive.base = out / "native"
-            def generate(messages, budget, metadata):
-                self.assertNotIn("action_protocol", metadata)
-                folder = out / "calls/1"
-                save(folder / "request.json", {"messages": messages, "metadata": metadata,
-                     "settings": {"seed": metadata["paired_seed"], "model": "fixture"}})
-                final = '{"tool":"ready","arguments":{}}'
-                save(folder / "response.json", {"choices": [{"text": "reason</think>" + final, "finish_reason": "stop"}]})
-                return SimpleNamespace(final=final, closed=True, finish="stop")
-            runner = SimpleNamespace(settings=Settings(test_tokens=8192), generate=generate)
-            row = run_interactive_case(suite, qid, "direct", "", out / "cases" / qid, runner, "hidden",
-                                       action_protocol=None)
-            save(out / "metrics.json", {"cases": [row], "case_ids": [qid], "model": "fixture", "settings": {},
-                                        "correct": int(row["success"]), "total": 1, "missing_cases": [], "feedback": "hidden"})
-            self.assertEqual(replay(suite, "direct", {qid: ""}, out)["total"], 1)
+        for instance, method, tool, protocol in (("MR01", "direct", "ready", None),
+                                                  ("GB01", "given_rules", "seal", "gb-choice-v1")):
+            with self.subTest(instance=instance), tempfile.TemporaryDirectory() as tmp:
+                suite = Suite("multi_select", instance)
+                qid = next(iter(suite.questions))
+                out = Path(tmp)
+                suite.interactive.base = out / "native"
+
+                def generate(messages, budget, metadata):
+                    self.assertEqual(metadata.get("action_protocol"), protocol)
+                    self.assertNotIn("Observed box now:", messages[-1]["content"])
+                    folder = out / "calls/1"
+                    save(folder / "request.json", {"messages": messages, "metadata": metadata,
+                         "settings": {"seed": metadata["paired_seed"], "model": "fixture"}})
+                    final = json.dumps({"tool": tool, "arguments": {}})
+                    text = final if protocol else "reason</think>" + final
+                    save(folder / "response.json", {"choices": [{"text": text, "finish_reason": "stop"}]})
+                    return SimpleNamespace(final=final, closed=True, finish="stop")
+
+                runner = SimpleNamespace(settings=Settings(test_tokens=8192), generate=generate)
+                row = run_interactive_case(suite, qid, method, "", out / "cases" / qid, runner, "hidden",
+                                           action_protocol=protocol, turn_prompt=None)
+                save(out / "metrics.json", {"cases": [row], "case_ids": [qid], "model": "fixture", "settings": {},
+                                            "correct": int(row["success"]), "total": 1, "missing_cases": [], "feedback": "hidden"})
+                self.assertEqual(replay(suite, method, {qid: ""}, out)["total"], 1)
 
     def test_floor_plan_cli_isolates_each_vllm_request(self):
         import httpx
