@@ -2,14 +2,27 @@
 
 Each archive contains twenty scripted CPU episodes per instance, ten successful and ten failed. Each episode contains four to eight tool calls. A submission counts as one call. A fatal processing error ends the episode on the failing call. Each trajectory starts from a different training question. Verification compares the opening inventory and requested outputs after normalizing their order. Export-only questions are distinguished by installed releases, required releases, pinned components and optimization objective. The same check excludes overlap with each instance's twelve held-out questions. The manifest records the source and zero model calls. Fields that require a model response or tokenizer measurement contain JSON null.
 
+## Four main environments
+
+The four main environments have 48 instances and 960 training trajectories. Public-evidence planning passed all 576 held-out cases in CPU replay.
+
 | Archive | Instances | Per-case files |
 | --- | --- | --- |
 | [Workshop](data/workshop.zip) | W01 through W12, released mechanisms | `STEPS.json`, `RESULT.json`, and each step's `call_folder/request.json` |
 | [Grouped ledger](data/ledger.zip) | R01 through R12, grouped v10 | Numbered `request-01.json` and `step-01.json` files, then `grade.json` |
 | [Component installation](data/component.zip) | CU01 through CU12, current work-order interface | `turns.json`, `grade.json`, and numbered `request-1.json` files |
-| [Export-only upgrade](data/export_only.zip) | CU01S, v6 | Same file layout as component installation |
 | [Floor plan](data/floor_plan.zip) | FP01 through FP12 | Same file layout as grouped ledger |
+
+## Additional editions
+
+CU01S and revised W12 each contribute twenty training trajectories and twelve held-out cases to their own archive.
+
+| Archive | Instance | Per-case files |
+| --- | --- | --- |
+| [Export-only upgrade](data/export_only.zip) | CU01S, v6 | Same file layout as component installation |
 | [Revised workshop](data/workshop_revised.zip) | Revised W12 | Same file layout as released Workshop |
+
+## Find a training question
 
 The [training question index](data/training_questions.jsonl) lists the opening task, supplied stock or installed releases, and the archive, instance and trajectory ID for each question. Filter by archive and instance to see the twenty questions together. Verification rebuilds the index from the first public request of each recorded episode.
 
