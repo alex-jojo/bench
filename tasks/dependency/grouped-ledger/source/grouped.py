@@ -72,6 +72,12 @@ def public_order(case):
 REPORT_FORMS = "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
 
 
+def training_interface():
+    public = read_json(DATA.parent / "grouped_training_v10/public/INTERFACE.json")
+    public["common_instructions"] += "\n\n" + REPORT_FORMS
+    return public
+
+
 def public_interface():
     public = read_json(DATA / "evaluation/WORK_ORDERS.json")
     public["common_instructions"] += "\n\n" + REPORT_FORMS

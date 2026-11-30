@@ -12,6 +12,7 @@ import sys
 
 from skill_experiments.model import publish
 from skill_experiments.public_rules import skill_rules
+from skill_experiments.published_benchmarks import FamilyBenchmark
 from .benchmarks import BOOL, DATA, ROOT, history, load_adapter
 
 
@@ -225,8 +226,17 @@ def evaluate(args, adapter, instance, folder):
             args.env, instance, frozen["settings"]["training_fingerprint"]):
         raise ValueError("Frozen skill and benchmark instance do not match")
     destination = folder / "test"
-    questions = adapter.questions(instance)
-    ids = [q["id"] for q in questions]
+    if isinstance(adapter, FamilyBenchmark):
+        suite = Suite(adapter.family, instance)
+        questions = suite.inputs.public_cases()
+        ids = list(questions)
+        if set(ids) != set(suite.questions):
+            raise ValueError(f"Public openings differ from the native case IDs for {instance}")
+    else:
+        family = {"pr": "multi_select", "puzzle": "state_prediction", "workflow": "dependency"}.get(args.env, "boolean")
+        suite = Suite(family, instance, adapter=adapter)
+        questions = adapter.questions(instance)
+        ids = [q["id"] for q in questions]
     if len(ids) != 12 or len(set(ids)) != 12 or not all(re.fullmatch(r"[A-Za-z0-9_-]+", i) for i in ids):
         raise ValueError(f"Expected twelve distinct official test cases for {instance}")
     run_info = {"environment": args.env, "instance": instance, "model": args.model, "endpoint": args.base_url,
@@ -238,8 +248,6 @@ def evaluate(args, adapter, instance, folder):
         if all(metrics.get(k) == v for k, v in run_info.items()) and metrics.get("case_ids") == ids:
             return metrics
         raise ValueError(f"Existing evaluation used different inputs: {destination}")
-    family = {"pr": "multi_select", "puzzle": "state_prediction", "workflow": "dependency"}.get(args.env, "boolean")
-    suite = Suite(family, instance, adapter=adapter)
     return shared_evaluate(suite, "skillopt", dict.fromkeys(ids, skill.decode("utf-8")), destination,
                     model=args.model, base_url=args.base_url, metadata=run_info,
                     tokenizer=getattr(args, "tokenizer", None))
@@ -250,7 +258,7 @@ def main():
     parser.add_argument("stage", choices=["prepare", "train", "eval"])
     parser.add_argument("env", choices=DATA)
     parser.add_argument("--instance", help="Default: all instances of this environment")
-    parser.add_argument("--data", type=Path, help="Override this environment's dataset root")
+    parser.add_argument("--data", type=Path, help="Dataset root for environments that support an override")
     parser.add_argument("--out", type=Path, help="Output root (separate defaults for single and sequential training)")
     parser.add_argument("--base-url", default=os.getenv("OPENAI_COMPATIBLE_BASE_URL"))
     parser.add_argument("--tokenizer", type=Path, help="Local tokenizer for interactive action decoding")

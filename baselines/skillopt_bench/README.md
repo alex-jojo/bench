@@ -8,9 +8,18 @@ Each instance starts with an empty skill. The optimizer reads the twenty public 
 | `order` | Balanced Boolean checkout promotions | OD01 |
 | `routing` | Balanced Boolean code review routing | CO01 |
 | `hotel` | Balanced Boolean hotel booking | HT01 |
+| `gb` | Interactive gift-box packing | GB01 |
 | `pr` | Interactive supplier review, native short IDs | PR01 |
+| `mr` | Interactive meeting rooms | MR01 |
+| `ol` | Interactive onboarding letters | OL01 |
 | `puzzle` | Puzzle state prediction, short v5 | P01 |
+| `tank` | Tank state prediction | TK01 |
+| `queue_editor` | Queue Editor state prediction | Q01 |
+| `rail_junction` | Rail Junction state prediction | R01 |
 | `workflow` | Released twelve-instance workshop suite | W12 |
+| `grouped_ledger` | Grouped Ledger work orders | R01 |
+| `component_upgrade` | Component Upgrade installation orders | CU01 |
+| `floor_plan` | Floor Plan work orders | FP01 |
 
 ## Run one instance
 
@@ -20,13 +29,17 @@ Run these commands at the repository root with an OpenAI-compatible model endpoi
 python -m pip install -r baselines/skillopt_bench/requirements.txt
 python -X utf8 -m skillopt_bench.run prepare mail --instance MX01
 python -X utf8 -m skillopt_bench.run train mail --instance MX01 --base-url http://localhost:8000/v1
-python -X utf8 -m skillopt_bench.run eval mail --instance MX01 --base-url http://localhost:8000/v1
+python -m skill_experiments eval boolean MX01 skillopt \
+  --skill-file outputs/skillopt_offline/mail/MX01/frozen/SKILL.md \
+  --base-url http://localhost:8000/v1 --out runs/mail/MX01/skillopt
 ```
 
-Single-round training writes to `outputs/skillopt_offline/<environment>/<instance>/`. The six default reflection batches group successes and failures separately and all read the same initial draft. For sequential updates, pass `--rounds 5` to both `train` and `eval`. The default output root then becomes `outputs/skillopt_sequential/`. Each round reads a disjoint subset of histories and the previous round's skill. Use `--out` to compare separate configurations.
+Omit `--instance` to prepare or train all twelve instances of the selected environment. Use the published checkout data for the interactive GB, MR and OL suites, Tank, Queue Editor, Rail Junction, Grouped Ledger, Component Upgrade and Floor Plan. The environment name distinguishes the two suites with IDs R01–R12.
+
+Single-round training writes to `outputs/skillopt_offline/<environment>/<instance>/`. The six default reflection batches group successes and failures separately and all read the same initial draft. For sequential updates, pass `--rounds 5` to `train` and select the skill under `outputs/skillopt_sequential/` for evaluation. Each round reads a disjoint subset of histories and the previous round's skill. Use `--out` to compare separate configurations.
 
 Held-out evaluation uses the [shared baseline evaluator](../README.md#shared-held-out-evaluation).
-PR evaluation uses the native interactive decoder, the vLLM completions endpoint and the matching local
+Interactive multi-select evaluation uses the native decoder, the vLLM completions endpoint and the matching local
 tokenizer. Supply `--tokenizer PATH` to override the default checkout location. Use a fresh evaluation
 directory when switching from an earlier protocol.
 

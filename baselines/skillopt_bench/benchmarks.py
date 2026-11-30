@@ -5,6 +5,9 @@ from skill_experiments.public_rules import skill_rules
 from skill_experiments.published_benchmarks import BOOL, DATA, ROOT, BooleanEpisode, BooleanSuite, load_adapter
 
 
+STATE_CONTROLS = {"tank": "valve", "queue_editor": "key", "rail_junction": "key"}
+
+
 def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
@@ -28,16 +31,19 @@ def history(env, adapter, instance):
         hard = int(adapter.success(row))
         soft = float(hard)
         trace = row["trace"] if env == "puzzle" else row
-        if env in {"mr", "ol"}:
+        if env in STATE_CONTROLS:
+            initial = {key: trace[key] for key in ("initial", "goal", "budget")}
+        elif env in {"mr", "ol"}:
             # Qwen reads the recorded booking/work order, without a live device or section catalog.
             initial = {k: v for k, v in trace.items() if k not in ("steps", "task_success", "outcome")}
         else:
             initial = trace["initial_observation"] if env in {"mail", "puzzle"} else trace["initial"]
         messages = [{"role": "user", "content": compact(initial)}]
         for number, step in enumerate(trace["steps"], 1):
-            if env == "puzzle":
+            if env == "puzzle" or env in STATE_CONTROLS:
+                control = STATE_CONTROLS.get(env, "action")
+                action = {"before": step["before"], control: step[control]}
                 feedback = {"after": step["after"]}
-                action = {"before": step["before"], "action": step["action"]}
             else:
                 action = step["action"]
                 feedback = step["observation"]
@@ -51,10 +57,12 @@ def history(env, adapter, instance):
             messages.append({"step": len(trace["steps"])+1, "action": compact(trace["end_action"]),
                              "env_feedback": compact(trace["terminal_observation"])})
             outcome = {"terminal_reward": trace["terminal_reward"], "end_reason": trace["end_reason"]}
-        elif env == "workflow":
+        elif env in STATE_CONTROLS:
+            outcome = {"reward": trace["reward"]}
+        elif env in {"workflow", "grouped_ledger"}:
             outcome = trace["terminal"]
             soft = float(outcome["necessary_output_process_score"])
-        elif env in {"pr", "gb"}:
+        elif env in {"pr", "gb", "component_upgrade", "floor_plan"}:
             outcome = trace["outcome"]
         else:
             outcome = {"task_success": trace["task_success"]}

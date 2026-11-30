@@ -12,13 +12,12 @@ from unittest.mock import patch
 
 import httpx
 
-from .benchmarks import BOOL, DATA, ROOT
+from .benchmarks import DATA, ROOT, history, load_adapter
 
 
 def response(client, request, **kwargs):
     payload = json.loads(request.content)
     system, user = (m["content"] for m in payload["messages"][:2])
-    from .benchmarks import load_adapter
     env = sys.argv[2]
     instance = sys.argv[sys.argv.index("--instance") + 1]
     from skill_experiments.public_rules import skill_rules
@@ -26,7 +25,7 @@ def response(client, request, **kwargs):
     if sys.argv[1] == "train":
         rules = skill_rules(adapter, instance)
         assert rules in system or rules in user, f"Missing {instance} public training context"
-    elif env == "workflow":
+    elif env in {"workflow", "grouped_ledger", "component_upgrade", "floor_plan"}:
         interface = json.loads(adapter.public_rules(instance))
         assert interface["common_instructions"] in system and json.loads(user)["tools"] == interface["tools"]
     else:
@@ -54,19 +53,10 @@ def response(client, request, **kwargs):
         reply = {"selected_indices": [0, 1, 2, 3]} if "0-based indices" in user else {"edits": edits}
     else:
         assert "Transport fixture" in user and "Transport fixture" not in system
-        env = sys.argv[2]
-        if env == "workflow":
-            initial = json.loads(user)
-            order = initial.get("initial_observation", initial)
-            reply = {"action": {"name": "finish_work_order", "arguments": {"work_order_id": order["work_order_id"]}}}
-        elif env == "pr":
-            reply = {"tool": "submit_report", "arguments": {}}
-        elif env in BOOL:
-            labels = next(line.removeprefix("Allowed labels: ") for line in system.splitlines()
-                          if line.startswith("Allowed labels: "))
-            reply = {"label": json.loads(labels)[0]}
-        else:
-            reply = {"next_state": "000000000"}
+        initial = json.loads(user)
+        order = initial.get("initial_observation", initial)
+        reply = {"action": {"name": order.get("submission_tool", "finish_work_order"),
+                            "arguments": {"work_order_id": order["work_order_id"]}}}
     return httpx.Response(200, request=request, json={
         "id": "test", "object": "chat.completion", "created": 1, "model": payload["model"],
         "choices": [{"index": 0, "message": {"role": "assistant", "reasoning_content": "",
@@ -89,18 +79,31 @@ def fixture_worker():
                     if set(parts) & {"private", "author", "test", "test12", "evaluation"} or path.name == "test12.jsonl":
                         raise AssertionError(f"Training opened held-out or author data: {path}")
         sys.addaudithook(audit)
-    if sys.argv[1:3] == ["eval", "pr"]:
-        # Replace tokenizer and vLLM transport only. Exercise the native two-stage PR decoder.
-        tokenizer = SimpleNamespace(apply_chat_template=lambda *a, **kw: [10, 11],
+    if sys.argv[1] == "eval":
+        def tokenize(messages, **kwargs):
+            system, user = (m["content"] for m in messages[:2])
+            assert "Transport fixture" in user and "Transport fixture" not in system
+            return [10, 11]
+
+        tokenizer = SimpleNamespace(apply_chat_template=tokenize,
                                     convert_tokens_to_ids=lambda _: 3, encode=lambda *a, **kw: [4])
         transformers = SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **kw: tokenizer))
-        def completion(model, payload):
+        def completion(payload):
             choice = {"text": "reason", "token_ids": [5], "finish_reason": "stop"}
             if "structured_outputs" in payload:
-                choice["text"] = '{"tool":"submit_report","arguments":{}}'
+                terminal = {"pr": "submit_report", "gb": "seal", "mr": "ready", "ol": "submit"}.get(sys.argv[2])
+                answer = {"tool": terminal, "arguments": {}} if terminal else {}
+                choice["text"] = json.dumps(answer, separators=(",", ":"))
             return {"model": payload["model"], "usage": {"prompt_tokens": len(payload["prompt"])}, "choices": [choice]}
+
+        def http_send(client, request, **kwargs):
+            if request.url.path.endswith("/chat/completions"):
+                return response(client, request, **kwargs)
+            return httpx.Response(200, request=request, json=completion(json.loads(request.content)))
+
         with patch.dict(sys.modules, {"transformers": transformers}), patch(
-                "experiments.four_systems.experiment.Model.post", completion):
+                "experiments.four_systems.experiment.Model.post", lambda model, payload: completion(payload)), patch.object(
+                httpx.Client, "send", http_send):
             main()
     else:
         with patch.object(httpx.Client, "send", response):
@@ -108,6 +111,34 @@ def fixture_worker():
 
 
 class OfflineIntegration(unittest.TestCase):
+    def test_state_transitions_and_ledger_feedback(self):
+        from report_refresh_env.grouped import public_interface
+
+        for env, iid, control in (("tank", "TK01", "valve"), ("queue_editor", "Q01", "key"),
+                                  ("rail_junction", "R01", "key")):
+            adapter = load_adapter(env, DATA[env])
+            records = {row["id"]: row for row in adapter.training(iid)}
+            for rollout, messages in history(env, adapter, iid):
+                with self.subTest(env=env, trace=rollout["id"]):
+                    row = records[rollout["id"]]
+                    self.assertEqual(json.loads(messages[0]["content"]), {k: row[k] for k in ("initial", "goal", "budget")})
+                    self.assertEqual((rollout["n_turns"], rollout["hard"]), (len(row["steps"]), row["reward"]))
+                    self.assertEqual(len(messages), len(row["steps"]) + 2)
+                    for message, step in zip(messages[1:-1], row["steps"]):
+                        self.assertEqual(json.loads(message["action"]), {"before": step["before"], control: step[control]})
+                        self.assertEqual(json.loads(message["env_feedback"]), {"after": step["after"]})
+                    self.assertEqual(json.loads(messages[-1]["content"]), {"historical_outcome": {"reward": row["reward"]}})
+
+        ledger = load_adapter("grouped_ledger", DATA["grouped_ledger"])
+        native = public_interface()
+        self.assertEqual(json.loads(ledger.public_rules("R01")), {k: native[k] for k in ("common_instructions", "tools")})
+        rows = {r["id"]: r for r in ledger.training("R01")}
+        for rollout, messages in history("grouped_ledger", ledger, "R01"):
+            terminal = rows[rollout["id"]]["terminal"]
+            self.assertEqual(rollout["soft"], terminal["necessary_output_process_score"])
+            self.assertEqual(rollout["hard"], int(terminal["task_success"]))
+            self.assertEqual(json.loads(messages[-1]["content"]), {"historical_outcome": terminal})
+
     def test_reflection_answer_boundaries(self):
         with patch.object(sys, "path", [str(ROOT / ".deps/SkillOpt"), *sys.path]):
             from .reflection_batches import reflection_json
@@ -230,7 +261,10 @@ class OfflineIntegration(unittest.TestCase):
     def test_published_environments(self):
         with tempfile.TemporaryDirectory() as tmp:
             for env, instance in (("mail", "MX01"), ("order", "OD01"), ("routing", "CO01"), ("hotel", "HT01"),
-                                  ("pr", "PR01"), ("puzzle", "P01"), ("workflow", "W12")):
+                                  ("pr", "PR01"), ("puzzle", "P01"), ("workflow", "W12"),
+                                  ("gb", "GB01"), ("mr", "MR01"), ("ol", "OL01"), ("tank", "TK01"),
+                                  ("queue_editor", "Q01"), ("rail_junction", "R01"), ("grouped_ledger", "R01"),
+                                  ("component_upgrade", "CU01"), ("floor_plan", "FP01")):
                 with self.subTest(env=env):
                     for phase in ("train", "eval"):
                         subprocess.run([sys.executable, "-X", "utf8", "-m", "skillopt_bench.test_integration",

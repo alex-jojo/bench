@@ -152,8 +152,8 @@ class FamilyInputs:
                 from component_upgrade_env.installation import COMMON_INSTRUCTIONS, TOOLS
                 return {"tools": TOOLS, "common_instructions": COMMON_INSTRUCTIONS}
             if self.prefix == "R":
-                public = self.ledger
-                return {key: public[key] for key in ("common_instructions", "tools")}
+                from report_refresh_env.grouped import training_interface
+                return training_interface()
             if self.prefix == "FP":
                 from floor_plan_env.protocol import INSTRUCTIONS, TOOLS
                 return {"common_instructions": INSTRUCTIONS, "tools": TOOLS}
