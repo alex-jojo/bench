@@ -8,8 +8,9 @@ Bench evaluates how well an agent can learn an instance's rules from past trajec
 | [`baselines/`](baselines/README.md) | The ten comparison conditions, the inputs each can see and the implementations that produce skills. |
 | [`skills/`](skills/README.md) | Published frozen collections by family and instance, with file paths, SHA-256 records and storage requirements. |
 | [`evaluation/`](evaluation/README.md) | The shared solver, native grading adapters and replay code behind `python -m skill_experiments eval FAMILY INSTANCE METHOD`. |
-| [`experiments/`](experiments/README.md) and [`verification/`](verification/) | Experiment launchers, protocol-specific runs and offline release checks. |
-| [Release notes](ENGLISH_EDITION.md) and [archive index](archives/README.md) | Dataset editions, historical variants and reproduction instructions. |
+| [`experiments/`](experiments/README.md) and [`evaluation/verification/`](evaluation/verification/) | Experiment launchers, protocol-specific runs and offline release checks. |
+| [Release notes](tasks/EDITIONS.md) and [archive index](archives/README.md) | Dataset editions, historical variants and reproduction instructions. |
+| [`storage/`](storage/) | Shared datasets and mount points for model weights and external skill collections. |
 
 The [PR01 walkthrough](#supplier-review-walkthrough-pr01) follows one procurement organization from its public training data to the score for each held-out application.
 
@@ -24,12 +25,12 @@ python -m skill_experiments.family_skills multi_select PR01 check
 python -m multi_select messages PR01 Q01 --protocol interactive
 ```
 
-**2. Generate one skill for PR01.** The `qwen_one` method gives Qwen all 20 public training trajectories in one prompt. For a model run, copy the [example configuration](skill_experiments/configs/pr01_af_twelve.example.json) to `pr01.local.json` in the same directory. Set `endpoints.extraction` to an object containing your extraction service's `base_url`, `gpu_index` and `gpu_uuid`, and point `tokenizer` at the matching local weights. The [runtime guide](qwen3_runtime/ENVIRONMENT.md) describes the extraction service.
+**2. Generate one skill for PR01.** The `qwen_one` method gives Qwen all 20 public training trajectories in one prompt. For a model run, copy the [example configuration](experiments/skill_experiments/configs/pr01_af_twelve.example.json) to `pr01.local.json` in the same directory. Set `endpoints.extraction` to an object containing your extraction service's `base_url`, `gpu_index` and `gpu_uuid`, and point `tokenizer` at the matching local weights. The [runtime guide](experiments/qwen3_runtime/ENVIRONMENT.md) describes the extraction service.
 
 ```sh
 run=runs/multi_select/PR01/interactive/qwen_one
 python -m skill_experiments.family_skills multi_select PR01 extract --method qwen_one \
-  --config skill_experiments/configs/pr01.local.json --out "$run/skill"
+  --config experiments/skill_experiments/configs/pr01.local.json --out "$run/skill"
 ```
 
 Extraction writes `skill/SKILL.md` and its SHA-256 digest in `skill/FROZEN.json` below `$run`.
@@ -41,17 +42,18 @@ python -m skill_experiments eval multi_select PR01 qwen_one --protocol interacti
   --skill-file "$run/skill/SKILL.md" --tokenizer storage/models/Qwen3-4B --out "$run/eval"
 ```
 
-Open `$run/eval/metrics.json` for the number correct (`correct`), the number scored (`total`) and the number requested (`planned`). Its `skill_sha256_by_case` entries identify the skill used on each case. Open `$run/eval/cases/Q01/episode.json` for the first case's opening messages, actions, observations and final grade. See the [supplier review scoring rules](parallel_review_env/suite.py) and [shared evaluator](evaluation/baseline_eval.py) for how these results are produced.
+Open `$run/eval/metrics.json` for the number correct (`correct`), the number scored (`total`) and the number requested (`planned`). Its `skill_sha256_by_case` entries identify the skill used on each case. Open `$run/eval/cases/Q01/episode.json` for the first case's opening messages, actions, observations and final grade. See the [supplier review scoring rules](tasks/multi_select/supplier-review/source/suite.py) and [shared evaluator](evaluation/baseline_eval.py) for how these results are produced.
 
 ## Run locally
 
-Use Python 3.10 or later and a checkout with Git symbolic links enabled. On Linux and macOS this is the normal checkout mode. On Windows, WSL on its Linux filesystem is one option. Initialize the two pinned dependencies for methods that use them.
+Use Python 3.10 or later and a checkout with Git symbolic links enabled. On Linux and macOS this is the normal checkout mode. On Windows, WSL on its Linux filesystem is one option. Install the checkout in your Python environment to expose the benchmark modules at their published import names. Initialize the two pinned dependencies for methods that use them.
 
 ```sh
-git submodule update --init -- Trace2Skill skill_pyramid
+python -m pip install -e .
+git submodule update --init -- baselines/upstream/Trace2Skill baselines/upstream/skill_pyramid
 python -B -m email_classification_env instances
 python -B -m order_checkout_env show --instance OD01 --case Q01 --condition direct
-python -B code_review_routing_pilot/episode.py prompt CO01 Q01 --balanced --condition direct
+python -B tasks/boolean/code-review-routing/source/episode.py prompt CO01 Q01 --balanced --condition direct
 python -B -m hotel_booking_env messages HT01 Q01
 python -B -m multi_select messages GB01 Q01
 python -B -m multi_select messages OL01 Q01 --condition given_rules
@@ -63,11 +65,11 @@ python -B -m report_refresh_env show --mode grouped --instance R01 --case T01 --
 The fixture checks use local data and make no model calls. The isolation check repeats them while monitoring file access to retired inputs.
 
 ```sh
-python -B verification/verify_release.py --fixtures-only --out results/fixtures.json
-python -B verification/verify_isolation.py --fixtures-only --out results/isolation.json
+python -B evaluation/verification/verify_release.py --fixtures-only --out results/fixtures.json
+python -B evaluation/verification/verify_isolation.py --fixtures-only --out results/isolation.json
 ```
 
-The [dataset notes](ENGLISH_EDITION.md) identify variants, the version-matched Workflow backend and the frozen skills used for model evaluations. See the [shared pipeline tests](skill_experiments/TESTING.md) for additional regression coverage.
+The [dataset notes](tasks/EDITIONS.md) identify variants, the version-matched Workflow backend and the frozen skills used for model evaluations. See the [shared pipeline tests](experiments/skill_experiments/TESTING.md) for additional regression coverage.
 
 ## Model evaluations
 
@@ -76,10 +78,10 @@ For instance-wide skills, pass `--skill-file` to the shared evaluator. For `bge_
 Mount local Qwen weights at `storage/models/Qwen3-4B/`. Install the dependencies for the chosen method and configure its endpoint URL, physical GPU index and GPU UUID. Relative paths in a configuration resolve against the configuration file. CLI paths resolve against the working directory. Use a fresh output directory for each run. Shell wrappers use `BENCH_PYTHON`, then `.venv/bin/python`, then Python on `PATH`.
 
 - [Four-family evaluation runners and the gift-only native pair](experiments/README.md)
-- [Qwen runtime](qwen3_runtime/ENVIRONMENT.md)
-- [Shared experiments and Trace2Skill](skill_experiments/README.md)
-- [Pinned upstream versions](TRACE2SKILL.md)
-- [Offline SkillRefiner for email, checkout, puzzle, workshop and supplier review](SKILLREFINER.md)
+- [Qwen runtime](experiments/qwen3_runtime/ENVIRONMENT.md)
+- [Shared experiments and Trace2Skill](experiments/skill_experiments/README.md)
+- [Pinned upstream versions](baselines/UPSTREAM.md)
+- [Offline SkillRefiner for email, checkout, puzzle, workshop and supplier review](baselines/SKILLREFINER.md)
 
 ## Editions and authoring
 

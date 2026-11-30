@@ -36,7 +36,7 @@ def collect():
         if "Traceback (most recent call last)" in log:
             errors[path.stem] = log.count("Traceback (most recent call last)")
     fingerprints = {}
-    for p in (BENCH/"onboarding_letter_env/data").glob("OL*/public/test/questions.jsonl"):
+    for p in (BENCH/"tasks/multi_select/onboarding-letter/source/data").glob("OL*/public/test/questions.jsonl"):
         records = [json.loads(line) for line in p.read_bytes().splitlines()]
         fingerprints[p.parents[2].name] = sha256(json.dumps(records,sort_keys=True).encode()).hexdigest()
     return dict(rows=rows,active=pids,exceptions=errors,letter_test_hashes=fingerprints,plan=plan)

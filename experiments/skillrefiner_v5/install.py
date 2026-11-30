@@ -30,7 +30,13 @@ def prepare(root, family, check=False):
         work = Path(tmp)
         subprocess.run(["git", "init", "--quiet", str(work)], check=True)
         for base, entry in entries:
-            target = base / entry["path"]
+            path = Path(entry["path"])
+            if (base / "pyproject.toml").is_file():
+                packages = {"skill_experiments": "experiments/skill_experiments",
+                            "order_checkout_env": "tasks/boolean/checkout-promotions/source"}
+                if path.parts[0] in packages:
+                    path = Path(packages[path.parts[0]], *path.parts[1:])
+            target = base / path
             if target.resolve() != target or not target.is_relative_to(root):
                 raise ValueError(f"Expected a private copy of the staged file: {target}")
             if not target.is_file() and entry.get("optional"):

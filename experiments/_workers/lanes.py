@@ -18,7 +18,7 @@ def launch(mode, families):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", HF_HUB_OFFLINE="1", CUDA_VISIBLE_DEVICES="",
                TOKENIZERS_PARALLELISM="false", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
                MKL_NUM_THREADS="1", PYTHONUNBUFFERED="1",
-               PYTHONPATH=os.pathsep.join(map(str, [HERE, METHODS, BENCH, BENCH/"skill_pyramid"])))
+               PYTHONPATH=os.pathsep.join(map(str, [HERE, METHODS, BENCH, BENCH/"baselines/upstream/skill_pyramid"])))
     for family in families:
         name = family + "-" + mode
         pid_file = logs / (name + ".pid")

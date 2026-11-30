@@ -1,6 +1,6 @@
 # Hotel booking
 
-**HT01** · [Training histories](../../../hotel_booking_env/historical_references.json) · [Held-out cases](../../../hotel_booking_env/public/en/HT01/test12.jsonl) · [Protocol](../../../skill_experiments/bool_protocol.py) · [Grader](../../../hotel_booking_env/__init__.py) · [Native package](../../../hotel_booking_env/)
+**HT01** · [Training histories](source/historical_references.json) · [Held-out cases](source/public/en/HT01/test12.jsonl) · [Protocol](../../../experiments/skill_experiments/bool_protocol.py) · [Grader](source/__init__.py) · [Native package](source/)
 
 The shared history file is keyed by company ID. Select the same company for training and evaluation.
 
@@ -22,5 +22,5 @@ The response must contain a single `label` field with an exact option name. The 
 
 ## Data
 
-- [English question booklet](../../../hotel_booking_env/public/en/Questions.md) and [per-company JSONL files](../../../hotel_booking_env/public/en). Section 5 of the user message holds the reference. Section 6 contains the current task, trip and four hotel options. The [native evaluation prompt](../../../hotel_booking_env/__init__.py) uses the [original company references](../../../hotel_booking_env/historical_references.json) for `given_rules` and `direct20`. The [public task description](../../../hotel_booking_env/public/en/system.txt) documents the rule family.
-- [Answer key](../../../hotel_booking_env/author/answer_key.jsonl), [company policies](../../../hotel_booking_env/author/policy_design.json), [worked answers](../../../hotel_booking_env/author/Answers.md) and [coverage checks](../../../hotel_booking_env/author/checks.json). These files are for grading and analysis. Match answers by company and case ID.
+- [English question booklet](source/public/en/Questions.md) and [per-company JSONL files](source/public/en). Section 5 of the user message holds the reference. Section 6 contains the current task, trip and four hotel options. The [native evaluation prompt](source/__init__.py) uses the [original company references](source/historical_references.json) for `given_rules` and `direct20`. The [public task description](source/public/en/system.txt) documents the rule family.
+- [Answer key](source/author/answer_key.jsonl), [company policies](source/author/policy_design.json), [worked answers](source/author/Answers.md) and [coverage checks](source/author/checks.json). These files are for grading and analysis. Match answers by company and case ID.

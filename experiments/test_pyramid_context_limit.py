@@ -16,7 +16,7 @@ from experiments.selection.experiment import Model as SelectionModel
 from skill_experiments.model import ContextLimit
 
 
-NATIVE = Path(os.environ.get("OFFLINE_PYRAMID_UPSTREAM", Path(__file__).resolve().parents[1] / "skill_pyramid"))
+NATIVE = Path(os.environ.get("OFFLINE_PYRAMID_UPSTREAM", Path(__file__).resolve().parents[1] / "baselines/upstream/skill_pyramid"))
 
 
 class InteractivePyramidTests(unittest.TestCase):

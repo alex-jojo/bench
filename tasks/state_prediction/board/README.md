@@ -1,10 +1,10 @@
 # Board state prediction
 
-**P01** · [Training histories](../../../data/puzzle12_short_v5/P01/public/training/learner_pack.json) · [Held-out cases](../../../data/puzzle12_short_v5/P01/public/test/questions.jsonl) · [Protocol](../../../state_prediction_env/puzzle_prompts.py) · [Grader](../../../skill_experiments/puzzle_adapter.py) · [Native package](../../../state_prediction_env/)
+**P01** · [Training histories](../../../storage/datasets/puzzle12_short_v5/P01/public/training/learner_pack.json) · [Held-out cases](../../../storage/datasets/puzzle12_short_v5/P01/public/test/questions.jsonl) · [Protocol](source/puzzle_prompts.py) · [Grader](../../../experiments/skill_experiments/puzzle_adapter.py) · [Native package](source/)
 
 The early P01 and twelve-instance P01–P12 suite share a parameterized transition engine, dataset reader, single-submission protocol and whole-board grader. Layouts, rules and training goals live in instance configurations. Python 3.10+ and the standard library suffice.
 
-Use `data/puzzle12_short_v5` for the twelve-instance benchmark. Each instance has twenty recorded attempts of four to eight clicks, ten successful and ten budget exhaustions. All five lengths occur in each instance. Read the starting budget from each attempt.
+Use `storage/datasets/puzzle12_short_v5` for the twelve-instance benchmark. Each instance has twenty recorded attempts of four to eight clicks, ten successful and ten budget exhaustions. All five lengths occur in each instance. Read the starting budget from each attempt.
 
 Prediction and induction prompts tell the learner to classify the clicked cell by its pre-click value. For each glyph, the author check enumerates all clicked-cell modes, stencils, clip/wrap boundaries and four-bit neighbor tables supported by the engine. Exactly one distinct transition function on the public layout fits the twenty trajectories. Different encodings that produce identical outputs for every legal input count as one function. Both endpoints of every held-out question are excluded from all training boards and goals across the suite.
 
@@ -53,10 +53,10 @@ Repaired v4 contains 240 learning trajectories and 144 single-step test question
 Point `--data` at the suite:
 
 ```bash
-python -m state_prediction_env --data data/puzzle12_short_v5 instances
-python -m state_prediction_env --data data/puzzle12_short_v5 --instance P02 --case T01 show
-python -m state_prediction_env --data data/puzzle12_short_v5 --instance P02 --case T01 show --condition given_rules
-python -m state_prediction_env --data data/puzzle12_short_v5 --instance P02 --case T01 serve
+python -m state_prediction_env --data storage/datasets/puzzle12_short_v5 instances
+python -m state_prediction_env --data storage/datasets/puzzle12_short_v5 --instance P02 --case T01 show
+python -m state_prediction_env --data storage/datasets/puzzle12_short_v5 --instance P02 --case T01 show --condition given_rules
+python -m state_prediction_env --data storage/datasets/puzzle12_short_v5 --instance P02 --case T01 serve
 ```
 
 With `--condition given_rules`, `show` and `serve` include a top-level `rules` object indexed by glyph. Each entry gives the clicked-cell update, neighbor positions, boundary behavior, four possible neighbor outcomes and an English description of the effect.
@@ -72,14 +72,14 @@ The example illustrates the format. One submission ends the case, including an i
 `--data` accepts the suite data directory, a containing package or a single-instance directory. Select an instance explicitly for a suite. For early P01:
 
 ```bash
-python -m state_prediction_env --data data/p01_state_prediction_v1 --case T01 serve
+python -m state_prediction_env --data storage/datasets/p01_state_prediction_v1 --case T01 serve
 ```
 
 The original CLI entry points are also available:
 
 ```bash
-python -m state_prediction_env.serve --data data/puzzle12_short_v5 --instance P02 --case T01
-python -m state_prediction_env.evaluate --data data/puzzle12_short_v5 --instance P02 --predictions predictions.jsonl
+python -m state_prediction_env.serve --data storage/datasets/puzzle12_short_v5 --instance P02 --case T01
+python -m state_prediction_env.evaluate --data storage/datasets/puzzle12_short_v5 --instance P02 --predictions predictions.jsonl
 ```
 
 ## Python interface and scoring
@@ -110,8 +110,8 @@ Regression checks cover old and new transitions, frozen replays, answers, prompt
 
 The legacy builders cover early P01. Add instance configurations to extend the shared 3×3, two-color, nine-bit protocol. Changing board size requires coordinated protocol and scoring changes.
 
-The [early P01 guide](../../../state_prediction_env/README_LEGACY.md) documents its deployment and experiments.
+The [early P01 guide](source/README_LEGACY.md) documents its deployment and experiments.
 
 ## Experiment configuration
 
-`skill_experiments/configs/puzzle.json` selects the short-history twelve-instance dataset, tokenizer, prompt profile, six conditions and output directory. Relative paths resolve against the config file. Use a fresh directory for new experiments. `prepare` checks inputs locally and `run` dispatches model calls.
+`experiments/skill_experiments/configs/puzzle.json` selects the short-history twelve-instance dataset, tokenizer, prompt profile, six conditions and output directory. Relative paths resolve against the config file. Use a fresh directory for new experiments. `prepare` checks inputs locally and `run` dispatches model calls.

@@ -1,10 +1,10 @@
 # Single-file code review routing
 
-**CO01** · [Training histories](../../../code_review_routing_pilot/data12_balanced/CO01/public/training20.jsonl) · [Held-out cases](../../../code_review_routing_pilot/data12_balanced/CO01/public/test12.jsonl) · [Protocol](../../../skill_experiments/bool_protocol.py) · [Grader](../../../code_review_routing_pilot/episode.py) · [Native package](../../../code_review_routing_pilot/)
+**CO01** · [Training histories](source/data12_balanced/CO01/public/training20.jsonl) · [Held-out cases](source/data12_balanced/CO01/public/test12.jsonl) · [Protocol](../../../experiments/skill_experiments/bool_protocol.py) · [Grader](source/episode.py) · [Native package](source/)
 
 Use the balanced edition and pass `--balanced` to the native CLI.
 
-Run commands beginning with `python episode.py` or `python build*.py` from `code_review_routing_pilot/`.
+Run commands beginning with `python episode.py` or `python build*.py` from `tasks/boolean/code-review-routing/source/`.
 
 For the four-team balanced benchmark, run `python -m code_review_routing_pilot.episode prompt CO01 Q01 --balanced --condition given_rules`. This condition supplies the original ordered English rules. The balanced model returns `{"label":"<one exact team>"}`. Score that response with the same `--balanced` switch. For this balanced suite, `--profile minimal` shortens the policy-family description and retains the common prompt layout.
 
@@ -37,7 +37,7 @@ Both sides of each OR have independent test witnesses. In CO11, generation alone
 
 ### Model input
 
-`python episode.py prompt` returns the system and user messages. The system specifies one submission of `{"team":"<one listed team>"}`. The initial observation gives the task, path and four options. [CO01 Q01](../../../code_review_routing_pilot/CO01_Q01_direct20_prompt.txt) shows the full prompt with all 20 historical submissions.
+`python episode.py prompt` returns the system and user messages. The system specifies one submission of `{"team":"<one listed team>"}`. The initial observation gives the task, path and four options. [CO01 Q01](source/CO01_Q01_direct20_prompt.txt) shows the full prompt with all 20 historical submissions.
 
 - `direct` supplies the public structure and current file.
 - `direct20` also supplies each historical path, submitted team and correctness flag. A failure only excludes the submitted team for that path.

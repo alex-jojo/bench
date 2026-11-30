@@ -1,6 +1,6 @@
 # Queue Editor
 
-**Q01** · [Training histories](../../../queue_editor_env/data/Q01/public/histories.json) · [Held-out cases](../../../queue_editor_env/data/Q01/public/questions.json) · [Protocol](../../../queue_editor_env/public.py) · [Grader](../../../evaluation/baseline_suites.py) · [Native package](../../../queue_editor_env/)
+**Q01** · [Training histories](source/data/Q01/public/histories.json) · [Held-out cases](source/data/Q01/public/questions.json) · [Protocol](source/public.py) · [Grader](../../../evaluation/baseline_suites.py) · [Native package](source/)
 
 Learn how three keys rearrange six cards from multi-step, goal-directed histories. Each instance has its own nine hidden rules. A held-out question gives a new queue and one key. The learner predicts the full queue after a single press.
 
@@ -66,11 +66,11 @@ Before writing any fixtures, the builder checks every test input against the ini
 | `private/answers.json` | Exact held-out queues |
 | `private/contrasts.json` | Pairs of training history IDs, focal keys and step indices (one-based) |
 
-Use the output of `histories` to present recorded experience, and `show` or `serve` for a test prompt. All conditions describe the three cases for the inspected color. The `given_rules` control adds the effect table indexed by key and case and instructions for applying each entry. In Q01 each entry specifies an operation and its inspected cards. In Q02 through Q12 each entry lists the six source positions to read from the original queue in order. For example, Q02 K1 under BOTH_LEFT gives `[1, 5, 3, 4, 2, 6]`. This README and the [complete rule tables](../../../queue_editor_env/AUTHOR_RULES.md) are author references.
+Use the output of `histories` to present recorded experience, and `show` or `serve` for a test prompt. All conditions describe the three cases for the inspected color. The `given_rules` control adds the effect table indexed by key and case and instructions for applying each entry. In Q01 each entry specifies an operation and its inspected cards. In Q02 through Q12 each entry lists the six source positions to read from the original queue in order. For example, Q02 K1 under BOTH_LEFT gives `[1, 5, 3, 4, 2, 6]`. This README and the [complete rule tables](source/AUTHOR_RULES.md) are author references.
 
 ## Run
 
-From the directory containing `queue_editor_env/`, use Python 3.10 or later:
+From the directory containing `tasks/state_prediction/queue-editor/source/`, use Python 3.10 or later:
 
 ```sh
 python3 -B -m queue_editor_env instances
