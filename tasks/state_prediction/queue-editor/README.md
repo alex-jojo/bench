@@ -40,6 +40,8 @@ The first K2 press exchanges two blue cards on opposite sides. Moving R8 to the 
 
 Each instance has 20 recorded histories, ten successful and ten failed. Each goal is reachable within its budget, and its shortest solution requires at least four presses. Recorded histories contain four to eight presses and never revisit a queue. Play stops on the first exact goal match or upon budget exhaustion. All actions and their results are observable, including in failed histories.
 
+The 20 training questions are distinct after renaming card IDs. Each question is identified by its starting color sequence and the permutation of starting positions needed to form the target queue.
+
 Twelve of the 20 histories form six matched pairs. For each key, one pair compares BOTH_LEFT with SPLIT and another compares SPLIT with BOTH_RIGHT. At the indexed step, the two queues contain identical card IDs, with only the occupants of positions 3 and 4 exchanged. Both histories press the same key at that step. Earlier steps, when present, use other keys. Every occurrence of the focal key in one member uses its focal branch. One member reaches its goal and the other exhausts its budget.
 
 For example, Q01 H11 and H20 start with these observations:

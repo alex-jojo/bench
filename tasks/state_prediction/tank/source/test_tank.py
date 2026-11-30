@@ -96,7 +96,7 @@ class TankTests(unittest.TestCase):
     def test_prompt_conditions_use_the_approved_rules(self):
         session = PredictionSession(self.cases[0])
         direct, given = (session.initial(c) for c in ("direct", "given_rules"))
-        public_protocol, table = given["protocol"].split("\n\nFor TK01, ", 1)
+        public_protocol, guide = given["protocol"].split("\n\nFor TK01, ", 1)
         self.assertEqual(direct["protocol"], public_protocol)
         self.assertEqual(direct["instruction"], given["instruction"])
         self.assertEqual({k: given[k] for k in self.cases[0]}, self.cases[0])
@@ -106,9 +106,9 @@ class TankTests(unittest.TestCase):
             for assignment in ("V1 is assigned to tanks A and B", "V2 to B and C", "V3 to C and D"):
                 self.assertIn(assignment, text)
             self.assertTrue(all(branch in text for branch in ("HIGH", "EQUAL", "LOW")))
-        for case in ("HIGH", "EQUAL", "LOW"):
-            self.assertIn(case, table)
-        self.assertIn("rules[action][comparison_case]", table)
+        for valve in PAIRS:
+            self.assertEqual(set(given["rules"][valve]), {"HIGH", "EQUAL", "LOW"})
+        self.assertIn("rules[action][comparison_case]", guide)
         self.assertNotIn("rules", direct)
         self.assertEqual(given["rules"], self.rules)
 

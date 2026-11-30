@@ -65,6 +65,8 @@ class CounterfactualTests(unittest.TestCase):
             user = json.loads(messages(instance, first, "histories")[1]["content"])
             evidence = json.loads(user["reference_context"]["content"])
             self.assertEqual(len(evidence["trajectories"]), 20)
+            self.assertEqual(len({(frozenset(h["initial"]), frozenset(h["goal"]))
+                                  for h in evidence["trajectories"]}), 20)
             edits = {}
             for history in evidence["trajectories"]:
                 self.assertNotIn("instance_id", history)

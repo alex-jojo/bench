@@ -116,6 +116,9 @@ class QueueSuite(unittest.TestCase):
                     self.assertEqual(len(set(row.values())), 3)
                 histories = load_public(instance, "histories.json")
                 self.assertEqual({h["id"] for h in histories}, {f"H{i:02}" for i in range(1, 21)})
+                questions = {(color_order(h["initial"]), tuple(h["initial"].index(card) for card in h["goal"]))
+                             for h in histories}
+                self.assertEqual(len(questions), 20)
                 self.assertEqual(Counter(h["reward"] for h in histories), {0: 10, 1: 10})
                 self.assertGreater(len({len(h["steps"]) for h in histories}), 1)
                 self.assertGreater(len({h["budget"] for h in histories}), 1)

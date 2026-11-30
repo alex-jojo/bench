@@ -2,6 +2,10 @@
 
 Each held-out question supplies the current state and one action. Submit the complete `next_state`. Board, Tank and Queue Editor compare ordered states. Rail Junction grades a set of undirected edges and uses the counterfactual split.
 
+Each of the 48 instances has 20 distinct training questions and one recorded trajectory per question. A question specifies a starting state, a reachable goal and an action budget. Ten trajectories reach the goal and ten exhaust the budget without reaching it. A step is one click, valve opening or key press. Every trajectory records four to eight steps. The public observations in each outcome group identify the instance's transition rules within its supported rule family.
+
+The offline checks replay the histories, recover the rules from the observations and compare their one-step predictions with the held-out answers. Run `python -B -m unittest verification.test_short_prediction_histories queue_editor_env.test_suite rail_junction_env.test_questions rail_junction_env.test_counterfactual` from an installed checkout.
+
 | Environment | Instances | Training evidence | Held-out cases | Execution and scoring |
 | --- | --- | --- | --- | --- |
 | [Board transitions](board/README.md) | P01–P12 | [P01](../../storage/datasets/puzzle12_short_v5/P01/public/training/learner_pack.json) | [P01](../../storage/datasets/puzzle12_short_v5/P01/public/test/questions.jsonl) | [Protocol](board/source/puzzle_prompts.py) · [Grader](../../experiments/skill_experiments/puzzle_adapter.py) |

@@ -20,6 +20,11 @@ def color_order(state):
     return "".join(card[0] for card in state)
 
 
+def question_key(initial, goal):
+    """Card numbers are arbitrary. Identify the target by its starting positions."""
+    return color_order(initial), tuple(initial.index(card) for card in goal)
+
+
 def walk_record(states, keys, goal, budget):
     steps = [{"before": before, "key": key, "after": after}
              for before, key, after in zip(states, keys, states[1:])]
@@ -87,6 +92,19 @@ def candidate_history(graph, allowed, anchor, length, success, rng, instance, fi
     if goals:
         return walk_record(states, keys, rng.choice(goals), length)
     return None
+
+
+def distinct_failure_goal(graph, allowed, history, used):
+    initial = history["initial"]
+    excluded = short_goals(graph, initial) | {s["after"] for s in history["steps"]}
+    reached = frontier = {initial}
+    for _ in range(history["budget"]):
+        frontier = {s for state in frontier for s in graph[state].values() if s in allowed} - reached
+        reached = reached | frontier
+        for goal in sorted(frontier - excluded):
+            if question_key(initial, goal) not in used:
+                return goal
+    raise ValueError("No distinct reachable goal for a failed training question")
 
 
 def history_witnesses(history, witnesses):
@@ -182,6 +200,17 @@ def make_histories(graph, witnesses, reserved, example, rng, instance):
         histories = [example, *rest]
     else:
         rng.shuffle(histories)
+    # Preserve matched presses and their evidence when a failed question only renames cards.
+    used = set()
+    for h in sorted(histories, key=lambda row: -row["reward"]):
+        initial = h["initial"]
+        key = question_key(initial, h["goal"])
+        if key in used:
+            if h["reward"]:
+                raise ValueError("Repeated successful training question")
+            h["goal"] = distinct_failure_goal(graph, allowed, h, used)
+            key = question_key(initial, h["goal"])
+        used.add(key)
     return histories, pairs
 
 

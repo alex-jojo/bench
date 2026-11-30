@@ -2,13 +2,13 @@
 
 **P01** · [Training histories](../../../storage/datasets/puzzle12_short_v5/P01/public/training/learner_pack.json) · [Held-out cases](../../../storage/datasets/puzzle12_short_v5/P01/public/test/questions.jsonl) · [Protocol](source/puzzle_prompts.py) · [Grader](../../../experiments/skill_experiments/puzzle_adapter.py) · [Native package](source/)
 
-The early P01 and twelve-instance P01–P12 suite share a parameterized transition engine, dataset reader, single-submission protocol and whole-board grader. Layouts, rules and training goals live in instance configurations. Python 3.10+ and the standard library suffice.
+The early P01 and twelve-instance P01–P12 suite share a parameterized transition engine, dataset reader, single-submission protocol and whole-board grader. Each instance has a fixed layout and rule set. Python 3.10+ and the standard library suffice.
 
-Use `storage/datasets/puzzle12_short_v5` for the twelve-instance benchmark. Each instance has twenty recorded attempts of four to eight clicks, ten successful and ten budget exhaustions. All five lengths occur in each instance. Read the starting budget from each attempt.
+Use `storage/datasets/puzzle12_short_v5` for the twelve-instance benchmark. Each instance has twenty different starting boards and twenty different reachable targets. Each trajectory's `initial_observation` supplies its board, goal and budget. Ten attempts reach their goal and ten miss it. Each outcome group contains two trajectories at each length from four to eight clicks. A terminal submission or automatic check adds no click.
 
-Prediction and induction prompts tell the learner to classify the clicked cell by its pre-click value. For each glyph, the author check enumerates all clicked-cell modes, stencils, clip/wrap boundaries and four-bit neighbor tables supported by the engine. Exactly one distinct transition function on the public layout fits the twenty trajectories. Different encodings that produce identical outputs for every legal input count as one function. Both endpoints of every held-out question are excluded from all training boards and goals across the suite.
+Prediction and induction prompts tell the learner to classify the clicked cell by its pre-click value. For each glyph, the author check enumerates all clicked-cell modes, stencils, clip/wrap boundaries and four-bit neighbor tables supported by the engine. The successful trajectories and the failed trajectories each identify exactly one transition function on the public layout. Different encodings that produce identical outputs for every legal input count as one function. Both endpoints of every held-out question are excluded from all training boards and goals across the suite.
 
-Rebuild with `python -B -m state_prediction_env.short_histories`. The builder uses the frozen v4 layouts, questions, answers and hidden transition rules. V5 supplies new training histories, starting boards and goals. The v4 files remain available for historical runs.
+Rebuild with `python -B -m state_prediction_env.distinct_histories`. The builder updates the public training histories in the established dataset directory. For the earlier shared-goal histories, check out [the previous revision](https://github.com/alex-jojo/bench/tree/750ab10cdfcde320b2fa0d9a05a4573ef6024528/storage/datasets/puzzle12_short_v5).
 
 ## Implementation
 

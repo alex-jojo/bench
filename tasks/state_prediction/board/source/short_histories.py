@@ -29,9 +29,9 @@ def dump(path, obj):
     path.write_bytes((json.dumps(obj, indent=2) + "\n").encode())
 
 
-def reserved_states():
+def reserved_states(source=SOURCE):
     reserved = set()
-    for folder in sorted(SOURCE.glob("P??")):
+    for folder in sorted(source.glob("P??")):
         data = PuzzleDataset(folder)
         reserved.update(number(q["before"]) for q in data.questions())
         reserved.update(number(a["next_state"]) for a in data.answers().values())
@@ -102,10 +102,11 @@ def walk(rng, edges, remaining, start, goal, success, limit):
     return path
 
 
-def record(index, path, goal):
+def record(index, path, goal, *, budget=None):
     end = path[-1][-1]
     reward = int(end == goal)
-    budget = 8 if reward else len(path)
+    if budget is None:
+        budget = 8 if reward else len(path)
     steps = []
     for i, (old, key, new) in enumerate(path, 1):
         after = {"colors": board(new), "remaining_clicks": budget - i, "terminal": i == budget}
