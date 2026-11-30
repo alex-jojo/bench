@@ -1,8 +1,8 @@
 # Floor plan
 
-**FP01** 路 [External training path](../../../baselines/README.md#shared-held-out-evaluation) 路 [Held-out cases](source/data/evaluation/FP01/QUESTIONS_12.json) 路 [Protocol](source/design/instance-variants.md) 路 [Grader](source/protocol.py) 路 [Native package](source/)
+**FP01** 路 [Training histories](source/data/public/instances/FP01/TRAINING20.jsonl) 路 [Held-out cases](source/data/evaluation/FP01/QUESTIONS_12.json) 路 [Protocol](source/design/instance-variants.md) 路 [Grader](source/protocol.py) 路 [Native package](source/)
 
-Floor Plan training trajectories are supplied separately at `tasks/dependency/floor-plan/source/data/public/instances/<instance>/TRAINING20.jsonl`. The shared evaluator also accepts a mounted file through `--histories` for `direct20`.
+Each office ships twenty training work orders with distinct combinations of starting artifacts and requested deliverables. Ten trajectories end in acceptance and ten end in failure. Every trajectory takes four to eight tool calls. The shared evaluator reads the office’s `TRAINING20.jsonl` for `direct20`. The [CPU verification](../trajectories/README.md) checks that public observations distinguish the twelve documented processing conventions and determine acceptance on every reachable inventory.
 
 FP01鈥揊P12 are twelve drawing offices with different processing dependencies. Each office supplies twelve work orders, for 144 evaluation episodes per condition. A work order specifies the requested deliverable and the artifacts already on hand. Each tool call processes one step, inspects the current inventory, or submits the result. The evaluator checks whether the requested deliverable is ready and how many calls the agent used.
 

@@ -38,9 +38,9 @@ def recipes():
 
     test_file = (Path(__file__).resolve().parents[3] / "storage/workshop/suites/"
                  "w01_suite12_four_gpu6_20261109_v1/data/private/W12/TEST_TASKS.json")
-    held_out = {(frozenset(t["initial_nodes"]), t["goal_key"]) for t in json.loads(test_file.read_bytes())}
+    unavailable = {(frozenset(t["initial_nodes"]), t["goal_key"]) for t in json.loads(test_file.read_bytes())}
     for n, (stock, goal, symbols, good) in enumerate(examples, 1):
-        if not good and symbols[-1] != "S" and (frozenset(stock), goal) in held_out:
+        if not good and symbols[-1] != "S" and (frozenset(stock), goal) in unavailable:
             goal = next("local:" + node for node in core.NODES if symbols[-1] in ancestors([node])
-                        and (frozenset(stock), "local:" + node) not in held_out)
-        yield history(config, f"R{n:02}", stock, goal, symbols, good, held_out)
+                        and (frozenset(stock), "local:" + node) not in unavailable)
+        yield history(config, f"R{n:02}", stock, goal, symbols, good, unavailable)

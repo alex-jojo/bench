@@ -101,13 +101,6 @@ class FamilySkillsTest(unittest.TestCase):
                         self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})
                         self.assertEqual(body, json.loads(direct[1]["content"]))
                         self.assertEqual(creation["initial_observation"], direct[1]["content"])
-                # Floor-plan histories can be added independently per instance.
-                if adapter.prefix == "FP":
-                    path = adapter.history_path
-                    if not path.exists() or (path.suffix == ".json" and len(json.loads(path.read_bytes())) != 20):
-                        with self.assertRaisesRegex(ValueError, "needs 20 public trajectories"):
-                            adapter.training(iid)
-                        continue
                 ids = [r["id"] for r in adapter.training(iid)]
                 self.assertEqual(len(set(ids)), 20)
                 for ident in ids:

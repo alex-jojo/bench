@@ -21,13 +21,20 @@ def prefixes(config, supplied):
             yield set(kept), actions
 
 
-def history(config, ident, supplied, goal, actions, good, held_out):
+def history(config, ident, supplied, goal, actions, good, unavailable):
     supplied = set(supplied)
     candidates = []
-    for initial, prefix in prefixes(config, supplied):
-        if (frozenset(initial), goal) in held_out:
+    handoffs = [(initial, prefix + list(actions)) for initial, prefix in prefixes(config, supplied)]
+    # A later handoff can also supply the first part of a solved route. The
+    # terminal probe stays unchanged, including its inventory at submission.
+    if good:
+        ready = supplied.copy()
+        for i, node in enumerate(actions[:-1], 1):
+            ready.add(node)
+            handoffs.append((ready.copy(), list(actions[i:])))
+    for initial, path in handoffs:
+        if (frozenset(initial), goal) in unavailable:
             continue
-        path = prefix + list(actions)
         if len(path) == 1:
             # Preserve the planned failure after checking one independent station.
             for n in core.NODES:
@@ -62,14 +69,15 @@ def history(config, ident, supplied, goal, actions, good, held_out):
         row = {"id": ident, "synthetic": True, "source": "actual_configurable_CPU_backend_reference_execution",
                "model_calls": 0, "contains_model_reasoning": False,
                "initial": core.expand_initial(core.public_initial(task)), "steps": steps, "terminal": terminal}
+        unavailable.add((frozenset(initial), goal))
         return row, core.Episode(config, task), episode.messages()
     raise ValueError(f"No qualifying training demonstration for {config['instance']}/{ident}")
 
 
 def recipes(config, tests, designs):
-    held_out = {(frozenset(q["initial_nodes"]), q["goal_key"]) for q in tests}
+    unavailable = {(frozenset(q["initial_nodes"]), q["goal_key"]) for q in tests}
     for i, design in enumerate(designs, 1):
-        yield history(config, f"R{i:02}", design["stock"], design["goal"], design["actions"], i <= 10, held_out)
+        yield history(config, f"R{i:02}", design["stock"], design["goal"], design["actions"], i <= 10, unavailable)
 
 
 def compact_files(directory, world, records):

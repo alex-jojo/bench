@@ -124,8 +124,8 @@ def workflow(audit,args):
     from workflow_dependency_env.adapter import SuiteAdapter
     from workflow_dependency_env.instances import load_mechanism
     from workflow_dependency_env.runner import correct_rules
-    frozen_root = ROOT / "tasks/dependency/workshop/editions/workshop_suite12_gpu6_20261109_v1"
-    data = args.workflow_data or frozen_root / "data"
+    released_data = ROOT / "storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data"
+    data = args.workflow_data or released_data
     adapter = SuiteAdapter(data)
     archived = []
     frozen = None
@@ -133,7 +133,7 @@ def workflow(audit,args):
         nonlocal frozen
         if read(data / "private" / iid / "MECHANISM.json") == load_mechanism(iid):
             return adapter.session, correct_rules(adapter,iid)
-        if not (iid == "W12" and data.resolve() == (frozen_root / "data").resolve()):
+        if not (iid == "W12" and data.resolve() == released_data.resolve()):
             raise ValueError(f"Unrecognized dataset/mechanism mismatch for {iid} at {data}")
         if frozen is None:
             from workshop_suite12_gpu6_20261109_v1.driver import correct_rules as released_rules

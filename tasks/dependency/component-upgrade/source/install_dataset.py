@@ -64,21 +64,27 @@ def training(instance="CU01"):
     graph = GRAPHS[instance]
     records = []
     children = sorted(c for c, parents in graph.items() if parents)
+    held_out = {(tuple(q["stock"]), tuple(q["targets"])) for q in ORDERS[instance]}
     for i, child in enumerate(children):
+        # Long solved chains start with their common root already supplied.
+        solved_stock = ["Runtime"] if len(prerequisites([child], graph)) > 7 else []
         for good in (True, False):
             ident = f"{instance}-R{len(records)+1:02}"
             if good:
-                # Isolate one target's complete prerequisite chain. Very long chains
-                # start with the already demonstrated common root in stock.
-                supplied = ["Runtime"] if len(prerequisites([child], graph)) > 7 else []
-                case = order(ident, supplied, [child])
+                case = order(ident, solved_stock, [child])
                 actions = plan(case)
                 if len(actions) == 3:
                     actions.insert(1, "inspect")
             else:
-                # Do real installation work, then attempt a not-yet-enabled package.
-                case = order(ident, (), (child, "Runtime"))
-                ready = set()
+                # Probe a premature installation on a different, deliverable handoff.
+                for supplied_part in ("Runtime", "Glyph", "Font", "Text"):
+                    case = order(ident, [supplied_part], [child])
+                    if (child not in case["stock"] and case["stock"] != solved_stock
+                            and (tuple(case["stock"]), (child,)) not in held_out):
+                        break
+                else:
+                    raise ValueError(f"No distinct training handoff for {ident}")
+                ready = set(case["stock"])
                 actions = []
                 for turn in range(2 + i % 4):
                     choices = sorted(c for c, parents in graph.items() if c not in ready and set(parents) <= ready)

@@ -81,23 +81,28 @@ Processing is single-use. Repeating completed processing or processing with a mi
 Whenever a receipt includes available_outputs, use that list as the complete current inventory. An invalid_action_format receipt consumes one call and executes zero actions. If the order remains open, choose the next single action from the last confirmed inventory."""
 
 def processing_rules(office):
-    number = OFFICES.index(office) + 1
+    number = OFFICES.index(office)
+    return convention_rules(number % 2, number // 4, (number // 2) % 2)
+
+
+def convention_rules(mosaic, geometry, room_side_doors):
+    """The two registration, three geometry and two door conventions in the public design."""
     parents = {
         "split_intersections": ["wall_axes"], "weld_endpoints": ["split_axes"],
         "build_floor_slabs": ["room_boundaries"], "extrude_walls": ["wall_footprints"],
         "cut_openings": ["wall_solids", "door_positions"],
         "trace_rooms": ["wall_network"], "build_wall_footprints": ["wall_network"],
-        "resolve_door_positions": ["room_boundaries" if (number - 1) % 4 >= 2 else "wall_network"],
+        "resolve_door_positions": ["room_boundaries" if room_side_doors else "wall_network"],
     }
-    if number % 2:
+    if not mosaic:
         parents.update(calibrate_west_sheet=["source_sheets"], calibrate_east_sheet=["source_sheets"],
                        stitch_sheets=["west_metric", "east_metric"], extract_wall_axes=["assembled_plan"])
     else:
         parents.update(stitch_sheets=["source_sheets"], calibrate_mosaic=["assembled_plan"],
                        extract_wall_axes=["metric_mosaic"])
-    if 5 <= number <= 8:
+    if geometry == 1:
         parents["trace_rooms"] = ["wall_footprints"]
-    if number >= 9:
+    if geometry == 2:
         parents["build_wall_footprints"] = ["room_boundaries"]
     return {name: {"requires_all": inputs, "produces": [STAGES[name][0]]}
             for name, inputs in parents.items()}
@@ -109,8 +114,17 @@ class ProtocolOrder(GroupedOrder):
     def __init__(self, office="FP01", case="T01", wire_format="report"):
         if wire_format not in FORMATS:
             raise ValueError(f"Unknown reference format: {wire_format}")
-        self.rules = processing_rules(office)
         target, supplied = cases_for(office)[case]
+        self._initialize(office, "floor-plan-" + case[1:], target, supplied)
+
+    @classmethod
+    def training_order(cls, office, ident, target, supplied):
+        episode = cls.__new__(cls)
+        episode._initialize(office, f"floor-plan-{office}-training-{ident}", target, supplied)
+        return episode
+
+    def _initialize(self, office, order_id, target, supplied):
+        self.rules = processing_rules(office)
         self.required_output = target
         self.targets = ("floor_slabs", "walls_with_openings") if target == "complete_model" else (target,)
         self.initial_spent_operations = set()
@@ -120,7 +134,6 @@ class ProtocolOrder(GroupedOrder):
         for name in self.initial_spent_operations:
             self.available.update(self.rules[name]["produces"])
         self.work, self.max_calls = 12, 14
-        order_id = "floor-plan-" + case[1:]
         self.task = {"work_order_id": order_id, "initial_work_units": self.work}
         title, description = TARGETS[target]
         self.order = {

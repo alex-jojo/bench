@@ -86,11 +86,7 @@ class RefinerTest(unittest.TestCase):
 
         families = [FamilyInputs("multi_select", prefix + "01", protocol=mode)
                     for prefix in ("GB", "PR", "MR", "OL") for mode in ("interactive", "selection")]
-        families += [FamilyInputs("dependency", iid) for iid in ("R01", "W01", "CU01", "CU01S")]
-        # Floor Plan ships its public interface before its training histories.
-        floor = FamilyInputs("dependency", "FP01")
-        floor.histories = [{"id": f"H{i:02}", "steps": [], "instance_id": "FP01"} for i in range(1, 21)]
-        families.append(floor)
+        families += [FamilyInputs("dependency", iid) for iid in ("R01", "W01", "CU01", "CU01S", "FP01")]
         adapters = [(a.instance, a) for a in families]
         adapters += [(iid, evidence(iid)) for iid in ("MX01", "OD01", "CO01", "HT01")]
         for iid, adapter in adapters:

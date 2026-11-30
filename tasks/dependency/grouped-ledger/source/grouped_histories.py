@@ -17,7 +17,7 @@ SOURCE = "actual_configurable_CPU_backend_reference_execution"
 
 
 def training_batch(suite, number):
-    """Use an independent quarter and account catalog; matched attempts use the same delivery."""
+    """Use a separate practice quarter and account catalog for this batch."""
     batch = f"practice-{number:02}"
     catalog = [(f"Q{number:02}{i}", f"8{number:02}{i}", line)
                for i, line in enumerate(("Returns", "Revenue", "Revenue"), 1)]
@@ -42,20 +42,28 @@ def scenarios(suite, world):
     mapping, totals, publish = "map_lines", "aggregate", "publish"
     expanded = (outer, middle, inner)
     catalog = (first, second)
-    # Supplied operations, goal, accepted attempt, contrasting rejected attempt.
-    # Goals expressed as tool names use that tool's advertised output.
+    # Each tuple specifies the supplier handoff, requested output and attempted actions.
     return [
-        ((), outer, [outer, publish], [*catalog, middle]),
-        ((), middle, [outer, middle, publish], [outer, second]),
-        ((), inner, [*expanded, publish], [outer, inner]),
-        ((first,), second, [second, publish], [outer, first]),
-        ((outer, middle, first), mapping, [second, inner, mapping, publish], [second, mapping]),
-        (expanded, mapping, [first, second, mapping, publish], [first, mapping]),
-        ((*expanded, first), totals, [second, mapping, totals, publish], [second, totals]),
-        (catalog, "source_rows", [*expanded, publish], [outer, middle, publish]),
-        ((outer, middle), first, [inner, first, publish], [inner, publish]),
-        ((outer, first), mapping, [middle, second, inner, mapping, publish],
-         [second, middle, inner, mapping, totals, publish]),
+        ((), outer, [outer, publish]),
+        ((first,), middle, [outer, middle, publish]),
+        ((), inner, [*expanded, publish]),
+        ((first,), second, [second, publish]),
+        ((outer, middle, first), mapping, [second, inner, mapping, publish]),
+        (expanded, mapping, [first, second, mapping, publish]),
+        ((*expanded, first), totals, [second, mapping, totals, publish]),
+        (catalog, "source_rows", [*expanded, publish]),
+        ((outer, middle), first, [inner, first, publish]),
+        ((outer, first), mapping, [middle, second, inner, mapping, publish]),
+        ((), middle, [*catalog, middle]),
+        ((outer,), second, [middle, inner, second]),
+        ((first,), inner, [outer, inner]),
+        ((first,), "source_rows", [outer, first]),
+        ((outer, middle, first), totals, [second, mapping]),
+        ((outer, middle), totals, [inner, first, mapping]),
+        ((*expanded, first), mapping, [second, totals]),
+        (catalog, inner, [outer, middle, publish]),
+        ((outer, middle), second, [inner, publish]),
+        ((outer, first), "source_rows", [second, middle, inner, mapping, totals, publish]),
     ]
 
 
@@ -87,15 +95,14 @@ def build(suite, world):
     tools = suite.public["tools"]
     records = []
     cases = scenarios(suite, world)
-    for i in range(20):
-        supplied, goal, success, failure = cases[i % 10]
+    for i, (supplied, goal, actions) in enumerate(cases):
         target = tools[goal]["produces"] if goal in tools else goal
         case = {"id": f"H{i+1:02}", "required_output": target, "work_units": 7,
                 "supplied": [tools[k]["produces"] for k in supplied]}
         initial = public_order(case)["initial"]
         initial["work_order_id"] = f"ledger-{world.lower()}-training-{i+1:02}"
         initial["listed_tool_order"] = list(tools)
-        names = list(success if i < 10 else failure)
+        names = list(actions)
         if len(names) <= 3:
             names.insert(0, "inspect")
         if len(names) == 3:
@@ -127,9 +134,12 @@ def audit_world(suite, world, records, held_out, tools):
     require([r["id"] for r in records] == ids, f"Unexpected training IDs in {world}")
     successes = sum(r["terminal"]["task_success"] for r in records)
     require(successes == 10, f"Unbalanced outcomes in {world}")
+    seen = set()
     for n, record in enumerate(records, 1):
         initial = record["initial"]
         signature = (frozenset(inventory(initial)), initial["required_output"])
+        require(signature not in seen, f"Repeated training stock and goal in {world}")
+        seen.add(signature)
         require(signature not in held_out, f"Reused held-out inventory and goal in {world}")
         require(initial["listed_tool_order"] == list(suite.public["tools"]), "Tool list differs from test")
         require(initial["work_order_id"] == f"ledger-{world.lower()}-training-{n:02}", "Invalid training order ID")
@@ -141,12 +151,7 @@ def audit_world(suite, world, records, held_out, tools):
                 "Invalid public training order")
         names = [step["action"]["name"] for step in record["steps"]]
         require(execute(suite, world, initial, n, names) == record, f"Training replay mismatch: {world} R{n:02}")
-        if n <= 10:
-            partner = records[n + 9]
-            require((initial | {"work_order_id": ""}) == (partner["initial"] | {"work_order_id": ""}),
-                    "Contrasting attempts have different stock or goal")
-            require(record["terminal"]["task_success"] and not partner["terminal"]["task_success"],
-                    "Expected matched success and failure")
+        require(4 <= len(names) <= 8, f"Invalid length in {world}/{record['id']}")
 
     learner = PublicLedger(records, tools)
     states = learner.reachable()

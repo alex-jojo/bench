@@ -1,6 +1,6 @@
 # Dependency environments
 
-Each instance defines prerequisites and acceptance rules. The grader runs the environment through submission or termination. Use the [runner-native trajectories](trajectories/README.md) for Workshop, Grouped Ledger, Component Upgrade and its export-only variant. For the released Workshop suite, use its version-matched runtime.
+Each instance defines prerequisites and acceptance rules. The grader runs the environment through submission or termination. Use the [runner-native trajectories](trajectories/README.md) for all five environments. Each instance has twenty distinct training work orders, one trajectory per order, ten accepted and ten failed. Each trajectory contains four to eight executed tool calls. For the released Workshop suite, use its version-matched runtime.
 
 | Environment | Instances | Training evidence | Held-out cases | Execution and scoring |
 | --- | --- | --- | --- | --- |
@@ -8,6 +8,6 @@ Each instance defines prerequisites and acceptance rules. The grader runs the en
 | [Grouped ledger](grouped-ledger/README.md) | R01–R12 | [R01](grouped-ledger/source/data/grouped_training_v10/public/instances/R01/TRAINING20.jsonl) | [Paired orders](grouped-ledger/source/data/grouped/evaluation/WORK_ORDERS.json) | [Protocol](grouped-ledger/source/protocol.py) · [Grader](grouped-ledger/source/grouped.py) |
 | [Component upgrade](component-upgrade/README.md) | CU01–CU12 | [CPU replay generator](component-upgrade/source/install_dataset.py) | [Order definitions](component-upgrade/source/install_dataset.py) | [Protocol](component-upgrade/source/installation.py) · [Grader](component-upgrade/source/installation.py) |
 | [Export-only component upgrade](export-only/README.md) | CU01S | [CU01S](export-only/source/data/fixtures_v6/public/training.jsonl) | [CU01S](export-only/source/data/fixtures_v6/public/questions.json) | [Protocol](export-only/source/data/fixtures_v6/public/interface.json) · [Grader](export-only/source/core.py) |
-| [Floor plan](floor-plan/README.md) | FP01–FP12 | [External histories](floor-plan/README.md) | [FP01](floor-plan/source/data/evaluation/FP01/QUESTIONS_12.json) | [Protocol](floor-plan/source/design/instance-variants.md) · [Grader](floor-plan/source/protocol.py) |
+| [Floor plan](floor-plan/README.md) | FP01–FP12 | [FP01](floor-plan/source/data/public/instances/FP01/TRAINING20.jsonl) | [FP01](floor-plan/source/data/evaluation/FP01/QUESTIONS_12.json) | [Protocol](floor-plan/source/design/instance-variants.md) · [Grader](floor-plan/source/protocol.py) |
 
 The numbered links open the first instance. Substitute another listed instance ID in that path. Shared sources identify instances within the file or in the linked loader.

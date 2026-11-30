@@ -4,6 +4,10 @@ from pathlib import PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipInfo
 
 
+def layout_for(family):
+    return {"workshop_revised": "workshop", "floor_plan": "ledger"}.get(family, family)
+
+
 def write(z, name, obj):
     entry = ZipInfo(str(name))
     entry.create_system = 3
@@ -17,6 +21,7 @@ def read(z, name):
 
 
 def emit_case(z, family, world, ident, episode, opening, actions):
+    family = layout_for(family)
     base = PurePosixPath(world, ident)
     history = list(opening)
     steps = []
@@ -62,6 +67,7 @@ def emit_case(z, family, world, ident, episode, opening, actions):
 
 def public_history(z, family, world, ident):
     """Whitelist actor-visible observations. Never feed evaluator diagnostics to the learner."""
+    family = layout_for(family)
     base = PurePosixPath(world, ident)
     if family == "workshop":
         steps = read(z, base / "STEPS.json")

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from component_upgrade_env import install_dataset as cu
 from component_upgrade_env import installation
+from floor_plan_env import protocol as floor, training as floor_training
 from component_upgrade_single_env import core as single
 from workflow_dependency_env.instances import load_mechanism
 from .revised_w12 import recipes
@@ -32,6 +33,8 @@ def sources(family, world, records=None):
         config = load(directory / "MECHANISM.json")
         designs = load(Path(__file__).with_name("workshop_probes.json"))[world]
         yield from workshop_histories.recipes(config, load(directory / "TEST_TASKS.json"), designs)
+    elif family == "floor_plan":
+        yield from floor_training.recipes(world)
     elif family == "ledger":
         suite = ledger.GroupedSuite()
         for n in range(1, 11):
@@ -80,6 +83,10 @@ def tests(family, world):
         for q in suite.questions(world):
             ep = suite.session(world, q)
             yield q["id"], ep, ep.messages()
+    elif family == "floor_plan":
+        for ident in floor.cases_for(world):
+            ep = floor.ProtocolOrder(world, ident)
+            yield ident, ep, ep.messages()
     elif family == "component":
         for case in cu.ORDERS[world]:
             yield case["work_order_id"], installation.Episode(case), installation.messages(case)

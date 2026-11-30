@@ -270,16 +270,6 @@ class SharedEvaluation(unittest.TestCase):
                     suite = Suite(family, iid)
                     case = next(iter(suite.questions))
                     self.assertEqual(len(suite.questions), 12)
-                    if suite.prefix == "FP" and not suite.inputs.history_path.is_file():
-                        with self.assertRaisesRegex(ValueError, "needs 20 public trajectories"):
-                            suite.opening(case, "direct20", "", suite.session(case))
-                        # Supply fixture histories through the same external-file interface as the CLI.
-                        histories = tempfile.TemporaryDirectory()
-                        self.addCleanup(histories.cleanup)
-                        path = Path(histories.name) / "TRAINING20.jsonl"
-                        path.write_text("".join(json.dumps({"id": f"H{n:02}", "instance_id": iid,
-                            "initial": {}, "steps": [], "terminal": {}}) + "\n" for n in range(1, 21)), encoding="utf8")
-                        suite.inputs.history_path = path
                     openings = {}
                     for method in METHODS:
                         skill = "" if method in CONTROLS else "Frozen fixture"
