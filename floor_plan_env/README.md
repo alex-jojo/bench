@@ -17,6 +17,20 @@ python -m unittest floor_plan_env.test_protocol
 
 See the [office conventions and protocol](design/instance-variants.md), [public work orders](data/evaluation), and [private evaluator keys](data/private). The tests replay every example solution and independently count the shortest accepted action sequences for every order.
 
+## Evaluate given rules on a running vLLM server
+
+Use the shared baseline evaluator with request-level cache isolation for new Floor Plan runs on a vLLM V1 endpoint that supports `cache_salt`.
+
+```sh
+python -m experiments.baseline_eval dependency FP01 given_rules \
+  --base-url http://127.0.0.1:18820/v1 --model Qwen3-4B \
+  --isolate-vllm-cache --out results/fp-given-rules/FP01
+```
+
+Run the command for FP01 through FP12 with a fresh output directory for each office to score all 144 work orders. Add `--case T02` to try a single work order. The flag sends and records a fresh `cache_salt` on every model call, so concurrent requests cannot reuse each other's cached prefix blocks. Each run records the cache policy in `metrics.json`.
+
+On GPU 0 of the 154 host, a 16-worker run with Qwen3-4B and vLLM 0.11.0 at benchmark revision `a13c9b4` scored 133 of 144 with request-level isolation, compared with 7 of 144 with shared prefixes. The prompts, seeds, sampling settings, and scoring protocol were held fixed. All 144 work orders were graded in both runs.
+
 ## Reproduce the complete-stock evaluation
 
 From the repository root on Linux, run the following command in the historical inference environment. Select a free physical GPU and the local checkpoint directory. The command validates the model files, starts vLLM on loopback, runs the evaluation, records the results and shuts down the service it started.
