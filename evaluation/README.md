@@ -10,4 +10,4 @@ Run from the repository root with `python -m skill_experiments eval FAMILY INSTA
 
 Each scored case has a `cases/<case>/episode.json`. The run's `metrics.json` records the selected cases, model settings, per-case skill digests, correct answers, scored cases and planned cases. An unscored case is identified separately. SkillRefiner also records `refinement_format_status` from its v5 receipt.
 
-Multi-select uses interactive tool episodes with hidden step rewards by default. Use the original protocol for an archived replay. See the [PR01 walkthrough](../README.md#supplier-review-walkthrough-pr01) for a complete example and [verification](../verification/) for the offline checks.
+Multi-select uses interactive tool episodes with hidden step rewards by default. Use the original protocol for an archived replay. See the [PR01 walkthrough](../README.md#supplier-review-walkthrough-pr01) for a complete example and [verification](verification/) for the offline checks.

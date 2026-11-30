@@ -1,10 +1,10 @@
 # Workflow dependencies
 
-**W01** · [Training histories](../../../storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data/public/instances/W01/TRAINING20.jsonl) · [Held-out cases](../../../storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data/evaluation/W01/QUESTIONS_12.json) · [Protocol](../../../workshop_suite12_gpu6_20261109_v1/runtime/suite_adapter.py) · [Grader](../../../workshop_suite12_gpu6_20261109_v1/runtime/workshop.py) · [Native package](../../../workflow_dependency_env/)
+**W01** · [Training histories](../../../storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data/public/instances/W01/TRAINING20.jsonl) · [Held-out cases](../../../storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data/evaluation/W01/QUESTIONS_12.json) · [Protocol](editions/workshop_suite12_gpu6_20261109_v1/runtime/suite_adapter.py) · [Grader](editions/workshop_suite12_gpu6_20261109_v1/runtime/workshop.py) · [Native package](source/)
 
-The released suite pairs its data with the [version-matched backend](../../../workshop_suite12_gpu6_20261109_v1/runtime/). [Revised W12](../../../dependency_trajectories/README.md) has its own training archive and acceptance rules.
+The released suite pairs its data with the [version-matched backend](editions/workshop_suite12_gpu6_20261109_v1/runtime/). [Revised W12](../trajectories/README.md) has its own training archive and acceptance rules.
 
-See the [runner-native training logs and test verification](../../../dependency_trajectories/README.md) for the scripted CPU trajectories.
+See the [runner-native training logs and test verification](../trajectories/README.md) for the scripted CPU trajectories.
 
 W01–W12 are twelve manufacturing environments. Each has independent training and test episodes and a fixed dependency graph.
 
@@ -34,10 +34,10 @@ The execution prompt follows the grouped-ledger work-order format. The user mess
 Run the environment checks:
 
 ```bash
-python -B -m unittest discover -s workflow_dependency_env/tests -v
+python -B -m unittest discover -s tasks/dependency/workshop/source/tests -v
 ```
 
-The environment and basic runner tests use the Python standard library. Trace2Skill integration needs the pinned clean submodule and `skill_experiments/requirements-trace-adapter.txt`. Model evaluation also needs the local tokenizer and inference service.
+The environment and basic runner tests use the Python standard library. Trace2Skill integration needs the pinned clean submodule and `experiments/skill_experiments/requirements-trace-adapter.txt`. Model evaluation also needs the local tokenizer and inference service.
 
 ## Experiment runner
 

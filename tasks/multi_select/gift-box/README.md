@@ -1,8 +1,8 @@
 # Gift-box packing across twelve stores
 
-**GB01** · [Training histories](../../../gift_box_env/data/GB01/public/training/trajectories.jsonl) · [Held-out cases](../../../gift_box_env/data/GB01/public/test/questions.jsonl) · [Protocol](../../../multi_select/README.md) · [Grader](../../../gift_box_env/core.py) · [Native package](../../../gift_box_env/)
+**GB01** · [Training histories](source/data/GB01/public/training/trajectories.jsonl) · [Held-out cases](source/data/GB01/public/test/questions.jsonl) · [Protocol](../suite/README.md) · [Grader](source/core.py) · [Native package](source/)
 
-For the single-response [multi-select benchmark](../../../multi_select/README.md), run `python -m multi_select messages GB01 Q01` from the repository root. The interactive environment below provides the original trajectories.
+For the single-response [multi-select benchmark](../suite/README.md), run `python -m multi_select messages GB01 Q01` from the repository root. The interactive environment below provides the original trajectories.
 
 The suite has 12 fictional gift shops, 240 recorded training episodes and 144 held-out orders. Each shop follows its own fixed policy. For each new order, the agent selects from eight shelf items, packs one unit per call and seals the box within 12 calls. A delivery succeeds when the quantities in the sealed box exactly match that shop's policy for the order.
 

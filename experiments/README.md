@@ -2,7 +2,7 @@
 
 Both protocols cover 12 instances each of gift packing, supplier review, meeting rooms and onboarding letters. Each instance has 20 training histories and 12 test questions. The selection runner grades one selected set per question. The four-system runner executes the original multi-turn tools. They use separate system prompts, graders and output directories.
 
-Run from the repository root with Python 3.10 or later. Use the published environment datasets in this checkout. For model evaluation, install the [Qwen runtime](../qwen3_runtime/ENVIRONMENT.md), place the matching tokenizer at `storage/models/Qwen3-4B`, and start Qwen3-4B vLLM completion endpoints on localhost ports 18820–18822 with a 32768-token context. The runners use the Qwen chat template with thinking enabled. Native methods also require both pinned Git submodules and their Python dependencies.
+Run from the repository root with Python 3.10 or later. Use the published environment datasets in this checkout. For model evaluation, install the [Qwen runtime](qwen3_runtime/ENVIRONMENT.md), place the matching tokenizer at `storage/models/Qwen3-4B`, and start Qwen3-4B vLLM completion endpoints on localhost ports 18820–18822 with a 32768-token context. The runners use the Qwen chat template with thinking enabled. Native methods also require both pinned Git submodules and their Python dependencies.
 
 ## Single-response selection
 
@@ -51,5 +51,5 @@ python -B -m experiments.process_rewards GB01 Q01 path/to/episode.json
 With the model server already running, supply its port and a fresh output directory.
 
 ```sh
-python -B experiments/gift_methods/run_pair.py --port 18820 --data gift_box_env/data --output results/gift-native --trace Trace2Skill --pyramid skill_pyramid --weights storage/models/Qwen3-4B
+python -B experiments/gift_methods/run_pair.py --port 18820 --data tasks/multi_select/gift-box/source/data --output results/gift-native --trace Trace2Skill --pyramid skill_pyramid --weights storage/models/Qwen3-4B
 ```

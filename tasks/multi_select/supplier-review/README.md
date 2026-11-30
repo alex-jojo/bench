@@ -1,10 +1,10 @@
 # PR01: supplier admission through independent checks
 
-**PR01** · [Training histories](../../../storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data/instances/PR01/public/training/trajectories.jsonl) · [Held-out cases](../../../storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data/instances/PR01/public/test/questions.jsonl) · [Protocol](../../../multi_select/README.md) · [Grader](../../../parallel_review_env/suite.py) · [Native package](../../../parallel_review_env/)
+**PR01** · [Training histories](../../../storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data/instances/PR01/public/training/trajectories.jsonl) · [Held-out cases](../../../storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data/instances/PR01/public/test/questions.jsonl) · [Protocol](../suite/README.md) · [Grader](source/suite.py) · [Native package](source/)
 
 The maintained PR01–PR12 suite uses six checks and the interactive protocol. The single-organization and eight-check X/Y editions are separate historical datasets.
 
-For the single-response [multi-select benchmark](../../../multi_select/README.md), run `python -m multi_select messages PR01 Q01` from the repository root. The interactive environment below provides the original trajectories.
+For the single-response [multi-select benchmark](../suite/README.md), run `python -m multi_select messages PR01 Q01` from the repository root. The interactive environment below provides the original trajectories.
 
 This is the A–F, twelve-organization version of the parallel review environment.
 The environment retains the accepted A–F task, prompts and scoring, with native
@@ -111,7 +111,7 @@ at `storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data`.
 
 The existing pipeline supports no context, given rules, direct experience,
 one Qwen skill, twenty independent Qwen skills concatenated verbatim, and
-Trace2Skill. `skill_experiments/configs/pr01_af_twelve.example.json` selects the
+Trace2Skill. `experiments/skill_experiments/configs/pr01_af_twelve.example.json` selects the
 three most recent comparison conditions. Copy it to a local configuration and
 set external data, tokenizer, output, and endpoint locations before running.
 

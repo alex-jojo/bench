@@ -1,6 +1,6 @@
 # Tank state prediction
 
-**TK01** · [Training histories](../../../tank_env/data/TK01/public/histories.json) · [Held-out cases](../../../tank_env/data/TK01/public/questions.json) · [Protocol](../../../tank_env/public.py) · [Grader](../../../evaluation/baseline_suites.py) · [Native package](../../../tank_env/)
+**TK01** · [Training histories](source/data/TK01/public/histories.json) · [Held-out cases](source/data/TK01/public/questions.json) · [Protocol](source/public.py) · [Grader](../../../evaluation/baseline_suites.py) · [Native package](source/)
 
 TK01–TK12 each contain a distinct rule table and 12 single-step questions, for 144 questions in total. A state lists the water levels in tanks A, B, C and D. V1 compares A with B, V2 compares B with C, and V3 compares C with D. The comparison uses the pre-action state. Each valve has one fixed rule for HIGH (left > right), EQUAL (left = right) and LOW (left < right). Effects are simultaneous and can extend to either of the other tanks. Water levels are nonnegative integers with a floor of zero and no upper bound.
 
@@ -10,18 +10,18 @@ Public questions provide the initial levels in `before` and the valve to open in
 
 | Instance | Public questions | Rule table | Answer key |
 | --- | --- | --- | --- |
-| TK01 | [Questions](../../../tank_env/data/TK01/public/questions.json) | [Rules](../../../tank_env/data/TK01/private/rules.json) | [Answers](../../../tank_env/data/TK01/private/answers.json) |
-| TK02 | [Questions](../../../tank_env/data/TK02/public/questions.json) | [Rules](../../../tank_env/data/TK02/private/rules.json) | [Answers](../../../tank_env/data/TK02/private/answers.json) |
-| TK03 | [Questions](../../../tank_env/data/TK03/public/questions.json) | [Rules](../../../tank_env/data/TK03/private/rules.json) | [Answers](../../../tank_env/data/TK03/private/answers.json) |
-| TK04 | [Questions](../../../tank_env/data/TK04/public/questions.json) | [Rules](../../../tank_env/data/TK04/private/rules.json) | [Answers](../../../tank_env/data/TK04/private/answers.json) |
-| TK05 | [Questions](../../../tank_env/data/TK05/public/questions.json) | [Rules](../../../tank_env/data/TK05/private/rules.json) | [Answers](../../../tank_env/data/TK05/private/answers.json) |
-| TK06 | [Questions](../../../tank_env/data/TK06/public/questions.json) | [Rules](../../../tank_env/data/TK06/private/rules.json) | [Answers](../../../tank_env/data/TK06/private/answers.json) |
-| TK07 | [Questions](../../../tank_env/data/TK07/public/questions.json) | [Rules](../../../tank_env/data/TK07/private/rules.json) | [Answers](../../../tank_env/data/TK07/private/answers.json) |
-| TK08 | [Questions](../../../tank_env/data/TK08/public/questions.json) | [Rules](../../../tank_env/data/TK08/private/rules.json) | [Answers](../../../tank_env/data/TK08/private/answers.json) |
-| TK09 | [Questions](../../../tank_env/data/TK09/public/questions.json) | [Rules](../../../tank_env/data/TK09/private/rules.json) | [Answers](../../../tank_env/data/TK09/private/answers.json) |
-| TK10 | [Questions](../../../tank_env/data/TK10/public/questions.json) | [Rules](../../../tank_env/data/TK10/private/rules.json) | [Answers](../../../tank_env/data/TK10/private/answers.json) |
-| TK11 | [Questions](../../../tank_env/data/TK11/public/questions.json) | [Rules](../../../tank_env/data/TK11/private/rules.json) | [Answers](../../../tank_env/data/TK11/private/answers.json) |
-| TK12 | [Questions](../../../tank_env/data/TK12/public/questions.json) | [Rules](../../../tank_env/data/TK12/private/rules.json) | [Answers](../../../tank_env/data/TK12/private/answers.json) |
+| TK01 | [Questions](source/data/TK01/public/questions.json) | [Rules](source/data/TK01/private/rules.json) | [Answers](source/data/TK01/private/answers.json) |
+| TK02 | [Questions](source/data/TK02/public/questions.json) | [Rules](source/data/TK02/private/rules.json) | [Answers](source/data/TK02/private/answers.json) |
+| TK03 | [Questions](source/data/TK03/public/questions.json) | [Rules](source/data/TK03/private/rules.json) | [Answers](source/data/TK03/private/answers.json) |
+| TK04 | [Questions](source/data/TK04/public/questions.json) | [Rules](source/data/TK04/private/rules.json) | [Answers](source/data/TK04/private/answers.json) |
+| TK05 | [Questions](source/data/TK05/public/questions.json) | [Rules](source/data/TK05/private/rules.json) | [Answers](source/data/TK05/private/answers.json) |
+| TK06 | [Questions](source/data/TK06/public/questions.json) | [Rules](source/data/TK06/private/rules.json) | [Answers](source/data/TK06/private/answers.json) |
+| TK07 | [Questions](source/data/TK07/public/questions.json) | [Rules](source/data/TK07/private/rules.json) | [Answers](source/data/TK07/private/answers.json) |
+| TK08 | [Questions](source/data/TK08/public/questions.json) | [Rules](source/data/TK08/private/rules.json) | [Answers](source/data/TK08/private/answers.json) |
+| TK09 | [Questions](source/data/TK09/public/questions.json) | [Rules](source/data/TK09/private/rules.json) | [Answers](source/data/TK09/private/answers.json) |
+| TK10 | [Questions](source/data/TK10/public/questions.json) | [Rules](source/data/TK10/private/rules.json) | [Answers](source/data/TK10/private/answers.json) |
+| TK11 | [Questions](source/data/TK11/public/questions.json) | [Rules](source/data/TK11/private/rules.json) | [Answers](source/data/TK11/private/answers.json) |
+| TK12 | [Questions](source/data/TK12/public/questions.json) | [Rules](source/data/TK12/private/rules.json) | [Answers](source/data/TK12/private/answers.json) |
 
 Each instance covers all nine valve/comparison branches. Across the suite, each branch appears 16 times. Every instance includes a decrease clipped at zero and an increase above ten. All 288 test endpoints are distinct, and none occur among the states and targets of the published histories.
 
@@ -35,7 +35,7 @@ Each of the 12 held-out questions specifies one starting state and one valve ope
 
 ## Run the suite
 
-Use Python 3.10 or later from the directory containing `tank_env/`. The environment uses the standard library.
+Use Python 3.10 or later from the directory containing `tasks/state_prediction/tank/source/`. The environment uses the standard library.
 
 ```sh
 python -B -m tank_env instances

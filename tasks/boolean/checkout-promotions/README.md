@@ -1,6 +1,6 @@
 # Order checkout promotions
 
-**OD01** · [Training histories](../../../storage/balanced_mail_order_en_v1/order/instances/OD01/training20/trajectories.jsonl) · [Held-out cases](../../../storage/balanced_mail_order_en_v1/order/instances/OD01/public/test12.jsonl) · [Protocol](../../../skill_experiments/bool_protocol.py) · [Grader](../../../order_checkout_env/environment.py) · [Native package](../../../order_checkout_env/)
+**OD01** · [Training histories](../../../storage/balanced_mail_order_en_v1/order/instances/OD01/training20/trajectories.jsonl) · [Held-out cases](../../../storage/balanced_mail_order_en_v1/order/instances/OD01/public/test12.jsonl) · [Protocol](../../../experiments/skill_experiments/bool_protocol.py) · [Grader](source/environment.py) · [Native package](source/)
 
 The balanced suite reads the 20 records in each store's `training20/` directory.
 
@@ -14,7 +14,7 @@ python -m order_checkout_env show --instance OD01 --case Q01 --condition direct
 python -m order_checkout_env messages --instance OD01 --case Q01 --condition direct20
 python -m order_checkout_env show --instance OD01 --case Q01 --condition given_rules
 python -m order_checkout_env submit --instance OD01 --case Q01 --label 'Free shipping'
-python -B -m unittest discover -s order_checkout_env/tests -v
+python -B -m unittest discover -s tasks/boolean/checkout-promotions/source/tests -v
 ```
 
 The balanced evaluation accepts one JSON object with a single `label` field containing the exact promotion name. The `messages` CLI and `python -m order_checkout_env.run_mail_style --show --store OD01 --case Q01 --condition given_rules` both render the shared Boolean evaluation messages.

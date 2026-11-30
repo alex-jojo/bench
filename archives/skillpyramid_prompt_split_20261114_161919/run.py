@@ -18,7 +18,7 @@ from offline_skill_pyramid.bridge import BUILD_PROTOCOL, build, build_summary, v
 from offline_skill_pyramid.core import upstream
 
 BENCH = driver.ROOT
-UPSTREAM = BENCH / "skill_pyramid"
+UPSTREAM = BENCH / "baselines/upstream/skill_pyramid"
 WEIGHTS = Path(os.environ.get("BENCH_MODEL_PATH", BENCH / "storage/models/Qwen3-4B"))
 SUITES = {
     "puzzle": ("P", 3),

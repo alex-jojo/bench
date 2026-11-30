@@ -5,13 +5,13 @@ Compare ten conditions within each environment, instance and evaluation protocol
 | Methods | Implementation | Artifact used at test time |
 | --- | --- | --- |
 | `direct`, `given_rules`, `direct20` | [Native suite inputs](../evaluation/baseline_suites.py) | The task alone, its explicit rules or its 20 public histories |
-| `qwen_one` | [Pooled induction](../skill_experiments/pipeline.py) | One frozen skill per instance |
-| `trace2skill` | [Trace2Skill adapter](../skill_experiments/trace2skill.py) | One instance-wide skill |
-| `skillrefiner` | [Refinement worker](../skill_experiments/skillrefiner.py) and [v5 launcher](../experiments/skillrefiner_v5/README.md) | Selected v5 skill and its freeze receipt |
-| `skillopt` | [Offline SkillOpt](../skillopt_bench/README.md) | One frozen skill per instance |
-| `qwen_merge20` | [Qwen merge](../skill_experiments/bool_downstream.py) | One merged skill per instance |
-| `bge_top5` | [Top-five retrieval](../skill_experiments/bool_downstream.py) | Five selected leaves assembled for the current case |
-| `skillpyramid` | [SkillPyramid](../offline_skill_pyramid/README.md) | One skill created for the current case |
+| `qwen_one` | [Pooled induction](../experiments/skill_experiments/pipeline.py) | One frozen skill per instance |
+| `trace2skill` | [Trace2Skill adapter](../experiments/skill_experiments/trace2skill.py) | One instance-wide skill |
+| `skillrefiner` | [Refinement worker](../experiments/skill_experiments/skillrefiner.py) and [v5 launcher](../experiments/skillrefiner_v5/README.md) | Selected v5 skill and its freeze receipt |
+| `skillopt` | [Offline SkillOpt](skillopt_bench/README.md) | One frozen skill per instance |
+| `qwen_merge20` | [Qwen merge](../experiments/skill_experiments/bool_downstream.py) | One merged skill per instance |
+| `bge_top5` | [Top-five retrieval](../experiments/skill_experiments/bool_downstream.py) | Five selected leaves assembled for the current case |
+| `skillpyramid` | [SkillPyramid](offline_skill_pyramid/README.md) | One skill created for the current case |
 
 ## Shared held-out evaluation
 
@@ -72,7 +72,7 @@ Use the public information in the same instance and protocol's single-trajectory
 | Pooled Qwen (`qwen_one`) | Give Qwen all twenty original trajectories in one prompt. Reuse the resulting single skill for every test question. |
 | Trace2Skill | Apply Trace2Skill to the original training trajectories. |
 | SkillRefiner | Refine a skill using the original training trajectories and their recorded feedback. |
-| [SkillOpt offline](../skillopt_bench/README.md) | Reflect on the fixed training trajectories and apply edits to the current skill. Evaluate the frozen skill on the held-out questions. |
+| [SkillOpt offline](skillopt_bench/README.md) | Reflect on the fixed training trajectories and apply edits to the current skill. Evaluate the frozen skill on the held-out questions. |
 
 ## Organization of existing skills
 
@@ -86,7 +86,7 @@ For each instance, run `qwen_twenty` once. Each of the twenty Qwen induction pro
 
 The shared SkillPyramid runners rank nodes using public details of the current case, such as the email text, order profile, or starting state and requested action. The per-case `CREATION_INPUT.json` records the retrieval query. The `FRAMEWORK_CONSTRUCTION` and `DETAIL_INSTANTIATION` requests record the nodes supplied to the model.
 
-The [Boolean runner](../bool/README.md#reuse-the-twenty-new-skills) prepares the three sets of test prompts from one seed directory with `downstream --method all`. Its retrieval method ID is `bge_top5`; the default encoder is Qwen. The [four-family runners](../experiments/README.md) also have a legacy `qwen_twenty` evaluation that attaches all twenty skills directly. Omit that extra score when reporting this ten-condition comparison.
+The [Boolean runner](../tasks/boolean/suite/README.md#reuse-the-twenty-new-skills) prepares the three sets of test prompts from one seed directory with `downstream --method all`. Its retrieval method ID is `bge_top5`; the default encoder is Qwen. The [four-family runners](../experiments/README.md) also have a legacy `qwen_twenty` evaluation that attaches all twenty skills directly. Omit that extra score when reporting this ten-condition comparison.
 
 ### Run the shared-skill conditions in the other three families
 
@@ -118,4 +118,4 @@ python -m skill_experiments.family_skills multi_select GB01 downstream --method 
 
 `check` exercises the twenty individual induction prompts and the twelve public test openings on CPU. `messages --method qwen_twenty --trace ID` prints a single induction prompt. Use an extraction endpoint configuration, local embedding weights and the pinned SkillPyramid checkout for the downstream run. The extraction manifest identifies the family and environment in `skill_schema`. The three method directories each contain the same twenty source hashes in `SOURCE.json` and twelve model-ready `cases/<case>/messages.json` files. For dependency tasks these messages start the interactive episode. Continue it with the environment's native tool and scoring loop.
 
-Floor Plan reads `floor_plan_env/data/public/instances/<instance>/TRAINING20.jsonl` (one public trajectory per line). Tank reads `tank_env/data/<instance>/public/histories.json` (a JSON array). Each file must supply twenty distinct trajectory IDs for its own instance. Extraction reports a missing file or an incorrect count before contacting a model. Once the public data are in place, use the same commands for these instances.
+Floor Plan reads `tasks/dependency/floor-plan/source/data/public/instances/<instance>/TRAINING20.jsonl` (one public trajectory per line). Tank reads `tasks/state_prediction/tank/source/data/<instance>/public/histories.json` (a JSON array). Each file must supply twenty distinct trajectory IDs for its own instance. Extraction reports a missing file or an incorrect count before contacting a model. Once the public data are in place, use the same commands for these instances.

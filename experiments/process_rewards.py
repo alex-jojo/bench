@@ -121,8 +121,8 @@ def main():
     parser.add_argument("case", choices=[f"Q{i:02d}" for i in range(1, 13)])
     parser.add_argument("trajectory", type=Path, help="A completed episode.json or paired-run case JSONL")
     args = parser.parse_args()
-    names = {"GB": "gift_box_env", "MR": "meeting_room_env", "OL": "onboarding_letter_env"}
-    data = Path(__file__).resolve().parents[1] / names[args.instance[:2]] / "data" / args.instance
+    from multi_select import instance_dir
+    data = instance_dir(args.instance)
     cases = (json.loads(line) for line in (data / "public/test/questions.jsonl").read_bytes().splitlines())
     case = next(row for row in cases if row["id"] == args.case)
     result = score_archive(args.instance, case, data, args.trajectory)

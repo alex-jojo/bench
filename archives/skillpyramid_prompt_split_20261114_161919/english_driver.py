@@ -66,7 +66,7 @@ def item_for(env,iid):
     else:
         from skill_experiments.__main__ import load_config
         config_name = 'pr01_af_twelve.example' if env == 'pr01_suite' else 'puzzle'
-        config = load_config(local(ROOT / 'skill_experiments/configs' / f'{config_name}.json'))
+        config = load_config(local(ROOT / 'experiments/skill_experiments/configs' / f'{config_name}.json'))
         require(config['environment']==env and iid in config['instances'], f'Invalid config for {env}/{iid}')
         out.update(data=str(local(config['data'])), prompt_dir=str(local(config['prompt_dir'])))
     return out

@@ -1,10 +1,10 @@
 # Component installation | CU01–CU12
 
-**CU01** · [Training generator](../../../component_upgrade_env/install_dataset.py) · [Held-out order definitions](../../../component_upgrade_env/install_dataset.py) · [Protocol](../../../component_upgrade_env/installation.py) · [Grader](../../../component_upgrade_env/installation.py) · [Native package](../../../component_upgrade_env/)
+**CU01** · [Training generator](source/install_dataset.py) · [Held-out order definitions](source/install_dataset.py) · [Protocol](source/installation.py) · [Grader](source/installation.py) · [Native package](source/)
 
-`training(instance)` replays the public training episodes and `ORDERS[instance]` supplies the held-out orders. The [runner-native archive](../../../dependency_trajectories/data/component.zip) contains the recorded training runs. The fixture directories named v5 describe earlier editions.
+`training(instance)` replays the public training episodes and `ORDERS[instance]` supplies the held-out orders. The [runner-native archive](../trajectories/data/component.zip) contains the recorded training runs. The fixture directories named v5 describe earlier editions.
 
-See the [runner-native training logs and test verification](../../../dependency_trajectories/README.md) for the scripted CPU trajectories.
+See the [runner-native training logs and test verification](../trajectories/README.md) for the scripted CPU trajectories.
 
 The v5 edition uses a supplier-locked release of each of eleven typesetting components. An order specifies the outputs to deliver and the components already available on its single work image. Each installation tool takes the current work_order_id and installs one component. Every required input must already be present. Inspection reports progress and submission validates the requested delivery.
 

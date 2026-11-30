@@ -100,7 +100,7 @@ def trace(env, model, group):
             adapter = PR
         else:
             adapter = PolicyInputs(env)
-        driver = UpstreamTrace2Skill(BENCH / "Trace2Skill")
+        driver = UpstreamTrace2Skill(BENCH / "baselines/upstream/Trace2Skill")
         learned = driver.extract(adapter, env.inst, next_attempt(group/"extraction"), model)
         save(dest, learned)
     skill = dest.read_text()
@@ -125,7 +125,7 @@ def pyramid(env, model, group):
     from offline_skill_pyramid.core import tree as tree_hashes
     from run_pair import PyramidModel, cached_build, schedule_cases, verified_leaf
     receipt_file = group / "receipt.json"
-    receipt = cached_build(group, env.inst, BENCH / "skill_pyramid")
+    receipt = cached_build(group, env.inst, BENCH / "baselines/upstream/skill_pyramid")
     if receipt is None:
         source = group / "seeds"
         for rid, path in wait_for_seeds(env).items():
@@ -135,7 +135,7 @@ def pyramid(env, model, group):
             save(source/"L0"/ident/"SKILL.md",
                  f"---\nname: {ident}\ndescription: {json.dumps(heading)}\n---\n" + body)
         attempt = next_attempt(group/"builds")
-        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build", env.skill_context), BENCH/"skill_pyramid")
+        receipt = build(env.inst, source, attempt, PyramidModel(model, "offline_build", env.skill_context), BENCH/"baselines/upstream/skill_pyramid")
         save(receipt_file, receipt)
     attempt = Path(receipt["receipt_path"]).parent.parent
     adapter = CreationInputs(env)

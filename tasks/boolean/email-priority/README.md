@@ -1,6 +1,6 @@
 # Email priority
 
-**MX01** · [Training histories](../../../storage/balanced_mail_order_en_v1/mail/instances/MX01/training20/trajectories.jsonl) · [Held-out cases](../../../storage/balanced_mail_order_en_v1/mail/instances/MX01/test12/public/questions.jsonl) · [Protocol](../../../skill_experiments/bool_protocol.py) · [Grader](../../../skill_experiments/adapters.py) · [Native package](../../../email_classification_env/)
+**MX01** · [Training histories](../../../storage/balanced_mail_order_en_v1/mail/instances/MX01/training20/trajectories.jsonl) · [Held-out cases](../../../storage/balanced_mail_order_en_v1/mail/instances/MX01/test12/public/questions.jsonl) · [Protocol](../../../experiments/skill_experiments/bool_protocol.py) · [Grader](../../../experiments/skill_experiments/adapters.py) · [Native package](source/)
 
 The balanced mail evaluator reads the question's initial observation and grades a single priority label.
 
@@ -13,10 +13,10 @@ Run from the repository root. `mail_mixed.json` is the suite configuration and `
 ```bash
 python -B -m email_classification_env instances
 python -B -m email_classification_env --instance MX01 --case Q01 show
-python -B -m skill_experiments prepare --config skill_experiments/configs/mail_mixed.json --out results/mail_prepare_NEW
-python -B email_classification_env/one_step_mail.py prepare --out results/direct_NEW
-python -B email_classification_env/run_mail_success_skill.py prepare --out results/trace2skill_NEW
-python -B email_classification_env/one_step_mail.py prepare --minimal-direct --out results/direct_minimal_NEW
+python -B -m skill_experiments prepare --config experiments/skill_experiments/configs/mail_mixed.json --out results/mail_prepare_NEW
+python -B tasks/boolean/email-priority/source/one_step_mail.py prepare --out results/direct_NEW
+python -B tasks/boolean/email-priority/source/run_mail_success_skill.py prepare --out results/trace2skill_NEW
+python -B tasks/boolean/email-priority/source/one_step_mail.py prepare --minimal-direct --out results/direct_minimal_NEW
 python -B -m skill_experiments.qwen_merge20 mail_mixed --offline-check
 python -B -m offline_skill_pyramid.mail check
 python -B -m offline_skill_pyramid.mail check --seeds optimizer
@@ -39,9 +39,9 @@ python -B -m offline_skill_pyramid.mail prepare-seeds --source-run results/ENGLI
 For model evaluation, copy `mail_mixed.json` beside the original and set `base_url`, `gpu_index` and `gpu_uuid` for test and extraction. The shared pipeline and pyramid accept `--config`. Merge20 accepts a single-endpoint `--endpoint-config`. Use new result directories.
 
 ```bash
-python -B -m skill_experiments run --config skill_experiments/configs/mail.local.json --out results/mail_run_NEW
+python -B -m skill_experiments run --config experiments/skill_experiments/configs/mail.local.json --out results/mail_run_NEW
 python -B -m skill_experiments.qwen_merge20 mail_mixed --endpoint-config endpoint.local.json
-python -B -m offline_skill_pyramid.mail run --config skill_experiments/configs/mail.local.json --out results/pyramid_NEW
+python -B -m offline_skill_pyramid.mail run --config experiments/skill_experiments/configs/mail.local.json --out results/pyramid_NEW
 ```
 
 ## Historical data

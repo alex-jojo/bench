@@ -16,7 +16,8 @@ HERE = Path(__file__).resolve().parent
 BENCH = HERE.parents[1]
 METHODS = HERE.parent / "gift_methods"
 ROOT = Path(os.environ.get("BENCH_RUN_DIR", BENCH / "results" / HERE.name)).resolve()
-sys.path[:0] = [str(METHODS), str(BENCH), str(BENCH / "skill_pyramid")]
+sys.path[:0] = [str(METHODS), str(BENCH), str(BENCH / "baselines/upstream/skill_pyramid")]
+from multi_select import instance_dir
 from skill_experiments.model import ContextLimit, Generation, Settings, save
 from skill_experiments.pipeline import concatenate
 from skill_experiments.pr01_suite_adapter import PR01SuiteAdapter
@@ -34,8 +35,7 @@ from skill_experiments.execution_reference import with_reference
 from skill_experiments.induction_prompts import induction_system
 
 PORTS = {i:18820+(list(FAMILIES).index(i[:2])+int(i[2:])-1)%3 for i in NAMES}
-DATA = {i:BENCH/{"GB":"gift_box_env","MR":"meeting_room_env","OL":"onboarding_letter_env"}[i[:2]]/"data"/i
-        for i in NAMES if not i.startswith("PR")}
+DATA = {i: instance_dir(i) for i in NAMES if not i.startswith("PR")}
 PR = PR01SuiteAdapter(BENCH / "storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data")
 
 def read(path):
