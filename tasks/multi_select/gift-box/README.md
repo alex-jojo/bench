@@ -71,7 +71,7 @@ Each store uses the same five order attributes, eight stock items, tools and sco
 
 Every pair shares its twelve public test observations byte for byte. Six anchor orders (Q02, Q03, Q06, Q09, Q10 and Q11) are identical at the same IDs across all twelve stores. The answers to these six orders distinguish all twelve policies. Each store has held-out single-attribute contrasts for the card, sample, ribbon and cushioning. For example, GB11 and GB12 expose the same Q07 order. GB11 delivers `abe` and GB12 delivers `abf`.
 
-Each store has ten successful and ten failed training boxes. Every replay uses four to eight calls, including sealing. A successful box labels the complete shelf. For a profile that requires only two items, two failed boxes probe complementary shelf items. First-pack rewards identify which items apply. Successful demonstrations use richer profiles distinct from held-out orders.
+Each store uses all twenty order profiles outside its twelve held-out cases. Ten boxes pass and ten fail, with one replay per order and four to eight calls including sealing. A successful box labels every shelf item. First-pack rewards also identify the applicability of items tried in a failed box. On two-item orders the packer tries additional items before sealing, so these short orders contribute informative failures.
 
 ## Rebuild and verify
 

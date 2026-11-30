@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import patch
 
-from . import INSTANCES, histories, messages, policy, question, required_ids, score
+from . import INSTANCES, histories, messages, policy, profile_for_record, question, required_ids, score
 
 
 class SelectionTests(unittest.TestCase):
@@ -12,10 +12,13 @@ class SelectionTests(unittest.TestCase):
         for instance in INSTANCES:
             records = histories(instance)
             self.assertEqual(len({r["id"] for r in records}), 20)
+            training = {frozenset(profile_for_record(instance[:2], row).items()) for row in records}
+            self.assertEqual(len(training), 20, instance)
             for n in range(1, 13):
                 case = f"Q{n:02d}"
                 with self.subTest(instance=instance, case=case):
                     public = question(instance, case)
+                    self.assertNotIn(frozenset(public["profile"].items()), training)
                     self.assertEqual(len(public["profile"]), 5)
                     self.assertEqual(set(public), {"instance", "case", "profile", "catalog"})
                     with patch("multi_select.policy", side_effect=AssertionError), \

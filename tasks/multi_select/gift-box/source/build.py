@@ -4,20 +4,12 @@ import json
 from pathlib import Path
 from random import Random
 
-from multi_select.training_design import contrast_design
+from multi_select.training_design import successful_orders
 
-from .core import Box, grade, observation, profile_for, required_items
+from .core import Box, SHELF, grade, observation, profile_for, required_items
 from .core import step_reward as training_reward
 from .dataset import compact
 from .design import STORES, policy_for, test_profiles
-
-
-POLICY = policy_for("GB01")
-# Five bits in core.FIELDS order, least significant bit first.
-TRAIN = (22, 2, 12, 16, 17, 9, 15, 27, 25, 14)
-TEST = test_profiles("GB01")
-# One edit relative to a successful box on the same profile.
-EDITS = ("+x", "-a", "+d", "+y", "-f", "+x", "-c", "+y", "+d", "-e")
 
 
 def write(path, value):
@@ -42,57 +34,41 @@ def replay(profile, contents, ident, task, expected):
             "outcome": {"task_success": grade(session, expected)["task_success"]}}
 
 
-def store_edits(store, policy):
-    if store == "GB01":
-        return EDITS
-    rng = Random(13000 + int(store[2:]))
-    # Allocate the two ordinary extra-item mistakes only to boxes with an absent optional item.
-    eligible = [i for i, n in enumerate(TRAIN) if set("cdef") - set(required_items(profile_for(n), policy))]
-    ordinary = set(rng.sample(eligible, 2))
-    remaining = ["+x", "+x", "+y", "+y", "-", "-", "-", "-"]
-    rng.shuffle(remaining)
-    edits = []
-    for i, n in enumerate(TRAIN):
-        target = required_items(profile_for(n), policy)
-        if i in ordinary:
-            edit = "+" + rng.choice(sorted(set("cdef") - set(target)))
+def build_training(store):
+    policy = policy_for(store)
+    targets = [required_items(profile_for(n), policy) for n in range(32)]
+    allowed = [n for n in range(32) if n not in test_profiles(store)]
+    rng = Random(8590 + int(store[2:]))
+    rng.shuffle(allowed)
+    mistakes = {}
+    for i, n in enumerate(allowed):
+        target = targets[n]
+        extras = sorted(SHELF.keys() - set(target))
+        if len(target) == 2:
+            # Exercise optional items on sparse orders that are too short for a success.
+            items = target + rng.sample(extras, 4)
+        elif len(target) >= 4 and i % 2:
+            omitted = rng.choice(target)
+            items = [item for item in target if item != omitted]
         else:
-            edit = remaining.pop()
-            if edit == "-":
-                edit += rng.choice(target)
-        edits.append(edit)
-    return edits
+            items = target + [rng.choice(extras)]
+        mistakes[n] = items
+    successes = successful_orders(targets, mistakes, SHELF, rng)
+    histories = []
+    for i, n in enumerate(allowed, 1):
+        items = list(targets[n] if n in successes else mistakes[n])
+        rng.shuffle(items)
+        record = replay(profile_for(n), items, f"R{i:02}", f"profile-{n:02}", targets[n])
+        assert 4 <= len(record["steps"]) <= 8 and record["outcome"]["task_success"] == (n in successes)
+        histories.append(record)
+    return histories
 
 
 def build(root, store="GB01"):
     policy = policy_for(store)
     root.mkdir(parents=True, exist_ok=False)
     write_json(root / "private/policy.json", policy)
-    rng = Random(8590 + int(store[2:]))
-    histories = []
-    allowed = [n for n in range(32) if n not in test_profiles(store)]
-
-    def contents(n):
-        return required_items(profile_for(n), policy)
-
-    design = contrast_design(TRAIN, allowed, lambda n: len(contents(n)))
-    for (positive, negative, probes), edit in zip(design, store_edits(store, policy), strict=True):
-        altered = contents(negative).copy()
-        if probes:
-            altered = list(probes)
-        elif edit[0] == "+":
-            altered.append(edit[1])
-        elif len(altered) > 3:
-            altered.remove(edit[1])
-        else:
-            altered.append("x")
-        scripts = [(True, positive, contents(positive)), (False, negative, altered)]
-        rng.shuffle(scripts)
-        for success, number, items in scripts:
-            rng.shuffle(items)
-            record = replay(profile_for(number), items, f"R{len(histories)+1:02}", f"profile-{number:02}", contents(number))
-            assert 4 <= len(record["steps"]) <= 8 and record["outcome"]["task_success"] == success
-            histories.append(record)
+    histories = build_training(store)
     write(root / "public/training/trajectories.jsonl", "".join(compact(x) + "\n" for x in histories))
     tests, answers = [], {}
     for i, number in enumerate(test_profiles(store), 1):
