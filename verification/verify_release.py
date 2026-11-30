@@ -284,37 +284,48 @@ def hotel_booking(audit, args):
     assert len(trip_answers) == 144
 
 
-def component_suite(audit, package, edition=None):
-    import importlib
-    import tempfile
+def audit_component(audit, questions, training):
+    assert len({q["work_order_id"] for q in questions}) == len(questions) == 12
+    check_ids(training, 20)
+    for question in questions:
+        audit.text("public_question", question["work_order_id"], question)
+    for row in training:
+        audit.text("training", row["id"], row)
 
-    if edition is None:
-        dataset = importlib.import_module(package + ".install_dataset")
-        edition = dataset.SUITE_EDITION
-        build = dataset.build_suite
-        instances = dataset.INSTANCES
-    else:
-        dataset = importlib.import_module(package + ".dataset")
-        build = dataset.build
-        instances = (".",)
-    shipped = ROOT / package / "data" / edition
-    with tempfile.TemporaryDirectory() as tmp:
-        generated = Path(tmp) / edition
-        build(generated)
-        files = {p.relative_to(generated) for p in generated.rglob("*") if p.is_file()}
-        assert files == {p.relative_to(shipped) for p in shipped.rglob("*") if p.is_file()}
+
+def component_installation(audit, args):
+    from component_upgrade_env import install_dataset as dataset
+    from dependency_trajectories.release import DATA, generate
+
+    training = {}
+    for instance in dataset.INSTANCES:
+        _, records, _ = dataset.verify(instance)
+        questions = [dataset.public_order(order) for order in dataset.ORDERS[instance]]
+        audit_component(audit, questions, records)
+        training[instance] = records
+    assert generate("component", dataset.INSTANCES, training) == (DATA / "component.zip").read_bytes()
+
+
+def export_only(audit, args):
+    from tempfile import TemporaryDirectory
+    from component_upgrade_single_env import dataset
+    from dependency_trajectories.release import DATA
+
+    shipped = ROOT / "component_upgrade_single_env/data/fixtures_v6"
+    with TemporaryDirectory() as tmp:
+        generated = Path(tmp) / "fixtures"
+        dataset.build(generated)
+        files = {p.relative_to(shipped) for p in shipped.rglob("*") if p.is_file()}
+        native = Path("native_training.zip")
+        assert {p.relative_to(generated) for p in generated.rglob("*") if p.is_file()} == files | {native}
         for path in sorted(files):
             assert (generated / path).read_text(encoding="utf-8") == (shipped / path).read_text(encoding="utf-8"), path
-    for instance in instances:
-        public = shipped / instance / "public"
-        for question in read(public / "questions.json"):
-            audit.text("public_question", question["work_order_id"], question)
-        for row in rows(public / "training.jsonl"):
-            audit.text("training", row["id"], row)
+        assert (generated / native).read_bytes() == (DATA / "export_only.zip").read_bytes()
+    audit_component(audit, read(shipped / "public/questions.json"), rows(shipped / "public/training.jsonl"))
 
 
-CHECKS = {"cu01": lambda audit, args: component_suite(audit, "component_upgrade_env"),
-          "cu01s": lambda audit, args: component_suite(audit, "component_upgrade_single_env", "fixtures_v6"),"mail": configured, "pr": configured, "puzzle": configured,
+CHECKS = {"cu01": component_installation, "cu01s": export_only,
+          "mail": configured, "pr": configured, "puzzle": configured,
           "workflow": workflow, "order": order, "code_review": code_review,
           "gift_box": gift_box, "meeting_room": meeting_room, "hotel_booking": hotel_booking}
 

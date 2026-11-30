@@ -8,17 +8,17 @@ from pathlib import Path
 import sys
 
 STAGE = Path(__file__).resolve().parent
-ROOT = STAGE.parent
+ROOT = STAGE.parents[1]
 if sys.path[0] != str(ROOT):
     sys.path.insert(0, str(ROOT))
 
-from english_inputs import english_text
+from offline_skill_pyramid.english_inputs import english_text
 from offline_skill_pyramid.core import read, require, sha, tree, write
 
 PROTOCOL = 'native_public_inputs_shared_rules_v3'
 PUBLIC = STAGE / 'english_public_inputs.json.gz'
 PUBLIC_SHA = 'd2651f1378ed4c408edba2bddd4205bdbd14181f4b3d80e5267fc993888e5cd3'
-SEED_HASHES = STAGE / 'english_seed_hashes.json'
+SEED_HASHES = ROOT / 'skills/snapshots/english_seed_hashes.json'
 SEED_SHA = 'd3e50b162d24c66cba122ac37641c306108e99dccfa8cde4fc3963ce0837aa77'
 PREFIX = {'pr01_suite': 'PR', 'puzzle': 'P', 'workflow_dependency': 'W'}
 

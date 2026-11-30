@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT = ROOT / "skillpyramid_prompt_split_20261114_161919/english_seed_hashes.json"
+SNAPSHOT = ROOT / "skills/snapshots/english_seed_hashes.json"
 COLLECTIONS = {
     "boolean": ("MX", "mail_mixed"),
     "multi_select": ("PR", "pr01_suite"),

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import english_driver as driver
-from english_inputs import english_messages
+from offline_skill_pyramid.english_inputs import english_messages
 from creation_inputs import make_creation_inputs
 
 

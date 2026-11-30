@@ -5,7 +5,6 @@ import json
 import os
 from pathlib import Path
 import subprocess
-import sys
 import threading
 import time
 import traceback
@@ -16,16 +15,14 @@ from order_checkout_env.public_structure import with_public_structure
 from order_checkout_env.mail_style import checkout_messages, score_submission
 from skill_experiments.__main__ import token_counter
 from skill_experiments.model import ContextLimit, HttpTransport, IncompleteSkill, RecordedModel, Settings, save
-from offline_skill_pyramid.core import sha, upstream, wrap
-from offline_skill_pyramid.case_creation import create_case_skill
-
-BENCH = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BENCH / "skillpyramid_prompt_split_20261114_161919"))
 from offline_skill_pyramid import UPSTREAM_COMMIT as REVISION
 from offline_skill_pyramid.bridge import BUILD_PROTOCOL, build, build_summary
+from offline_skill_pyramid.case_creation import create_case_skill
+from offline_skill_pyramid.core import sha, upstream, wrap
 from offline_skill_pyramid.core import tree as tree_hashes
-from english_inputs import english_messages, english_text
+from offline_skill_pyramid.english_inputs import english_messages, english_text
 
+BENCH = Path(__file__).resolve().parents[1]
 NATIVE = (BENCH / "skill_pyramid").resolve()
 TRACES = DATA_DIR / "instances"
 HIDS = [f"H{i:02d}" for i in range(1, 21)]

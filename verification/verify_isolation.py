@@ -1,4 +1,4 @@
-"""Confirm default benchmark inputs still work when the Chinese archive is inaccessible."""
+"""Confirm default benchmark inputs still work without reading archived benchmark inputs."""
 import argparse
 from collections import Counter
 import json
@@ -26,7 +26,7 @@ def main():
         raise ValueError('An archive alias is still present in bench')
     blocked=[]
     calls=Counter()
-    forbidden=[archive,old_archive,old_locator,repo/'archives/2026-11-20_br01_business_lookup']
+    forbidden=[archive,old_archive,old_locator,repo/'archives']
     # New evaluations must not open old model requests to assemble an input.
     old_runs=(repo/'results').resolve()
     absolute_paths={}
