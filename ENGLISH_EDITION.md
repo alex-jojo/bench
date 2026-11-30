@@ -41,16 +41,16 @@ The versioned workshop dataset uses the original W12 mechanism and the [matching
 
 ## Additional English datasets
 
-The single-organization supplier benchmark uses `skill_experiments/configs/pr01.json`. The eight-check X/Y experiment has its own `pr01_xy_english/config.json` and runtime. The three early P01 datasets retain their original names under `data/`.
+The single-organization supplier benchmark uses `skill_experiments/configs/pr01.json`. The eight-check X/Y experiment has its own `pr01_xy_english/config.json` and runtime. The original [P01 twelve-question dataset](data/p01_state_prediction_v1/) supports the legacy runner. The [archive index](archives/README.md) lists the two later 30-question P01 editions and the early PR01 twelve-question test.
 
 ## Frozen skills and verification
 
 For new shared-rule comparisons, generate fresh Qwen leaves and build SkillPyramid with the [baseline comparison runners](baselines/README.md). The snapshot runner below reuses hash-locked historical leaves. Its build, per-question creation and answer requests use the current public rules.
 
-For native runs with the published leaves, use `skillpyramid_prompt_split_20261114_161919/run.py` with a fresh output directory. The runner checks the public input snapshot and seed hashes before inference. To replay the published baselines, supply the server's `storage/skill_pyramid/mail_core12_english_v1/` and `storage/skill_pyramid/english_seeds_v1/` at those paths. Then run:
+For native runs with the published leaves, use `archives/skillpyramid_prompt_split_20261114_161919/run.py` with a fresh output directory. The runner checks the public input snapshot and seed hashes before inference. To replay the published baselines, supply the server's `storage/skill_pyramid/mail_core12_english_v1/` and `storage/skill_pyramid/english_seeds_v1/` at those paths. Then run:
 
 ```sh
-python -B skillpyramid_prompt_split_20261114_161919/check_creation.py
+python -B archives/skillpyramid_prompt_split_20261114_161919/check_creation.py
 python -B verification/verify_release.py --out results/english-with-seeds.json
 ```
 

@@ -10,13 +10,14 @@ import subprocess
 import traceback
 from zoneinfo import ZoneInfo
 
-from creation_inputs import AUTHORING_PROTOCOL, authoring_rules
-
-BENCH = Path(__file__).resolve().parents[1]
 import english_driver as driver
+from creation_inputs import AUTHORING_PROTOCOL, authoring_rules
+from offline_skill_pyramid import english_inputs
 from offline_skill_pyramid import UPSTREAM_COMMIT as REVISION
 from offline_skill_pyramid.bridge import BUILD_PROTOCOL, build, build_summary, verify_build
 from offline_skill_pyramid.core import upstream
+
+BENCH = driver.ROOT
 UPSTREAM = BENCH / "skill_pyramid"
 WEIGHTS = Path(os.environ.get("BENCH_MODEL_PATH", BENCH / "storage/models/Qwen3-4B"))
 SUITES = {
@@ -123,7 +124,7 @@ def main(args):
           "input_protocol": driver.PROTOCOL, "public_snapshot_sha256": driver.PUBLIC_SHA, "seed_index_sha256": driver.SEED_SHA,
           "gpu_binding_checked": not args.check,
           "prior_build_source": str(args.builds_from) if args.builds_from else None,
-          "source_hashes": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(__file__).parent.glob("*.py")}})
+          "source_hashes": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (*Path(__file__).parent.glob("*.py"), Path(english_inputs.__file__))}})
     if args.check:
         return
     api = upstream(UPSTREAM)

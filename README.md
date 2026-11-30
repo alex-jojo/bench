@@ -9,7 +9,7 @@ Bench evaluates how well an agent can learn an instance's rules from past trajec
 | [`skills/`](skills/README.md) | Published frozen collections by family and instance, with file paths, SHA-256 records and storage requirements. |
 | [`evaluation/`](evaluation/README.md) | The shared solver, native grading adapters and replay code behind `python -m skill_experiments eval FAMILY INSTANCE METHOD`. |
 | [`experiments/`](experiments/README.md) and [`verification/`](verification/) | Experiment launchers, protocol-specific runs and offline release checks. |
-| [Release notes](ENGLISH_EDITION.md) and [`archives/`](archives/) | Dataset editions, historical variants and reproduction instructions. |
+| [Release notes](ENGLISH_EDITION.md) and [archive index](archives/README.md) | Dataset editions, historical variants and reproduction instructions. |
 
 The [PR01 walkthrough](#supplier-review-walkthrough-pr01) follows one procurement organization from its public training data to the score for each held-out application.
 

@@ -1,6 +1,6 @@
 """Separate native skill-authoring context from the environment's execution prompt."""
 import json
-from english_inputs import english_text
+from offline_skill_pyramid.english_inputs import english_text
 
 
 AUTHORING_PROTOCOL = "native_skill_authoring_context_v1"

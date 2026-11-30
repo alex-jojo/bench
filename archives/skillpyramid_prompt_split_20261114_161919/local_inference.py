@@ -1,6 +1,6 @@
 """Single-device Transformers inference for the native offline SkillPyramid."""
 import gc
-from english_inputs import english_messages
+from offline_skill_pyramid.english_inputs import english_messages
 import json
 import os
 import subprocess
