@@ -12,6 +12,9 @@ import time
 import urllib.request
 
 
+DEFAULT_SOLVER_TEMPERATURE = 0.0
+
+
 class IncompleteSkill(ValueError):
     pass
 

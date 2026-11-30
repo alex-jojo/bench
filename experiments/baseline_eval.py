@@ -9,7 +9,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .baseline_suites import CONTROLS, FAMILIES, METHODS, Suite
-from skill_experiments.model import ContextLimit, Settings, publish, save, split_response
+from skill_experiments.model import DEFAULT_SOLVER_TEMPERATURE, ContextLimit, Settings, publish, save, split_response
 from skill_experiments.pipeline import observation_message
 
 PROTOCOL = "shared_baseline_evaluation_v1"
@@ -146,14 +146,16 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
     if destination.exists():
         raise FileExistsError(f"Choose a fresh output directory: {destination}")
     missing = [q for q in cases if q not in skills]
-    settings = Settings(model=model, test_tokens=4096 if suite.family == "state_prediction" else 8192)
+    settings = Settings(model=model, temperature=DEFAULT_SOLVER_TEMPERATURE,
+                        test_tokens=4096 if suite.family == "state_prediction" else 8192)
     generate = partial(chat_turn, isolate_vllm_cache=True) if isolate_vllm_cache else chat_turn
     with publish(destination) as stage, ExitStack() as stack:
         if suite.protocol == "interactive":
             from experiments.four_systems.experiment import Model
             env = suite.interactive
             env.base = stage / "native"
-            runner = Model(suite.instance, stage, base_url=base_url, tokenizer_path=tokenizer, model_name=model, numbered_calls=True)
+            runner = Model(suite.instance, stage, base_url=base_url, tokenizer_path=tokenizer,
+                           model_name=model, temperature=settings.temperature, numbered_calls=True)
         else:
             from openai import OpenAI
             client = stack.enter_context(OpenAI(base_url=base_url, api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY", "dummy"),

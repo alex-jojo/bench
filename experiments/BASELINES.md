@@ -8,6 +8,9 @@ Run new baseline comparisons with `python -m skill_experiments eval FAMILY INSTA
 This command accepts all ten methods in all four families. It uses the instance's native
 questions, grading key and episode semantics. Set `OPENAI_COMPATIBLE_BASE_URL` to the API
 root ending in `/v1`, or pass `--base-url`. Use a fresh output directory for each run.
+The held-out solver uses temperature 0 for all methods and families, including every
+turn of interactive evaluation. The standalone `python -m multi_select interactive`
+command uses the same default. Skill generation uses its own sampling settings.
 
 ```sh
 python -m skill_experiments eval multi_select PR01 direct --out runs/pr01/direct
