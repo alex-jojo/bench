@@ -71,7 +71,7 @@ Run `python tasks/multi_select/meeting-room/source/recover.py tasks/multi_select
 
 After a valid ready call, exact success requires the complete target configuration. If any extra device is on, partial credit is zero. Otherwise partial credit is the number of active target devices divided by the target size. An episode that exhausts its budget receives zero on both metrics. A switch that was already correct counts toward the final state. Intermediate mistakes can be corrected.
 
-Each venue's 12 tests cover 10 distinct bookings. Q04/Q10 and Q05/Q12 repeat a booking with different initial switches. Ten additional bookings per venue each have a successful and a failed public replay. A failed replay differs from the correct configuration by one device. Historical records expose the outcome at termination. The suite verifier checks every terminal configuration for each of the 144 tests and uniquely recovers each device's target rule from its venue's histories among the 112 distinct Boolean functions of at most two booking attributes. The twelve sequences of test answers are distinct.
+Each venue's 12 tests cover 10 distinct bookings. Q04/Q10 and Q05/Q12 repeat a booking with different initial switches. Twenty other booking profiles each have one public replay. Ten reach the required configuration. A failed replay differs from the correct configuration by one device. Historical records expose the outcome at termination. The suite verifier checks every terminal configuration for each of the 144 tests and uniquely recovers each device's target rule from its venue's histories among the 112 distinct Boolean functions of at most two booking attributes. The twelve sequences of test answers are distinct.
 
 ```sh
 python -B -m meeting_room_env verify

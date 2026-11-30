@@ -6,7 +6,7 @@ from multi_select.training_design import record_label
 
 from .core import BUDGET, COMPANIES, data_for, FIELDS, Letter, grade, messages, read_rows
 from .policies import POLICIES, policy_text
-from .fixtures import FLAGS, SUBMIT, test_specs, expected, section, write
+from .fixtures import FLAGS, SUBMIT, test_specs, expected, order, section, write
 
 
 def verify(company="OL01"):
@@ -92,10 +92,12 @@ def verify(company="OL01"):
     profiles = list(product((False, True), repeat=5))
     candidates = {tuple((mask >> (2*p[i] + p[j])) & 1 for p in profiles)
                   for i,j in combinations(range(5), 2) for mask in range(16)}
+    full_targets = [expected(order("audit", "".join(str(int(flag)) for flag in p), 0), company) for p in profiles]
     for k in FIELDS:
         matches = [rule for rule in candidates
                    if all(rule[profiles.index(p)] == labels[k] for p, labels in examples.items() if k in labels)]
         assert len(matches) == 1
+        assert matches[0] == tuple(k in target for target in full_targets)
         for case in cases:
             profile = tuple(case["flags"][flag] for flag in FLAGS)
             assert matches[0][profiles.index(profile)] == (k in answers[case["id"]])

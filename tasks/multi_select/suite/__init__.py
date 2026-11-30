@@ -29,6 +29,19 @@ def instance_dir(instance):
     return DATA[instance[:2]] / instance
 
 
+def profile_for_record(family, row):
+    """Return the five policy attributes from a public work order or trajectory."""
+    if family == "GB":
+        return row["initial"]["order"]
+    if family == "PR":
+        return row["initial"]["application"]["profile"]
+    if family == "MR":
+        return row["booking"]
+    if family == "OL":
+        return row.get("work_order", row)["flags"]
+    raise ValueError(f"Unknown multi-select family: {family}")
+
+
 def question(instance, case):
     for row in rows(instance_dir(instance) / "public/test/questions.jsonl"):
         if row["id"] == case:
@@ -37,16 +50,14 @@ def question(instance, case):
         raise ValueError(f"Unknown case: {instance}/{case}")
     family = instance[:2]
     if family == "GB":
-        profile, catalog = row["initial"]["order"], row["initial"]["shelf"]
+        catalog = row["initial"]["shelf"]
     elif family == "PR":
-        profile = row["initial"]["application"]["profile"]
         catalog = {key: desc.partition(":")[0] for key, desc in CHECKS.items()}
     elif family == "MR":
-        profile, catalog = row["booking"], DEVICES
+        catalog = DEVICES
     else:
-        profile = row["flags"]
         catalog = {key: section["title"] for key, section in CATALOG.items()}
-    return {"instance": instance, "case": case, "profile": profile, "catalog": dict(catalog)}
+    return {"instance": instance, "case": case, "profile": profile_for_record(family, row), "catalog": dict(catalog)}
 
 
 def histories(instance):

@@ -72,14 +72,15 @@ must match the current episode's actual observations. IDs reset between episodes
 ## External benchmark data
 
 The accepted dataset contains 12 instances, each with 20 complete training
-episodes (10 successful and 10 unsuccessful) and 12 held-out questions. Every
-training episode has 4–6 calls including submission. Six failures omit one
+episodes (10 successful and 10 unsuccessful) and 12 held-out questions. Each
+training episode has a distinct five-attribute application profile and uses
+4–7 calls including submission. Six failures omit one
 required check, and four report an inspected but inapplicable check. Successful
-episodes include five approvals and five correct requests for changes.
+episodes include five approvals and five correct requests for changes. Rebuild the training cases and public histories with `python -m parallel_review_env.training`.
 
-Data, answer keys, proof artifacts, model files, and results stay in external
-experiment storage. They are not included in this source change. Point `data`
-in a local configuration to an extracted runtime dataset with this structure:
+The [native dataset](../../../storage/parallel_review/datasets/pr01_twelve_native_ids_20261109_v1/data/)
+contains the public histories and the private case fixtures used to replay them.
+Point `data` in a local configuration to a dataset with this structure.
 
 ```text
 data/
@@ -91,6 +92,7 @@ data/
     public/test/questions.jsonl
     private/policy.json
     private/cases/Q01.json  # through Q12
+    private/training_cases/T01.json  # through T20
     private/answers.json
 ```
 

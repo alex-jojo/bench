@@ -1,10 +1,10 @@
-"""Generate paired company work orders and scripted, outcome-labeled training histories."""
+"""Generate distinct company work orders and scripted, outcome-labeled training histories."""
 from datetime import date, timedelta
-from itertools import product
+from itertools import cycle
 import json
 import random
 
-from multi_select.training_design import contrast_design
+from multi_select.training_design import successful_orders
 
 from .core import COMPANIES, data_for, FIELDS, Letter, grade
 from .core import step_reward as training_reward
@@ -18,8 +18,6 @@ TESTS = (
     ("10001", "abcf"), ("00001", "abf"), ("00100", "ab"), ("00010", "ab"),
     ("00110", "abe"), ("10110", "abce"), ("01101", "abdf"), ("11111", "abcdef"),
 )
-TRAIN = ("01110", "00011", "11110", "01010", "01100", "11001", "01011", "10100", "11010", "11101")
-SUITE_TRAIN = ("00011", "00101", "01001", "01100", "01110", "01111", "10011", "10100", "11010", "11101")
 
 
 def order(case_id, profile, number):
@@ -58,11 +56,12 @@ def write(key, fields):
 SUBMIT = {"tool": "submit", "arguments": {}}
 
 
-def history(case, failure, run_id, company="OL01"):
-    target = expected(case, company)
+def draft(case, target, failure):
     rows = list(target.items())
-    if failure in ("abcx", "defy"):
-        rows = [(key, section(case, key)) for key in failure]
+    if failure in ("probe_x", "probe_y"):
+        # Seven distinct writes expose first-write rewards on a two-section order.
+        skip = failure[-1]
+        rows = [(key, section(case, key)) for key in FIELDS if key != skip]
     elif failure == "omit" and len(rows) <= 3:
         rows.append(("y", section(case, "y")))
     elif failure == "omit":
@@ -79,6 +78,12 @@ def history(case, failure, run_id, company="OL01"):
         if fields[field] == target[key][field]:
             fields[field] = "Unassigned"
         rows[-1] = key, fields
+    return rows
+
+
+def history(case, failure, run_id, company="OL01"):
+    target = expected(case, company)
+    rows = draft(case, target, failure)
     letter = Letter()
     actions = [write(key, fields) for key, fields in rows] + [SUBMIT]
     steps = []
@@ -108,6 +113,28 @@ def test_specs(company):
             for i, (bits, _) in enumerate(TESTS, 1)]
 
 
+def build_training(company):
+    cases = [order(f"T{n:02d}", f"{n:05b}", 20 + n) for n in range(32)]
+    targets = [expected(case, company) for case in cases]
+    held_out = {int(bits, 2) for bits, _ in TESTS}
+    allowed = [n for n in range(32) if n not in held_out]
+    rng = random.Random(15000 + int(company[2:]))
+    rng.shuffle(allowed)
+    faults, observed = {}, {}
+    sparse_probes = cycle(("probe_x", "probe_y"))
+    for i, n in enumerate(allowed):
+        fault = ("omit", "extra", "duplicate", "value")[i % 4]
+        if len(targets[n]) == 2:
+            fault = next(sparse_probes)
+        faults[n] = fault
+        # A malformed field value cannot label a section's applicability.
+        observed[n] = {k for k, fields in draft(cases[n], targets[n], fault)
+                       if fields == section(cases[n], k)}
+    successes = successful_orders(targets, observed, FIELDS, rng)
+    return [history(cases[n], None if n in successes else faults[n], f"R{i:02d}", company)
+            for i, n in enumerate(allowed, 1)]
+
+
 def build(company="OL01"):
     data = data_for(company)
     (data / "private").mkdir(parents=True, exist_ok=True)
@@ -120,22 +147,7 @@ def build(company="OL01"):
         answers[case["id"]] = expected(case, company)
     write_rows(data / "public/test/questions.jsonl", tests)
     (data / "private/answers.json").write_text(json.dumps(answers, indent=2) + "\n", encoding="utf-8")
-    records = []
-    # The extra remote, non-training profile distinguishes OL02's training rule.
-    profiles = {"OL01": TRAIN, "OL02": ("00101", *TRAIN[1:])}.get(company, SUITE_TRAIN)
-    held_out = {bits for bits, _ in TESTS}
-    allowed = ["".join(bits) for bits in product("01", repeat=5) if "".join(bits) not in held_out]
-
-    def size(bits):
-        return len(expected(order("training", bits, 20), company))
-
-    for i, (positive, negative, probes) in enumerate(contrast_design(profiles, allowed, size)):
-        failure = probes or ("omit", "extra", "duplicate", "value")[i % 4]
-        pair = [(positive, None), (negative, failure)]
-        for bits, fault in (reversed(pair) if i % 2 else pair):
-            number = int(bits, 2)
-            case = order(f"T{number:02d}", bits, 20 + number)
-            records.append(history(case, fault, f"R{len(records)+1:02d}", company))
+    records = build_training(company)
     write_rows(data / "public/training/trajectories.jsonl", records)
 
 

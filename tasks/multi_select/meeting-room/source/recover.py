@@ -16,7 +16,6 @@ def recover(directory):
     assert sorted(ids) == [f"R{i:02d}" for i in range(1, 21)]
     assert {p.stem for p in directory.glob("*.jsonl")} == set(ids)
     examples = {}
-    pairs = {}
     for row in outcomes:
         steps = [json.loads(s) for s in (directory / (row["id"] + ".jsonl")).read_text(encoding="utf-8").splitlines()]
         opening = steps[0]["request"]["messages"][1]["content"]
@@ -28,13 +27,9 @@ def recover(directory):
         assert type(row["task_success"]) is bool and final["status"] == "ready"
         assert set(final["on"]) <= set(DEVICES)
         on = set(final["on"])
-        pairs.setdefault(profile, []).append((row["task_success"], observation["on"], on))
         if row["task_success"]:
             examples[profile] = on
-    assert len(pairs) == 10
-    for pair in pairs.values():
-        (bad, a, x), (good, b, y) = sorted(pair, key=lambda record: record[0])
-        assert not bad and good and a == b and len(x ^ y) == 1
+    assert len(examples) == 10
     candidates = {tuple(bool(mask & (1 << (2*p[i]+p[j]))) for p in PROFILES)
                   for i, j in combinations(range(5), 2) for mask in range(16)}
     assert len(candidates) == 112

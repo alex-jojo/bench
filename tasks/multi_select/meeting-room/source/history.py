@@ -1,5 +1,6 @@
-"""Generate and verify paired public histories on held-out training bookings."""
+"""Generate and verify public histories on twenty distinct training bookings."""
 import json
+from random import Random
 
 from .core import DEVICES, FIELDS, INSTANCES, ROOT, Room, data_for, grade, initial_observation, questions
 from .core import step_reward as claim_training_reward
@@ -27,30 +28,37 @@ def replay_messages(record, instance, prefix=""):
 
 def build_history(instance="MR01"):
     records = []
+    successful = {flags for flags, _, _ in TRAINING}
+    held_out = {"".join(str(int(q["booking"][k])) for k in FIELDS) for q in questions(instance)}
+    available = sorted({f"{n:05b}" for n in range(32)} - held_out - successful)
+    rng = Random(17000 + int(instance[2:]))
+    failed = rng.sample(available, 10)
     for i, (flags, initial, flipped) in enumerate(TRAINING):
-        booking = dict(zip(FIELDS, (digit == "1" for digit in flags), strict=True))
-        target = target_for(booking, instance)
-        pair = (target, target ^ {flipped}) if i % 2 == 0 else (target ^ {flipped}, target)
-        # Both contrasts must need at least three actual switch changes.
-        switches = set(initial)
-        for device in sorted(DEVICES):
-            if min(len(switches ^ desired) for desired in pair) >= 3:
-                break
-            if device != flipped and (device in switches) == (device in target):
-                switches.symmetric_difference_update({device})
-        initial = sorted(switches)
-        for objective in pair:
-            room = Room(initial)
+        pair = [(flags, True), (failed[i], False)]
+        for bits, success in (reversed(pair) if i % 2 else pair):
+            booking = dict(zip(FIELDS, (digit == "1" for digit in bits), strict=True))
+            target = target_for(booking, instance)
+            objective = target if success else target ^ {flipped}
+            switches = set(initial)
+            # Keep all calls meaningful: each setting changes a different switch.
+            for device in sorted(DEVICES):
+                if len(switches ^ objective) >= 3:
+                    break
+                if (device in switches) == (device in objective):
+                    switches.symmetric_difference_update({device})
+            if len(switches ^ objective) == 8:
+                switches.symmetric_difference_update({flipped})
+            room = Room(switches)
             actions = [{"tool": "set_device", "arguments": {"device": d, "on": d in objective}}
-                       for d in sorted(set(initial) ^ objective)]
+                       for d in sorted(switches ^ objective)]
             actions.append({"tool": "ready", "arguments": {}})
-            pending = set(initial) ^ target
+            pending = switches ^ target
             steps = []
             for action in actions:
                 event = room.step(action)
                 reward = claim_training_reward(action, event, target, pending)
                 steps.append({"action": action, "observation": {**event, "reward": reward}})
-            records.append({"id": f"R{len(records)+1:02d}", "booking": booking, "initial_on": list(initial),
+            records.append({"id": f"R{len(records)+1:02d}", "booking": booking, "initial_on": sorted(switches),
                             "steps": steps, "task_success": grade(room, target)["task_success"]})
     path = data_for(instance) / HISTORY
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -133,6 +141,8 @@ def verify_history(instance="MR01"):
             assert type(recorded["observation"]["reward"]) is int and type(step["event"]["reward"]) is int
             assert recorded["observation"] == step["event"] == {**live, "reward": reward}
         assert room.status == "ready" and grade(room, target_for(case["booking"], instance))["task_success"] == row["task_success"]
+        if not row["task_success"]:
+            assert len(room.on ^ target) == 1
         turns += room.calls
     return {"training_replays": len(outcomes), "successful": 10, "failed": 10, "training_turns": turns,
             "train_test_profile_overlap": 0, "train_test_booking_overlap": 0,

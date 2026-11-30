@@ -1,6 +1,6 @@
 # Multi-select rule learning
 
-The four environments use interactive tool episodes with hidden step rewards by default. Each instance has ten successful and ten failed training trajectories of four to eight tool calls, including submission, and twelve held-out work orders. Run `python -m multi_select.verify_training` to check the published lengths, outcomes and unique applicability rules for all 48 instances. For single-response selection, choose `--protocol selection` and use the [set grader](suite/__init__.py). Archived runs use their original protocol.
+The four environments use interactive tool episodes with hidden step rewards by default. Each of the 48 instances has twenty distinct training work orders and one trajectory per order. The five public profile attributes distinguish the orders, and no training profile appears in that instance’s twelve held-out orders. Ten trajectories succeed and ten fail under the native grader. Each contains four to eight tool calls, including submission. Run `python -m multi_select.verify_training` to replay the trajectories and verify that the public evidence uniquely determines each catalog item’s applicability among all functions of at most two of the five attributes. For single-response selection, choose `--protocol selection` and use the [set grader](suite/__init__.py). Archived runs use their original protocol.
 
 | Environment | Instances | Training evidence | Held-out cases | Execution and scoring |
 | --- | --- | --- | --- | --- |
