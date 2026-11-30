@@ -12,7 +12,7 @@ from uuid import uuid4
 from .request_ledger import request_counts, send_request
 from .baseline_suites import CONTROLS, FAMILIES, METHODS, Suite
 from experiments.constrained_actions import JSON_PROTOCOL, generate_json_action
-from skill_experiments.model import DEFAULT_SOLVER_TEMPERATURE, ContextLimit, Settings, publish, save, split_response, test_token_budget
+from skill_experiments.model import DEFAULT_SOLVER_TEMPERATURE, ContextLimit, Settings, publish, save, split_response
 from skill_experiments.pipeline import observation_message
 
 PROTOCOL = "shared_baseline_evaluation_v1"
@@ -204,7 +204,7 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
         metadata = {**(metadata or {}), **verified}
     missing = [q for q in cases if q not in skills]
     settings = Settings(model=model, temperature=DEFAULT_SOLVER_TEMPERATURE,
-                        test_tokens=test_token_budget(suite.family) if test_tokens is None else test_tokens,
+                        test_tokens=Settings.test_tokens if test_tokens is None else test_tokens,
                         context_window=context_window)
     generate = partial(chat_turn, isolate_vllm_cache=True) if isolate_vllm_cache else chat_turn
     answer_protocol = None
@@ -300,7 +300,7 @@ def main(argv=None):
     parser.add_argument("--isolate-vllm-cache", action="store_true",
                         help="Send a unique cache_salt on each non-interactive vLLM request")
     parser.add_argument("--tokenizer", type=Path, help="Local model tokenizer for two-stage decoding")
-    parser.add_argument("--test-tokens", type=int, help="Output-token limit per test turn (defaults to the family budget)")
+    parser.add_argument("--test-tokens", type=int, help=f"Output-token limit per test turn (default: {Settings.test_tokens})")
     parser.add_argument("--feedback", choices=("hidden", "step"), default="hidden")
     args = parser.parse_args(argv)
     if not args.base_url or args.out.exists():

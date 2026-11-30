@@ -47,7 +47,7 @@ class SharedEvaluation(unittest.TestCase):
                     if "structured_outputs" in payload:
                         self.assertEqual(payload["prompt"], [10, 11, 5, 3, 4])
                         self.assertEqual(sent[-2]["seed"], payload["seed"])
-                        self.assertLessEqual(3 + payload["max_tokens"], 4096 if family == "state_prediction" else 8192)
+                        self.assertLessEqual(3 + payload["max_tokens"], 8192)
                         choice = {"text": answer, "finish_reason": "stop"}
                     else:
                         self.assertEqual(payload["prompt"], [10, 11])
@@ -68,6 +68,7 @@ class SharedEvaluation(unittest.TestCase):
                     metrics = evaluate(suite, "given_rules", contexts, out, model="fixture",
                                        base_url="http://fixture.invalid/v1", cases=[qid],
                                        isolate_vllm_cache=family != "multi_select")
+                    self.assertEqual(metrics["settings"]["test_tokens"], 8192)
                     self.assertEqual(metrics["recorded_test_requests"], len(sent))
                     self.assertEqual(len(sent), 2 * metrics["test_model_calls"])
                     self.assertEqual(metrics["physical_api_requests"], len(sent))
@@ -229,6 +230,7 @@ class SharedEvaluation(unittest.TestCase):
         def chat(client, request, **kwargs):
             payload = json.loads(request.content)
             requests.append(payload)
+            self.assertEqual(payload["max_tokens"], 8192)
             action = "resolve_door_positions" if len(payload["messages"]) == 2 else "publish"
             final = json.dumps({"action": {"name": action, "arguments": {"work_order_id": "floor-plan-02"}}})
             return httpx.Response(200, request=request, json={"model": payload["model"], "choices": [{

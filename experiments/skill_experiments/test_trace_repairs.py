@@ -248,6 +248,7 @@ class PhaseBudgetChecks(unittest.TestCase):
         defaults = Settings()
         self.assertEqual(defaults.extraction_tokens, 16384)
         self.assertEqual(defaults.individual_tokens, 16384)
+        self.assertEqual(defaults.test_tokens, 8192)
         self.assertEqual([defaults.trace_budget(p) for p in ['analysis/H01', 'map', 'merge', 'translation', 'verification']],
                          [16384] * 5)
         for value in [0, -1, True, 1.5]:
@@ -268,7 +269,7 @@ class PuzzleRepairIntegration(unittest.TestCase):
             phase = metadata['phase']
             phases[phase.split('/')[0]] += 1
             if metadata['endpoint'] == 'test':
-                self.assertEqual(payload['max_tokens'], 4096)
+                self.assertEqual(payload['max_tokens'], 8192)
                 self.assertNotIn('Public transition evidence (recorded observations)', payload['messages'][0]['content'])
                 final = '{"next_state":"000000000"}'
             elif phase.startswith('analysis/'):

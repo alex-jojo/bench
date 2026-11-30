@@ -124,7 +124,7 @@ python -B -m skill_experiments audit --config local-config.json
 `prepare` performs CPU preparation without model inference. `run` sends model
 requests and requires explicitly configured endpoints. Use a fresh output
 directory. Trace2Skill additionally requires its pinned upstream checkout.
-Qwen skill induction uses a 16,384-token output cap and test calls use 4,096,
+Qwen skill induction uses a 16,384-token output cap and test calls use 8,192,
 within a 32,768-token context window. Incomplete skills are preserved as failures;
 there is no partial-skill fallback, manual correction, or automatic model retry.
 

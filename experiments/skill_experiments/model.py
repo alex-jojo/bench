@@ -16,7 +16,8 @@ DEFAULT_SOLVER_TEMPERATURE = 0.0
 
 
 def test_token_budget(family):
-    return 4096 if family == "state_prediction" else 8192
+    """Return the shared turn budget for callers that supply a task family."""
+    return Settings.test_tokens
 
 
 class IncompleteSkill(ValueError):
@@ -112,7 +113,7 @@ def json_object(text):
 class Settings:
     model: str = "Qwen3-4B"
     context_window: int = 32768
-    test_tokens: int = 4096
+    test_tokens: int = 8192
     extraction_tokens: int = 16384
     individual_tokens: int = 16384
     temperature: float = .6

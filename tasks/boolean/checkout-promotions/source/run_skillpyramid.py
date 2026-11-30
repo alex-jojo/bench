@@ -27,7 +27,7 @@ NATIVE = (BENCH / "baselines/upstream/skill_pyramid").resolve()
 TRACES = DATA_DIR / "instances"
 HIDS = [f"H{i:02d}" for i in range(1, 21)]
 IDS = list_instances()
-SETTINGS = Settings(extraction_tokens=16384, individual_tokens=16384, timeout=7200)
+SETTINGS = Settings(timeout=7200)
 
 
 def read(path):
@@ -175,7 +175,7 @@ def run(args):
     eid = subprocess.check_output(["nvidia-smi","-i",str(args.gpu),"--query-gpu=uuid","--format=csv,noheader"],text=True).strip()
     ep = {"gpu_index":args.gpu,"gpu_uuid":eid,"base_url":args.url}
     transport = HttpTransport({"test":ep,"extraction":ep},SETTINGS)
-    health = transport.check(["extraction","test"],{"test":4096,"extraction":16384})
+    health = transport.check(["extraction", "test"], {"test": SETTINGS.test_tokens, "extraction": SETTINGS.extraction_tokens})
     save(args.out / "manifest.json", {"method":"native_skill_pyramid","upstream":str(NATIVE),"revision":REVISION,
         **BUILD_PROTOCOL,"retrieval":"bm25","top_k":5,"per_case_creation_calls":2,
         "seeds":str(args.seeds),"inputs_sha256":histories,"public_data":str(DATA_DIR),"health":health,

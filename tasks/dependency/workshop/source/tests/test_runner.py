@@ -206,7 +206,7 @@ class RunnerTests(unittest.TestCase):
                     "local_runtime": {"physical_gpu_index": 0, "physical_gpu_uuid": source["endpoints"]["test"]["gpu_uuid"],
                                       "enable_thinking": True, "effective_top_k": 20, "max_output_tokens": payload["max_tokens"]},
                     "choices": [{"finish_reason": "stop", "message": {"content": "<think>synthetic</think>" + final}}]}
-        snap = {"identity": {}, "health": {"max_output_tokens": 4096}, "memory_ready": True}
+        snap = {"identity": {}, "health": {"max_output_tokens": 8192}, "memory_ready": True}
         with patch("workflow_dependency_env.runtime_guard.snapshot", return_value=snap), patch("workflow_dependency_env.cli.real_counter", return_value=lambda _: 99), patch("workflow_dependency_env.cli.HttpTransport", return_value=transport) as http, patch("workflow_dependency_env.runtime_guard.time.sleep"), contextlib.redirect_stdout(io.StringIO()):
             result = preflight(path, receipt)
             self.assertEqual(result["new_model_calls"], 0)
@@ -224,7 +224,7 @@ class RunnerTests(unittest.TestCase):
         config = load_config(path)
         save(receipt, {"passed": True, "config": config, "config_path": str(path.resolve()), "frozen_inputs": {}, "service_pins": {"test": {}}})
         delegate = unittest.mock.Mock(side_effect=OSError("synthetic disconnected"))
-        snap = {"health": {"max_output_tokens": 4096}, "memory_ready": True}
+        snap = {"health": {"max_output_tokens": 8192}, "memory_ready": True}
         with patch("workflow_dependency_env.runtime_guard.snapshot", return_value=snap), patch("workflow_dependency_env.cli.real_counter", return_value=lambda _: 99), patch("workflow_dependency_env.cli.HttpTransport", return_value=delegate), contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(OSError):
                 execute(path, receipt)

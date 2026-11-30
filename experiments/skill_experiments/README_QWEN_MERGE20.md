@@ -26,4 +26,4 @@ Mail uses the 240 matching seeds under `storage/skill_pyramid/mail_core12_englis
 
 The foreground command reports instance, merge call, question, step and result, updating wait time every 15 seconds. Each run writes a new directory under `results/` with progress and results JSON, the source-skill list, frozen skill, call ledger and per-question artifacts.
 
-The original GPU 8 endpoint was `127.0.0.1:18008`. Settings are 32,768 context tokens, 16,384 merge tokens, 4,096 test tokens, thinking enabled, temperature 0.6, top-p 0.95 and top-k 20. Incomplete merges and over-budget initial tests skip the instance with an audit record. Network or runtime failure stops the batch.
+The original GPU 8 endpoint was `127.0.0.1:18008`. Settings are 32,768 context tokens, 16,384 merge tokens, 8,192 test tokens, thinking enabled, temperature 0.6, top-p 0.95 and top-k 20. Incomplete merges and over-budget initial tests skip the instance with an audit record. Network or runtime failure stops the batch.

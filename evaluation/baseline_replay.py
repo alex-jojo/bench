@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from .request_ledger import request_counts
 from .baseline_eval import completion_result, decode, run_case, run_interactive_case, sha
 from experiments.constrained_actions import JSON_PROTOCOL
-from skill_experiments.model import Settings, test_token_budget
+from skill_experiments.model import Settings
 
 
 def read(path):
@@ -17,7 +17,8 @@ def read(path):
 def replay(suite, method, contexts, source):
     metrics = read(source / "metrics.json")
     recorded_settings = dict(metrics["settings"])
-    recorded_settings.setdefault("test_tokens", test_token_budget(suite.family))
+    # Older metrics omitted the budget when it was fixed by family.
+    recorded_settings.setdefault("test_tokens", 4096 if suite.family == "state_prediction" else 8192)
     settings = Settings(model=metrics["model"], **recorded_settings)
     if "physical_api_requests" in metrics:
         if any(metrics.get(key) != count for key, count in request_counts(source).items()):
