@@ -16,7 +16,7 @@ These benchmarks use the top-level upstream source trees. The original server us
 
 ## Mail Trace2Skill
 
-The shared `trace2skill` condition calls the pinned Combined evolver. Each instance supplies ten successful and ten failed trajectories to their respective analyzers. The classifier evaluates twelve held-out emails using the frozen skill and its reference files. [Mail guide](email_classification_env/README.md)
+The shared `trace2skill` condition calls the pinned Combined evolver. Each instance supplies ten successful and ten failed trajectories to their respective analyzers. The classifier evaluates twelve held-out emails using the frozen skill and its reference files. [Mail guide](tasks/boolean/email-priority/README.md)
 
 ## Runtime
 

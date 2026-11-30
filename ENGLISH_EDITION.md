@@ -1,6 +1,6 @@
 # English benchmark datasets
 
-The [root environment index](README.md) lists the maintained tasks. Run commands from the root of this checkout.
+The [task catalog](tasks/README.md) lists the maintained environments, public inputs and native graders. The [published skill index](skills/README.md) locates the historical Qwen leaves. Run commands from the root of this checkout.
 
 ## Boolean rule classification
 
@@ -11,7 +11,7 @@ The [family guide](bool/README.md) groups the balanced MX, OD, CO and HT dataset
 | Email | `skill_experiments/configs/mail_mixed.json` |
 | Checkout | `order_checkout_env/` |
 | Code review | [Balanced](code_review_routing_pilot/data12_balanced/) and [mixed](code_review_routing_pilot/data12_mixed/) datasets |
-| Hotel booking | [English test questions](hotel_booking_env/public/en/Questions.md) and [scoring instructions](hotel_booking_env/README.md) |
+| Hotel booking | [English test questions](hotel_booking_env/public/en/Questions.md) and [scoring instructions](tasks/boolean/hotel-booking/README.md) |
 
 ## Multi-select rule learning
 
@@ -21,18 +21,22 @@ The [multi-select guide](multi_select/README.md) lists the four datasets, the sh
 
 | Dataset | Primary entry point | Evaluation data |
 | --- | --- | --- |
-| Workshop processing (W01–W12) | [Workshop guide](workflow_dependency_env/README.md) | [Version-matched workshop dataset](workshop_suite12_gpu6_20261109_v1/data/) |
-| Grouped ledger report preparation (R01–R12) | [Report preparation guide](report_refresh_env/README.md) | [Grouped ledger v10 work orders](report_refresh_env/data/grouped/evaluation/WORK_ORDERS.json) |
-| Component upgrade (CU01) | [Branched installation](component_upgrade_env/README.md) | [v3 fixtures](component_upgrade_env/data/fixtures_v3) |
-| Export-only component upgrade (CU01S) | [Single-chain installation](component_upgrade_single_env/README.md) | [v6 fixtures](component_upgrade_single_env/data/fixtures_v6) |
+| Workshop processing (W01–W12) | [Workshop guide](tasks/dependency/workshop/README.md) | [Version-matched workshop dataset](workshop_suite12_gpu6_20261109_v1/data/) |
+| Grouped ledger report preparation (R01–R12) | [Report preparation guide](tasks/dependency/grouped-ledger/README.md) | [Grouped ledger v10 work orders](report_refresh_env/data/grouped/evaluation/WORK_ORDERS.json) |
+| Component upgrade (CU01–CU12) | [Component installation](tasks/dependency/component-upgrade/README.md) | [Current training generator and held-out orders](component_upgrade_env/install_dataset.py) |
+| Floor plan (FP01–FP12) | [Office conventions](tasks/dependency/floor-plan/README.md) | [Released work orders](floor_plan_env/data/evaluation/) |
+| Export-only component upgrade (CU01S) | [Single-chain installation](tasks/dependency/export-only/README.md) | [v6 fixtures](component_upgrade_single_env/data/fixtures_v6) |
 
 The versioned workshop dataset uses the original W12 mechanism and the [matching driver](workshop_suite12_gpu6_20261109_v1/runtime/). The revised W12 definition and its tests live in `workflow_dependency_env/`. Pair the dataset with its matching backend.
 
-## Other environments
+## One-step state prediction
 
 | Dataset | Primary entry point |
 | --- | --- |
 | Board transitions | `skill_experiments/configs/puzzle.json` |
+| Tank transitions | [Tank guide](tasks/state_prediction/tank/README.md) |
+| Queue Editor | [Queue guide](tasks/state_prediction/queue-editor/README.md) |
+| Rail Junction | [Counterfactual split](tasks/state_prediction/rail-junction/README.md) |
 
 
 ## Additional English datasets
@@ -41,7 +45,7 @@ The single-organization supplier benchmark uses `skill_experiments/configs/pr01.
 
 ## Frozen skills and verification
 
-For new shared-rule comparisons, generate fresh Qwen leaves and build SkillPyramid with the [baseline comparison runners](experiments/BASELINES.md). The snapshot runner below reuses hash-locked historical leaves. Its build, per-question creation and answer requests use the current public rules.
+For new shared-rule comparisons, generate fresh Qwen leaves and build SkillPyramid with the [baseline comparison runners](baselines/README.md). The snapshot runner below reuses hash-locked historical leaves. Its build, per-question creation and answer requests use the current public rules.
 
 For native runs with the published leaves, use `skillpyramid_prompt_split_20261114_161919/run.py` with a fresh output directory. The runner checks the public input snapshot and seed hashes before inference. To replay the published baselines, supply the server's `storage/skill_pyramid/mail_core12_english_v1/` and `storage/skill_pyramid/english_seeds_v1/` at those paths. Then run:
 

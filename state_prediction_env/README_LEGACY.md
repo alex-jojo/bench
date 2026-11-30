@@ -1,6 +1,6 @@
 # Early P01 benchmark
 
-This guide covers `legacy_P01`, `mechanism.py` and the early builders. Select `data/p01_state_prediction_v1` explicitly. The [current suite](README.md) uses a different P01 layout and target.
+This guide covers `legacy_P01`, `mechanism.py` and the early builders. Select `data/p01_state_prediction_v1` explicitly. The [current suite](../tasks/state_prediction/board/README.md) uses a different P01 layout and target.
 
 Twenty fixed synthetic learning trajectories support twelve independent next-state questions. The public interface accepts one full-board prediction and leaves answers and rules to the grader.
 

@@ -33,7 +33,7 @@ def main(argv=None, *, default_config=None, default_conditions=None):
     import sys
     arguments = sys.argv[1:] if argv is None else argv
     if arguments[:1] == ["eval"]:
-        from experiments.baseline_eval import main as evaluate
+        from evaluation.baseline_eval import main as evaluate
         if evaluate(arguments[1:]):
             raise SystemExit(1)
         return

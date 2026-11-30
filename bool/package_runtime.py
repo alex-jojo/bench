@@ -21,9 +21,15 @@ def main():
     parser.add_argument("output", type=Path, help="Output .tar.gz path")
     parser.add_argument("--ref", default="HEAD", help="Git revision to package")
     args = parser.parse_args()
+    # Preserve the published layout when packaging an older revision.
+    catalog_paths = subprocess.check_output(
+        ["git", "-C", str(ROOT), "ls-tree", "--name-only", args.ref, "--",
+         "evaluation", "tasks", "baselines", "skills"],
+        text=True,
+    ).splitlines()
     subprocess.run(
         ["git", "-C", str(ROOT), "archive", "--format=tar.gz",
-         "-o", str(args.output.resolve()), args.ref, "--", *PATHS],
+         "-o", str(args.output.resolve()), args.ref, "--", *PATHS, *catalog_paths],
         check=True,
     )
 
