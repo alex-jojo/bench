@@ -16,6 +16,7 @@ from skill_experiments.model import DEFAULT_SOLVER_TEMPERATURE, ContextLimit, Se
 from skill_experiments.pipeline import observation_message
 
 PROTOCOL = "shared_baseline_evaluation_v1"
+FORMAT_ERRORS_VERSION = "native_submission_v1"
 PER_CASE = ("bge_top5", "skillpyramid")
 
 
@@ -140,7 +141,7 @@ def run_case(suite, case, method, skill, folder, settings, client, *, generate=N
                          {"role": "user", "content": feedback}])
     success = next(grade[k] for k in ("task_success", "success", "exact") if k in grade)
     result = {"id": case, "tested": True, "success": success, "grade": grade, "model_calls": len(steps),
-              "format_errors": sum(step.get("parse_error") is not None for step in steps)}
+              "format_errors": suite.format_errors(steps, grade)}
     save(folder / "episode.json", {"initial_messages": initial, "steps": steps, "result": result})
     return result
 
@@ -155,7 +156,7 @@ def run_interactive_case(suite, qid, method, skill, folder, runner, feedback, *,
         raise ValueError(f"Missing grading key for {suite.instance}/{qid}")
     log = json.loads((env.base / method / "cases" / qid / "episode.json").read_bytes())
     row = {"id": qid, "tested": True, "success": grade["exact"], "grade": grade,
-           "model_calls": len(log), "format_errors": sum(not turn["usable"] for turn in log)}
+           "model_calls": len(log), "format_errors": suite.format_errors(log, grade)}
     opening = env.case_opening(question, method, context, show_step_rewards=feedback == "step", turn_prompt=turn_prompt)
     save(folder / "episode.json", {"initial_messages": opening, "steps": log, "result": row})
     return row
@@ -253,7 +254,7 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
                    "status": "partial" if missing else "complete", "missing_cases": missing,
                    "skill_sha256_by_case": {q: sha(skills[q]) for q in cases if skills.get(q)},
                    "cases": rows, "test_model_calls": sum(r["model_calls"] for r in rows),
-                   "format_errors": sum(r["format_errors"] for r in rows)}
+                   "format_errors_version": FORMAT_ERRORS_VERSION, "format_errors": sum(r["format_errors"] for r in rows)}
         if isolate_vllm_cache:
             metrics["cache_isolation"] = "vllm_per_request"
         if answer_protocol:

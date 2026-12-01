@@ -5,7 +5,7 @@ import tempfile
 from types import SimpleNamespace
 
 from .request_ledger import request_counts
-from .baseline_eval import completion_result, decode, run_case, run_interactive_case, sha
+from .baseline_eval import FORMAT_ERRORS_VERSION, completion_result, decode, run_case, run_interactive_case, sha
 from experiments.constrained_actions import JSON_PROTOCOL
 from skill_experiments.model import Settings
 
@@ -16,6 +16,9 @@ def read(path):
 
 def replay(suite, method, contexts, source):
     metrics = read(source / "metrics.json")
+    format_version = metrics.get("format_errors_version")
+    if format_version not in (None, FORMAT_ERRORS_VERSION):
+        raise ValueError(f"Unknown format_errors_version: {format_version}")
     recorded_settings = dict(metrics["settings"])
     # Older metrics omitted the budget when it was fixed by family.
     recorded_settings.setdefault("test_tokens", 4096 if suite.family == "state_prediction" else 8192)
@@ -59,8 +62,6 @@ def replay(suite, method, contexts, source):
                 observed = run_interactive_case(suite, qid, method, context, scratch / qid, runner,
                                                 metrics["feedback"], action_protocol=protocol,
                                                 turn_prompt=metrics.get("turn_prompt"))
-                assert observed == row
-                assert read(scratch / qid / "episode.json") == read(folder / "episode.json")
             else:
                 def recorded(client, settings, messages, budget, seed, turn):
                     original = folder / turn.name
@@ -78,12 +79,21 @@ def replay(suite, method, contexts, source):
                     assert request["max_tokens"] == budget and request["model"] == settings.model
                     return decode(read(original / "response.json"))
                 observed = run_case(suite, qid, method, context, scratch / qid, settings, None, generate=recorded)
-                assert observed == row
-                assert read(scratch / qid / "episode.json") == read(folder / "episode.json")
+            episode = read(scratch / qid / "episode.json")
+            if format_version is None:
+                # Unversioned runs counted incomplete interactive turns or top-level parse errors.
+                steps = episode["steps"]
+                legacy_count = (sum(not step["usable"] for step in steps) if suite.protocol == "interactive"
+                                else sum(step.get("parse_error") is not None for step in steps))
+                observed["format_errors"] = episode["result"]["format_errors"] = legacy_count
+            assert observed == row
+            assert episode == read(folder / "episode.json")
         scored = [row["id"] for row in metrics["cases"]]
         assert sorted(scored + metrics["missing_cases"]) == sorted(metrics["case_ids"])
         for qid in metrics["missing_cases"]:
             assert read(source / "cases" / qid / "unscored.json")["id"] == qid
         assert metrics["correct"] == sum(r["success"] for r in metrics["cases"])
         assert metrics["total"] == len(metrics["cases"])
+        if format_version is not None or "format_errors" in metrics:
+            assert metrics["format_errors"] == sum(row["format_errors"] for row in metrics["cases"])
     return metrics

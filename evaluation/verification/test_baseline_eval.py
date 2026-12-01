@@ -77,6 +77,8 @@ class SharedEvaluation(unittest.TestCase):
                     if family != "multi_select":
                         self.assertEqual(len({request["cache_salt"] for request in sent}), len(sent))
                     self.assertEqual(metrics["total"], 1)
+                    expected_errors = 0 if prefix in terminal else metrics["test_model_calls"]
+                    self.assertEqual(metrics["format_errors"], expected_errors)
                     if prefix == "GB":
                         from gift_box_env.dataset import OBSERVED_BOX_PROMPT
                         self.assertEqual(metrics["turn_prompt"], OBSERVED_BOX_PROMPT)
@@ -87,6 +89,21 @@ class SharedEvaluation(unittest.TestCase):
                         self.assertEqual(metrics["correct"], 1)
                         self.assertEqual(metrics["process_rate_scored_cases"], 0)
                     self.assertEqual(replay(suite, "given_rules", contexts, out), metrics)
+                    if prefix == "TK":
+                        # An archived single-answer run kept the native rejection but counted zero.
+                        from skill_experiments.model import save
+                        episode_path = out / "cases" / qid / "episode.json"
+                        episode = json.loads(episode_path.read_bytes())
+                        del metrics["format_errors_version"]
+                        metrics["cases"][0]["format_errors"] = episode["result"]["format_errors"] = 0
+                        metrics["format_errors"] = 0
+                        save(episode_path, episode)
+                        save(out / "metrics.json", metrics)
+                        self.assertEqual(replay(suite, "given_rules", contexts, out), metrics)
+                        metrics["format_errors"] = 1
+                        save(out / "metrics.json", metrics)
+                        with self.assertRaises(AssertionError):
+                            replay(suite, "given_rules", contexts, out)
 
     def test_replay_preserves_archived_interactive_prompts_and_protocols(self):
         from experiments.baseline_eval import run_interactive_case
@@ -104,19 +121,28 @@ class SharedEvaluation(unittest.TestCase):
                 def generate(messages, budget, metadata):
                     self.assertEqual(metadata.get("action_protocol"), protocol)
                     self.assertNotIn("Observed box now:", messages[-1]["content"])
-                    folder = out / "calls/1"
+                    turn = int(metadata["phase"].rsplit("/", 1)[1])
+                    folder = out / "calls" / str(turn)
                     save(folder / "request.json", {"messages": messages, "metadata": metadata,
                          "settings": {"seed": metadata["paired_seed"], "model": "fixture"}})
-                    final = json.dumps({"tool": tool, "arguments": {}})
+                    final = "{}" if turn == 0 else json.dumps({"tool": tool, "arguments": {}})
                     text = final if protocol else "reason</think>" + final
                     save(folder / "response.json", {"choices": [{"text": text, "finish_reason": "stop"}]})
                     return SimpleNamespace(final=final, closed=True, finish="stop")
 
                 runner = SimpleNamespace(settings=Settings(test_tokens=8192), generate=generate)
-                row = run_interactive_case(suite, qid, method, "", out / "cases" / qid, runner, "hidden",
+                folder = out / "cases" / qid
+                row = run_interactive_case(suite, qid, method, "", folder, runner, "hidden",
                                            action_protocol=protocol, turn_prompt=None)
+                self.assertEqual(row["format_errors"], 1)
+                # The unversioned counter treated a complete but invalid tool call as usable.
+                row["format_errors"] = 0
+                episode = json.loads((folder / "episode.json").read_bytes())
+                episode["result"] = row
+                save(folder / "episode.json", episode)
                 save(out / "metrics.json", {"cases": [row], "case_ids": [qid], "model": "fixture", "settings": {},
-                                            "correct": int(row["success"]), "total": 1, "missing_cases": [], "feedback": "hidden"})
+                                            "correct": int(row["success"]), "total": 1, "format_errors": 0,
+                                            "missing_cases": [], "feedback": "hidden"})
                 self.assertEqual(replay(suite, method, {qid: ""}, out)["total"], 1)
 
     def test_two_stage_limit_records_the_effective_turn_budget(self):
@@ -318,6 +344,59 @@ class SharedEvaluation(unittest.TestCase):
                         self.assertEqual(saved["initial_messages"], openings["skillopt"])
                         self.assertEqual(metrics["total"], 1)
                         self.assertGreater(metrics["test_model_calls"], 0)
+                        self.assertEqual(metrics["format_errors_version"], "native_submission_v1")
+                        self.assertEqual(metrics["format_errors"], metrics["test_model_calls"])
+                        self.assertEqual(saved["result"]["format_errors"], metrics["format_errors"])
+                        self.assertEqual(metrics["correct"], 0)
+
+    def test_format_errors_distinguish_invalid_payloads_from_wrong_answers(self):
+        from experiments.baseline_eval import run_case, run_interactive_case
+        from skill_experiments.model import Settings
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for family, iid, protocol, final in (
+                    ("state_prediction", "TK01", None, '{"next_state":[0,0,0,0]}'),
+                    ("multi_select", "PR01", "selection", '{"selected":[]}')):
+                suite = Suite(family, iid, protocol=protocol)
+                qid = next(iter(suite.questions))
+                for reply, usable, expected in ((final, True, 0), ("{}", True, 1), (final, False, 1)):
+                    def generate(*args):
+                        return reply, usable, "stop" if usable else "length", {"model": "fixture"}
+                    row = run_case(suite, qid, "direct", "", root / iid, Settings(), None, generate=generate)
+                    self.assertFalse(row["success"])
+                    self.assertEqual(row["format_errors"], expected)
+
+            suite = Suite("multi_select", "PR01")
+            qid = next(iter(suite.questions))
+            app_id = suite.questions[qid]["initial"]["application"]["application_id"]
+            for index, (report, expected) in enumerate((({}, 1), ({"checks": [], "decision": "approve"}, 0))):
+                suite.interactive.base = root / str(index)
+                reply = json.dumps({"tool": "submit_report", "arguments": {"application_id": app_id, "report": report}})
+                runner = SimpleNamespace(settings=Settings(), generate=lambda *args:
+                                         SimpleNamespace(final=reply, closed=True, finish="stop"))
+                row = run_interactive_case(suite, qid, "direct", "", root / str(index) / "case", runner, "hidden")
+                self.assertFalse(row["success"])
+                self.assertEqual(row["format_errors"], expected)
+
+    def test_dependency_tool_contract_and_premature_submission(self):
+        from experiments.baseline_eval import run_case
+        from skill_experiments.model import Settings
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for iid in ("W01", "R01", "CU01", "FP01"):
+                suite = Suite("dependency", iid)
+                qid = next(iter(suite.questions))
+                order = json.loads(suite.opening(qid, "direct", "", suite.session(qid))[1]["content"])
+                args = {"work_order_id": order["work_order_id"]}
+                actions = iter((("missing_tool", args), ("inspect", {}), (order["submission_tool"], args)))
+                def generate(*unused):
+                    name, arguments = next(actions)
+                    return json.dumps({"action": {"name": name, "arguments": arguments}}), True, "stop", {"model": "fixture"}
+                with self.subTest(iid=iid):
+                    row = run_case(suite, qid, "direct", "", Path(tmp) / iid, Settings(), None, generate=generate)
+                    self.assertFalse(row["success"])
+                    self.assertEqual((row["model_calls"], row["format_errors"]), (3, 2))
 
     def test_pipeline_replays_shared_results(self):
         import httpx

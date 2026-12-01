@@ -182,6 +182,30 @@ class Suite:
             return answers(self.instance)
         return read(self.inputs.history_path.parents[1] / "private/answers.json")
 
+    def format_errors(self, steps, grade):
+        """Count model turns that failed the native submission or tool-call contract."""
+        if self.protocol == "selection":
+            return int(grade["format_error"] is not None)
+        if "format_valid" in grade:
+            return int(not grade["format_valid"])
+        if self.protocol == "interactive":
+            errors = 0
+            for turn in steps:
+                receipt = turn["event"]
+                if self.prefix == "PR":
+                    receipt = receipt["observation"]
+                    # submit_report can execute successfully with a malformed report body.
+                    if receipt.get("accepted") and not grade["environment_result"]["valid_report_schema"]:
+                        errors += 1
+                        continue
+                if not turn["usable"] or not receipt["ok"]:
+                    errors += 1
+            return errors
+        if self.family == "dependency":
+            invalid = {"invalid_action_format", "unavailable_tool", "invalid_arguments"}
+            return sum(step["observation"]["operation"]["status"] in invalid for step in steps)
+        return sum(step["parse_error"] is not None for step in steps)
+
     def single_grade(self, case, final):
         if self.protocol == "selection":
             from multi_select import score
