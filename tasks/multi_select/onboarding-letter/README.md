@@ -2,7 +2,7 @@
 
 **OL01** · [Training histories](source/data/OL01/public/training/trajectories.jsonl) · [Held-out cases](source/data/OL01/public/test/questions.jsonl) · [Protocol](../suite/README.md) · [Grader](source/core.py) · [Native package](source/)
 
-For the single-response [multi-select benchmark](../suite/README.md), run `python -m multi_select messages OL01 Q01` from the repository root. The interactive environment below provides the original trajectories.
+For the single-response [multi-select benchmark](../suite/README.md), run `python -m multi_select messages OL01 Q01 --protocol selection` from the repository root. The interactive environment below provides the original trajectories.
 
 The agent prepares an English onboarding letter for one of twelve companies (OL01 through OL12). A work order contains five independent flags and a reference sheet for all eight section templates. Each valid write appends one section using named string fields. Submission renders the document. Each episode starts with an empty draft and allows twelve calls, including submission. Histories are scripted and labeled with the final outcome.
 

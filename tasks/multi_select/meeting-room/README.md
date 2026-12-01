@@ -2,7 +2,7 @@
 
 **MR01** · [Training histories](source/data/MR01/public/training/trajectories.jsonl) · [Held-out cases](source/data/MR01/public/test/questions.jsonl) · [Protocol](../suite/README.md) · [Grader](source/core.py) · [Native package](source/)
 
-For the single-response [multi-select benchmark](../suite/README.md), run `python -m multi_select messages MR01 Q01` from the repository root. The interactive environment below provides the original trajectories.
+For the single-response [multi-select benchmark](../suite/README.md), run `python -m multi_select messages MR01 Q01 --protocol selection` from the repository root. The interactive environment below provides the original trajectories.
 
 The agent prepares one room for one booking. The booking lists five independent flags and the observation lists all switches currently on. Each call sets one switch or confirms readiness. There are twelve calls including confirmation. Device settings persist across turns within an episode. Each test starts a new session.
 

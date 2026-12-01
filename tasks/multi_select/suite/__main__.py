@@ -4,15 +4,15 @@ import json
 from pathlib import Path
 import sys
 
-from . import INSTANCES, histories, messages, score
+from . import DEFAULT_PROTOCOL, INSTANCES, histories, messages, score
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     show = commands.add_parser("messages")
-    show.add_argument("--protocol", choices=("selection", "interactive"), default="selection",
-                      help="Render the single-response prompt or the opening of a tool episode")
+    show.add_argument("--protocol", choices=("selection", "interactive"), default=DEFAULT_PROTOCOL,
+                      help="Render the opening of a tool episode (default) or the single-response prompt")
     grade = commands.add_parser("score")
     history = commands.add_parser("histories")
     for sub in (show, grade, history):

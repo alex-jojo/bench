@@ -14,7 +14,5 @@ def reference(env, condition, skill):
 
 def opening(instance, case_id, condition, skill=None):
     env = Env(instance)
-    case = next((q for q in env.tests if q['id'] == case_id), None)
-    if case is None:
-        raise ValueError(f'Unknown test case: {case_id}')
+    case = env.test_case(case_id)
     return env.case_opening(case, condition, reference(env, condition, skill), show_step_rewards=False)

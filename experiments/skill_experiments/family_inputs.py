@@ -66,7 +66,10 @@ class FamilyInputs:
         self.family, self.instance = family, instance
         if protocol is not None and (family != "multi_select" or protocol not in ("interactive", "selection")):
             raise ValueError("Choose interactive or selection for a multi-select family")
-        self.protocol = (protocol or "interactive") if family == "multi_select" else None
+        if family == "multi_select" and protocol is None:
+            from multi_select import DEFAULT_PROTOCOL
+            protocol = DEFAULT_PROTOCOL
+        self.protocol = protocol
         self.skill_schema = f"{family}/{self.prefix}/qwen-trajectories-v1"
         if family == "state_prediction" and self.prefix == "R":
             self.skill_schema += "/counterfactual-v2"
@@ -242,7 +245,7 @@ class FamilyInputs:
         iid = self.instance
         if self.protocol == "interactive":
             env = self.selection
-            return {q["id"]: env.opening_messages(env.first_user(q), "direct", "", show_step_rewards=False)
+            return {q["id"]: env.case_opening(q, "direct", "", show_step_rewards=False)
                     for q in env.tests}
         if self.family == "multi_select":
             import multi_select
@@ -302,10 +305,7 @@ class FamilyInputs:
     def history_messages(self, case):
         if self.protocol == "interactive":
             env = self.selection
-            question = next((q for q in env.tests if q["id"] == case), None)
-            if question is None:
-                raise ValueError(f"Unknown case {self.instance}/{case}")
-            return env.opening_messages(env.first_user(question), "direct20", "", show_step_rewards=False)
+            return env.case_opening(env.test_case(case), "direct20", "", show_step_rewards=False)
         if self.protocol == "selection":
             from multi_select import messages
             return messages(self.instance, case, "direct20")
@@ -336,9 +336,17 @@ class FamilyInputs:
         interface = self.instructions
         return {q["id"]: messages(interface["common_instructions"], q["initial"], interface["tools"]) for q in orders}
 
-    @staticmethod
-    def retrieval_query(messages):
-        return messages[1]["content"]
+    @cached_property
+    def _interactive_work_orders(self):
+        # Retrieval uses the original work order, without executor-only next-action reminders.
+        openings = self.public_cases()
+        return {openings[q["id"]][1]["content"]: self.selection.first_user(q)["content"] for q in self.selection.tests}
+
+    def retrieval_query(self, messages):
+        content = messages[1]["content"]
+        if self.protocol == "interactive":
+            return self._interactive_work_orders.get(content, content)
+        return content
 
     def pyramid_query(self, case):
         """Describe the public decision for the native keyword retriever."""
@@ -396,7 +404,8 @@ class FamilyInputs:
 
     def skill_messages(self, case, neutral, skill):
         if self.protocol == "interactive":
-            return self.selection.opening_messages(neutral[1], "skill", skill, show_step_rewards=False)
+            env = self.selection
+            return env.case_opening(env.test_case(case), "skill", skill, show_step_rewards=False)
         if self.protocol == "selection":
             from multi_select import messages
             return messages(self.instance, case, "skill", skill=skill)

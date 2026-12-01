@@ -20,6 +20,7 @@ DATA = {
     "OL": ROOT / "tasks/multi_select/onboarding-letter/source/data",
 }
 INSTANCES = tuple(f"{prefix}{n:02d}" for prefix in DATA for n in range(1, 13))
+DEFAULT_PROTOCOL = "interactive"
 PROTOCOL = "selected_ids_v1"
 
 

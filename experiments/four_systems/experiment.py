@@ -221,16 +221,23 @@ class Env:
             content = letter_task(self.initial_observation(q))
         return block("user", content)
 
+    def test_case(self, case_id):
+        for case in self.tests:
+            if case["id"] == case_id:
+                return case
+        raise ValueError(f"Unknown test case: {self.inst}/{case_id}")
+
     def start(self, q):
+        return self._new_session(q), self.first_user(q)
+
+    def _new_session(self, q):
         if self.inst.startswith("PR"):
-            session = self.review.session(self.inst, q)
-        elif self.inst.startswith("GB"):
-            session = gift.Box()
-        elif self.inst.startswith("MR"):
-            session = room.Room(q["initial_on"])
-        else:
-            session = letter.Letter()
-        return session, self.first_user(q)
+            return self.review.session(self.inst, q)
+        if self.inst.startswith("GB"):
+            return gift.Box()
+        if self.inst.startswith("MR"):
+            return room.Room(q["initial_on"])
+        return letter.Letter()
 
     def step(self,session,final,usable):
         if self.inst.startswith("PR"):
@@ -287,9 +294,8 @@ class Env:
         protocol = {"action_protocol": action_protocol} if action_protocol else {}
         if turn_prompt == "default":
             turn_prompt = self.turn_prompt(method)
-        session,user=self.start(q)
-        messages = self.opening_messages(user, method, context, show_step_rewards=show_step_rewards,
-                                         observed_box=session.items if turn_prompt == gd.OBSERVED_BOX_PROMPT else None)
+        session = self._new_session(q)
+        messages = self.case_opening(q, method, context, show_step_rewards=show_step_rewards, turn_prompt=turn_prompt)
         system_sha = hashlib.sha256(messages[0]["content"].encode()).hexdigest()
         prompt_sha = hashlib.sha256(compact(messages).encode()).hexdigest()
         if (folder/"RESULT.json").exists():

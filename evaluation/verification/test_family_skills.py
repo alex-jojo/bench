@@ -76,8 +76,10 @@ class FamilySkillsTest(unittest.TestCase):
                     self.assertNotRegex(str(creation).lower(), r"return exactly one json|one json object per turn|example action shape|send the final action on its own turn|emit the action immediately")
                     if family == "multi_select":
                         self.assertIn(adapter.selection.system, skill[0]["content"])
-                        self.assertEqual(skill[1]["content"], direct[1]["content"] + "\n\n### Reference material (skill)\n\nfixture skill")
-                        question = next(q for q in adapter.selection.tests if q["id"] == qid)
+                        question = adapter.selection.test_case(qid)
+                        self.assertEqual(skill, adapter.selection.case_opening(
+                            question, "skill", "fixture skill", show_step_rewards=False))
+                        self.assertEqual(adapter.retrieval_query(direct), adapter.selection.first_user(question)["content"])
                         expected = adapter.selection.initial_observation(question).copy()
                         if adapter.prefix == "PR":
                             initial = expected["initial_observation"].copy()
@@ -152,20 +154,16 @@ class FamilySkillsTest(unittest.TestCase):
             iid = prefix + "01"
             env = Env(iid)
             case = env.tests[0]
-            user = env.first_user(case)
             interactive = FamilyInputs("multi_select", iid)
             selection = FamilyInputs("multi_select", iid, protocol="selection")
             self.assertNotEqual(interactive.skill_schema, selection.skill_schema)
             self.assertIn("selected", selection.public_cases()[case["id"]][0]["content"])
             direct = interactive.public_cases()[case["id"]]
-            given = env.opening_messages(user, "given_rules", env.rules(), show_step_rewards=False)
             raw = interactive.history_messages(case["id"])
             skill = interactive.skill_messages(case["id"], direct, "Learned from public histories.")
-            for messages in (direct, given, raw, skill):
-                self.assertEqual(messages[0], direct[0])
-                self.assertIn(env.system, messages[0]["content"])
-                self.assertEqual(messages[1]["content"].partition("\n\n### Reference material (")[0], user["content"])
-            self.assertEqual(raw, env.opening_messages(user, "direct20", "", show_step_rewards=False))
+            for method, context, prepared in (("direct", "", direct), ("direct20", "", raw),
+                                              ("skill", "Learned from public histories.", skill)):
+                self.assertEqual(prepared, env.case_opening(case, method, context, show_step_rewards=False))
             for trace in (None, env.train[0]["id"]):
                 self.assertIn(interactive.merge_context(), interactive.induction_messages(iid, trace)[0]["content"])
 
@@ -180,10 +178,11 @@ class FamilySkillsTest(unittest.TestCase):
              patch.object(bool_skills, "extraction_runtime", return_value=runtime), \
              patch.object(bool_downstream, "extraction_runtime", return_value=runtime), \
              patch("skill_experiments.bge_top5.QwenEncoder", FixtureEncoder):
-            for family, iid in (("multi_select", "PR01"), ("dependency", "R01"), ("state_prediction", "R01")):
+            for family, iid in (("multi_select", "GB01"), ("multi_select", "PR01"),
+                                ("dependency", "R01"), ("state_prediction", "R01")):
                 with self.subTest(family=family):
                     adapter = FamilyInputs(family, iid)
-                    base = Path(tmp) / family
+                    base = Path(tmp) / family / iid
                     seeds = base / "seeds"
                     command(family, iid, "extract", "--method", "qwen_twenty", "--config", "fixture", "--out", seeds)
                     hashes = []
@@ -196,9 +195,12 @@ class FamilySkillsTest(unittest.TestCase):
                             messages = json.loads((out / "cases" / case / "messages.json").read_bytes())
                             self.assertEqual(messages[0], direct[0])
                             if family == "multi_select":
-                                body, ref = messages[1]["content"].split("\n\n### Reference material (skill)\n\n", 1)
-                                self.assertEqual(body, direct[1]["content"])
+                                path = (out / "SKILL.md" if method == "qwen_merge20"
+                                        else out / "cases" / case / "TASK_SKILL.md")
+                                ref = path.read_text(encoding="utf-8")
                                 self.assertTrue(ref.strip())
+                                self.assertEqual(messages, adapter.selection.case_opening(
+                                    adapter.selection.test_case(case), method, ref, show_step_rewards=False))
                             else:
                                 body = json.loads(messages[1]["content"])
                                 self.assertEqual(body.pop("reference_context")["kind"], "skill")

@@ -51,6 +51,23 @@ class ScriptedModel:
 
 
 class InteractiveTests(unittest.TestCase):
+    def test_preview_defaults_to_interactive_and_keeps_explicit_selection(self):
+        from multi_select import messages
+        from multi_select.__main__ import main as preview
+
+        for instance in ("GB01", "PR01", "MR01", "OL01"):
+            env = Env(instance)
+            case = env.tests[0]
+            expected = env.case_opening(case, "given_rules", env.rules(), show_step_rewards=False)
+            selection = messages(instance, case["id"], "given_rules")
+            self.assertNotEqual(expected, selection)
+            for args, opening in (([], expected), (["--protocol", "interactive"], expected),
+                                  (["--protocol", "selection"], selection)):
+                argv = ["multi_select", "messages", instance, case["id"], "--condition", "given_rules", *args]
+                with self.subTest(instance=instance, args=args), patch("sys.argv", argv), redirect_stdout(StringIO()) as out:
+                    preview()
+                self.assertEqual(json.loads(out.getvalue()), opening)
+
     def test_given_rules_gb_uses_observed_box_after_rules_and_live_calls(self):
         from gift_box_env.dataset import OBSERVED_BOX_PROMPT, with_next_action
         from multi_select.interactive import opening

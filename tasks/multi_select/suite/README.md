@@ -19,11 +19,11 @@ For new GB, PR, MR, and OL experiments, use the prompt builders from `main` and 
 
 In GB, MR and OL, `steps[].observation.reward` labels individual actions in the training histories. Each required item, initially incorrect switch or required letter section can earn credit once per episode. The final outcome grades the complete result separately. Held-out cases provide no step scores for the current problem.
 
-From the repository root, use Python 3.10 or later. These commands render the actual model messages, print public training histories as JSONL and grade a final answer.
+From the repository root, use Python 3.10 or later. The messages command previews the interactive opening used by the shared evaluator. Pass `--protocol selection` to preview a single-response question for the set grader.
 
 ```sh
 python -m multi_select messages GB01 Q01
-python -m multi_select messages MR01 Q04 --protocol interactive
+python -m multi_select messages GB01 Q01 --protocol selection
 python -m multi_select messages PR01 Q01 --condition given_rules
 python -m multi_select histories MR01
 python -m multi_select messages OL01 Q01 --condition direct20
