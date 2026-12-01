@@ -3,7 +3,7 @@ import json
 
 from itertools import combinations
 
-from .public import BRANCH_GUIDE, KEYS, branch, inspection_colors, instance_path, valid_queue
+from .public import BRANCH_GUIDE, KEYS, branch, effect_guide, inspection_colors, instance_path, valid_queue
 
 
 EFFECTS = ("swap", "left_to_front", "left_to_back", "right_to_front", "right_to_back")
@@ -46,25 +46,14 @@ def given_rules_context(instance):
         for side, card in (("left", "leftmost_match"), ("right", "rightmost_match")):
             for end in ("front", "back"):
                 entries[f"{side}_to_{end}"] = {"operation": "move", "card": card, "to": end}
-        guide = (
-            "Read the operation in rules[action][branch]. Match only the inspected color in before. "
-            "For swap, exchange the two listed cards "
-            "in place. For move, remove the specified card and insert it at the specified end, "
-            "keeping the other five cards in order."
-        )
     else:
         entries = {name: [i + 1 for i in order] for name, order in SLOT_ORDERS.items()}
-        guide = (
-            "Read one order = rules[action][branch]. Its six numbers are source positions in before, "
-            "numbered 1 through 6 from front to back. To form next_state, copy the cards "
-            "from before in exactly that order: [before[p - 1] for p in order] in Python."
-        )
     return {
         "inspection_colors": dict(inspection_colors(instance)),
         "branch_guide": BRANCH_GUIDE,
         "rules": {key: {case: entries[name] for case, name in row.items()}
                   for key, row in load_rules(instance).items()},
-        "effect_guide": guide,
+        "effect_guide": effect_guide(instance),
     }
 
 

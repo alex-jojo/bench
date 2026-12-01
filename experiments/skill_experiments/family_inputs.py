@@ -291,15 +291,14 @@ class FamilyInputs:
         extra = {}
         if given_rules:
             from queue_editor_env.engine import given_rules_context
-            context = given_rules_context(iid)
-            extra["rules"] = context["rules"]
-            public += "\n\n" + context["effect_guide"]
+            extra["rules"] = given_rules_context(iid)["rules"]
         result = {}
         for q in rows:
             prompt = PredictionSession(q).initial()
             for field in self.instructions:
                 del prompt[field]
-            result[q["id"]] = chat(public + "\n\n" + prompt.pop("instruction"), {**prompt, **extra})
+            system = "\n\n".join((public, prompt.pop("effect_guide"), prompt.pop("instruction")))
+            result[q["id"]] = chat(system, {**prompt, **extra})
         return result
 
     def history_messages(self, case):

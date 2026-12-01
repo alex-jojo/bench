@@ -3,6 +3,11 @@ import json
 
 
 STATE_DEPENDENCE_HINT = "The same action can have different effects in different states."
+REFERENCE_GUIDE = (
+    "If histories are provided, compare the states before and after recorded actions to infer the applicable rule. "
+    "If a skill is provided, use it to identify the applicable rule. "
+    "With no reference material, use the public task description and the current state to make your best prediction."
+)
 
 
 def prediction_question(record, old_action):

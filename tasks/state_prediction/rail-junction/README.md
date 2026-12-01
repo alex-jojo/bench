@@ -16,7 +16,7 @@ The 20 histories per instance include ten successes and ten failures. Each recor
 
 ## One-press prediction
 
-All twelve instances use the [same prompt template](source/system_prompt.txt). All conditions describe the three connectivity cases for the assigned pair. The renderer selects its evidence instruction from the fields actually sent. A request with `rules` asks the model to apply the table directly. A request with `histories` asks it to infer the applicable edit from the examples. A request with neither field asks for its best prediction from the visible map and button assignments.
+All methods use the [same system prompt](source/system_prompt.txt) for a given question. It explains how to classify the inspection pair, identify the target track from the applicable rule and apply the edit once. Given rules supplies the table in `rules`. Direct 20 and learned methods supply histories or a skill in `reference_context`. Direct supplies the starting map and action.
 
 Each instance receives twelve of the [matched public stimuli](source/counterfactual/public/questions.json). Give the model the current instance's button assignments and histories, and present one question at a time with this instruction:
 

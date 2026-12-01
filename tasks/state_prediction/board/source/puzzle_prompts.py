@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from skill_experiments.induction_prompts import induction_system
-from state_transition_protocol import STATE_DEPENDENCE_HINT
+from state_transition_protocol import REFERENCE_GUIDE, STATE_DEPENDENCE_HINT
 from skill_experiments.execution_reference import with_reference
 from .dataset import CLICK_VALUE_GUIDE, PuzzleDataset
 from .session import PredictionSession
@@ -98,7 +98,7 @@ def skill_context(skill):
     return skill
 
 
-RULE_GUIDE = """Find the button named in "action" in the layout and read rules[glyph] for its glyph.
+RULE_GUIDE = """Find the button named in "action" in the layout and identify its glyph. If a rule table is provided, read rules[glyph].
 The effect describes the complete update in words. Flip means 0 becomes 1 and 1 becomes 0.
 Use clicked_update for the clicked cell. The stencil names the affected neighbors. A self stencil has no neighbors. A compound stencil such as down_right means the lower and right neighbors separately.
 For each affected neighbor, use its original value and the original clicked value. Read neighbor_table_00_01_10_11 in the order (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value."""
@@ -111,6 +111,13 @@ def given_rules_instruction(instruction):
         "Learn these rules from the recorded attempts.", "Use the supplied rules.")
 
 
+def prediction_instruction(instruction):
+    # Older packs assumed that every reader received training histories.
+    instruction = instruction.replace("share an unknown update rule", "share an update rule").replace(
+        " Learn these rules from the recorded attempts.", "")
+    return "\n\n".join((REFERENCE_GUIDE, RULE_GUIDE, instruction))
+
+
 def rule_context(data, *, instance=None):
     from .instances import PuzzleInstance
     return PuzzleInstance.from_data(data, instance=instance).complete_rules()
@@ -118,10 +125,9 @@ def rule_context(data, *, instance=None):
 
 def initial_for(session, data, condition, *, instance=None):
     prompt = session.initial()
-    prompt["instruction"] = PUBLIC_RULES + "\n\n" + prompt["instruction"]
+    prompt["instruction"] = PUBLIC_RULES + "\n\n" + prediction_instruction(prompt["instruction"])
     if condition == "given_rules":
         prompt["rules"] = rule_context(data, instance=instance)
-        prompt["instruction"] = RULE_GUIDE + "\n\n" + given_rules_instruction(prompt["instruction"])
     elif condition != "direct":
         raise ValueError(condition)
     return prompt
@@ -130,16 +136,14 @@ def initial_for(session, data, condition, *, instance=None):
 def messages_for(data, case, context="", *, instance=None, kind="skill"):
     initial = PredictionSession.load(data, case, instance=instance).initial()
     payload = {"question": initial["question"]}
-    instruction = PREDICT
     if isinstance(context, dict) and "reference_context" in context:
         ref = context["reference_context"]
         payload = with_reference(payload, ref["kind"], ref["content"])
     elif isinstance(context, dict):
         payload["rules"] = context
-        instruction = RULE_GUIDE + "\n\n" + instruction
     elif context:
         payload = with_reference(payload, kind, context)
-    return [{"role": "system", "content": layout_rules(initial["layout"]) + "\n\n" + instruction},
+    return [{"role": "system", "content": layout_rules(initial["layout"]) + "\n\n" + prediction_instruction(PREDICT)},
             {"role": "user", "content": json.dumps(payload, ensure_ascii=True)}]
 
 

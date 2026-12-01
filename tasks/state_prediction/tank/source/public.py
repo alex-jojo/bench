@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from state_transition_protocol import is_prediction, prediction_question, strict_json
+from state_transition_protocol import REFERENCE_GUIDE, is_prediction, prediction_question, strict_json
 
 
 DATA = Path(__file__).resolve().parent / "data" / "TK01"
@@ -11,6 +11,9 @@ INSTANCES = tuple(f"TK{i:02}" for i in range(1, 13))
 CASES = ("HIGH", "EQUAL", "LOW")
 PAIRS = {"V1": (0, 1), "V2": (1, 2), "V3": (2, 3)}
 PROTOCOL, PREDICTION_INSTRUCTION = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip().rsplit("\n\n", 1)
+PREDICTION_PROTOCOL = "\n\n".join((
+    PROTOCOL, REFERENCE_GUIDE, (PROMPTS / "given_rules.txt").read_text(encoding="utf-8").strip(),
+))
 
 
 def instance_dir(instance):
@@ -56,12 +59,10 @@ class PredictionSession:
     def initial(self, condition="direct"):
         if condition not in ("direct", "given_rules"):
             raise ValueError(f"Unknown prompt condition: {condition}")
-        prompt = {"protocol": PROTOCOL, "instruction": PREDICTION_INSTRUCTION, **self.question}
+        prompt = {"protocol": PREDICTION_PROTOCOL, "instruction": PREDICTION_INSTRUCTION, **self.question}
         if condition == "given_rules":
             from .engine import load_rules
             instance = self.question.get("instance_id", "TK01")
-            guide = (PROMPTS / "given_rules.txt").read_text(encoding="utf-8").strip()
-            prompt["protocol"] += f"\n\nFor {instance}, use the supplied rules.\n\n{guide}"
             prompt["rules"] = load_rules(instance)
         return prompt
 

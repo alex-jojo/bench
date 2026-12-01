@@ -4,6 +4,7 @@ import unittest
 
 from skill_experiments.family_inputs import FamilyInputs
 from skill_experiments.qwen_merge20 import PROMPT, merge_messages
+from state_transition_protocol import REFERENCE_GUIDE
 
 
 class StatePromptTests(unittest.TestCase):
@@ -31,18 +32,24 @@ class StatePromptTests(unittest.TestCase):
                     check(merge_messages(iid, parts, PROMPT.read_text(), public_context=public, public_first=True))
                     given = a.prediction_cases(given_rules=True)
                     for qid, opening in a.public_cases().items():
+                        self.assertIn(REFERENCE_GUIDE, opening[0]["content"])
                         question = json.loads(check(opening))
                         for field in ("layout", "inspection_colors", "inspection_pairs", "branch_guide", "protocol"):
                             self.assertNotIn(field, question)
+                        self.assertEqual(given[qid][0], opening[0])
                         oracle = json.loads(check(given[qid]))
                         self.assertTrue(oracle.pop("rules"))
                         self.assertEqual(oracle, question)
-                        logs = json.loads(check(a.history_messages(qid)))
+                        history = a.history_messages(qid)
+                        self.assertEqual(history[0], opening[0])
+                        logs = json.loads(check(history))
                         evidence = logs.pop("reference_context")
                         self.assertEqual(json.loads(evidence["content"]), {"trajectories": a.histories})
                         self.assertEqual(logs, question)
                         for skill in ("pooled skill", "merged skill", "retrieved skills"):
-                            body = json.loads(check(a.skill_messages(qid, opening, skill)))
+                            learned = a.skill_messages(qid, opening, skill)
+                            self.assertEqual(learned[0], opening[0])
+                            body = json.loads(check(learned))
                             self.assertEqual(body.pop("reference_context"), {"kind":"skill", "content":skill})
                             self.assertEqual(body, question)
 

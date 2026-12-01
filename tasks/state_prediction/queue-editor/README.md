@@ -68,7 +68,7 @@ Before writing any fixtures, the builder checks every test input against the ini
 | `private/answers.json` | Exact held-out queues |
 | `private/contrasts.json` | Pairs of training history IDs, focal keys and step indices (one-based) |
 
-Use the output of `histories` to present recorded experience, and `show` or `serve` for a test prompt. All conditions describe the three cases for the inspected color. The `given_rules` control adds the effect table indexed by key and case and instructions for applying each entry. In Q01 each entry specifies an operation and its inspected cards. In Q02 through Q12 each entry lists the six source positions to read from the original queue in order. For example, Q02 K1 under BOTH_LEFT gives `[1, 5, 3, 4, 2, 6]`. This README and the [complete rule tables](source/AUTHOR_RULES.md) are author references.
+Use the output of `histories` to present recorded experience, and `show` or `serve` for a test prompt. All methods receive the same instructions for classifying the inspected color and applying the rearrangement. The `given_rules` control supplies the effect table indexed by key and case. In Q01 each entry specifies an operation and its inspected cards. In Q02 through Q12 each entry lists the six source positions to read from the original queue in order. For example, Q02 K1 under BOTH_LEFT gives `[1, 5, 3, 4, 2, 6]`. This README and the [complete rule tables](source/AUTHOR_RULES.md) are author references.
 
 ## Run
 

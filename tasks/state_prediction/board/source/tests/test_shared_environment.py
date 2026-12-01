@@ -189,6 +189,7 @@ class SharedPuzzleTests(unittest.TestCase):
             for render in (puzzle_prompts.messages_for, run_qwen.messages_for):
                 direct = render(root, 'T01')
                 system, user = render(root, 'T01', table)
+                self.assertEqual(system, direct[0])
                 payload = json.loads(user['content'])
                 self.assertEqual(payload.pop('rules'), table)
                 self.assertEqual(payload, json.loads(direct[1]['content']))

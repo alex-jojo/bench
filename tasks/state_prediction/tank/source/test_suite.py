@@ -19,7 +19,7 @@ class SuiteTests(unittest.TestCase):
 
         total = Counter()
         tables = []
-        approved = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip()
+        protocol, output = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip().rsplit("\n\n", 1)
         for instance in INSTANCES:
             with self.subTest(instance=instance):
                 rules = load_rules(instance)
@@ -34,14 +34,14 @@ class SuiteTests(unittest.TestCase):
                     self.assertEqual(q.get("instance_id", "TK01"), instance)
                     session = PredictionSession(q)
                     direct = session.initial("direct")
-                    self.assertEqual(direct["protocol"] + "\n\n" + direct["instruction"], approved)
+                    self.assertTrue(direct["protocol"].startswith(protocol + "\n\n"))
+                    self.assertEqual(direct["instruction"], output)
                     given = session.initial("given_rules")
-                    table = given["protocol"].removeprefix(direct["protocol"] + "\n\n")
-                    self.assertTrue(table.startswith(f"For {instance},"))
+                    self.assertEqual(given["protocol"], direct["protocol"])
                     self.assertEqual(given["instruction"], direct["instruction"])
                     self.assertNotIn("rules", direct)
-                    self.assertIn("rules[action][comparison_case]", table)
-                    self.assertNotIn("{", table)
+                    self.assertIn("rules[action][comparison_case]", direct["protocol"])
+                    self.assertNotIn("{", direct["protocol"])
                     parsed = given["rules"]
                     for branches in parsed.values():
                         self.assertEqual(set(branches), set(CASES))

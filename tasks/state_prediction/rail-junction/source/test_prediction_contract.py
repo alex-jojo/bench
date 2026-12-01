@@ -6,20 +6,20 @@ from .scoring import grade
 
 
 class PredictionContractTests(unittest.TestCase):
-    def test_condition_follows_payload(self):
+    def test_conditions_share_the_system_prompt(self):
         public = {"action": "K2", "inspection_pairs": {"K2": "CD"}, "before": ["AC", "CD"]}
-        for extra, phrase in (({}, "best prediction"), ({"histories": []}, "supplied histories"),
-                              ({"rules": {"K2": {"direct": "remove AC"}}}, "rules[action][relationship]")):
+        expected, _ = prediction_messages(public)
+        for extra in ({}, {"histories": []}, {"rules": {"K2": {"direct": "remove AC"}}},
+                      {"reference_context": {"kind": "skill", "content": "learned skill"}}):
             data = {**public, **extra}
             system, user = prediction_messages(data)
-            self.assertIn(phrase, system["content"])
-            self.assertEqual("histories" in system["content"], "histories" in data)
+            self.assertEqual(system, expected)
             self.assertEqual(json.loads(user["content"]), data)
             for relation in ("direct:", "indirect:", "disconnected:"):
                 self.assertIn(relation, system["content"])
-            if "rules" not in data:
-                self.assertIn("The same action can have different effects in different states.", system["content"])
-                self.assertNotRegex(system["content"], r"(?:add|remove) [A-E]{2}\b|rules\[action\]")
+        self.assertIn("rules[action][relationship]", expected["content"])
+        self.assertIn("The same action can have different effects in different states.", expected["content"])
+        self.assertNotRegex(expected["content"], r"(?:add|remove) [A-E]{2}\b")
 
     def test_empty_and_reordered_maps(self):
         self.assertTrue(grade('{"next_state":[]}', [])["strict_correct"])

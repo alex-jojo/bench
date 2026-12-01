@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
 
-from state_transition_protocol import STATE_DEPENDENCE_HINT, is_prediction, prediction_question, strict_json
+from state_transition_protocol import REFERENCE_GUIDE, STATE_DEPENDENCE_HINT, is_prediction, prediction_question, strict_json
 
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -59,6 +59,21 @@ def public_context(instance):
     return {"protocol": PROTOCOL, "inspection_colors": dict(inspection_colors(instance)), "branch_guide": BRANCH_GUIDE}
 
 
+def effect_guide(instance):
+    lookup = "Identify the rearrangement for the chosen key and branch. If a rule table is provided, read rules[action][branch]."
+    if instance == "Q01":
+        operation = (
+            "Match the inspected color in the original queue. For swap, exchange the two specified cards in place. "
+            "For move, remove the specified card and insert it at the specified end, keeping the other five cards in order."
+        )
+    else:
+        operation = (
+            "An order lists six source positions in the original queue, numbered 1 through 6 from front to back. "
+            "Form next_state by copying the cards from before in that order."
+        )
+    return REFERENCE_GUIDE + "\n\n" + lookup + " " + operation
+
+
 def get_record(rows, ident):
     for row in rows:
         if row["id"] == ident:
@@ -93,7 +108,8 @@ class PredictionSession:
         self.done = False
 
     def initial(self):
-        return {**public_context(self.question.get("instance_id", "Q01")), **self.question, "submission_budget": 1,
+        instance = self.question.get("instance_id", "Q01")
+        return {**public_context(instance), **self.question, "submission_budget": 1, "effect_guide": effect_guide(instance),
                 "instruction": 'Start with the queue in "before" and press the key in "action" once. '
                                'Return exactly one JSON object with the single key "next_state". '
                                'Its value is an array of the six original card IDs in order from front to back.'}

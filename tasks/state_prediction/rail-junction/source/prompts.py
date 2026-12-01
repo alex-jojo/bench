@@ -1,7 +1,7 @@
-"""Render a shared task definition with the instruction appropriate to the input."""
+"""Render the common one-press prediction prompt for every evidence condition."""
 import json
 
-from state_transition_protocol import STATE_DEPENDENCE_HINT, prediction_question
+from state_transition_protocol import REFERENCE_GUIDE, STATE_DEPENDENCE_HINT, prediction_question
 from .build_histories import ROOT
 
 
@@ -26,13 +26,7 @@ def map_context(pairs):
 
 def prediction_messages(question, *, environment=None):
     question = prediction_question(question, "key")
-    hint = "" if environment else STATE_DEPENDENCE_HINT + " "
-    if "rules" in question:
-        instruction = "Read rules[action][relationship] to get the operation and its exact target track. Apply that edit once."
-    elif "histories" in question:
-        instruction = hint + "Use the supplied histories to infer the edit for each button and relationship from the observed presses."
-    else:
-        instruction = hint + "Use the starting map and button assignments to make your best prediction."
+    context = environment or (public_rules() + "\n\n" + STATE_DEPENDENCE_HINT)
     template = (ROOT / "system_prompt.txt").read_text(encoding="utf-8").strip()
-    return [{"role": "system", "content": template.replace("{public_rules}", environment or public_rules()).replace("{evidence_instruction}", instruction)},
+    return [{"role": "system", "content": template.replace("{public_rules}", context).replace("{reference_guide}", REFERENCE_GUIDE)},
             {"role": "user", "content": json.dumps(question)}]
