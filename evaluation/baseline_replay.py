@@ -5,7 +5,7 @@ import tempfile
 from types import SimpleNamespace
 
 from .request_ledger import request_counts
-from .baseline_eval import FORMAT_ERRORS_VERSION, completion_result, decode, run_case, run_interactive_case, sha
+from .baseline_eval import CHAT_PROTOCOL, FORMAT_ERRORS_VERSION, completion_result, decode, run_case, run_interactive_case, sha
 from experiments.constrained_actions import JSON_PROTOCOL
 from skill_experiments.model import Settings
 
@@ -26,11 +26,12 @@ def replay(suite, method, contexts, source):
     if "physical_api_requests" in metrics:
         if any(metrics.get(key) != count for key, count in request_counts(source).items()):
             raise ValueError("Transport attempt records differ from the evaluation metrics")
+    legacy_interactive = suite.protocol == "interactive" and metrics.get("answer_protocol") != CHAT_PROTOCOL
     with tempfile.TemporaryDirectory() as temp:
         scratch = Path(temp)
         if suite.protocol == "interactive":
-            env = suite.interactive
-            env.base = scratch
+            suite.interactive.base = scratch
+        if legacy_interactive:
             calls = {}
             for path in (source / "calls").glob("*/request.json"):
                 request = read(path)
@@ -54,7 +55,7 @@ def replay(suite, method, contexts, source):
             context = contexts[qid]
             if method not in ("direct", "given_rules", "direct20"):
                 assert sha(context) == metrics["skill_sha256_by_case"][qid]
-            if suite.protocol == "interactive":
+            if legacy_interactive:
                 first, _ = calls[f"{method}/test/{qid}/0"]
                 protocol = first["metadata"].get("action_protocol")
                 if "answer_protocol" in metrics:
@@ -76,9 +77,14 @@ def replay(suite, method, contexts, source):
                         assert request["input_tokens"] - reasoning["input_tokens"] + request["settings"]["max_tokens"] <= budget
                         return completion_result(read(original / "response.json"))
                     assert request["messages"] == messages and request["seed"] == seed
+                    if (original / "context.json").is_file():
+                        budget = min(budget, settings.context_window - read(original / "context.json")["prompt_tokens"])
                     assert request["max_tokens"] == budget and request["model"] == settings.model
+                    if metrics.get("answer_protocol") == CHAT_PROTOCOL:
+                        assert request["extra_body"]["chat_template_kwargs"]["enable_thinking"] == settings.enable_thinking
                     return decode(read(original / "response.json"))
-                observed = run_case(suite, qid, method, context, scratch / qid, settings, None, generate=recorded)
+                observed = run_case(suite, qid, method, context, scratch / qid, settings, None, generate=recorded,
+                                    feedback=metrics.get("feedback", "hidden"), turn_prompt=metrics.get("turn_prompt"))
             episode = read(scratch / qid / "episode.json")
             if format_version is None:
                 # Unversioned runs counted incomplete interactive turns or top-level parse errors.

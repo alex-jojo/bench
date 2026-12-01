@@ -39,9 +39,9 @@ Omit `--instance` to prepare or train all twelve instances of the selected envir
 Single-round training writes to `outputs/skillopt_offline/<environment>/<instance>/`. The six default reflection batches group successes and failures separately and all read the same initial draft. For sequential updates, pass `--rounds 5` to `train` and select the skill under `outputs/skillopt_sequential/` for evaluation. Each round reads a disjoint subset of histories and the previous round's skill. Use `--out` to compare separate configurations.
 
 Held-out evaluation uses the [shared baseline evaluator](../README.md#shared-held-out-evaluation).
-Interactive multi-select evaluation uses the native decoder, the vLLM completions endpoint and the matching local
-tokenizer. Supply `--tokenizer PATH` to override the default checkout location. Use a fresh evaluation
-directory when switching from an earlier protocol.
+Each held-out turn uses one thinking-enabled chat completion. The evaluator sends
+the final answer or action to the native grader. Use a fresh evaluation directory
+when switching from an earlier protocol.
 
 ## Edit and retry behavior
 

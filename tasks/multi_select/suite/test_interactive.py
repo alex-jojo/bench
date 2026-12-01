@@ -50,6 +50,13 @@ class ScriptedModel:
                                final=output or '')
 
 
+def scripted_chat(generate):
+    def chat(client, settings, messages, budget, seed, folder, **kwargs):
+        output = generate(messages, budget, {})
+        return output.final, output.closed, output.finish, {"model": settings.model}
+    return chat
+
+
 class InteractiveTests(unittest.TestCase):
     def test_preview_defaults_to_interactive_and_keeps_explicit_selection(self):
         from multi_select import messages
@@ -104,10 +111,9 @@ class InteractiveTests(unittest.TestCase):
                     observed.append(messages[-1])
                     return SimpleNamespace(final=next(actions), closed=True, finish="stop")
 
-                model = SimpleNamespace(settings=ScriptedModel.settings, generate=generate)
                 args = ["eval", "multi_select", "GB01", "given_rules", "--case", qid, "--base-url", "http://fixture/v1",
                         "--feedback", feedback, "--out", str(out)]
-                with patch("sys.argv", args), patch("experiments.four_systems.experiment.Model", return_value=model):
+                with patch("sys.argv", args), patch("evaluation.baseline_eval.chat_turn", scripted_chat(generate)):
                     main()
                 self.assertEqual(len(observed), len(replies))
                 self.assertEqual(json.loads((out / "metrics.json").read_bytes())["turn_prompt"], OBSERVED_BOX_PROMPT)
@@ -127,10 +133,9 @@ class InteractiveTests(unittest.TestCase):
                         model = ScriptedModel(['invalid JSON', None, *map(json.dumps, actions)])
                         argv = ['eval', 'multi_select', instance, 'direct', '--case', case['id'], '--base-url', 'http://fixture/v1', '--out', str(out), '--feedback', mode]
                         with (patch('sys.argv', argv),
-                              patch('experiments.four_systems.experiment.Model', return_value=model) as make_model,
+                              patch('evaluation.baseline_eval.chat_turn', scripted_chat(model.generate)),
                               redirect_stdout(StringIO())):
                             main()
-                        self.assertEqual(make_model.call_args.kwargs['temperature'], 0.0)
                         self.assertEqual(json.loads((out / 'metrics.json').read_bytes())['settings']['temperature'], 0.0)
                         system, first = model.first_messages
                         prompt = system['content']

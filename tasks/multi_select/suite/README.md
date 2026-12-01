@@ -46,7 +46,7 @@ Use `--case Q01` to run one case or `--protocol selection` for a single-response
 
 The executor receives the initial task, issues one tool call and sees the resulting state before choosing its next action. The original submission and 12-call budget end the episode. By default the executor sees tool results and the grader records step rewards privately. `--feedback step` also sends the current action's reward to the executor. The terminal grade is computed after the episode. `metrics.json` records which feedback the executor received.
 
-All four interactive environments share one token budget per turn across a reasoning request and a final action request. GB records `gb-choice-v1` and restricts the final call to its public action list. PR records `pr-json-object-v1`, and MR and OL record `two-stage-json-object-v1`. These three decoders require a single JSON object. The executor validates the tool and arguments and applies the usual episode budget and native grading. Use a fresh results directory when comparing decoding protocols.
+All four interactive environments use `single-chat-thinking-v1`. Each turn makes one chat request covering Qwen thinking and one final action. The executor validates the tool and arguments, then returns the observation for the next turn. A malformed or truncated action consumes the turn. Archived runs replay with their recorded decoding protocol.
 
 For every interactive GB method, the work order and each nonterminal observation end with the observed box contents and a question about the next tool call. The run records this prompt as `gb-observed-box-next-action-v1` in `turn_prompt`.
 

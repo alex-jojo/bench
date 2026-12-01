@@ -35,11 +35,11 @@ python -m skill_experiments.family_skills multi_select PR01 extract --method qwe
 
 Extraction writes `skill/SKILL.md` and its SHA-256 digest in `skill/FROZEN.json` below `$run`.
 
-**3. Evaluate the frozen skill.** Set `OPENAI_COMPATIBLE_BASE_URL` to the solving model's vLLM API root ending in `/v1`. The [interactive runner](experiments/README.md#multi-turn-tool-use) uses its completions endpoint and the matching local tokenizer. The following command reuses the skill for all 12 cases. Each case starts a new tool session, and the grader records step rewards privately.
+**3. Evaluate the frozen skill.** Set `OPENAI_COMPATIBLE_BASE_URL` to the solving model's vLLM API root ending in `/v1`. The [interactive runner](experiments/README.md#multi-turn-tool-use) uses one thinking-enabled chat completion per environment turn. The following command reuses the skill for all 12 cases. Each case starts a new tool session, and the grader records step rewards privately.
 
 ```sh
 python -m skill_experiments eval multi_select PR01 qwen_one --protocol interactive \
-  --skill-file "$run/skill/SKILL.md" --tokenizer storage/models/Qwen3-4B --out "$run/eval"
+  --skill-file "$run/skill/SKILL.md" --out "$run/eval"
 ```
 
 Open `$run/eval/metrics.json` for the number correct (`correct`), the number scored (`total`) and the number requested (`planned`). Its `skill_sha256_by_case` entries identify the skill used on each case. Open `$run/eval/cases/Q01/episode.json` for the first case's opening messages, actions, observations and final grade. See the [supplier review scoring rules](tasks/multi_select/supplier-review/source/suite.py) and [shared evaluator](evaluation/baseline_eval.py) for how these results are produced.
@@ -75,7 +75,7 @@ The [dataset notes](tasks/EDITIONS.md) identify variants, the version-matched Wo
 
 For instance-wide skills, pass `--skill-file` to the shared evaluator. For `bge_top5` and `skillpyramid`, pass `--case-skills` pointing to a directory containing `<case>/TASK_SKILL.md` for each case. New SkillRefiner jobs use the [v5 launcher](experiments/skillrefiner_v5/README.md). Report the receipt's `refinement_format_status` separately from scoring coverage. SkillRefiner scoring verifies the frozen skill, official proposal, v5 run and receipt, stage counts, and the archived inputs against the selected training profile before inference. Pass the selected attempt's `SKILL.md` to the CLI, or supply its directory as `refinement_dir` to `evaluate()`.
 
-The shared evaluator reports `logical_model_calls` for turns that dispatch a request, `physical_api_requests` for transport attempts across decoding stages, and `automatic_retries` for repeat attempts. Each turn's `http_attempts/` records the stage, token cap and outcome. A terminal transport failure preserves the attempt records under a sibling `<destination>.failed-*` directory. Skill generation defaults to 16,384 output tokens per call. Held-out evaluation in all four families defaults to 8,192 output tokens per turn, including reasoning and the final answer or action. Use `--test-tokens` to override the turn budget. Two-stage request files record the effective turn budget and each stage's actual request cap.
+The shared evaluator reports `logical_model_calls` for turns that dispatch a request, `physical_api_requests` for HTTP attempts including retries, and `automatic_retries` for repeat attempts. Each turn's `http_attempts/` records the stage, token cap and outcome. A terminal transport failure preserves the attempt records under a sibling `<destination>.failed-*` directory. Skill generation defaults to 16,384 output tokens per call. Held-out evaluation in all four families defaults to 8,192 output tokens per turn, including reasoning and the final answer or action. Use `--test-tokens` to override the turn budget. Each new run records `single-chat-thinking-v1` in `answer_protocol`. The request and response for each turn are under `cases/<case>/turn-<number>/`. Supply a matching local `--tokenizer` to cap the request by the remaining context window.
 
 The skill extraction pipeline stores public evidence in `provenance/data`. Its manifest records SHA256 digests for the complete evaluator dataset and runtime sources, including author-only mechanism configurations. Run `audit` with the matching dataset in the config to replay grading. Oracle contexts, raw model messages and graded transcripts can contain hidden rules or outcomes and require separate review before publication.
 

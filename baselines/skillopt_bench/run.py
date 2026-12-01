@@ -212,7 +212,7 @@ def train(args, prepared, destination, fingerprint, *, initial_skill="", history
 
 
 def evaluate(args, adapter, instance, folder):
-    from experiments.baseline_eval import PROTOCOL, evaluate as shared_evaluate
+    from experiments.baseline_eval import CHAT_PROTOCOL, PROTOCOL, evaluate as shared_evaluate
     from experiments.baseline_suites import Suite
 
     frozen = json.loads((folder / "frozen/frozen.json").read_bytes())
@@ -242,12 +242,12 @@ def evaluate(args, adapter, instance, folder):
     run_info = {"environment": args.env, "instance": instance, "model": args.model, "endpoint": args.base_url,
                 "data_root": str(adapter.data.resolve()), "skill_sha256": digest(skill),
                 "test_inputs_sha256": digest(json.dumps(questions, sort_keys=True).encode())}
-    run_info["evaluation_protocol"] = PROTOCOL
+    run_info.update(evaluation_protocol=PROTOCOL, answer_protocol=CHAT_PROTOCOL)
     if destination.exists():
         metrics = json.loads((destination / "metrics.json").read_bytes())
         if all(metrics.get(k) == v for k, v in run_info.items()) and metrics.get("case_ids") == ids:
             return metrics
-        raise ValueError(f"Existing evaluation used different inputs: {destination}")
+        raise ValueError(f"Existing evaluation used different inputs or a different protocol: {destination}")
     return shared_evaluate(suite, "skillopt", dict.fromkeys(ids, skill.decode("utf-8")), destination,
                     model=args.model, base_url=args.base_url, metadata=run_info,
                     tokenizer=getattr(args, "tokenizer", None))
@@ -261,7 +261,7 @@ def main():
     parser.add_argument("--data", type=Path, help="Dataset root for environments that support an override")
     parser.add_argument("--out", type=Path, help="Output root (separate defaults for single and sequential training)")
     parser.add_argument("--base-url", default=os.getenv("OPENAI_COMPATIBLE_BASE_URL"))
-    parser.add_argument("--tokenizer", type=Path, help="Local tokenizer for interactive action decoding")
+    parser.add_argument("--tokenizer", type=Path, help="Optional matching local tokenizer for the held-out context limit")
     parser.add_argument("--model", default=os.getenv("OPENAI_COMPATIBLE_MODEL", "Qwen3-4B"))
     parser.add_argument("--minibatch", type=int, default=4)
     parser.add_argument("--edit-budget", type=int, default=4)

@@ -22,16 +22,12 @@ root ending in `/v1`, or pass `--base-url`. Use a fresh output directory for eac
 The held-out solver uses temperature 0 for all methods and families, including every
 turn of interactive evaluation. Skill generation uses its own sampling settings.
 
-The four Boolean, four state-prediction and four multi-select environments use
-two vLLM completions per held-out turn. The first produces reasoning. The second
-continues from those tokens and emits one JSON answer or tool call. Both share
-the original turn budget and use the same temperature and seed. Only the second
-response reaches the native environment or grader. GB constrains the final call
-to its public action list. The other environments constrain JSON object syntax.
-Point the evaluator at a vLLM completions endpoint and supply its matching local
-Qwen tokenizer with `--tokenizer` if absent from `storage/models/Qwen3-4B`.
-Metrics identify the decoder in `answer_protocol`. `test_model_calls` counts
-environment turns and `recorded_test_requests` counts the individual requests.
+All four task families use one Qwen thinking chat completion per held-out turn.
+Thinking and the final answer share the turn's output budget. The native grader
+or tool environment receives the final answer and validates its format and content.
+Metrics record `single-chat-thinking-v1` in `answer_protocol`. Each dispatched
+turn has one `request.json`. Transport retries are recorded separately in
+`automatic_retries` and included in `physical_api_requests`.
 
 ```sh
 python -m skill_experiments eval multi_select PR01 direct --out runs/pr01/direct
@@ -54,9 +50,7 @@ For Grouped Ledger and Floor Plan, v5 training jobs can pass
 `DependencyRefinementInputs("dependency", instance)` from `skill_experiments.family_inputs`
 to SkillRefiner. The shared evaluator uses the same work-order seed and public histories to verify the frozen skill.
 
-Multi-select defaults to interactive episodes with hidden step rewards. The interactive
-executor requires the matching local tokenizer (override with `--tokenizer`) and the vLLM
-completions endpoint for its native action decoding. Select `--protocol selection`
+Multi-select defaults to interactive episodes with hidden step rewards. Select `--protocol selection`
 explicitly for single-response comparisons. Use `--case` to evaluate one published case.
 Each output includes `metrics.json`, the case IDs, sampling settings, skill digests,
 per-case transcripts, and the native grades. Scores from before

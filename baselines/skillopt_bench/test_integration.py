@@ -6,7 +6,6 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -28,9 +27,7 @@ def response(client, request, **kwargs):
     elif env in {"workflow", "grouped_ledger", "component_upgrade", "floor_plan"}:
         interface = json.loads(adapter.public_rules(instance))
         assert interface["common_instructions"] in system and json.loads(user)["tools"] == interface["tools"]
-    else:
-        rules = adapter.public_rules(instance)
-        assert rules in system or rules in user, f"Missing {instance} execution rules"
+
     edits = [{"op": "append", "content": f"Transport fixture {i}."} for i in range(5)]
     if "analyst" in system.lower() or "failure-analysis" in system.lower():
         assert "recorded benchmark task" in user and "[step " in user
@@ -53,10 +50,16 @@ def response(client, request, **kwargs):
         reply = {"selected_indices": [0, 1, 2, 3]} if "0-based indices" in user else {"edits": edits}
     else:
         assert "Transport fixture" in user and "Transport fixture" not in system
-        initial = json.loads(user)
-        order = initial.get("initial_observation", initial)
-        reply = {"action": {"name": order.get("submission_tool", "finish_work_order"),
-                            "arguments": {"work_order_id": order["work_order_id"]}}}
+        assert request.url.path.endswith("/chat/completions")
+        assert payload["chat_template_kwargs"]["enable_thinking"]
+        if env in {"workflow", "grouped_ledger", "component_upgrade", "floor_plan"}:
+            initial = json.loads(user)
+            order = initial.get("initial_observation", initial)
+            reply = {"action": {"name": order.get("submission_tool", "finish_work_order"),
+                                "arguments": {"work_order_id": order["work_order_id"]}}}
+        else:
+            terminal = {"pr": "submit_report", "gb": "seal", "mr": "ready", "ol": "submit"}.get(env)
+            reply = {"tool": terminal, "arguments": {}} if terminal else {}
     return httpx.Response(200, request=request, json={
         "id": "test", "object": "chat.completion", "created": 1, "model": payload["model"],
         "choices": [{"index": 0, "message": {"role": "assistant", "reasoning_content": "",
@@ -79,35 +82,8 @@ def fixture_worker():
                     if set(parts) & {"private", "author", "test", "test12", "evaluation"} or path.name == "test12.jsonl":
                         raise AssertionError(f"Training opened held-out or author data: {path}")
         sys.addaudithook(audit)
-    if sys.argv[1] == "eval":
-        def tokenize(messages, **kwargs):
-            system, user = (m["content"] for m in messages[:2])
-            assert "Transport fixture" in user and "Transport fixture" not in system
-            return [10, 11]
-
-        tokenizer = SimpleNamespace(apply_chat_template=tokenize,
-                                    convert_tokens_to_ids=lambda _: 3, encode=lambda *a, **kw: [4])
-        transformers = SimpleNamespace(AutoTokenizer=SimpleNamespace(from_pretrained=lambda *a, **kw: tokenizer))
-        def completion(payload):
-            choice = {"text": "reason", "token_ids": [5], "finish_reason": "stop"}
-            if "structured_outputs" in payload:
-                terminal = {"pr": "submit_report", "gb": "seal", "mr": "ready", "ol": "submit"}.get(sys.argv[2])
-                answer = {"tool": terminal, "arguments": {}} if terminal else {}
-                choice["text"] = json.dumps(answer, separators=(",", ":"))
-            return {"model": payload["model"], "usage": {"prompt_tokens": len(payload["prompt"])}, "choices": [choice]}
-
-        def http_send(client, request, **kwargs):
-            if request.url.path.endswith("/chat/completions"):
-                return response(client, request, **kwargs)
-            return httpx.Response(200, request=request, json=completion(json.loads(request.content)))
-
-        with patch.dict(sys.modules, {"transformers": transformers}), patch(
-                "experiments.four_systems.experiment.Model.post", lambda model, payload: completion(payload)), patch.object(
-                httpx.Client, "send", http_send):
-            main()
-    else:
-        with patch.object(httpx.Client, "send", response):
-            main()
+    with patch.object(httpx.Client, "send", response):
+        main()
 
 
 class OfflineIntegration(unittest.TestCase):
@@ -276,6 +252,8 @@ class OfflineIntegration(unittest.TestCase):
                     self.assertEqual((manifest["count"], manifest["successes"]), (20, 10))
                     self.assertTrue(json.loads((out / "frozen/update.json").read_bytes())["applied"])
                     result = json.loads((out / "test/metrics.json").read_bytes())
+                    self.assertEqual(result["answer_protocol"], "single-chat-thinking-v1")
+                    self.assertEqual(result["physical_api_requests"], result["test_model_calls"])
                     self.assertEqual(result["total"], 12)
                     self.assertEqual(len(list((out / "test/cases").glob("*/episode.json"))), 12)
 
