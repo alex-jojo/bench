@@ -1,0 +1,162 @@
+<trajectory_skill id="H01">
+
+
+**Skill Output:**  
+Based on the trajectory H01, the following rules are supported:  
+
+1. **Valve V1 (A and B):**  
+   - **Comparison HIGH (A > B):** A decreases by 1, B increases by 1.  
+   - **Comparison EQUAL or LOW (A = B or A < B):** A decreases by 1, B remains unchanged.  
+
+2. **Valve V2 (B and C):**  
+   - **Comparison HIGH (B > C):** C increases by 1, B remains unchanged.  
+
+3. **Valve V3 (C and D):**  
+   - **Comparison LOW (C < D):** No change to C or D.  
+
+**Unverified Cases:**  
+- For V2, when the comparison is EQUAL (B = C) or HIGH (B > C) in other scenarios.  
+- For V3, when the comparison is HIGH (C > D) or EQUAL (C = D).  
+
+**Evidence:**  
+- Step 1 (V2, HIGH): C increases by 1.  
+- Step 2 (V1, HIGH): A-1, B+1.  
+- Step 4 (V1, EQUAL): A-1, B unchanged.  
+- Step 5 (V1, LOW): A-1, B unchanged.  
+- Step 3 (V3, LOW): No change.  
+
+**Unresolved Cases:**  
+- The effect of V2 when B = C or B < C.  
+- The effect of V3 when C = D or C > D.  
+
+**Note:** The observed rules apply only to the comparisons explicitly tested in the trajectory. Other cases remain untested and require further evidence.
+</trajectory_skill>
+
+<trajectory_skill id="H04">
+
+
+**Skill Output:**
+
+The following rules govern the valve effects based on the observed trajectory:
+
+- **V1 (A/B):**  
+  - **LOW (A < B):** A decreases by 1, B remains unchanged.  
+  - **Example:** Before [6,7,...], after [5,7,...].  
+  - **Unresolved:** In step 6, [5,7,...] → [5,7,...] (no change), conflicting with the rule.  
+
+- **V2 (B/C):**  
+  - **HIGH or EQUAL (B ≥ C):** C increases by 1, B remains unchanged.  
+  - **Examples:** Before [8,7,...] → [8,8,...]; before [8,8,...] → [8,9,...].  
+
+- **V3 (C/D):**  
+  - **HIGH (C > D):** D decreases by 1 (clamped to ≥ 0), C remains unchanged.  
+  - **Examples:** Before [7,3,...] → [8,2,...]; before [9,0,...] → [9,0,...] (no change due to clamping).  
+
+**Unresolved Case:**  
+Step 6 (V1 opened with [5,7,...]) results in no change, contradicting the rule for LOW comparisons. This may indicate a data inconsistency or an unaccounted edge case (e.g., zero-level constraints).  
+
+**Supported Rules:**  
+- V1: LOW → A-1.  
+- V2: HIGH/EQUAL → C+1.  
+- V3: HIGH → D-1 (clamped).  
+
+**Unverified Possibility:**  
+The step 6 discrepancy could be due to an error in the trajectory or an untested rule (e.g., V1 effects depend on tank values beyond comparisons). Further data is needed to resolve this.
+</trajectory_skill>
+
+<trajectory_skill id="H05">
+
+
+**Skill Output:**  
+Based on trajectory H05, the following rules are supported:  
+
+1. **V1 (A/B):**  
+   - **HIGH (A > B):** A decreases by 1, B increases by 1.  
+   - **Unverified:** EQUAL or LOW cases not observed.  
+
+2. **V3 (C/D):**  
+   - **LOW (C < D):** C and D each increase by 1.  
+   - **Unverified:** HIGH or EQUAL cases not observed.  
+
+3. **V2 (B/C):**  
+   - **LOW (B < C):** C increases by 1, B remains unchanged.  
+   - **Unverified:** HIGH or EQUAL cases not observed.  
+
+**Unresolved Cases:**  
+- For all valves, comparisons other than the ones explicitly tested (e.g., EQUAL, HIGH) remain untested.  
+- The skill does not confirm or deny changes for these scenarios, as no evidence exists in the provided trajectory.  
+
+**Evidence:**  
+- Step 1 (V1, HIGH): [5,2,2,10] → [4,3,2,11].  
+- Step 2 (V3, LOW): [4,3,2,11] → [4,2,3,12].  
+- Step 3 (V3, LOW): [4,2,3,12] → [4,1,4,13].  
+- Step 4 (V2, LOW): [4,1,4,13] → [5,1,5,13].  
+
+**Note:** The skill is provisional and does not generalize beyond the observed cases.
+</trajectory_skill>
+
+<trajectory_skill id="H14">
+
+
+**Skill Output:**  
+The observed trajectory establishes that:  
+- **V1** (A/B) reduces **A by 1** and **C by +1** when **A < B** (LOW).  
+- **V3** (C/D) reduces **B by 1** and **D by 1** when **C > D** (HIGH).  
+
+**Rules Supported:**  
+1. **V1 (A/B):** If **A < B**, then:  
+   - A → A - 1  
+   - B → B (no change)  
+   - C → C + 1  
+   - D → D (no change)  
+2. **V3 (C/D):** If **C > D**, then:  
+   - B → B - 1  
+   - D → D - 1  
+   - A → A (no change)  
+   - C → C (no change)  
+
+**Unverified Cases:**  
+- **V2 (B/C):** No instances in the trajectory to determine its effect.  
+- **V1 (A/B):** No data for **A > B** (HIGH) or **A = B** (EQUAL).  
+- **V3 (C/D):** No data for **C = D** (EQUAL) or **C < D** (LOW).  
+
+**Resolving Ambiguity:**  
+The trajectory confirms the effects for **V1 (LOW)** and **V3 (HIGH)**, but **V2** and other comparison cases remain untested. The observed steps are valid under the derived rules, but untested scenarios (e.g., V2, V1/EQUAL, V3/LOW) cannot be ruled out without further data.  
+
+**Trajectory ID:** H14  
+**Observations:** Steps 1–3 (V1 LOW), 4–7 (V3 HIGH) validate the rules.
+</trajectory_skill>
+
+<trajectory_skill id="H20">
+
+
+**Skill Output:**
+
+Based on trajectory H20, the following rules are supported for valve effects:
+
+- **V3 (C, D):**  
+  - **HIGH (C > D):** D decreases by 1, C unchanged.  
+  - **EQUAL/LOW (C ≤ D):** D increases by 1, C unchanged.  
+  *(Observed in steps 1, 2, 5, 7.)*
+
+- **V2 (B, C):**  
+  - **LOW (B < C):** B and C each increase by 1.  
+  *(Observed in steps 3, 4, 5.)*
+
+- **V1 (A, B):**  
+  - **LOW (A < B):** A and B remain unchanged.  
+  *(Observed in step 7.)*
+
+**Unresolved Cases:**  
+- **V1:** Behavior for **HIGH (A > B)** or **EQUAL (A = B)** is untested.  
+- **V2:** Behavior for **HIGH (B > C)** or **EQUAL (B = C)** is untested.  
+- **V3:** Behavior for **HIGH (C > D)** is tested, but other cases (e.g., **EQUAL/LOW**) are not fully validated.  
+
+**Applicability:**  
+- Rules for V3 and V2 are confirmed via multiple steps. V1’s rule is based on a single step.  
+- All changes are applied simultaneously, with negative values clamped to zero.  
+
+**Notes:**  
+- The reward of 0 in H20 suggests the goal [5,3,12,7] was not achieved, but individual steps may still be correct.  
+- No evidence rules out alternative scenarios for untested cases.
+</trajectory_skill>

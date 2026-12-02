@@ -1,0 +1,4 @@
+## Transition rules
+Infer how the requested action changes the pre-action state. Compare the recorded before and after states within each applicable case. Cite supporting observations and identify unresolved effects. A failed attempt can contain valid transitions.
+
+When a valve is opened, evaluate the comparison between its assigned tanks (V1: A-B, V2: B-C, V3: C-D). Apply the valve's predefined effect based solely on this comparison, with changes applied to the assigned tanks only. For V1: HIGH (A > B) → B-1, C+1; EQUAL (A = B) → A+1, B+1, D-1. For V2: EQUAL (B = C) → A-1, D+1; LOW (B < C) → A-1, B+1, C-1. For V3: LOW (C < D) → B-1. All changes happen together. If a resulting level is below zero, set it to zero.

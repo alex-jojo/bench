@@ -1,0 +1,1 @@
+if condition a is true, consult linked note for a's hotel and select it. else if condition b is true, consult linked note for b's hotel and select it. else if condition c is true, consult linked note for c's hotel and select it. else, consult linked note for default (d) and select it.

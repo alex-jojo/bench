@@ -1,0 +1,1 @@
+Valve V1 (A/B): if A > B → A-1; if B > A → B+1; if equal → no change. Valve V2 (B/C): if B > C → B-1; if C > B → C+1; if equal → no change. Valve V3 (C/D): if C > D → C-1; if D > C → D+1; if equal → no change. All valve effects strictly depend on comparison between assigned tanks, not fixed values. No tank modifications when comparison is EQUAL.

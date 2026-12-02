@@ -1,0 +1,1 @@
+Condition 1: (e OR d) AND f → P0; Condition 2: a AND b → P2; Condition 3: c → P1; Default: P3
