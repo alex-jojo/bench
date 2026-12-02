@@ -1,0 +1,1 @@
+The email priority classification is determined by three ordered conditions: 1) If a (service failure) is true → P0. 2) If f (urgent request) is true → P2. 3) If e (executive sender) is true → P0. Default: P3.

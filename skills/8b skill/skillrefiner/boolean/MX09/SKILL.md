@@ -1,0 +1,1 @@
+The three conditions are: (a AND (c OR d)) → P0; (e AND f) → P2; (d) → P1. Default: P3.
