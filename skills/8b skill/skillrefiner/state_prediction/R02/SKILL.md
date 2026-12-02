@@ -1,0 +1,1 @@
+When a button is pressed, toggle the direct track between its assigned stations (add if absent, remove if present). Classification of the assigned pair before the press is determined first by the presence of the direct track, then by alternative indirect paths if the direct track is absent. Ignore indirect connections not directly related to the button's assigned pair.
