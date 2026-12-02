@@ -1,0 +1,1 @@
+Conditions: (a) service failure → P0; (b) customer business affected → P1; (c) no available alternative → P2; Default: (d) explicit deadline → P3. Evaluate a, then b, then c in order. No override of condition sequence.

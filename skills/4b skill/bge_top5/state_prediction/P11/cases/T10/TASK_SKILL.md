@@ -1,0 +1,282 @@
+<trajectory_skill id="H01">
+
+
+### Skill: State-Transition Rules for Glyphs g1, g2, and g3
+
+#### **g1**  
+**Rule**: Clicking a cell with glyph **g1** toggles its state:  
+- If the cell is **0**, it becomes **1**.  
+- If the cell is **1**, it becomes **0**.  
+
+**Supporting Evidence**:  
+- In **Step 5**, clicking **F** (g1, initial state 0) changed it to 1.  
+- If a g1 cell were initially 1, clicking it would toggle it to 0 (unobserved, but inferred from the rule's consistency).  
+
+**Application Procedure**:  
+- For any g1 cell, check its state before clicking. Toggle it (0 → 1 or 1 → 0).  
+
+---
+
+#### **g2**  
+**Rule**: Clicking a cell with glyph **g2** toggles its state:  
+- If the cell is **0**, it becomes **1**.  
+- If the cell is **1**, it becomes **0**.  
+
+**Supporting Evidence**:  
+- In **Step 2**, clicking **E** (g2, initial state 0) changed it to 1.  
+- In **Step 3**, clicking **D** (g2, initial state 0) changed it to 1.  
+- If a g2 cell were initially 1, clicking it would toggle it to 0 (unobserved, but inferred from the rule's consistency).  
+
+**Application Procedure**:  
+- For any g2 cell, check its state before clicking. Toggle it (0 → 1 or 1 → 0).  
+
+---
+
+#### **g3**  
+**Rule**: Clicking a cell with glyph **g3** toggles its state:  
+- If the cell is **0**, it becomes **1**.  
+- If the cell is **1**, it becomes **0**.  
+
+**Supporting Evidence**:  
+- In **Step 1**, clicking **I** (g3, initial state 0) changed it to 1.  
+- In **Step 4**, clicking **H** (g3, initial state 1) changed it to 0.  
+- This confirms a toggle behavior for g3.  
+
+**Application Procedure**:  
+- For any g3 cell, check its state before clicking. Toggle it (0 → 1 or 1 → 0).  
+
+---
+
+### **Unresolved Cases**  
+- **No evidence** exists for how glyphs affect neighboring cells. All observed transitions involve only the clicked cell.  
+- **No data** exists for glyphs when clicked on cells with initial state 1 (e.g., g1, g2, g3 cells initially 1). These cases are inferred based on the toggle rule.  
+
+### **Application Example**  
+**Clicking a g2 cell (e.g., D) in a new board**:  
+- If D is **0**, it becomes **1**.  
+- If D is **1**, it becomes **0**.  
+
+This rule applies universally to all boards and goals, as per the observed trajectory.
+</trajectory_skill>
+
+<trajectory_skill id="H05">
+
+
+### Skill Output
+
+#### **Glyph g1 (Initial State: 0)**
+- **Rule**: When clicked on a **0**, toggle the cell itself and the cell **directly below** (if within bounds).  
+- **Rule**: When clicked on a **1**, toggle the cell itself and the cell **directly to the right** (if within bounds).  
+- **Evidence**:  
+  - Clicking **F (0)** toggled **F** and **I** (below).  
+  - Clicking **G (0)** toggled **G** and **H** (right).  
+  - Clicking **F (1)** toggled **F** (no right cell).  
+  - Clicking **G (1)** toggled **G** and **H** (right).  
+- **Unresolved**: No evidence for g1 when clicked on a 1 in the last column.  
+
+#### **Glyph g2 (Initial State: 1)**
+- **Rule**: When clicked on a **1**, toggle the cell itself.  
+- **Evidence**:  
+  - Clicking **E (1)** toggled **E** (no other changes).  
+  - Clicking **E (1)** again toggled **A** (unexplained, possibly a boundary rule).  
+- **Unresolved**: No clear pattern for g2 when clicked on a 0.  
+
+#### **Glyph g3 (Initial State: 0)**
+- **Rule**: When clicked on a **0**, toggle the cell itself and the cell **directly to the right** (if within bounds).  
+- **Evidence**:  
+  - Clicking **H (0)** toggled **H** and **I** (right).  
+  - Clicking **A (0)** toggled **A** (no right cell).  
+- **Unresolved**: No evidence for g3 when clicked on a 1.  
+
+---
+
+### **Application Procedure**
+1. **For g1**:  
+   - If the cell is **0**, toggle itself and the cell below (if exists).  
+   - If the cell is **1**, toggle itself and the cell to the right (if exists).  
+2. **For g2**:  
+   - If the cell is **1**, toggle itself.  
+   - If the cell is **0**, no clear rule (untested).  
+3. **For g3**:  
+   - If the cell is **0**, toggle itself and the cell to the right (if exists).  
+   - If the cell is **1**, no clear rule (untested).  
+
+**Note**: Rules for g2 and g3 when clicked on **1** are untested and require further evidence. Boundary cases (e.g., edges of the board) may have exceptions.
+</trajectory_skill>
+
+<trajectory_skill id="H12">
+
+
+### Skill: State-Transition Rules for Glyphs g1, g2, and g3
+
+#### **Glyph g1**  
+**Rule:**  
+- **If the cell is 0 before the click:**  
+  - Toggle the cell to 1.  
+  - **No neighboring cells are affected.**  
+- **If the cell is 1 before the click:**  
+  - Toggle the cell to 0.  
+  - **Toggle the cell to the right (east) neighbor.**  
+  - **Boundary check:** If the cell is on the rightmost column, no right neighbor exists.  
+
+**Supporting Evidence:**  
+- **Step 1:** Clicking B (g1, 0) → B becomes 1 (no changes).  
+- **Step 3:** Clicking B (g1, 1) → B becomes 0, E (right neighbor) becomes 0.  
+
+---
+
+#### **Glyph g2**  
+**Rule:**  
+- **If the cell is 1 before the click:**  
+  - Toggle the cell to 0.  
+  - **No neighboring cells are affected.**  
+- **If the cell is 0 before the click:**  
+  - **Unverified.** No evidence in the trajectory.  
+
+**Supporting Evidence:**  
+- **Step 2:** Clicking D (g2, 1) → D becomes 0 (no changes).  
+- **Unverified cases:** No clicks on g2 when it is 0.  
+
+---
+
+#### **Glyph g3**  
+**Rule:**  
+- **If the cell is 0 before the click:**  
+  - Toggle the cell to 1.  
+  - **No neighboring cells are affected.**  
+- **If the cell is 1 before the click:**  
+  - Toggle the cell to 0.  
+  - **Toggle the cell to the right (east) neighbor.**  
+  - **Boundary check:** If the cell is on the rightmost column, no right neighbor exists.  
+
+**Supporting Evidence:**  
+- **Step 4:** Clicking H (g3, 1) → H becomes 0, I (right neighbor) becomes 1.  
+
+---
+
+### **Application Procedure**  
+1. **Identify the glyph of the clicked cell** (g1, g2, or g3).  
+2. **Check the state of the cell before the click** (0 or 1).  
+3. **Apply the corresponding rule:**  
+   - For **g1** or **g3**:  
+     - If the cell is 0 → toggle to 1.  
+     - If the cell is 1 → toggle to 0 and affect the right neighbor (if valid).  
+   - For **g2**:  
+     - If the cell is 1 → toggle to 0.  
+     - If the cell is 0 → **unverified** (no rule defined).  
+4. **Apply changes simultaneously using the original board state**.  
+5. **Clip at boundaries** (e.g., rightmost column has no right neighbor).  
+
+---
+
+### **Unresolved Cases**  
+- **g2** behavior when the cell is 0 before the click is **untested** and cannot be inferred from the trajectory.  
+- **g1** and **g3** rules for 0-state cells are confirmed, but **g2** lacks evidence.  
+
+This skill is grounded in the observed trajectory and adheres to the problem constraints.
+</trajectory_skill>
+
+<trajectory_skill id="H16">
+
+
+### Skill Output
+
+#### **g1 Transition Rule**  
+**Rule:** Clicking a `g1` cell toggles its state (0 → 1, 1 → 0).  
+**Evidence:**  
+- Clicking **G** (g1, initial state 0) → becomes 1.  
+- Clicking **F** (g1, initial state 0) → becomes 1.  
+- These steps confirm that `g1` toggles the cell's value when clicked.  
+**Application:**  
+- When a `g1` cell is clicked, its state flips. Neighboring cells are unaffected in this trajectory.  
+
+#### **g3 Transition Rule**  
+**Rule:** Clicking a `g3` cell toggles its state (0 → 1, 1 → 0).  
+**Evidence:**  
+- Clicking **H** (g3, initial state 1) → becomes 0.  
+- Clicking **A** (g3, initial state 0) → becomes 1.  
+- These steps confirm that `g3` toggles the cell's value when clicked.  
+**Application:**  
+- When a `g3` cell is clicked, its state flips. Neighboring cells are unaffected in this trajectory.  
+
+#### **g2 Transition Rule**  
+**Rule:** Insufficient evidence to determine.  
+**Evidence:**  
+- No clicks on `g2` cells are recorded in the trajectory.  
+- Initial state of `g2` cells (C, D, E) is 1, 1, 0, but no transitions are observed.  
+**Application:**  
+- No rules can be inferred for `g2` based on the provided data. Further observations are required.  
+
+---
+
+### Key Observations  
+- **g1 and g3** follow a consistent toggle rule: clicking a cell flips its state.  
+- **g2** remains untested in the given trajectory, so its rules are unresolved.  
+- Boundary behavior (e.g., edge cells) is not explicitly tested, but the rules for `g1` and `g3` apply without exceptions in the observed cases.  
+
+### Unresolved Cases  
+- The rules for `g2` cannot be determined from the provided trajectory.  
+- The effect of clicking a `g2` cell (e.g., toggling itself or neighbors) is unknown.  
+
+This skill is grounded in the observed transitions for `g1` and `g3`, with explicit uncertainty for `g2`.
+</trajectory_skill>
+
+<trajectory_skill id="H19">
+
+
+### Skill Output
+
+The state-transition rules for the glyphs **g1**, **g2**, and **g3** are inferred based on the observed trajectory. Rules for **g1** and **g3** are supported by the data, while **g2** lacks sufficient evidence to determine its rules. Here is the skill:
+
+---
+
+#### **g1**  
+**Rule**: Clicking a **g1** cell toggles its state (0 → 1 or 1 → 0). No other cells are affected.  
+**Evidence**:  
+- Clicking **F** (g1) when it was **1** changed it to **0** (step 2).  
+- No other cells changed in this step, confirming the rule.  
+
+**Application**:  
+- When a **g1** cell is clicked, its state is flipped (0 ↔ 1).  
+- No neighboring cells are modified.  
+
+---
+
+#### **g3**  
+**Rule**: Clicking a **g3** cell toggles its state and the cell to its **right** (if it exists). If the cell is in the **rightmost column**, only the cell itself is toggled.  
+**Evidence**:  
+- Clicking **H** (g3) when it was **1** changed it to **0** and toggled **I** (right neighbor) from **0 → 1** (step 1).  
+- Clicking **A** (g3) when it was **0** changed it to **1** and toggled **B** (right neighbor) from **1 → 0** (step 3).  
+- Clicking **A** again (g3) when it was **1** changed it to **0** and toggled **B** (right neighbor) from **0 → 1** (step 4).  
+
+**Application**:  
+- When a **g3** cell is clicked:  
+  1. Toggle its own state (0 ↔ 1).  
+  2. If the cell is not in the rightmost column, toggle the cell to its **right**.  
+  3. If the cell is in the rightmost column, only toggle itself.  
+
+---
+
+#### **g2**  
+**Rule**: **Not determined** by the given evidence.  
+**Evidence**:  
+- No clicks on **g2** cells were recorded in the trajectory.  
+- The initial and final states of **g2** cells (C, D, E) remain **0** throughout the trajectory, but no transitions were observed.  
+
+**Application**:  
+- No rules can be inferred for **g2** based on the provided data. Further observations are required to determine its behavior.  
+
+---
+
+### Key Uncertainties  
+- **g2** rules are unresolved due to lack of observed transitions.  
+- The rules for **g1** and **g3** are supported by the trajectory but may require validation on new boards.  
+
+### Example Prediction (for a new board)  
+If a **g3** cell is clicked in the **middle column** (e.g., **E**), and it is **1**, the rule would:  
+1. Toggle **E** to **0**.  
+2. Toggle **F** (right neighbor) from **0 → 1**.  
+The resulting state would reflect these changes.  
+
+This skill is grounded in the observed trajectory and adheres to the problem constraints.
+</trajectory_skill>

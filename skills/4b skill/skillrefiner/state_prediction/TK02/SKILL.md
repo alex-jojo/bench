@@ -1,0 +1,1 @@
+V1's effect on A/B: If A > B (HIGH), A-1; else A+1. V2's effect on B/C: If B < C (LOW), B+1; if B=C (EQUAL), C+1; if B>C (HIGH), B-1. V3's effect on C/D: If C < D (LOW), C-1; if C=D (EQUAL) or C>D (HIGH), D+1. All changes apply -1/0/+1 to affected tanks, clamped at 0.

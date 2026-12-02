@@ -1,0 +1,1 @@
+Condition 1: a (service failure) → P0. Condition 2: (e AND f) → P1. Condition 3: (b OR c) → P2. Default: P3.

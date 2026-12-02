@@ -1,0 +1,1 @@
+if (a and b) then 'Double points' else if (c and e) then 'CNY 20 off' else if (d and f) then 'Free shipping' else 'No promotion'

@@ -1,0 +1,118 @@
+<trajectory_skill id="R05">
+
+
+**Provisional Skill:**  
+Assign reporting lines to source accounts via `index_accounts`, `expand_store`, and `map_lines`, followed by `publish` to deliver `mapped_rows`.  
+
+**Observations Establish:**  
+- The trajectory successfully completes the task in 4 calls (minimum required) by:  
+  1. **`index_accounts`**: Builds the account index (required for mapping).  
+  2. **`expand_store`**: Opens the store group (critical for contextualizing source rows).  
+  3. **`map_lines`**: Assigns reporting lines to source accounts (fulfills the deliverable).  
+  4. **`publish`**: Submits the worksheet with `mapped_rows` as the required output.  
+
+**Tested vs. Untested Possibilities:**  
+- **Ruled Out**: Expanding account (`expand_account`) or period (`expand_period`) groups was unnecessary here. The `store_expanded` output alone sufficed to enable mapping without additional expansions.  
+- **Untested**: Could `map_lines` have been applied directly to `source_rows` without first expanding the store? The trajectory assumes store expansion is required for contextual mapping, but this dependency is not explicitly validated in the evidence.  
+
+**Alternative Explanations:**  
+- The success of `map_lines` might depend on the `dictionary_attached` output (from `load_dictionary`), which was present in the starting stock. However, the trajectory did not explicitly call `load_dictionary`, implying it was pre-attached.  
+- The `store_totals` output (from `aggregate`) was not used, suggesting aggregation was irrelevant to this task.  
+
+**Rules Preserved:**  
+- Only necessary tools are applied (no redundant expansions).  
+- `publish` is triggered only when `mapped_rows` is present.  
+- Single-use processing avoids invalidating prior steps.  
+
+**Trajectory ID:** R05  
+**Key Evidence:** Terminal `task_success` with `mapped_rows` and `process_score` of 1.0 confirms the skill’s validity.
+</trajectory_skill>
+
+<trajectory_skill id="R07">
+
+
+**Provisional Skill:**  
+The sequence of operations `index_accounts`, `map_lines`, and `aggregate` is sufficient to produce the required output `store_totals` when the initial available outputs include `account_expanded`, `period_expanded`, and `store_expanded`. This sequence avoids the need for explicit expansion of account or period groups, as their expanded states are already present in the starting stock.  
+
+**Observations:**  
+- **Confirmed Rule:** `index_accounts` must precede `aggregate` to build the account index, which is a prerequisite for aggregation.  
+- **Confirmed Rule:** `map_lines` is required to assign reporting lines before aggregation.  
+- **Ruled Out:** Expansion of account (`expand_account`) or period (`expand_period`) groups is unnecessary, as their expanded states (`account_expanded`, `period_expanded`) are already available in the starting stock.  
+- **Untested Possibility:** The necessity of `expand_store` (to access `store_expanded`) is unverified, as its presence in the starting stock allows aggregation to proceed without explicit expansion.  
+
+**Alternative Explanations:**  
+- The availability of `store_expanded` in the starting stock may bypass the need for `expand_store`, but this remains untested.  
+- The success of the task could alternatively rely on `store_expanded` being pre-expanded, even if `expand_store` was not explicitly called.  
+
+**Trajectory ID:** R07  
+**Key Steps:** `index_accounts` → `map_lines` → `aggregate` → `publish` (4 calls, optimal).
+</trajectory_skill>
+
+<trajectory_skill id="R08">
+
+
+**Provisional Skill:**  
+Expanding account, period, and store groups (`expand_account`, `expand_period`, `expand_store`) enables publication of the required deliverable (`source_rows`) when the worksheet contains the necessary pre-existing outputs (e.g., `account_index`, `dictionary_attached`).  
+
+**Observed Conditions:**  
+- After expanding these three groups, `source_rows` became available in `available_outputs`, allowing successful publication (`publish`).  
+- The terminal outcome confirmed the deliverable was met with `task_success`: `true` and `correct_submission`: `true`.  
+
+**Tested vs. Ruled-Out Possibilities:**  
+- **Tested:** Expanding account, period, and store groups sufficed to meet the deliverable without requiring additional tools like `map_lines` or `aggregate`.  
+- **Ruled-Out:** No need for `map_lines` (which would generate `mapped_rows`) or `aggregate` (which would generate `store_totals`) in this case, as `source_rows` were already present.  
+
+**Unresolved Cases:**  
+- Alternative paths (e.g., using `load_dictionary` first) could also yield valid results, but the trajectory did not explore them.  
+- The success of this trajectory does not universally apply to all cases; other scenarios might require different combinations of tools.  
+
+**Preserved Alternative Explanations:**  
+- The availability of `source_rows` after expansions could depend on the specific data structure of the worksheet, not just the tools used.  
+- The `publish` tool’s acceptance might rely on the presence of `source_rows` and other pre-existing outputs, which were already provided in the starting stock.
+</trajectory_skill>
+
+<trajectory_skill id="R10">
+
+
+**Provisional Skill:**  
+The trajectory establishes that the required output `mapped_rows` is achieved by sequentially applying `expand_period`, `index_accounts`, `expand_store`, and `map_lines`, followed by `publish`. The successful publication (`task_success: true`) confirms that the worksheet meets the deliverable criteria.  
+
+**Observed Rules:**  
+1. **Order of Operations:** `expand_period` must precede `index_accounts` (step 1 → step 2), as `index_accounts` relies on `period_expanded` (available after step 1).  
+2. **Prerequisite Availability:** `map_lines` requires `account_index` and `store_expanded` (available after steps 2 and 3).  
+3. **Publication Condition:** `publish` is triggered only when `mapped_rows` is produced (step 4), which is validated by the terminal `task_success`.  
+
+**Untested Possibility:**  
+Could `expand_account` be used instead of `expand_store` to achieve the same result? The trajectory does not test this alternative, as `store_expanded` is explicitly required for `map_lines` (step 4).  
+
+**Ruled Out:**  
+- `aggregate` is unnecessary here, as the deliverable requires `mapped_rows`, not aggregated totals (`store_totals`).  
+- `load_dictionary` is already attached (`dictionary_attached` in starting stock), so it is not re-applied.  
+
+**Alternative Explanations:**  
+- The success could theoretically result from a different sequence of tools (e.g., `expand_store` before `expand_period`), but the trajectory’s step order aligns with the required dependencies.  
+- The `process_score` reaching 1.0 suggests optimal steps, but no formal proof exists to exclude other valid paths.  
+
+**Trajectory ID:** R10  
+**Key Observation:** The workflow correctly applies tools in dependency order, producing `mapped_rows` and triggering publication.
+</trajectory_skill>
+
+<trajectory_skill id="R16">
+
+
+**Provisional Skill:**  
+The trajectory establishes that applying `map_lines` when the required output is `store_totals` (produced by `aggregate`) leads to a candidate void, ruling out this approach. The evidence confirms that `map_lines` is incompatible with the deliverable's requirement for aggregated totals.  
+
+**Observed Rules:**  
+1. **`map_lines` is invalid for this deliverable**: The attempt to use `map_lines` (step 4) resulted in a candidate void, confirming it cannot produce `store_totals` as required.  
+2. **`aggregate` is the correct tool for `store_totals`**: The required output (`store_totals`) is explicitly tied to the `aggregate` tool, which was not used in this trajectory.  
+
+**Untested Possibility:**  
+Whether `aggregate` can be applied directly without prior `map_lines` (e.g., if `source_rows` are already mapped) remains untested. The trajectory did not attempt this path, leaving it as an unresolved case.  
+
+**Alternative Explanation:**  
+The failure of `map_lines` might stem from missing prerequisites (e.g., unexpanded `account` or `period` groups), but the trajectory’s `available_outputs` after step 3 included `account_expanded` and `period_expanded`, suggesting these were present. Thus, the failure is more likely due to `map_lines`’s incompatibility with the deliverable’s goal, not missing data.  
+
+**Applicability:**  
+This skill applies to work orders requiring `store_totals` as the deliverable, where `map_lines` should be avoided in favor of `aggregate`.
+</trajectory_skill>

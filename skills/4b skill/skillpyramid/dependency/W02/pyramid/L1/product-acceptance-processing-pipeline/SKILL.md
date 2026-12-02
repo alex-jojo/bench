@@ -1,0 +1,32 @@
+---
+name: product-acceptance-processing-pipeline
+description: |
+  **Product Acceptance Processing Pipeline**
+---
+
+## Purpose  
+A structured workflow for validating products through sequential tool application, ensuring all required outputs are generated and submitted for acceptance.  
+
+## When to Use  
+When a work order requires completing a product validation process involving tool-dependent outputs (e.g., product-nova, product-luma).  
+
+## Inputs / Expected Context  
+- Starting stock containing preprocessed outputs (e.g., `treat_core`, `form_core`).  
+- Acceptance rules specifying required outputs (e.g., `assemble_unit`, `package_unit`).  
+
+## Workflow  
+1. **Sequential Tool Application**: Execute tools in order (e.g., `treat_core` → `form_core` → `activate_joint` → `shape_joint` → `calibrate_bench` → `assemble_unit` → `tune_unit` → `package_unit`).  
+2. **Output Validation**: Inspect available outputs to confirm all required steps are completed.  
+3. **Submission**: Use `finish_work_order` or `deliver` to submit the product for acceptance once all outputs meet the target.  
+
+## Verification  
+- All required outputs from the acceptance rule must be present in `available_outputs`.  
+- No redundant or missing steps in the tool sequence (e.g., `form_core` must precede `activate_joint`).  
+
+## Constraints / Guardrails  
+- Tools must be executed in the specified order to avoid invalid dependencies.  
+- Repeating completed operations scraps the workpiece.  
+- Missing any required output (e.g., `package_unit`) results in rejection.  
+
+## Output  
+A validated product ready for submission, meeting all acceptance criteria through sequential processing and tool application.

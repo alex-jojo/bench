@@ -1,0 +1,134 @@
+<trajectory_skill id="R02">
+
+
+**Provisional Skill: Onboarding Letter Section Inclusion Based on Attributes**  
+The observations establish that the following sections are included in the letter:  
+- **Section a** (position, start date): Required for all employees, as these are universal onboarding details.  
+- **Section b** (contact name, email): Required for communication, supported by the presence of `contact_name` and `contact_email` in the reference.  
+- **Section c** (training session, date): Required due to `cohort_training` being true, aligning with training details in the reference.  
+- **Section d** (handover method, date): Included despite `cross_city_move` being false, as handover details are explicitly provided in the reference.  
+- **Section f** (access slot): Included due to `normally_remote` being true, matching the access slot in the reference.  
+- **Section x** (referral code): Included as the referral code is explicitly provided in the reference.  
+
+**Unresolved Alternatives**:  
+- **Section e** (company equipment): The attribute `company_equipment` is true, but the draft excludes this section. The reference includes a `benefit_name` (museum pass), which may or may not relate to equipment. This remains untested.  
+- **Section g** (relocation details): `support_requested` is false, but `cross_city_move` is false. The draft excludes relocation-related sections (e.g., `relocation_contact`), which may be correct or untested.  
+
+**Evidence Rules Out**:  
+- **Section e** is not included in the draft, despite `company_equipment` being true. This suggests that equipment-related sections are not required in this context, though the reference includes a `benefit_name` that may not map to a catalog section.  
+- **Section g** is not included, as `support_requested` and `cross_city_move` are both false, aligning with the absence of relocation-related sections in the draft.  
+
+**Alternative Explanations**:  
+- The inclusion of **section x** (referral code) may be a one-off requirement, not tied to any attribute, as the reference provides it but the draft does not include all reference fields.  
+- The inclusion of **section d** (handover details) despite `cross_city_move` being false could be a policy exception, as handover details are explicitly provided in the reference.  
+
+**Conclusion**: The draft includes sections based on explicit attributes (`cohort_training`, `normally_remote`) and explicit reference data (contact info, training, access slot, referral code). Unresolved cases involve sections tied to `company_equipment` and `relocation` attributes, which require further evidence.
+</trajectory_skill>
+
+<trajectory_skill id="R07">
+
+
+**Provisional Skill: Onboarding Letter Section Inclusion Based on Work Order Attributes**  
+
+**Supported Rules:**  
+- **Cohort Training (true):** Section `c` (training_session, training_date) is included.  
+- **Cross-City Move (true):** Section `d` (handover_method, handover_date) is included.  
+- **Support Requested (true):** Section `e` (relocation_contact, relocation_deadline) is included.  
+- **Position and Start Date (always required):** Section `a` (position, start_date) is included regardless of attributes.  
+- **Contact Information (always required):** Section `b` (contact_name, contact_email) is included regardless of attributes.  
+
+**Evidence for Inclusion:**  
+- The final draft includes sections `a`–`e`, corresponding to the attributes `cohort_training`, `cross_city_move`, `support_requested`, and always-required fields.  
+- All fields in the final draft match the reference values, confirming correctness.  
+
+**Evidence for Exclusion:**  
+- Section `f` (company_equipment) is not included, despite `company_equipment` being true. This suggests the policy does not require this section in this context.  
+
+**Unresolved Alternatives:**  
+- **Company Equipment (true):** Whether `section f` is required depends on untested policy rules. The trajectory does not include it, but the reference sheet lists it as available.  
+- **Normally Remote (false):** No section is explicitly tied to this attribute in the final draft, leaving its potential impact unresolved.  
+
+**Conclusion:**  
+The letter includes sections based on specific attributes (cohort training, cross-city move, support requested) and always-required fields. Untested possibilities (e.g., company equipment, normally remote) require further policy analysis.
+</trajectory_skill>
+
+<trajectory_skill id="R14">
+
+
+### Skill Output
+
+**Supported Rules:**  
+- **Section a ("position", "start_date")** is included because the employee's `normally_remote` is false (they work on-site), and the reference data explicitly provides these fields.  
+- **Section b ("contact_name", "contact_email")** is included as a universal requirement for onboarding letters, regardless of attributes.  
+- **Section d ("handover_method", "handover_date")** is included because `cross_city_move` is false (employee stays in the same city), and the reference data specifies these fields.  
+
+**Evidence Rules Out:**  
+- **Section c ("training_session", "training_date")** is excluded because `cohort_training` is false (employee does not attend cohort training).  
+- **Section e ("relocation_contact", "relocation_deadline")** is excluded despite `support_requested` being true, as `cross_city_move` is false (employee does not move cities).  
+
+**Unresolved Alternatives:**  
+- The inclusion of **section e** remains untested. While `support_requested` is true, the employee’s `cross_city_move` is false, which may imply relocation support is not required. However, this is not definitively ruled out by the evidence.  
+
+**Trajectory Cited:**  
+- **Episode R14**: The successful submission of sections a, b, and d confirms their required status. The absence of sections c and e in the final draft aligns with the exclusion rules.  
+
+**Conclusion:**  
+The onboarding letter includes sections a, b, and d based on the employee’s attributes. Sections c and e are excluded, but the necessity of section e remains unresolved due to conflicting attribute values.
+</trajectory_skill>
+
+<trajectory_skill id="R16">
+
+
+**Provisional Skill: Onboarding Letter Section Inclusion Based on Work Order Attributes**  
+
+**Supported Rules:**  
+- **Sections a, b, c, e are required** when the employee is moving cross-city (`cross_city_move: true`) and has requested relocation support (`support_requested: true`).  
+  - **Evidence:** The final draft includes sections a, b, c, and e with correct field values matching the reference (e.g., `training_session`, `relocation_deadline`).  
+  - **Applicability:** These sections are included because their fields align with the work order’s attributes (e.g., `training_session` is required for cohort training).  
+
+- **Section f is required** when the employee is moving cross-city (`cross_city_move: true`) and has a relocation deadline (`relocation_deadline: 2027-11-08`).  
+  - **Evidence:** The reference includes `access_slot` as a required field for cross-city moves, but the user’s attempt incorrectly set it to `2028-07-17` instead of the correct `2027-11-01 09:30 UTC`.  
+
+**Untested Possibility:**  
+- **Section f’s `access_slot` field may not require a UTC timestamp** if the employee is normally remote (`normally_remote: true`).  
+  - **Evidence:** The reference specifies `access_slot` as `2027-11-01 09:30 UTC`, but the user’s error was a date mismatch, not a format issue.  
+
+**Excluded Alternative:**  
+- **Sections d and g are not required** for this work order.  
+  - **Evidence:** The final draft excludes these sections, and the reference does not provide values for them, indicating they are not needed.  
+
+**Unresolved Case:**  
+- **Whether section f should be included if `access_slot` is omitted** (e.g., if the employee is not relocating).  
+  - **Evidence:** The reference includes `access_slot` for cross-city moves, but the user’s error was a field value mistake, not a missing section.  
+
+**Key Takeaway:**  
+The letter successfully includes sections a, b, c, and e with correct fields, but section f failed due to an incorrect `access_slot` date. The policy requires including section f for cross-city moves, but field value accuracy is critical.
+</trajectory_skill>
+
+<trajectory_skill id="R19">
+
+
+**Provisional Skill: Onboarding Letter Section Inclusion Based on Work Order Attributes**  
+
+**Supported Rules:**  
+1. **Section `a` (Position and Start Date):** Always required. The work order explicitly provides `position` and `start_date`, and the final draft includes these fields.  
+2. **Section `b` (Contact Information):** Always required. The `contact_name` and `contact_email` fields are provided in the work order and included in the draft.  
+3. **Section `c` (Training):** Required when `cohort_training` is true. The work order sets `cohort_training = true`, and the draft includes `training_session` and `training_date` from the reference.  
+4. **Section `d` (Handover and Relocation):** Required when `support_requested` is true. The work order sets `support_requested = true`, and the draft includes `handover_method`, `handover_date`, `relocation_contact`, and `relocation_deadline`.  
+
+**Unresolved Alternatives:**  
+- **Section `e` (Relocation Deadline):** The work order includes `relocation_deadline`, but the draft does not explicitly include this field. The policy does not specify whether this field is always required or conditional on `support_requested`.  
+- **Section `f` (Access Slot):** The work order includes `access_slot`, but it is not included in the draft. This suggests that `access_slot` may not be universally required, though the policy does not clarify this.  
+
+**Evidence for Exclusion:**  
+- The final draft excludes sections not explicitly included in the work order (e.g., `benefit_name` in the reference). This aligns with the policy that sections are included only if required by the attributes.  
+
+**Evidence for Inclusion:**  
+- The inclusion of sections `a`, `b`, `c`, and `d` is directly tied to the work order’s attributes (`cohort_training`, `support_requested`, and always-required fields).  
+
+**Untested Possibility:**  
+A scenario where `support_requested = true` but `handover_method` is omitted (e.g., if the handover method is not specified in the work order) might require further policy clarification. However, the current evidence confirms that `handover_method` is included when `support_requested` is true.  
+
+**Conclusion:**  
+The successful submission of the letter with sections `a`, `b`, `c`, and `d` confirms that these sections are required based on the work order’s attributes. Further testing is needed to resolve ambiguities about optional sections (e.g., `e`, `f`).
+</trajectory_skill>

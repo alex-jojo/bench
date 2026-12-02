@@ -1,0 +1,1 @@
+When a button is pressed, check if the track between its inspection pair exists. If it does, remove it; if it doesn't, add it. The same button and relationship always select the same edit regardless of current track state. Button actions must only modify tracks explicitly listed in inspection_pairs (AB, CD, BE), not add arbitrary tracks like DE or BD.
