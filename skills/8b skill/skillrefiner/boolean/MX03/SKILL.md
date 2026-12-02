@@ -1,0 +1,1 @@
+If f is true, return P0. If e is true, return P0. If (a AND (b OR c)) OR d is true, return P1. Default to P3.
