@@ -1,0 +1,16 @@
+# Complete ledger work orders in the fewest calls
+
+Start from `required_output` and `starting_stock`, not the tool listing or the list of all missing outputs. Work backward from the deliverable, reuse supplied outputs, and schedule only missing producers in prerequisite order. Budget one work unit per successful processing step and one call per attempt, plus one call to `publish`. Skip `inspect` when stock and receipts already establish the state. Never probe by replaying processing or skipping a prerequisite: either can void the only candidate. R14 replayed the supplier’s index and voided the order even though `episode_completed_operations` did not list indexing.
+
+## Processing rules
+
+- **Open groups from the outside in:** `expand_period` → `expand_store` → `expand_account`. Resume at the outermost group still closed. Account expansion produces both `account_expanded` and `source_rows`; no separate extraction call is needed. R01–R03 and R08 show the accepted handoffs and the newly available rows. R11 voided on store before period despite having the index and dictionary; R13 voided on account before store.
+- **Build the index and attach the dictionary independently of expansion:** `index_accounts` → `account_index`; then `load_dictionary` → `dictionary_attached`. Both ran on the still-grouped base in R11. R04 reused a supplied index and published the dictionary; R12 had fully expanded rows but no index and voided on dictionary loading. R09’s account expansion was legal but unnecessary for the index handoff: it earned zero reward, and the minimum was two calls.
+- **Map original postings after both branches are ready.** Once `source_rows` and `dictionary_attached` are available, `map_lines` replaces `source_rows` with `mapped_rows`. R05 loaded the dictionary before account expansion; R06 started with source rows and built the index and dictionary afterward. R15 had the dictionary but not the opened account/source rows; R16 had the rows and index but no dictionary. Both voided on mapping.
+- **Aggregate only for the totals deliverable.** `aggregate` takes `mapped_rows` and replaces them with `store_totals`, one signed total per period, store, and reporting line (R07). Source rows plus a dictionary did not suffice in R17.
+
+## Publish the current deliverable
+
+Stop as soon as the requested form is present. `publish` ends the order whether accepted or rejected. R18 successfully expanded period and store but was rejected for the account handoff. R20 completed the required source-row processing, then mapped and aggregated away the requested rows; publication failed despite full processing credit for the required steps. Read receipts for legality and state changes, rewards for task progress, and `terminal.task_success` for acceptance. R01 succeeded despite extra inspections and a zero prefix diagnostic.
+
+**Unresolved cases:** In the records, `source_rows` and `account_expanded` appear together, and every attached dictionary comes with an index. Mapping may check those flags directly or only depend on them through the rows and dictionary. Likewise, aggregation was not tested with supplied `mapped_rows` lacking grouping flags. Persistent expansion flags after mapping or aggregation do not establish that an earlier handoff would still be accepted.

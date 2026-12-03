@@ -1,0 +1,18 @@
+# Supplier review skill — `PR01_multi_v1`
+
+Determine applicability from the public profile **before** inspecting materials. The six rules below are uniquely determined by the supplied records under the fixed, at-most-two-attribute policy. `R01:3` means trajectory `R01`, step 3.
+
+## Applicability rules
+
+- **A — Entity identity: always required.** Every first inspection is positive. The six profiles cited below for A and B cover every value combination of every pair of public attributes, so no allowed exception remains.
+- **B — Account ownership: always required.** The same six profiles establish full pairwise coverage. The `(A, B)` inspection step pairs are R01 `(3, 4)`, R02 `(1, 2)`, R07 `(1, 3)`, R10 `(4, 2)`, R11 `(3, 1)`, and R19 `(3, 1)`; all earned 1. B was uninspected in R04 and R14, not negative.
+- **C — Direct settlement documents: required iff `settlement_region` is `overseas` and `settlement_channel` is `direct`.** R05:4 versus R06:2 isolates region; R01:2 versus R18:2 isolates channel. Domestic platform is also negative (R03:1), completing the four combinations. R10:5 confirms that direct alone is insufficient; R02:3 and R09:6 confirm that overseas alone is insufficient.
+- **D — Platform payment authorization: required iff `settlement_region` is `overseas` and `settlement_channel` is `platform`.** R03:4 versus R19:2 isolates region; R01:6 versus R18:1 isolates channel. Domestic direct is negative (R10:1, R14:3). Thus platform alone is insufficient, and C and D cannot both apply.
+- **E — Data processing terms: required iff `data_access` is `personal`.** R01:5 versus R08:5 isolates data access. The `personal` positives (R01:5, R11:2), `none` negatives (R02:4, R07:4), and `anonymous` negatives (R10:6, R19:4) each span both values of every other attribute. No second attribute changes the result.
+- **F — Onsite staff credentials: required iff `onsite_service` is `true`.** R02:6 versus R16:2 isolates onsite status. The `true` positives (R01:1, R02:6, R20:3) and `false` negatives (R03:4, R05:4, R16:2) each cover every value of the other attributes. R07:2 and R13:1 are additional offsite negatives.
+
+## Evidence and report procedure
+
+1. **Separate applicability from material quality.** Historically, reward `1` or `0` labels applicability only on the first successful `inspect` for that check and the correct application. Repeats, rejections, wrong-application calls, and submissions add no label. A successful report gives the exact applicable set; a failed report does not label omitted checks. For example, R05:1 earned 1 for `account_owner_mismatch` (`V1`), and R05:4 succeeded with `request_changes`.
+2. **Inspect the required set.** Read the current profile and call `inspect(application_id, check_id)` once per applicable check, using the current `application_id`. Read the nested `observation`, confirm `ok`, and save its exact `finding` and `evidence_id`. Live rewards are hidden; neither `ok` nor `consistent` proves applicability. Continue after a defect (R12:1–6). Reserve one of the 12 calls for submission.
+3. **Submit exactly once.** Call `submit_report(application_id, report)` with `report.checks` containing exactly one entry per applicable check: `check_id`, `finding`, and `evidence_id` from this episode. Set `report.decision` to `request_changes` if any applicable finding is defective, otherwise `approve`. `accepted` acknowledges receipt, not correctness. Before submitting, check for omissions (R01:7, R09:7, R13:4), extra entries (R02:7, R10:7, R16:5, R18:7), and a decision that overlooks a defect (R11:3–4).

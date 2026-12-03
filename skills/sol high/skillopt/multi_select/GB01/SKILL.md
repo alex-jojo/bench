@@ -1,0 +1,12 @@
+
+
+### Extract historical evidence
+Pool evidence by the full five-attribute order profile. A successful sealed box gives exact quantities for every shelf item, including zero for absent items, and can be reused directly for a matching order. In any episode, only the first accepted pack of each item gives a reward label: 1 means required and 0 means unneeded. Rejections, repeat packs, and sealing give no item label; in a failed episode, an unpacked item remains unlabeled. A failed seal rules out the exact box contents. If the failed box contains only single copies of confirmed-required items, at least one omitted item was required, but the failure does not say which. If an extra or duplicate already explains the failure, do not infer an omission from the grade.
+
+### Infer the complete manifest
+For each shelf item independently, test always-required and never-required rules and all Boolean truth tables over one or two of the five attributes. Keep the rules that fit every reliable item label, then reject combinations that violate any failed-box omission constraint. Evaluate the surviving combinations on the current order. Treat agreement as a settled decision and disagreement as uncertainty, not as evidence for exclusion. Consult any remaining reference evidence; if a choice is still required, select a best-supported complete manifest consistent with a surviving combination rather than taking the union or intersection of competing manifests.
+
+### Pack and verify exact quantities
+Decide the full manifest before the first pack: one unit of each required item and zero of every other item. Pack only planned items not already present, and reconcile the returned box after each call. Do not use live packs as probes: acceptance does not establish that an item is required, rewards are hidden, and items cannot be removed. Reserve one call to seal. Before sealing, compare the observed box with the manifest by item and quantity; seal only when there are no missing items, extras, or duplicates.
+
+Reject a candidate attribute set if two orders agree on those attributes but give opposite reliable labels for the item. If the labels differ and only one order attribute changes, the rule must depend on that attribute. If several attributes change, the comparison alone does not identify which matter. Repeated inclusion or omission is not proof of a constant rule, and agreement on the current order does not mean the full rule is known.

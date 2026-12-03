@@ -1,5 +1,15 @@
 # Published frozen skills
 
+## Model collections
+
+The Qwen collections cover 192 planned instances across 16 environments. The Sol and Astra collections cover the first instance of each environment. Each collection links the generated artifacts and their coverage and checksums.
+
+| Qwen3-4B | Qwen3-8B | Qwen3-14B | GPT-6.2 Sol | GPT-6.2 Astra |
+| --- | --- | --- | --- | --- |
+| [4b skill](4b%20skill/) | [8b skill](8b%20skill/) | [14b skill](14b%20skill/) | [sol high](sol%20high/) | [Astra xhigh](Astra%20xhigh/) |
+
+## English seed collections
+
 The English edition documents four collections of Qwen skills used as leaves for SkillPyramid. Each collection has 12 instances with 20 skills per instance. The original skill texts live in experiment storage. The repository ships a [SHA-256 index](snapshots/english_seed_hashes.json) for the 720 supplier, board and workshop leaves. The 240 mail leaves use the `PREPARED.json` receipt delivered with the mail collection.
 
 | Task family | Environment and instances | Collection key | Verification source |

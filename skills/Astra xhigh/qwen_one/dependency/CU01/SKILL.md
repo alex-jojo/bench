@@ -1,0 +1,14 @@
+# Install the requested workstation components
+
+Read `required_output` and `starting_stock`. In the routes below, a component such as Glyph means use `install_glyph` to add `glyph_ready`. Choose the route for each requested output, trim it at that output, combine shared steps, and skip every component already ready. Reserve one call for `submit_installation` after all requested outputs appear in inventory.
+
+| Target family | Observed sufficient order from a blank image | Evidence |
+|---|---|---|
+| Runtime, Glyph, Font, Text | Runtime → Glyph → Font → Text | The blank-image Glyph order accepts after Glyph at steps 3–4 following an inspection. The Font order accepts at steps 3–4, and the Text order at steps 4–5. |
+| Layout, PDF, Export | Runtime → Glyph → Font → Text → Layout → PDF → Export | Blank-image Layout, PDF and Export orders accept at steps 6, 7 and 8 respectively. The Export route needs no Raster, Print, Screen or Preview installation. |
+| Screen, Preview | Runtime → Glyph → Font → Text → Screen → Preview | Blank-image Screen accepts at step 6 and Preview at step 7. The Layout and Screen branches can be pursued independently once Text is ready. |
+| Raster, Print | Runtime → Glyph → Raster → Print | Blank-image Raster and Print accept at steps 4 and 5. Font and Text can be omitted for both. The supplied-Runtime Print order steps 1–4 also complete Glyph, Raster, Font and Text in that order. |
+
+Use these as tested routes. The receipts narrow some prerequisites further. On the supplied-Runtime Text order, PDF at step 4 voids despite Glyph, Font and Text being ready. On the supplied-Runtime Raster order, even Raster and Screen in addition to those three cannot replace Layout for PDF (step 6). The supplied-Runtime Layout order voids at step 6 on Preview with Layout and Raster but no Screen. Conversely, the supplied-Runtime Screen order voids at step 4 with Glyph and Raster but no Font or Text. Export voids at step 5 of the supplied-Runtime Print order with Glyph, Raster, Font and Text but neither Layout nor PDF. That failure does not distinguish the missing inputs individually. The successful routes and progress scores establish useful prerequisite sets, while consecutive successes alone do not isolate each direct edge.
+
+Each attempted installation consumes one call and one available work unit. A missing prerequisite or duplicate installation permanently voids the image. At zero work units installation has no effect. A completed installation outside the target can leave the progress score unchanged (supplied-Runtime Glyph order, steps 2–4). Trust `available_outputs`. Optional `inspect` costs a call and its operation history covers only this order. An `invalid_action_format` receipt executes no installation. Resume from the last confirmed inventory with a single action.

@@ -1,0 +1,12 @@
+
+
+### Infer applicability before inspecting
+Evaluate each candidate independently using the current profile. Use a reliable label directly for an exact profile match. Otherwise, test constant rules and rules over every single attribute and pair of attributes. Reject an attribute set if identical values on those attributes have conflicting labels; leave unseen combinations unconstrained. Honor justified report-level constraints. Treat the current classification as established only if every consistent rule gives the same answer. If rules disagree, consult supplied references and use check descriptions as a tie-breaker, not as proof. When live rewards are hidden, neither a successful inspection nor its finding establishes applicability.
+
+### Extract historical applicability labels
+For each check and application profile, use the reward from its first successful inspection on the correct application: `1` means applicable and `0` means inapplicable. Keep these labels even if the episode failed. Ignore rewards from repeated inspections, invalid calls, wrong applications, and submissions. A successful historical report labels all candidates: included checks apply and omitted checks do not. Otherwise, leave uninspected checks unlabeled. If a failed report is independently verified to contain only applicable checks, with no duplicates, correct findings and evidence IDs, and a decision consistent with its entries, and every other explanation for failure has been ruled out, infer only that at least one omitted check applied—not which one.
+
+### Reconcile the report before submitting
+Track applicability for every candidate separately from its inspection status, finding, and evidence ID. Reserve one call for `submit_report` and finish all applicable inspections using the current application ID, even after finding a defect. Before submitting, verify that the report contains exactly one entry per applicable check and no other entries. Copy each finding and evidence ID verbatim from that check’s successful inspection in the current episode. Use `request_changes` if any applicable finding is defective and `approve` otherwise; findings from inapplicable checks do not affect the decision.
+
+When attributes vary together, retain competing rules and look for labeled historical profiles that distinguish them. If none resolve the disagreement for the current profile, keep the prediction provisional. Do not use check names alone, IDs, inspection order, or material quality as applicability evidence.
