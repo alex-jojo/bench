@@ -93,12 +93,13 @@ The shared SkillPyramid runners rank nodes using public details of the current c
 
 The [Boolean runner](../tasks/boolean/suite/README.md#reuse-the-twenty-new-skills) prepares the three sets of test prompts from one seed directory with `downstream --method all`. Its retrieval method ID is `bge_top5`; the default encoder is Qwen. The twenty individual skills are training artifacts for the downstream methods.
 
-### Run the shared-skill conditions in the other three families
+### Run the shared-skill conditions in all four families
 
-Run the commands from the repository root. Select the family explicitly because both Grouped Ledger and Rail Junction use R01–R12.
+Use `python -m skill_experiments.family_skills FAMILY INSTANCE` for skill preparation. Existing `bool_skills INSTANCE` commands still select the Boolean family. Run the commands from the repository root. Select the family explicitly because both Grouped Ledger and Rail Junction use R01–R12.
 
 | Family argument | Supported instances |
 | --- | --- |
+| `boolean` | MX01–MX12, OD01–OD12, CO01–CO12 and HT01–HT12 |
 | `multi_select` | GB01–GB12, PR01–PR12, MR01–MR12, OL01–OL12 |
 | `dependency` | W01–W12 (released workshop edition), R01–R12 (grouped ledger), CU01–CU12, and FP01–FP12 |
 | `state_prediction` | P01–P12, TK01–TK12, Q01–Q12, R01–R12 (rail junction) |

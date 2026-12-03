@@ -52,8 +52,8 @@ def merge_input(prepared, hashes, group, system):
         return merge_messages(key, parts, system, public_context=""), sources
     from . import bool_protocol
     if env == "order_checkout":
-        from .bool_skills import evidence
-        return bool_protocol.merge_messages(skill_rules(evidence(instance), instance), parts), sources
+        from .family_inputs import FamilyInputs
+        return bool_protocol.merge_messages(FamilyInputs("boolean", instance).merge_context(), parts), sources
     adapter = evaluation_adapter(group)
     if env == "mail_mixed" and adapter.bool_protocol:
         return bool_protocol.merge_messages(skill_rules(adapter, instance), parts), sources

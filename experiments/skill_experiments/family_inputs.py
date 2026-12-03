@@ -1,9 +1,10 @@
-"""Public induction evidence and held-out prompts for the non-Boolean suites."""
+"""Public induction evidence and held-out prompts for the four benchmark families."""
 from functools import cached_property
 import json
 from pathlib import Path
 import re
 
+from . import boolean_inputs, bool_protocol
 from .public_rules import with_public_rules
 from .execution_reference import with_reference
 from .adapters import jsonl
@@ -14,6 +15,7 @@ from .case_queries import puzzle_text, selection_query
 ROOT = Path(__file__).resolve().parents[2]
 WORKSHOP = ROOT / "storage/workshop/suites/w01_suite12_four_gpu6_20261109_v1/data"
 FAMILIES = {
+    "boolean": tuple(bool_protocol.INPUT_FIELDS),
     "multi_select": ("GB", "PR", "MR", "OL"),
     "dependency": ("W", "R", "CU", "FP"),
     "state_prediction": ("P", "TK", "Q", "R"),
@@ -59,7 +61,7 @@ def chat(system, payload):
 class FamilyInputs:
     def __init__(self, family, instance, *, protocol=None):
         match = re.fullmatch(r"([A-Z]+)(0[1-9]|1[0-2])", instance)
-        if match and match[1] in FAMILIES[family]:
+        if match and match[1] in FAMILIES.get(family, ()):
             self.prefix = match[1]
         else:
             raise ValueError(f"Unknown {family} instance: {instance}")
@@ -70,6 +72,9 @@ class FamilyInputs:
             from multi_select import DEFAULT_PROTOCOL
             protocol = DEFAULT_PROTOCOL
         self.protocol = protocol
+        if family == "boolean":
+            self.skill_schema = bool_protocol.SKILL_SCHEMA
+            return
         self.skill_schema = f"{family}/{self.prefix}/qwen-trajectories-v1"
         if family == "state_prediction" and self.prefix == "R":
             self.skill_schema += "/counterfactual-v2"
@@ -84,8 +89,24 @@ class FamilyInputs:
         return row["id"]
 
     @cached_property
+    def boolean_evidence(self):
+        return boolean_inputs.native_evidence(self.instance)
+
+    @cached_property
+    def _boolean_observations(self):
+        return boolean_inputs.public_observations(self.instance, self.boolean_evidence)
+
+    @cached_property
+    def _boolean_observations_by_message(self):
+        return {messages[1]["content"]: self._boolean_observations[qid]
+                for qid, messages in self.public_cases().items()}
+
+    @cached_property
     def history_path(self):
         iid = self.instance
+        if self.family == "boolean":
+            # Native readers handle the per-instance paths and shared hotel collection.
+            return None
         if self.family == "multi_select":
             from multi_select import instance_dir
             return instance_dir(iid) / "public/training/trajectories.jsonl"
@@ -105,6 +126,8 @@ class FamilyInputs:
 
     @cached_property
     def histories(self):
+        if self.family == "boolean":
+            return self.boolean_evidence.training(self.instance)
         path = self.history_path
         if path is None:
             from component_upgrade_env.install_dataset import training
@@ -174,6 +197,8 @@ class FamilyInputs:
         raise ValueError(f"No public training interface for {self.family}/{self.instance}")
 
     def merge_context(self):
+        if self.family == "boolean":
+            return bool_protocol.training_context(self.prefix, self.histories)
         if self.family == "multi_select":
             from multi_select import learning_rules
             return learning_rules(self.instance, self.protocol, self.histories)
@@ -210,6 +235,8 @@ class FamilyInputs:
             rows = [row for row in rows if row["id"] == trace_id]
             if not rows:
                 raise ValueError(f"Unknown training trajectory: {trace_id}")
+        if self.family == "boolean":
+            return bool_protocol.induction_messages(self.prefix, rows)
         if self.family == "multi_select":
             return self.selection.induction(trace_id)
         if self.prefix == "W":
@@ -235,14 +262,16 @@ class FamilyInputs:
 
     def public_cases(self):
         cases = self._public_cases()
-        if self.family == "multi_select" or (self.family == "dependency" and self.prefix in ("W", "R", "CU")):
-            # The native opening supplies instructions in system and the tool catalog in the work order.
+        if self.family in ("boolean", "multi_select") or (self.family == "dependency" and self.prefix in ("W", "R", "CU")):
+            # These native openings already include their public task instructions.
             return cases
         rules = self.public_rules(self.instance)
         return {qid: with_public_rules(messages, rules) for qid, messages in cases.items()}
 
     def _public_cases(self):
         iid = self.instance
+        if self.family == "boolean":
+            return {qid: bool_protocol.messages(self.prefix, obs) for qid, obs in self._boolean_observations.items()}
         if self.protocol == "interactive":
             env = self.selection
             return {q["id"]: env.case_opening(q, "direct", "", show_step_rewards=False)
@@ -302,6 +331,8 @@ class FamilyInputs:
         return result
 
     def history_messages(self, case):
+        if self.family == "boolean":
+            return bool_protocol.messages(self.prefix, self._boolean_observations[case], "experiences", self.histories)
         if self.protocol == "interactive":
             env = self.selection
             return env.case_opening(env.test_case(case), "direct20", "", show_step_rewards=False)
@@ -343,6 +374,8 @@ class FamilyInputs:
 
     def retrieval_query(self, messages):
         content = messages[1]["content"]
+        if self.family == "boolean":
+            return boolean_inputs.retrieval_text(self.prefix, json.loads(content))
         if self.protocol == "interactive":
             return self._interactive_work_orders.get(content, content)
         return content
@@ -390,6 +423,9 @@ class FamilyInputs:
         return self.merge_context()
 
     def creation_inputs(self, messages):
+        if self.family == "boolean":
+            observation = self._boolean_observations_by_message[messages[1]["content"]]
+            return boolean_inputs.boolean_creation_inputs(self.prefix, observation, self.pyramid_context)
         observation = self.retrieval_query(messages)
         if self.family == "multi_select":
             from multi_select import skill_case
@@ -402,6 +438,8 @@ class FamilyInputs:
                 "action_space": json.dumps(case["tools"]) if "tools" in case else ""}
 
     def skill_messages(self, case, neutral, skill):
+        if self.family == "boolean":
+            return bool_protocol.messages(self.prefix, self._boolean_observations[case], "skill", skill)
         if self.protocol == "interactive":
             env = self.selection
             return env.case_opening(env.test_case(case), "skill", skill, show_step_rewards=False)

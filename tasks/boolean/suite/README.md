@@ -54,17 +54,17 @@ The following commands show the exact inputs for pooled Qwen, individual Qwen an
 They also work with MX, OD, CO and HT instance IDs.
 
 ```sh
-python -m skill_experiments.bool_skills CO01 trajectories
-python -m skill_experiments.bool_skills HT01 messages --method qwen_one
-python -m skill_experiments.bool_skills MX01 messages --method qwen_twenty --trace H01
-python -m skill_experiments.bool_skills OD01 messages --method trace2skill --trace H01
+python -m skill_experiments.family_skills boolean CO01 trajectories
+python -m skill_experiments.family_skills boolean HT01 messages --method qwen_one
+python -m skill_experiments.family_skills boolean MX01 messages --method qwen_twenty --trace H01
+python -m skill_experiments.family_skills boolean OD01 messages --method trace2skill --trace H01
 ```
 
 Use the same release entry point for new extractions. Supply the experiment's existing configuration
 with a configured extraction endpoint and a fresh output directory. For example:
 
 ```sh
-python -m skill_experiments.bool_skills CO01 extract --method qwen_twenty --config /path/to/run-config.json --out /path/to/new-run
+python -m skill_experiments.family_skills boolean CO01 extract --method qwen_twenty --config /path/to/run-config.json --out /path/to/new-run
 ```
 
 ### Reuse the twenty new skills
@@ -74,8 +74,8 @@ each downstream method. The commands below use CO01. Replace the instance and pa
 or HT. Each output directory must be new.
 
 ```sh
-python -m skill_experiments.bool_skills CO01 extract --method qwen_twenty --config run-config.json --out runs/CO01/seeds
-python -m skill_experiments.bool_skills CO01 downstream --method all --seeds runs/CO01/seeds --config run-config.json --out runs/CO01/organized
+python -m skill_experiments.family_skills boolean CO01 extract --method qwen_twenty --config run-config.json --out runs/CO01/seeds
+python -m skill_experiments.family_skills boolean CO01 downstream --method all --seeds runs/CO01/seeds --config run-config.json --out runs/CO01/organized
 ```
 
 The group command checks the collection once and writes separate `qwen_merge20`, `bge_top5` and
