@@ -1,4 +1,4 @@
-"""Prepare Qwen skills and downstream test prompts for the three non-Boolean families."""
+"""Prepare skills and downstream test prompts for all four benchmark families."""
 from . import bool_skills
 
 

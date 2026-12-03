@@ -1,12 +1,13 @@
 """Exercise the shared-seed handoff using public fixtures and offline model responses."""
 import json
+from io import StringIO
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from skill_experiments import bool_downstream, bool_skills, family_skills
+from skill_experiments import bool_downstream, bool_protocol, bool_skills, family_skills
 from skill_experiments.family_inputs import FAMILIES, FamilyInputs
 from skill_experiments.model import Settings
 from skill_experiments.pipeline_test_support import offline
@@ -14,6 +15,18 @@ from verification.test_bool_downstream import FixtureEncoder, NATIVE, fixture_ru
 
 
 class FamilySkillsTest(unittest.TestCase):
+    def test_boolean_family_cli_matches_legacy_invocations(self):
+        for iid in ("MX01", "OD01", "CO01", "HT01"):
+            for command in (["trajectories"], ["messages", "--method", "qwen_one"],
+                            ["messages", "--method", "qwen_twenty", "--trace", "H01"],
+                            ["messages", "--method", "trace2skill", "--trace", "H02"]):
+                with self.subTest(instance=iid, command=command):
+                    with patch.object(sys, "argv", ["bool_skills", iid, *command]), patch("sys.stdout", new_callable=StringIO) as old:
+                        bool_skills.main()
+                    with patch.object(sys, "argv", ["family_skills", "boolean", iid, *command]), patch("sys.stdout", new_callable=StringIO) as new:
+                        family_skills.main()
+                    self.assertEqual(old.getvalue(), new.getvalue())
+
     def test_multiselect_trace_extraction_keeps_the_native_training_inputs(self):
         from skill_experiments.trace2skill import UpstreamTrace2Skill
 
@@ -65,6 +78,8 @@ class FamilySkillsTest(unittest.TestCase):
             with self.subTest(family=family, instance=iid):
                 adapter = FamilyInputs(family, iid)
                 cases = adapter.public_cases()
+                if family == "boolean":
+                    observations = bool_downstream.public_cases(iid, adapter.boolean_evidence)
                 self.assertEqual(len(cases), 12)
                 queries = {adapter.creation_inputs(direct)["query"] for direct in cases.values()}
                 self.assertGreater(len(queries), 1)
@@ -74,7 +89,13 @@ class FamilySkillsTest(unittest.TestCase):
                     self.assertNotIn("fixture skill", str(direct))
                     creation = adapter.creation_inputs(direct)
                     self.assertNotRegex(str(creation).lower(), r"return exactly one json|one json object per turn|example action shape|send the final action on its own turn|emit the action immediately")
-                    if family == "multi_select":
+                    if family == "boolean":
+                        native = observations[qid]
+                        self.assertEqual(direct, bool_protocol.messages(adapter.prefix, native))
+                        self.assertEqual(skill, bool_protocol.messages(adapter.prefix, native, "skill", "fixture skill"))
+                        self.assertEqual(creation, bool_downstream.boolean_creation_inputs(
+                            adapter.prefix, native, adapter.merge_context()))
+                    elif family == "multi_select":
                         self.assertIn(adapter.selection.system, skill[0]["content"])
                         question = adapter.selection.test_case(qid)
                         self.assertEqual(skill, adapter.selection.case_opening(

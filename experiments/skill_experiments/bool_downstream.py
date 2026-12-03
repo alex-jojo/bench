@@ -8,7 +8,8 @@ from offline_skill_pyramid.bridge import build_summary
 from offline_skill_pyramid.case_creation import create_case_skill
 from . import bool_protocol
 from .adapters import jsonl
-from .case_queries import email_text
+from .boolean_inputs import boolean_creation_inputs, public_observations, retrieval_text
+from .family_inputs import FamilyInputs
 from .bool_skills import DOWNSTREAM_METHODS, extraction_runtime
 from .model import ContextLimit, IncompleteSkill, RecordedModel, save
 from .public_rules import skill_rules
@@ -36,38 +37,10 @@ def read_seeds(run, instance, adapter):
 
 
 def public_cases(instance, adapter):
-    """Load only the native public observations used by the twelve held-out cases."""
+    """Accept family inputs and legacy native Boolean adapters."""
     if hasattr(adapter, "public_cases"):
         return adapter.public_cases()
-    family = instance[:2]
-    if family == "MX":
-        return {q["id"]: dict(q["initial_observation"], options=list(bool_protocol.PRIORITIES))
-                for q in adapter.questions(instance)}
-    if family == "OD":
-        rows = jsonl(adapter.evidence_root / instance / "public/test12.jsonl")
-    elif family == "CO":
-        from code_review_routing_pilot.episode import DATA
-        rows = jsonl(DATA.with_name("data12_balanced") / instance / "public/test12.jsonl")
-    else:
-        from hotel_booking_env import questions
-        rows = questions(instance)
-    field = bool_protocol.INPUT_FIELDS[family]
-    return {q["id"]: {key: q[key] for key in ("task", field, "options")} for q in rows}
-
-
-def retrieval_text(family, observation):
-    if family == "MX":
-        return email_text(observation["email"])
-    value = observation[bool_protocol.INPUT_FIELDS[family]]
-    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
-
-
-def boolean_creation_inputs(family, observation, rules):
-    # The mail task banner includes an instruction to submit immediately.
-    task = bool_protocol.TASKS["MX"][0] if family == "MX" else observation["task"]
-    return {"query": task + "\n\n" + retrieval_text(family, observation),
-            "context": rules, "initial_observation": json.dumps({**observation, "task": task}, ensure_ascii=False),
-            "action_space": json.dumps({"allowed_values_for_label": observation["options"]})}
+    return public_observations(instance, adapter)
 
 
 def top_five(instance, adapter, cases, seeds, encoder, match, out):
@@ -88,7 +61,8 @@ def top_five(instance, adapter, cases, seeds, encoder, match, out):
 def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None, *, on_ready=None):
     from offline_skill_pyramid.bridge import NativeModel, consolidate_group
     api = upstream(native_root)
-    spec = {"environment": getattr(adapter, "family", instance[:2]), "instance": instance}
+    environment = getattr(adapter, "family", None)
+    spec = {"environment": instance[:2] if environment in (None, "boolean") else environment, "instance": instance}
     collection = out / "collection"
     for ident, text in seeds["parts"]:
         save(collection / "L0" / ident / "SKILL.md", wrap(spec, ident, text.encode()))
@@ -99,8 +73,8 @@ def pyramid_skills(instance, cases, seeds, native_root, out, model, adapter=None
 
     meta = {"condition": "skillpyramid", "instance": instance}
     if adapter is None:
-        from .bool_skills import evidence
-        adapter = evidence(instance)
+        # The legacy call without a family adapter supplies raw Boolean observations.
+        adapter = FamilyInputs("boolean", instance).boolean_evidence
     rules = adapter.pyramid_context if hasattr(adapter, "pyramid_context") else skill_rules(adapter, instance)
     builder = NativeModel(model, meta, check_seeds, 200, public_rules=rules)
     build = out / "build"
@@ -193,12 +167,12 @@ def prepare_method(args, adapter, seeds, cases, method, out, *, on_prompt=None):
         config, settings, counter, transport = extraction_runtime(args.config, method)
         model = RecordedModel(out, settings, counter, transport, actual=True, endpoints=config["endpoints"])
         if method == "qwen_merge20":
-            if hasattr(adapter, "merge_context"):
+            if getattr(adapter, "family", None) == "boolean" or not hasattr(adapter, "merge_context"):
+                prompt = bool_protocol.merge_messages(skill_rules(adapter, iid), seeds["parts"])
+            else:
                 prompt = qwen_merge20.merge_messages(iid, seeds["parts"], qwen_merge20.PROMPT.read_text(encoding="utf-8"),
                                                      public_context=adapter.merge_context(),
                                                      public_first=getattr(adapter, "family", None) == "state_prediction")
-            else:
-                prompt = bool_protocol.merge_messages(skill_rules(adapter, iid), seeds["parts"])
             merged = model.generate(prompt, settings.extraction_tokens,
                                     {"condition": method, "phase": "merge", "instance": iid, "endpoint": "extraction"}).skill()
             save(out / "SKILL.md", merged)

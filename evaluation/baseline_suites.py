@@ -64,8 +64,7 @@ class Suite:
             if self.prefix not in ("P", "PR") or adapter.seed().encode() == (folder / "inputs/seed_skill.md").read_bytes():
                 return adapter
         if self.family == "boolean":
-            from skill_experiments.bool_skills import evidence
-            return evidence(self.instance)
+            return FamilyInputs("boolean", self.instance).boolean_evidence
         if self.family == "multi_select":
             if self.protocol == "interactive":
                 from experiments.four_systems.native_methods import PolicyInputs
