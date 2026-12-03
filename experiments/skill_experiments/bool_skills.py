@@ -62,7 +62,7 @@ def main(*, families=False):
     prompts.add_argument("--method", choices=METHODS, required=True)
     prompts.add_argument("--trace")
     run = commands.add_parser("extract")
-    run.add_argument("--method", choices=METHODS, required=True)
+    run.add_argument("--method", choices=(*METHODS, "ease_replay"), required=True)
     run.add_argument("--config", type=Path, required=True, help="Benchmark config with an extraction endpoint")
     run.add_argument("--out", type=Path, required=True)
     downstream = commands.add_parser("downstream", help="Use one freshly extracted qwen_twenty set")
@@ -130,14 +130,20 @@ def main(*, families=False):
     extractor = UpstreamTrace2Skill(config["upstream"]) if args.method == "trace2skill" else None
     if extractor is not None:
         extractor.check()
-    pipeline = Pipeline(learner, args.out, settings, counter, transport,
-                        conditions=[args.method], instances=[args.instance], actual=True,
-                        endpoints=config["endpoints"], trace_extractor=extractor)
     args.out.mkdir(parents=True, exist_ok=False)
     save(args.out / "manifest.json", {"instance": args.instance, "method": args.method, "settings": asdict(settings),
                                       "skill_schema": adapter.skill_schema,
                                       "source": "actual_model_api"})
     save(args.out / "training.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    if args.method == "ease_replay":
+        from .ease_replay import extract
+        from .model import RecordedModel
+        model = RecordedModel(args.out, settings, counter, transport, actual=True, endpoints=config["endpoints"])
+        extract(adapter, model, args.out)
+        return
+    pipeline = Pipeline(learner, args.out, settings, counter, transport,
+                        conditions=[args.method], instances=[args.instance], actual=True,
+                        endpoints=config["endpoints"], trace_extractor=extractor)
     pipeline.extract(args.instance, args.method, args.out)
 
 

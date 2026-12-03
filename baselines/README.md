@@ -16,7 +16,7 @@ Compare ten conditions within each environment, instance and evaluation protocol
 ## Shared held-out evaluation
 
 Run new baseline comparisons with `python -m skill_experiments eval FAMILY INSTANCE METHOD`.
-This command accepts all ten methods in all four families. It uses the instance's native
+This command accepts the ten baselines and the experimental `ease_replay` method in all four families. It uses the instance's native
 questions, grading key and episode semantics. Set `OPENAI_COMPATIBLE_BASE_URL` to the API
 root ending in `/v1`, or pass `--base-url`. Use a fresh output directory for each run.
 The held-out solver uses temperature 0 for all methods and families, including every
@@ -61,6 +61,28 @@ The SkillOpt evaluation wrapper and the supported `skill_experiments run` pipeli
 SkillOpt, SkillRefiner, Trace2Skill and SkillPyramid use the public rules of the selected environment and protocol at each generative stage. This includes conditional calls such as ranking excess SkillOpt edits, auditing a negative SkillRefiner proposal, repairing a Trace2Skill patch, and building a parent skill in SkillPyramid. The model retains its stage-specific response format. For a new comparison, generate the leaves with the current induction prompts and use a fresh output directory. Published frozen leaves and historical scores retain their original training conditions.
 
 Use the public information in the same instance and protocol's single-trajectory Qwen input when writing, updating or merging skills. Boolean training supplies its four exact labels. Gift-box training supplies the item ID to name mapping from its training shelf. Interactive supplier review supplies the six check meanings. The selection protocol uses its own public review instructions. Meeting-room and letter training records supply switch and section evidence without an executor catalog. Offline construction and per-question skill creation follow the same catalog visibility. The executor still receives the complete current case. Intermediate evidence, minibatches, retrieval and output formats follow each method.
+
+## Experimental EASE history replay
+
+`ease_replay` learns one instance-wide skill in published training order. For each new
+trajectory the model proposes up to three scoped explanations and complete revisions.
+One shared verifier checks each revision against every trajectory seen so far. One
+contradiction vetoes the revision. An unknown on an older trajectory is recorded and
+adds no support. The new trajectory must directly support the proposed change.
+Among eligible skills, the most directly supported trajectories win. Ties favor the
+incumbent, then the proposer's ordering. If all revisions fail, the incumbent stays
+available for revision. An incumbent with an outstanding contradiction cannot be frozen.
+
+```sh
+python -m skill_experiments.family_skills boolean MX01 extract --method ease_replay --config run-config.json --out runs/ease/MX01/skill
+python -m skill_experiments eval boolean MX01 ease_replay --skill-file runs/ease/MX01/skill/SKILL.md --out runs/ease/MX01/eval
+```
+
+`rounds/` records every candidate, per-trajectory verdict, citation and selection.
+The verifier judges the public observations and the code checks citation text and
+decision coverage. Twenty trajectories require at most 20 proposal and 210 verification
+calls. Each verification request contains one trajectory and the candidates being
+compared. Test cases are scored with the final frozen skill.
 
 ## General baselines
 
