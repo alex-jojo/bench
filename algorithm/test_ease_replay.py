@@ -268,9 +268,9 @@ class ReplayTest(unittest.TestCase):
                     if phase == "propose/R04":
                         self.assertEqual(req["current_skill"], expected)
                         comparison = req["failure_feedback"]["draft_comparison"]
-                        self.assertEqual(comparison["target"], "R02")
+                        self.assertEqual(comparison["support_counts"]["R03-R1"], 2)
                         if expected == "revision":
-                            self.assertEqual(comparison["protected"], ["R01"])
+                            self.assertEqual(comparison["support_counts"]["R01-C1"], 1)
                             self.assertIn("R03", req["unresolved_history"])
                         else:
                             self.assertEqual(comparison["alternative"], "R03-R1")
@@ -282,28 +282,48 @@ class ReplayTest(unittest.TestCase):
                     extract(inputs, Model(respond), out)
                 summary = json.loads((out / "INCOMPLETE_SKILLS.json").read_bytes())
                 self.assertEqual(summary["working_skill"], expected)
-                self.assertNotIn("R04", summary["incumbent_verdicts"])
+                self.assertIn("R04", summary["incumbent_verdicts"])
                 self.assertFalse((out / "SKILL.md").exists())
                 self.assertFalse((out / "FROZEN.json").exists())
 
-    def test_inconclusive_guard_blocks_promotion_and_unchecked_cases_stay_unchecked(self):
-        pool = {k: {"skill": k} for k in ("old", "new")}
-        cases = dict.fromkeys(("target", "guard1", "guard2", "untested"))
-        for gap in ("unknown", "invalid"):
-            for later in ("support", "contradict"):
-                with self.subTest(gap=gap, later=later):
-                    checks = {"old": {"target": verdict("contradict", "step/1"),
-                                      "guard1": verdict("support", "step/1"), "guard2": verdict("support", "step/1")},
-                              "new": {"target": verdict("support", "step/1"), "guard1": verdict(gap, ""),
-                                      "guard2": verdict(later, "step/1")}}
-                    decision = compare_drafts("old", pool, checks, cases, lambda k, s: checks[k][s])
-                    self.assertEqual(decision["working_draft"], "old")
-                    self.assertNotIn("untested", checks["new"])
-                    if later == "contradict":
-                        self.assertEqual(decision["alternative"], "new")
-                        self.assertEqual(decision["witnesses"][1]["trajectory_id"], "guard2")
-                    else:
-                        self.assertNotIn("alternative", decision)
+    def test_partial_draft_ties_and_invalid_only_verdicts(self):
+        pool = {k: {"skill": k} for k in ("invalid", "first", "incumbent")}
+        cases = {"one": None}
+        checks = {k: {"one": verdict("unknown" if k != "invalid" else "invalid", "")} for k in pool}
+        def choose(base):
+            return compare_drafts(base, pool, checks, cases, lambda k, s: checks[k][s])["working_draft"]
+
+        self.assertEqual(choose(None), "first")
+        self.assertEqual(choose("incumbent"), "incumbent")
+        for votes in checks.values():
+            votes["one"] = verdict("invalid", "")
+        self.assertIsNone(choose(None))
+
+    def test_eight_supports_beat_seven_even_when_revision_loses_old_successes(self):
+        inputs = FamilyInputs("dependency", "W01")
+        rows = inputs.histories[:10]
+        cases = [inputs.training_id(row) for row in rows]
+        def respond(phase, request, options):
+            if phase == f"propose/{cases[0]}" or phase == f"repair/{cases[-1]}":
+                skill = "old" if phase.startswith("propose") else "new"
+                return {"candidates": [{"skill": skill, "explanation": "Fixture."}]}
+            if phase.startswith("verify/"):
+                supported = cases[:7] if request["skill"] == "old" else cases[2:]
+                return verdict("support" if phase.split("/")[2] in supported else "contradict", "step/1")
+            return {"candidates": []}
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(inputs, "training", return_value=rows):
+            out = Path(tmp)
+            model = Model(respond)
+            with self.assertRaises(IncompleteSkill):
+                extract(inputs, model, out)
+            record = json.loads((out / "INCOMPLETE_SKILLS.json").read_bytes())
+            comparison = record["failure_feedback"]["draft_comparison"]
+            self.assertEqual(record["working_skill"], "new")
+            self.assertEqual(comparison["support_counts"], {f"{cases[0]}-C1": 7, f"{cases[-1]}-R1": 8})
+            self.assertEqual(comparison["trajectory_count"], 10)
+            self.assertFalse((out / "FROZEN.json").exists())
+            self.assertEqual(sum(p.startswith("verify/") for p in model.phases), 20)
 
     def test_natural_language_repair_receives_cited_unknown_and_invalid_response_separately(self):
         inputs = FamilyInputs("dependency", "W01")
@@ -356,11 +376,11 @@ class ReplayTest(unittest.TestCase):
             model = Model(respond)
             self.assertEqual(extract(inputs, model, out), "Repaired draft")
             record = json.loads((out / "rounds/04.json").read_bytes())
-            self.assertEqual(list(record["verdicts"]["R01-C1"]), ["R01", "R02"])
+            self.assertEqual(list(record["verdicts"]["R01-C1"]), ["R01", "R02", "R03"])
             self.assertEqual([v["verdict"] for v in record["verdicts"]["R04-C1"].values()],
                              ["unknown", "invalid", "contradict"])
             self.assertEqual([p for p in model.phases if p.endswith("/R01-C1")],
-                             ["verify/R01/R01/R01-C1", "verify/R02/R02/R01-C1"])
+                             ["verify/R01/R01/R01-C1", "verify/R02/R02/R01-C1", "verify/R03/R03/R01-C1"])
             self.assertNotIn("verify/R04/R04/R04-C1", model.phases)
             receipt = json.loads((out / "FROZEN.json").read_bytes())
             self.assertEqual(receipt["chosen"], "R04-R1")

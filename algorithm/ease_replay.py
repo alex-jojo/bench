@@ -221,41 +221,34 @@ def draft_witness(source, supported, other, checks, observations):
 
 
 def compare_drafts(base, pool, checks, observations, check):
-    """Choose the next proposal's base. Full-prefix eligibility is evaluated separately."""
-    if base is None:
-        base = next((k for k in pool if any(v["verdict"] != "invalid" for v in checks[k].values())), None)
-    target = repair_target(checks.get(base, {}))
-    comparison = {"base": base, "target": target, "working_draft": base}
-    if target is None:
+    """Rank partial candidates on the entire observed prefix after repair is exhausted."""
+    support = {}
+    usable = []
+    for key in pool:
+        votes = [check(key, source)["verdict"] for source in observations]
+        support[key] = votes.count("support")
+        if any(v != "invalid" for v in votes):
+            usable.append(key)
+
+    # Python's stable sort keeps proposal order when no incumbent wins a tie.
+    ranked = sorted(usable, key=lambda k: (-support[k], k != base))
+    winner = ranked[0] if ranked else None
+    comparison = {"base": base, "working_draft": winner, "support_counts": support,
+                  "trajectory_count": len(observations)}
+    if winner is None:
         return comparison
 
-    for key in pool:
-        if key == base or check(key, target)["verdict"] != "support":
-            continue
-        # Protect known successes and check whether the old draft handled a
-        # challenger's counterexample that early stopping left unexamined.
-        protected = []
-        preserved = True
-        for source in observations:
-            old = checks[base].get(source, {}).get("verdict")
-            new = checks[key].get(source, {}).get("verdict")
-            if old is None and new in ("contradict", "unknown"):
-                old = check(base, source)["verdict"]
-            if old != "support":
-                continue
-            new = check(key, source)["verdict"]
-            if new == "support":
-                protected.append(source)
-            else:
-                preserved = False
-            if new == "contradict":
-                if "alternative" not in comparison:
-                    comparison.update(alternative=key, alternative_skill_excerpt=pool[key]["skill"][:1600], witnesses=[
-                        draft_witness(target, key, base, checks, observations),
-                        draft_witness(source, base, key, checks, observations)])
-                break
-        if preserved:
-            return {"base": base, "target": target, "working_draft": key, "protected": protected}
+    # Retain a competing explanation when the two drafts have opposite witnesses.
+    for other in ranked[1:]:
+        wins = next((s for s in observations if checks[winner][s]["verdict"] == "support"
+                     and checks[other][s]["verdict"] == "contradict"), None)
+        losses = next((s for s in observations if checks[other][s]["verdict"] == "support"
+                       and checks[winner][s]["verdict"] == "contradict"), None)
+        if wins is not None and losses is not None:
+            comparison.update(alternative=other, alternative_skill_excerpt=pool[other]["skill"][:1600],
+                              witnesses=[draft_witness(losses, other, winner, checks, observations),
+                                         draft_witness(wins, winner, other, checks, observations)])
+            break
     return comparison
 
 

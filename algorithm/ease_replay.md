@@ -15,19 +15,15 @@ where available. It distinguishes contradictions, missing coverage, and invalid
 verifier responses. Feedback lists the unchecked trajectories when replay stops
 early.
 
-If the repair pass still leaves every candidate incomplete, the learner chooses
-a working draft for the next proposal. It targets the incumbent's first recorded
-contradiction, or its first unknown verdict when there is no contradiction. A
-challenger must pass that case and preserve every previously observed success of
-the incumbent. When early stopping left the incumbent unchecked on a challenger's
-known failure, the learner checks that case on the incumbent as well. These
-targeted comparisons reuse cached verdicts. Other unchecked cases stay unchecked.
-
-The first revision meeting those conditions becomes the next working draft.
-If two drafts each explain a case the other contradicts, the learner keeps
-the incumbent and one competing draft, and sends both witnesses to the next
-proposal. On first use, the first candidate with a valid verdict supplies the
-comparison base. A draft can guide revision while it still has unresolved cases.
+If the repair pass leaves every candidate incomplete, the learner checks every
+remaining candidate against every trajectory seen so far, reusing cached verdicts.
+The candidate with the most supporting trajectories becomes the working draft.
+Unknown, invalid, and contradictory verdicts earn zero support. Candidates with
+only invalid verdicts cannot become the working draft. Ties favor the incumbent,
+then proposal order. The round records each support count and the trajectory count.
+When two drafts each support a case the other contradicts, the learner retains
+the highest-ranked such alternative and passes both witnesses to the next proposal.
+Freezing still requires support on every public training trajectory.
 
 - Boolean and multi-select candidates use executable rules. The same rule
   object produces the predictions and the final English `SKILL.md`.
