@@ -1,4 +1,8 @@
-# Incremental skill induction with SkillState
+# Skill induction algorithms
+
+- [EASE history replay](ease_replay.md)
+
+## SkillState
 
 `skill_state` learns one skill per benchmark instance from public training trajectories in their published order. The learner stores observed evidence, competing rules, and the selected draft. Each round can export a provisional `SKILL.md`, including when the current draft has unresolved evidence.
 
@@ -6,7 +10,7 @@ Candidate generation uses the native Qwen baseline system prompt verbatim. A pro
 
 Replay uses a separate model prompt to compare a rule or draft with observed results. It records a prediction, an observation ID, and a verdict of support, conflict, or unknown. When a draft leaves evidence unresolved or a decision loses every competing explanation, the learner can request a complete replacement and replay it against the observed history. Model judgments can miss counterexamples. Held-out scores measure the performance of the resulting skill separately.
 
-## Run extraction
+### Run extraction
 
 Install the benchmark from the repository root with `python -m pip install -e .`. The extraction config supplies the model endpoint, tokenizer, and generation settings. Use a fresh output directory for each run.
 
@@ -18,7 +22,7 @@ The same command accepts `multi_select GB01`, `dependency W01`, and `state_predi
 
 Each round records its draft and state in `rounds/NN/`. The output root contains the final `SKILL.md` and `FROZEN.json`, which records the file hash, training verdict counts, and unchecked trajectories.
 
-## Score a frozen skill
+### Score a frozen skill
 
 Set the evaluation endpoint and served model with the shared evaluator options or environment variables.
 
@@ -26,7 +30,7 @@ Set the evaluation endpoint and served model with the shared evaluator options o
 python -m skill_experiments eval boolean MX01 skill_state --skill-file runs/skill-state/MX01/SKILL.md --out runs/skill-state/MX01/eval
 ```
 
-## Run the offline tests
+### Run the offline tests
 
 ```sh
 python -m unittest algorithm.test_skill_state
