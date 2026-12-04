@@ -231,7 +231,7 @@ class RecordedModel:
             raise ContextLimit(f"context exceeded: {count}+{budget}>{self.settings.context_window}")
         return {"input_tokens": count, "output_budget": budget, "fits": True}
 
-    def generate(self, messages, budget, metadata, *, language_messages=None):
+    def generate(self, messages, budget, metadata, *, language_messages=None, response_format=None):
         if self.before_generate:
             self.before_generate()
         check = self.preflight(messages, budget, language_messages=language_messages)
@@ -240,6 +240,8 @@ class RecordedModel:
         payload = {"model": self.settings.model, "messages": messages, "temperature": self.settings.temperature,
                    "top_p": self.settings.top_p, "top_k": self.settings.top_k, "max_tokens": budget,
                    "stream": False, "chat_template_kwargs": {"enable_thinking": self.settings.enable_thinking}}
+        if response_format is not None:
+            payload["response_format"] = response_format
         save(folder / "request.json", payload)
         state = {"metadata": metadata, "attempt": 1, "status": "started_no_retry", **check,
                  "source": "actual_model_api" if self.actual else "offline_mock"}
