@@ -146,9 +146,10 @@ def proposals(inputs, model, ident, prompt, request, case, allowed, existing, *,
 REPAIR = """Use the failure feedback to revise the candidate rules. A must_differ_from
 constraint excludes only the recorded value. An unknown verdict identifies missing
 coverage. An invalid verdict identifies a verifier output failure and supplies no
-evidence against the rule. Preserve rules supported by other observations. Return
-complete candidates in the original proposal format. A revision must pass every
-observed trajectory. Replay stops at its first contradiction."""
+evidence against the rule. Preserve rules supported by other observations. If
+draft_comparison shows competing drafts, reconcile both cited cases. Unchecked
+trajectories supply no evidence. Return complete candidates in the original
+proposal format. A final skill must pass every observed trajectory."""
 
 
 def repair_feedback(ident, pool, checks, observations, allowed, errors):
@@ -196,6 +197,68 @@ def supports_history(votes, history):
     return votes.keys() == history.keys() and all(v["verdict"] == "support" for v in votes.values())
 
 
+def repair_target(votes):
+    for verdict in ("contradict", "unknown"):
+        for source, vote in votes.items():
+            if vote["verdict"] == verdict:
+                return source
+    return None
+
+
+def draft_witness(source, supported, other, checks, observations):
+    vote = checks[other][source]
+    witness = {"trajectory_id": source, "supported_by": supported, "other": other, "verdict": vote["verdict"]}
+    if "checks" in vote:
+        witness.update(public_facts=observations[source][0],
+                       predictions={k: checks[k][source]["prediction"] for k in (supported, other)},
+                       failed_checks=[c for c in vote["checks"] if c["consistent"] is not True][:3])
+    else:
+        witness["judgments"] = {
+            k: {"reason": checks[k][source]["reason"][:800], "evidence_id": checks[k][source].get("evidence_id"),
+                "evidence_excerpt": checks[k][source].get("quote", "")[:800]}
+            for k in (supported, other)}
+    return witness
+
+
+def compare_drafts(base, pool, checks, observations, check):
+    """Choose the next proposal's base. Full-prefix eligibility is evaluated separately."""
+    if base is None:
+        base = next((k for k in pool if any(v["verdict"] != "invalid" for v in checks[k].values())), None)
+    target = repair_target(checks.get(base, {}))
+    comparison = {"base": base, "target": target, "working_draft": base}
+    if target is None:
+        return comparison
+
+    for key in pool:
+        if key == base or check(key, target)["verdict"] != "support":
+            continue
+        # Protect known successes and check whether the old draft handled a
+        # challenger's counterexample that early stopping left unexamined.
+        protected = []
+        preserved = True
+        for source in observations:
+            old = checks[base].get(source, {}).get("verdict")
+            new = checks[key].get(source, {}).get("verdict")
+            if old is None and new in ("contradict", "unknown"):
+                old = check(base, source)["verdict"]
+            if old != "support":
+                continue
+            new = check(key, source)["verdict"]
+            if new == "support":
+                protected.append(source)
+            else:
+                preserved = False
+            if new == "contradict":
+                if "alternative" not in comparison:
+                    comparison.update(alternative=key, alternative_skill_excerpt=pool[key]["skill"][:1600], witnesses=[
+                        draft_witness(target, key, base, checks, observations),
+                        draft_witness(source, base, key, checks, observations)])
+                break
+        if preserved:
+            return {"base": base, "target": target, "working_draft": key, "protected": protected}
+    return comparison
+
+
 def extract(inputs, model, folder):
     executable = inputs.family in ("boolean", "multi_select")
     history = {}
@@ -212,13 +275,13 @@ def extract(inputs, model, folder):
         text = inputs.induction_messages(inputs.instance, ident)[-1]["content"]
         incumbent = pool.get(current, {})
         request = {"current_skill": incumbent.get("skill", ""), "trajectory_id": ident, "trajectory": text}
-        for source in history:
-            vote = checks.get(current, {}).get(source, {})
-            if vote.get("verdict") != "support":
-                request["unresolved_history"] = {source: history[source]}
-                if vote:
-                    request["unresolved_verdict"] = {k: v for k, v in vote.items() if k != "prediction"}
-                break
+        prior_votes = checks.get(current, {})
+        source = repair_target(prior_votes) or next(
+            (s for s in history if prior_votes.get(s, {}).get("verdict") != "support"), None)
+        if source is not None:
+            request["unresolved_history"] = {source: history[source]}
+            if source in prior_votes:
+                request["unresolved_verdict"] = {k: v for k, v in prior_votes[source].items() if k != "prediction"}
         case, allowed, prompt = None, (), PROPOSE
         if executable:
             case = public_case(inputs, row)
@@ -233,7 +296,20 @@ def extract(inputs, model, folder):
             prompt = ease_rules.RULE_PROMPT + "\n" + (ease_rules.BOOLEAN_SCHEMA if boolean else ease_rules.SELECTION_SCHEMA)
         history[ident] = text
         observations[ident] = case if executable else numbered_observations(text)
-        options, errors, repair_input = {}, [], None
+        options, errors, repair_input, comparison = {}, [], None, None
+
+        def check(key, source):
+            votes = checks.setdefault(key, {})
+            if source not in votes:
+                evidence = observations[source]
+                if executable:
+                    votes[source] = ease_rules.verify_rules(pool[key]["rules"], evidence)
+                else:
+                    phase = f"verify/{ident}/{source}/{key}"
+                    votes[source] = verify_text(inputs, model, phase, pool[key], incumbent.get("skill"),
+                                                source == ident, evidence, key not in options)
+            return votes[source]
+
         for repair in (False, True):
             proposal_request = dict(request)
             instruction = prompt
@@ -244,17 +320,9 @@ def extract(inputs, model, folder):
             options.update(new)
             errors.extend(issues)
             pool.update(new)
-            for key, candidate in pool.items():
-                previous = checks.setdefault(key, {})
-                for source, evidence in observations.items():
-                    if source not in previous:
-                        if executable:
-                            previous[source] = ease_rules.verify_rules(candidate["rules"], evidence)
-                        else:
-                            phase = f"verify/{ident}/{source}/{key}"
-                            previous[source] = verify_text(inputs, model, phase, candidate, incumbent.get("skill"),
-                                                           source == ident, evidence, key not in options)
-                    if previous[source]["verdict"] == "contradict":
+            for key in pool:
+                for source in observations:
+                    if check(key, source)["verdict"] == "contradict":
                         break
             eligible = [k for k in pool if supports_history(checks[k], history)]
             if eligible:
@@ -264,25 +332,31 @@ def extract(inputs, model, folder):
                     feedback["status"] = "revisions_rejected_existing_candidate_passes"
                 break
             last_examples = feedback["examples"] if feedback else []
+            if repair and pool:
+                comparison = compare_drafts(current, pool, checks, observations, check)
             feedback = repair_feedback(ident, pool, checks, observations, allowed, errors)
+            if comparison is not None:
+                feedback["draft_comparison"] = comparison
             if not pool and last_examples:
                 # Empty or unparseable proposals provide no new witness.
                 feedback["examples"] = last_examples
             if not repair:
                 repair_input = feedback
         chosen = current if current in eligible else next(iter(eligible), None)
+        current = chosen if chosen is not None else (comparison or {}).get("working_draft")
         save(folder / "rounds" / f"{len(history):02}.json", {
             "trajectory": ident, "current_skill": incumbent.get("skill", ""), "candidates": options,
             "proposal_errors": errors, "verdicts": checks, "eligible": eligible, "chosen": chosen,
-            "repair_input": repair_input, "remaining_failure_feedback": feedback})
-        if chosen is not None:
-            current = chosen
+            "working_draft": current, "repair_input": repair_input, "remaining_failure_feedback": feedback})
         keep = set(eligible) | {current}
+        if comparison and "alternative" in comparison:
+            keep.add(comparison["alternative"])
         pool = {k: v for k, v in pool.items() if k in keep}
         checks = {k: v for k, v in checks.items() if k in keep}
 
     if current is None or not supports_history(checks[current], history):
         save(folder / "INCOMPLETE_SKILLS.json", {"reason": "No skill passed every public trajectory",
+                                                 "working_draft": current, "working_skill": pool.get(current, {}).get("skill"),
                                                  "incumbent_verdicts": checks.get(current, {}),
                                                  "failure_feedback": feedback})
         raise IncompleteSkill("No skill passed every public trajectory after history replay")

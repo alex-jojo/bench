@@ -13,8 +13,21 @@ When no candidate passes, the model gets one repair pass in the same round.
 Feedback includes the candidate, trajectory, observed evidence, and prediction
 where available. It distinguishes contradictions, missing coverage, and invalid
 verifier responses. Feedback lists the unchecked trajectories when replay stops
-early. A repaired candidate must pass every trajectory before it can be selected.
-Unresolved feedback carries forward to the next round.
+early.
+
+If the repair pass still leaves every candidate incomplete, the learner chooses
+a working draft for the next proposal. It targets the incumbent's first recorded
+contradiction, or its first unknown verdict when there is no contradiction. A
+challenger must pass that case and preserve every previously observed success of
+the incumbent. When early stopping left the incumbent unchecked on a challenger's
+known failure, the learner checks that case on the incumbent as well. These
+targeted comparisons reuse cached verdicts. Other unchecked cases stay unchecked.
+
+The first revision meeting those conditions becomes the next working draft.
+If two drafts each explain a case the other contradicts, the learner keeps
+the incumbent and one competing draft, and sends both witnesses to the next
+proposal. On first use, the first candidate with a valid verdict supplies the
+comparison base. A draft can guide revision while it still has unresolved cases.
 
 - Boolean and multi-select candidates use executable rules. The same rule
   object produces the predictions and the final English `SKILL.md`.
@@ -34,9 +47,12 @@ python -m skill_experiments.family_skills boolean MX01 extract --method ease_rep
 
 The same command accepts `multi_select GB01`, `dependency W01`, and
 `state_prediction P01`. Each run uses a fresh output directory. `rounds/`
-records candidate rules, verdicts, and repair feedback. `FROZEN.json` and
+records candidate rules, verdicts, and repair feedback. `chosen` identifies a
+full-prefix winner, while `working_draft` identifies the base for the next round.
+`FROZEN.json` and
 `SKILL.md` are saved when a candidate passes all public training checks.
-An unsuccessful run records the remaining verdicts in `INCOMPLETE_SKILLS.json`.
+An unsuccessful run records the working draft and remaining verdicts in
+`INCOMPLETE_SKILLS.json`.
 
 ## Score a frozen skill
 

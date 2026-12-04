@@ -12,7 +12,7 @@ from evaluation.baseline_eval import case_skills
 from evaluation.baseline_suites import Suite
 from skill_experiments import bool_skills, family_skills
 from algorithm.ease_observations import boolean_facts, public_case, selection_constraints
-from algorithm.ease_replay import extract, numbered_observations
+from algorithm.ease_replay import compare_drafts, extract, numbered_observations
 from algorithm.ease_rules import predict, render, verify_rules
 from skill_experiments.family_inputs import FamilyInputs
 from skill_experiments.model import Generation, IncompleteSkill, Settings
@@ -139,7 +139,8 @@ class ReplayTest(unittest.TestCase):
             extract(inputs, model, out)
             rnd = json.loads((out / "rounds" / f"{split + 1:02}.json").read_bytes())
             checks = rnd["verdicts"][rows[split]["id"] + "-C1"]
-            self.assertEqual(list(checks), [rows[0]["id"]])
+            self.assertEqual(set(checks), {rows[0]["id"], rows[split]["id"]})
+            self.assertEqual(checks[rows[split]["id"]]["verdict"], "support")
             self.assertEqual(checks[rows[0]["id"]]["verdict"], "contradict")
             self.assertIsNone(rnd["chosen"])
             receipt = json.loads((out / "FROZEN.json").read_bytes())
@@ -206,8 +207,103 @@ class ReplayTest(unittest.TestCase):
                 extract(inputs, model, Path(tmp))
             self.assertEqual(model.phases, ["propose/R02", "repair/R02", "propose/R03", "repair/R03"])
             terminal = json.loads((Path(tmp) / "INCOMPLETE_SKILLS.json").read_bytes())["failure_feedback"]
-            self.assertEqual(terminal["status"], "no_checkable_candidate")
+            self.assertEqual(terminal["status"], "no_candidate_passed")
             self.assertEqual(terminal["examples"][0]["candidate_id"], "R02-C1")
+
+    def test_gift_tradeoff_supplies_both_real_orders_to_the_next_proposal(self):
+        inputs = FamilyInputs("multi_select", "GB01")
+        rows = inputs.histories[:3]
+
+        def policy(condition):
+            return {"items": {"a": condition, "b": condition, "c": [{"birthday": True}],
+                              "f": [{"courier": True}]}, "unlisted": False}
+
+        member, first_order, always = (policy([term]) for term in ({"member": True}, {"first_order": True}, {}))
+
+        def respond(phase, request, options):
+            if phase == "propose/R01":
+                return {"candidates": [candidate(member)]}
+            if phase == "propose/R02":
+                return {"candidates": [candidate(first_order)]}
+            if phase == "propose/R03":
+                self.assertEqual(request["current_rules"], member)
+                comparison = request["failure_feedback"]["draft_comparison"]
+                self.assertEqual(comparison["working_draft"], "R01-C1")
+                self.assertIn("first_order", comparison["alternative_skill_excerpt"])
+                wins = {w["trajectory_id"]: w for w in comparison["witnesses"]}
+                for case, winner, loser in (("R01", "R01-C1", "R02-C1"), ("R02", "R02-C1", "R01-C1")):
+                    witness = wins[case]
+                    self.assertEqual((witness["supported_by"], witness["other"], witness["verdict"]),
+                                     (winner, loser, "contradict"))
+                    self.assertEqual(witness["public_facts"]["member"], case == "R01")
+                    self.assertTrue(witness["predictions"][winner]["a"])
+                    self.assertFalse(witness["predictions"][loser]["a"])
+                return {"candidates": [candidate(always)]}
+            return {"candidates": []}
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(inputs, "training", return_value=rows):
+            out = Path(tmp)
+            extract(inputs, Model(respond), out)
+            second = json.loads((out / "rounds/02.json").read_bytes())
+            self.assertIsNone(second["chosen"])
+            frozen = json.loads((out / "FROZEN.json").read_bytes())
+            self.assertEqual(frozen["chosen"], "R03-C1")
+            self.assertEqual(list(frozen["verdicts"]), ["R01", "R02", "R03"])
+            self.assertEqual(set(frozen["compatible_candidates"]), {"R03-C1"})
+
+    def test_partial_repair_checks_the_old_draft_on_the_new_counterexample(self):
+        inputs = FamilyInputs("dependency", "W01")
+        rows = inputs.histories[:4]
+        for old_status, expected in (("unknown", "revision"), ("support", "original")):
+            with self.subTest(old_status=old_status), tempfile.TemporaryDirectory() as tmp:
+                def respond(phase, req, options):
+                    if phase in ("propose/R01", "repair/R03"):
+                        skill = "original" if phase == "propose/R01" else "revision"
+                        return {"candidates": [{"skill": skill, "explanation": "Fixture."}]}
+                    if phase.startswith("verify"):
+                        case = phase.split("/")[2]
+                        status = {("original", "R02"): "contradict", ("original", "R03"): old_status,
+                                  ("revision", "R03"): "contradict"}.get((req["skill"], case), "support")
+                        return verdict(status, "step/1")
+                    if phase == "propose/R04":
+                        self.assertEqual(req["current_skill"], expected)
+                        comparison = req["failure_feedback"]["draft_comparison"]
+                        self.assertEqual(comparison["target"], "R02")
+                        if expected == "revision":
+                            self.assertEqual(comparison["protected"], ["R01"])
+                            self.assertIn("R03", req["unresolved_history"])
+                        else:
+                            self.assertEqual(comparison["alternative"], "R03-R1")
+                            self.assertEqual([w["trajectory_id"] for w in comparison["witnesses"]], ["R02", "R03"])
+                    return {"candidates": []}
+
+                out = Path(tmp)
+                with patch.object(inputs, "training", return_value=rows), self.assertRaises(IncompleteSkill):
+                    extract(inputs, Model(respond), out)
+                summary = json.loads((out / "INCOMPLETE_SKILLS.json").read_bytes())
+                self.assertEqual(summary["working_skill"], expected)
+                self.assertNotIn("R04", summary["incumbent_verdicts"])
+                self.assertFalse((out / "SKILL.md").exists())
+                self.assertFalse((out / "FROZEN.json").exists())
+
+    def test_inconclusive_guard_blocks_promotion_and_unchecked_cases_stay_unchecked(self):
+        pool = {k: {"skill": k} for k in ("old", "new")}
+        cases = dict.fromkeys(("target", "guard1", "guard2", "untested"))
+        for gap in ("unknown", "invalid"):
+            for later in ("support", "contradict"):
+                with self.subTest(gap=gap, later=later):
+                    checks = {"old": {"target": verdict("contradict", "step/1"),
+                                      "guard1": verdict("support", "step/1"), "guard2": verdict("support", "step/1")},
+                              "new": {"target": verdict("support", "step/1"), "guard1": verdict(gap, ""),
+                                      "guard2": verdict(later, "step/1")}}
+                    decision = compare_drafts("old", pool, checks, cases, lambda k, s: checks[k][s])
+                    self.assertEqual(decision["working_draft"], "old")
+                    self.assertNotIn("untested", checks["new"])
+                    if later == "contradict":
+                        self.assertEqual(decision["alternative"], "new")
+                        self.assertEqual(decision["witnesses"][1]["trajectory_id"], "guard2")
+                    else:
+                        self.assertNotIn("alternative", decision)
 
     def test_natural_language_repair_receives_cited_unknown_and_invalid_response_separately(self):
         inputs = FamilyInputs("dependency", "W01")
