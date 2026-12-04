@@ -9,6 +9,13 @@ blocks acceptance, but replay continues to look for a concrete counterexample.
 The current candidate stays in use while it passes all checks. Other compatible
 candidates are retained for later rounds.
 
+Proposal and repair requests use a JSON Schema for a batch of zero to three
+candidates. The schema defines the fields for executable rules or text skills.
+Each decoded candidate is validated separately before replay. The round's
+`proposal_issues` records the request phase, error kind, and candidate position
+when available. Incomplete generations, format errors, and invalid rules have
+separate error kinds. Only candidates admitted to replay receive trajectory verdicts.
+
 When no candidate passes, the model gets one repair pass in the same round.
 Feedback includes the candidate, trajectory, observed evidence, and prediction
 where available. It distinguishes contradictions, missing coverage, and invalid

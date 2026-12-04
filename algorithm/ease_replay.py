@@ -100,47 +100,55 @@ def verify_text(inputs, model, phase, candidate, previous, is_new, evidence, inc
 def proposals(inputs, model, ident, prompt, request, case, allowed, existing, *, repair=False):
     options = {}
     seen = {v["skill"] for v in existing.values()}
-    errors = []
+    issues = []
+    retry_feedback = ""
+    response_format = ease_rules.proposal_format(inputs.family)
     for attempt in range(3):
         phase = ("repair/" if repair else "propose/") + ident + (f"/retry{attempt}" if attempt else "")
-        payload = {**request, "validation_feedback": errors[-1]} if errors else request
+        payload = {**request, "validation_feedback": retry_feedback} if retry_feedback else request
         try:
-            raw = ask(model, inputs, phase, prompt, payload)
+            raw = ask(model, inputs, phase, prompt, payload, response_format)
         except IncompleteSkill:
-            errors.append("The previous generation was incomplete. Return a complete candidates array.")
+            retry_feedback = "The previous generation was incomplete. Return a complete candidates array."
+            issues.append({"phase": phase, "kind": "incomplete_generation", "message": retry_feedback})
             continue
         try:
-            rows = json_object(raw).get("candidates")
-            if not isinstance(rows, list) or len(rows) > 3:
+            batch = json_object(raw)
+            rows = batch.get("candidates")
+            if set(batch) != {"candidates"} or not isinstance(rows, list) or len(rows) > 3:
                 raise ValueError("Expected an array of up to three candidates")
-            skipped = []
-            for n, row in enumerate(rows, 1):
-                try:
-                    if not isinstance(row, dict) or not isinstance(row.get("explanation"), str):
-                        raise ValueError("Supply a candidate and its explanation")
-                    if case is None:
-                        skill = row.get("skill")
-                        if not isinstance(skill, str) or skill.strip().casefold() in ("", "...", "complete english markdown"):
-                            raise ValueError("Supply the complete skill text")
-                        option = {"explanation": row["explanation"], "skill": skill.strip()}
-                    else:
-                        rules = row.get("rules")
-                        skill = ease_rules.render(rules, case[0], allowed, inputs.family == "boolean")
-                        option = {"explanation": row["explanation"], "rules": rules, "skill": skill}
-                    if option["skill"] not in seen:
-                        key = f"{ident}-{'R' if repair else 'C'}{n}"
-                        options[key] = option
-                        seen.add(option["skill"])
-                except ValueError as exc:
-                    skipped.append(f"Candidate {n}: {exc}")
-            if skipped:
-                errors.append("; ".join(skipped))
-                if not options and len(skipped) == len(rows):
-                    continue
-            break
         except ValueError as exc:
-            errors.append(str(exc))
-    return options, errors
+            retry_feedback = str(exc)
+            issues.append({"phase": phase, "kind": "format_error", "message": retry_feedback})
+            continue
+        skipped = []
+        for n, row in enumerate(rows, 1):
+            try:
+                field = "skill" if case is None else "rules"
+                if (not isinstance(row, dict) or set(row) != {"explanation", field}
+                        or not isinstance(row["explanation"], str)):
+                    raise ease_rules.ProposalFormatError(f"Supply explanation and {field} inside each candidate")
+                if case is None:
+                    if not isinstance(row["skill"], str):
+                        raise ease_rules.ProposalFormatError("Supply skill as a string")
+                    skill = row["skill"].strip()
+                    if skill.casefold() in ("", "...", "complete english markdown"):
+                        raise ValueError("Supply the complete skill text")
+                else:
+                    skill = ease_rules.render(row["rules"], case[0], allowed, inputs.family == "boolean")
+                if skill not in seen:
+                    key = f"{ident}-{'R' if repair else 'C'}{n}"
+                    options[key] = {**row, "skill": skill}
+                    seen.add(skill)
+            except ValueError as exc:
+                kind = "format_error" if isinstance(exc, ease_rules.ProposalFormatError) else "invalid_rule"
+                message = f"Candidate {n}: {exc}"
+                issues.append({"phase": phase, "candidate": n, "kind": kind, "message": message})
+                skipped.append(message)
+        if not skipped or len(skipped) != len(rows):
+            break
+        retry_feedback = "; ".join(skipped)
+    return options, issues
 
 
 REPAIR = """Use the failure feedback to revise the candidate rules. A must_differ_from
@@ -289,7 +297,7 @@ def extract(inputs, model, folder):
             prompt = ease_rules.RULE_PROMPT + "\n" + (ease_rules.BOOLEAN_SCHEMA if boolean else ease_rules.SELECTION_SCHEMA)
         history[ident] = text
         observations[ident] = case if executable else numbered_observations(text)
-        options, errors, repair_input, comparison = {}, [], None, None
+        options, proposal_issues, repair_input, comparison = {}, [], None, None
 
         def check(key, source):
             votes = checks.setdefault(key, {})
@@ -311,7 +319,8 @@ def extract(inputs, model, folder):
                 instruction += "\n" + REPAIR
             new, issues = proposals(inputs, model, ident, instruction, proposal_request, case, allowed, pool, repair=repair)
             options.update(new)
-            errors.extend(issues)
+            proposal_issues.extend(issues)
+            errors = [issue["message"] for issue in proposal_issues]
             pool.update(new)
             for key in pool:
                 for source in observations:
@@ -339,7 +348,8 @@ def extract(inputs, model, folder):
         current = chosen if chosen is not None else (comparison or {}).get("working_draft")
         save(folder / "rounds" / f"{len(history):02}.json", {
             "trajectory": ident, "current_skill": incumbent.get("skill", ""), "candidates": options,
-            "proposal_errors": errors, "verdicts": checks, "eligible": eligible, "chosen": chosen,
+            "proposal_errors": errors, "proposal_issues": proposal_issues, "verdicts": checks,
+            "eligible": eligible, "chosen": chosen,
             "working_draft": current, "repair_input": repair_input, "remaining_failure_feedback": feedback})
         keep = set(eligible) | {current}
         if comparison and "alternative" in comparison:

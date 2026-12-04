@@ -42,7 +42,7 @@ class Model:
         phase = metadata["phase"]
         self.phases.append(phase)
         result = self.respond(phase, json.loads(messages[-1]["content"]), options)
-        return Generation({}, json.dumps(result), "", True, "stop")
+        return Generation({}, result if isinstance(result, str) else json.dumps(result), "", True, "stop")
 
 
 class ReplayTest(unittest.TestCase):
@@ -425,6 +425,41 @@ class ReplayTest(unittest.TestCase):
             self.assertEqual(round1["eligible"], ["H01-C2"])
             self.assertTrue(round1["proposal_errors"])
 
+    def test_gift_batch_format_errors_do_not_become_replay_verdicts(self):
+        inputs = FamilyInputs("multi_select", "GB01")
+        row = inputs.histories[0]
+        selected = row["steps"][-1]["observation"]["box"]
+        correct = {"items": {key: [{}] for key in selected}, "unlisted": False}
+        invalid = {"items": {"a": [{"gift_wrap": True, "member": True, "birthday": True}]}, "unlisted": False}
+
+        def respond(phase, request, options):
+            fmt = options["response_format"]
+            self.assertTrue(fmt["json_schema"]["strict"])
+            batch = fmt["json_schema"]["schema"]["properties"]["candidates"]
+            self.assertEqual(batch["maxItems"], 3)
+            rules = batch["items"]["properties"]["rules"]
+            self.assertEqual(set(rules["required"]), {"items", "unlisted"})
+            self.assertFalse(rules["additionalProperties"])
+            if phase == "propose/R01":
+                return '{"candidates":[]} ]'
+            if phase == "propose/R01/retry1":
+                self.assertIn("validation_feedback", request)
+                return {"candidates": [{**candidate({"items": {}}), "unlisted": None},
+                                       candidate(invalid), candidate({"items": {}, "unlisted": False})]}
+            self.assertEqual(phase, "repair/R01")
+            return {"candidates": [candidate(correct)]}
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(inputs, "training", return_value=[row]):
+            folder = Path(tmp)
+            extract(inputs, Model(respond), folder)
+            record = json.loads((folder / "rounds/01.json").read_bytes())
+            self.assertEqual([(i["phase"], i["kind"], i.get("candidate")) for i in record["proposal_issues"]], [
+                ("propose/R01", "format_error", None), ("propose/R01/retry1", "format_error", 1),
+                ("propose/R01/retry1", "invalid_rule", 2)])
+            self.assertEqual(set(record["verdicts"]), {"R01-C3", "R01-R1"})
+            self.assertEqual(record["verdicts"]["R01-C3"]["R01"]["verdict"], "contradict")
+            self.assertEqual(record["chosen"], "R01-R1")
+
     def test_every_natural_vote_has_its_own_candidate_and_only_recorded_citations(self):
         inputs = FamilyInputs("dependency", "W01")
         row = inputs.histories[0]
@@ -459,6 +494,11 @@ class ReplayTest(unittest.TestCase):
                 row = inputs.histories[0]
                 def transport(request, metadata):
                     if metadata["phase"].startswith("propose"):
+                        fmt = request["response_format"]
+                        self.assertEqual(fmt["type"], "json_schema")
+                        batch = fmt["json_schema"]["schema"]["properties"]["candidates"]
+                        field = "rules" if family in ("boolean", "multi_select") else "skill"
+                        self.assertEqual(set(batch["items"]["required"]), {"explanation", field})
                         if family == "boolean":
                             item = candidate(constant("P0"))
                         elif family == "multi_select":

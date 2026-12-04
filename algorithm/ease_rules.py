@@ -27,11 +27,42 @@ PR_DOMAINS = {"settlement_region": {"domestic", "overseas"}, "settlement_channel
               "data_access": {"none", "anonymous", "personal"}, "supplier_tier": {"standard", "premium"}}
 
 
+class ProposalFormatError(ValueError):
+    """A response cannot be decoded as the requested candidate structure."""
+
+
+def record_schema(**fields):
+    return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+
+
+def proposal_format(family):
+    text = {"type": "string"}
+    if family in ("boolean", "multi_select"):
+        # Fact names, visible item IDs and policy limits are checked independently by render().
+        value = {"type": "boolean"} if family == "boolean" else {"type": ["boolean", "string", "number"]}
+        term = {"type": "object", "additionalProperties": value}
+        condition = {"type": "array", "items": term}
+        if family == "boolean":
+            rule = record_schema(when=condition, label=text)
+            rules = record_schema(ordered={"type": "array", "items": rule}, default={"type": ["string", "null"]})
+        else:
+            nullable_condition = {"anyOf": [condition, {"type": "null"}]}
+            rules = record_schema(items={"type": "object", "additionalProperties": nullable_condition},
+                                  unlisted={"type": ["boolean", "null"]})
+        candidate = record_schema(explanation=text, rules=rules)
+    else:
+        candidate = record_schema(explanation=text, skill=text)
+    schema = record_schema(candidates={"type": "array", "maxItems": 3, "items": candidate})
+    return {"type": "json_schema", "json_schema": {"name": "ease_proposals", "strict": True, "schema": schema}}
+
+
 def condition(expr, facts, boolean):
     if not isinstance(expr, list):
-        raise ValueError("A condition must be an array of fact maps")
+        raise ProposalFormatError("A condition must be an array of fact maps")
     for term in expr:
-        if not isinstance(term, dict) or not term.keys() <= facts.keys():
+        if not isinstance(term, dict):
+            raise ProposalFormatError("Each condition term must be a fact map")
+        if not term.keys() <= facts.keys():
             raise ValueError("Unknown fact in condition")
         for key, value in term.items():
             if type(value) is not type(facts[key]) or (boolean and value is not True):
@@ -53,25 +84,28 @@ def render(rules, facts, allowed, boolean):
             f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(term.items())) + ")" for term in expr)
 
     if not isinstance(rules, dict):
-        raise ValueError("Each candidate requires a rules object")
+        raise ProposalFormatError("Each candidate requires a rules object")
     if boolean:
-        if (set(rules) != {"ordered", "default"} or not isinstance(rules["ordered"], list)
-                or len(rules["ordered"]) > 3 or rules["default"] not in (*allowed, None)):
+        if set(rules) != {"ordered", "default"} or not isinstance(rules["ordered"], list):
+            raise ProposalFormatError("Supply an ordered array and a default in rules")
+        if len(rules["ordered"]) > 3 or rules["default"] not in (*allowed, None):
             raise ValueError("Supply ordered rules and an allowed default label or null")
         lines = ["Apply the first matching rule."]
         labels = {rules["default"]}
         for rule in rules["ordered"]:
-            if (not isinstance(rule, dict) or set(rule) != {"when", "label"}
-                    or rule["label"] not in allowed or rule["label"] in labels):
+            if not isinstance(rule, dict) or set(rule) != {"when", "label"}:
+                raise ProposalFormatError("Each ordered rule needs when and label")
+            if rule["label"] not in allowed or rule["label"] in labels:
                 raise ValueError("Each rule needs a distinct allowed label and a condition")
             labels.add(rule["label"])
             lines.append(f"- If {describe(condition(rule['when'], facts, True))}, return {rule['label']}.")
         lines.append("Otherwise: " + (rules["default"] or "unresolved") + ".")
     else:
         if (set(rules) != {"items", "unlisted"} or not isinstance(rules["items"], dict)
-                or not rules["items"].keys() <= set(allowed)
                 or (rules["unlisted"] is not None and type(rules["unlisted"]) is not bool)):
-            raise ValueError("Supply conditions for visible item IDs and a Boolean or null unlisted default")
+            raise ProposalFormatError("Supply an items map and a Boolean or null unlisted default inside rules")
+        if not rules["items"].keys() <= set(allowed):
+            raise ValueError("Supply conditions only for visible item IDs")
         lines = ["Apply each selection rule independently."]
         for key, expr in sorted(rules["items"].items()):
             if expr is not None:
