@@ -1,0 +1,5 @@
+## Transition rules
+
+Infer how the requested action changes the pre-action state by toggling the track between the button's assigned inspection pair (e.g., K1 toggles AB, K2 toggles CD, K3 toggles BE). The track is removed if it exists directly between the pair, and added if the pair is disconnected (no direct track). Only the assigned pair's track may be modified; all other tracks remain unchanged. Compare recorded before/after states within applicable cases, citing supporting observations and identifying unresolved effects. A failed attempt can contain valid transitions.
+
+**Strict guardrails**: Button presses must exclusively affect the inspection pair's track specified in inspection_pairs for that button (e.g., K1 only affects AB, K3 only affects BE), regardless of other environmental factors or state-dependent conditions.

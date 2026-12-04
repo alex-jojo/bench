@@ -1,0 +1,1 @@
+Each button press strictly toggles the direct track between its assigned inspection pair (K1: AB, K2: CD, K3: BE). If the pair is directly connected, the track is removed; if disconnected, the track is added. No other tracks may be modified, regardless of connectivity state or relationship classification.

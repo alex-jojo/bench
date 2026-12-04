@@ -1,0 +1,1 @@
+When a button is pressed, it strictly toggles the track between its assigned inspection pair (e.g., K1 toggles AB, K2 toggles CD, K3 toggles BE). The track is removed if the pair is directly connected (direct), and added if the pair is disconnected (no route exists). No other tracks may be modified during this action.
