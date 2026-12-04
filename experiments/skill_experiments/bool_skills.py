@@ -26,7 +26,7 @@ def extraction_runtime(config_path, method):
     health = transport.check(["extraction"], {"extraction": settings.extraction_cap((method,))})
     if health["extraction"]["model"] != settings.model:
         raise ValueError("Extraction endpoint serves a different model.")
-    return config, settings, token_counter(config["tokenizer"]), transport
+    return config, settings, token_counter(config["tokenizer"], enable_thinking=settings.enable_thinking), transport
 
 
 def multi_select_trace_inputs(inputs):
@@ -62,7 +62,8 @@ def main(*, families=False):
     prompts.add_argument("--method", choices=METHODS, required=True)
     prompts.add_argument("--trace")
     run = commands.add_parser("extract")
-    run.add_argument("--method", choices=METHODS, required=True)
+    extract_methods = (*METHODS, "skill_state") if families else METHODS
+    run.add_argument("--method", choices=extract_methods, required=True)
     run.add_argument("--config", type=Path, required=True, help="Benchmark config with an extraction endpoint")
     run.add_argument("--out", type=Path, required=True)
     downstream = commands.add_parser("downstream", help="Use one freshly extracted qwen_twenty set")
@@ -79,6 +80,15 @@ def main(*, families=False):
     if getattr(args, "match", None) == "situation" and args.family != "boolean":
         parser.error("Situation matching is supported only for boolean.")
     adapter = FamilyInputs(args.family, args.instance, protocol=args.protocol)
+    if args.command == "extract" and args.method == "skill_state":
+        from algorithm.skill_state import extract
+        from .model import RecordedModel
+
+        config, settings, counter, transport = extraction_runtime(args.config, args.method)
+        args.out.mkdir(parents=True, exist_ok=False)
+        model = RecordedModel(args.out, settings, counter, transport, actual=True, endpoints=config["endpoints"])
+        extract(adapter, model, args.out)
+        return
     if args.command == "direct20":
         print(json.dumps(adapter.history_messages(args.case), ensure_ascii=False, indent=2))
         return

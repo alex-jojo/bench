@@ -11,11 +11,11 @@ from .pipeline import CONDITIONS, SUPPORTED, Pipeline
 from .trace2skill import UpstreamTrace2Skill
 
 
-def token_counter(path):
+def token_counter(path, *, enable_thinking=True):
     from transformers import AutoTokenizer
     from .tokenization import input_tokens
     tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True, trust_remote_code=False)
-    return lambda messages: input_tokens(tokenizer, messages)
+    return lambda messages: input_tokens(tokenizer, messages, enable_thinking=enable_thinking)
 
 
 def load_config(path):

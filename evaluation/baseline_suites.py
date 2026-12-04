@@ -8,7 +8,7 @@ from skill_experiments.published_benchmarks import BOOL, DATA, load_adapter
 
 CONTROLS = ("direct", "given_rules", "direct20")
 METHODS = (*CONTROLS, "qwen_one", "trace2skill", "skillrefiner", "skillopt",
-           "qwen_merge20", "bge_top5", "skillpyramid")
+           "qwen_merge20", "bge_top5", "skillpyramid", "skill_state")
 FAMILIES = ("boolean", "multi_select", "state_prediction", "dependency")
 
 

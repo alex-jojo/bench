@@ -1,5 +1,7 @@
 # Shared skill experiments
 
+See [SkillState](../../algorithm/README.md) for incremental skill induction across the four families.
+
 ## Shared Qwen prompts
 
 [The induction template](induction_prompts.py) defines how Qwen interprets one trajectory (`qwen_twenty`) or compares all twenty together (`qwen_one`). The balanced Boolean classifiers, multi-select tasks, interactive gift packing, supplier review, room setup and letters, board prediction, workshop and component installation use it with their own public task and feedback descriptions. Each call reads evidence from one instance. A single-trajectory skill sees only its selected record, including the recorded intermediate feedback.
