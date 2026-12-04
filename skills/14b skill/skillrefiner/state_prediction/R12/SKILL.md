@@ -1,0 +1,1 @@
+When a button is pressed, toggle the track between the exact stations in its inspection pair (K1: AB, K2: CD, K3: BE) by adding it if the pair is disconnected or removing it if the pair is direct. No other tracks may be modified during this action.

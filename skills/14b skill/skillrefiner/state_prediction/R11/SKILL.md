@@ -1,0 +1,1 @@
+When a button is pressed, strictly modify only the track pair specified in inspection_pairs for that button. Toggle the track: remove it if the pair is directly connected (direct), add it if disconnected or indirectly connected (indirect/disconnected). No other tracks may be altered during the action.
