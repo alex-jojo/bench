@@ -2,14 +2,18 @@
 
 `ease_replay` learns one skill per benchmark instance from its public training
 trajectories in their published order. For each new trajectory, it asks the
-extraction model for up to three complete revisions and checks each against
-every observed trajectory. The current candidate stays in use while it passes
-all checks. Other compatible candidates are retained for later rounds.
+extraction model for up to three complete revisions and replays each against
+the observed trajectories in order. The first contradiction stops replay for
+that candidate and supplies evidence for repair. An unknown or invalid verdict
+blocks acceptance, but replay continues to look for a concrete counterexample.
+The current candidate stays in use while it passes all checks. Other compatible
+candidates are retained for later rounds.
 
 When no candidate passes, the model gets one repair pass in the same round.
 Feedback includes the candidate, trajectory, observed evidence, and prediction
 where available. It distinguishes contradictions, missing coverage, and invalid
-verifier responses. A repaired candidate must pass the same history checks.
+verifier responses. Feedback lists the unchecked trajectories when replay stops
+early. A repaired candidate must pass every trajectory before it can be selected.
 Unresolved feedback carries forward to the next round.
 
 - Boolean and multi-select candidates use executable rules. The same rule

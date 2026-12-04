@@ -139,7 +139,7 @@ class ReplayTest(unittest.TestCase):
             extract(inputs, model, out)
             rnd = json.loads((out / "rounds" / f"{split + 1:02}.json").read_bytes())
             checks = rnd["verdicts"][rows[split]["id"] + "-C1"]
-            self.assertEqual(checks[rows[split]["id"]]["verdict"], "support")
+            self.assertEqual(list(checks), [rows[0]["id"]])
             self.assertEqual(checks[rows[0]["id"]]["verdict"], "contradict")
             self.assertIsNone(rnd["chosen"])
             receipt = json.loads((out / "FROZEN.json").read_bytes())
@@ -226,6 +226,50 @@ class ReplayTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, patch.object(inputs, "training", return_value=[row]):
             with self.assertRaises(IncompleteSkill):
                 extract(inputs, Model(respond), Path(tmp))
+
+    def test_cached_counterexample_stops_only_its_candidate_and_repair_checks_full_history(self):
+        inputs = FamilyInputs("dependency", "W01")
+        rows = inputs.histories[:4]
+
+        def respond(phase, req, options):
+            if phase == "propose/R01":
+                return {"candidates": [{"skill": "Original draft", "explanation": "First observation."}]}
+            if phase == "propose/R04":
+                return {"candidates": [{"skill": "Intermediate draft", "explanation": "New observation."}]}
+            if phase == "repair/R04":
+                example = next(e for e in req["failure_feedback"]["examples"] if e["candidate_id"] == "R04-C1")
+                self.assertEqual((example["trajectory_id"], example["evidence_id"]), ("R03", "step/1"))
+                self.assertEqual(example["unchecked_trajectories"], ["R04"])
+                return {"candidates": [{"skill": "Repaired draft", "explanation": "Addresses the conflict."}]}
+            if phase.startswith("verify/"):
+                source = phase.split("/")[2]
+                if req["skill"] == "Original draft" and source == "R02":
+                    return verdict("contradict", "step/1")
+                if req["skill"] == "Intermediate draft":
+                    if source == "R01":
+                        return verdict("unknown", "")
+                    if source == "R02":
+                        return verdict("support", "invented")
+                    if source == "R03":
+                        return verdict("contradict", "step/1")
+                return verdict("support", "step/1")
+            return {"candidates": []}
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(inputs, "training", return_value=rows):
+            out = Path(tmp)
+            model = Model(respond)
+            self.assertEqual(extract(inputs, model, out), "Repaired draft")
+            record = json.loads((out / "rounds/04.json").read_bytes())
+            self.assertEqual(list(record["verdicts"]["R01-C1"]), ["R01", "R02"])
+            self.assertEqual([v["verdict"] for v in record["verdicts"]["R04-C1"].values()],
+                             ["unknown", "invalid", "contradict"])
+            self.assertEqual([p for p in model.phases if p.endswith("/R01-C1")],
+                             ["verify/R01/R01/R01-C1", "verify/R02/R02/R01-C1"])
+            self.assertNotIn("verify/R04/R04/R04-C1", model.phases)
+            receipt = json.loads((out / "FROZEN.json").read_bytes())
+            self.assertEqual(receipt["chosen"], "R04-R1")
+            self.assertEqual(list(receipt["verdicts"]), [r["id"] for r in rows])
+            self.assertTrue(all(v["verdict"] == "support" for v in receipt["verdicts"].values()))
 
     def test_ambiguous_zero_and_failed_terminal(self):
         inputs = FamilyInputs("multi_select", "OL01")

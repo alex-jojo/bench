@@ -147,20 +147,24 @@ REPAIR = """Use the failure feedback to revise the candidate rules. A must_diffe
 constraint excludes only the recorded value. An unknown verdict identifies missing
 coverage. An invalid verdict identifies a verifier output failure and supplies no
 evidence against the rule. Preserve rules supported by other observations. Return
-complete candidates in the original proposal format. Each edit is checked on the
-entire public prefix again."""
+complete candidates in the original proposal format. A revision must pass every
+observed trajectory. Replay stops at its first contradiction."""
 
 
 def repair_feedback(ident, pool, checks, observations, allowed, errors):
+    def supported_count(key):
+        return sum(v["verdict"] == "support" for v in checks[key].values())
+
     examples = []
-    failures = {k: [s for s, v in checks[k].items() if v["verdict"] != "support"] for k in pool}
     priority = {"contradict": 0, "unknown": 1, "invalid": 2}
-    for key in sorted(failures, key=lambda k: len(failures[k]))[:3]:
-        sources = failures[key]
+    for key in sorted(pool, key=supported_count, reverse=True)[:3]:
+        sources = [s for s, v in checks[key].items() if v["verdict"] != "support"]
         source = min(sources, key=lambda s: priority[checks[key][s]["verdict"]])
         vote = checks[key][source]
         example = {"candidate_id": key, "skill_excerpt": pool[key]["skill"][:1600],
                    "failed_trajectories": sources, "trajectory_id": source, "verdict": vote["verdict"]}
+        if len(checks[key]) < len(observations):
+            example["unchecked_trajectories"] = [s for s in observations if s not in checks[key]]
         if "checks" in vote:
             example["public_facts"] = observations[source][0]
             mismatches = []
@@ -186,6 +190,10 @@ def repair_feedback(ident, pool, checks, observations, allowed, errors):
         examples.append(example)
     return {"round": ident, "candidates_checked": len(pool), "examples": examples,
             "proposal_errors": errors[-1:], "status": "no_candidate_passed" if pool else "no_checkable_candidate"}
+
+
+def supports_history(votes, history):
+    return votes.keys() == history.keys() and all(v["verdict"] == "support" for v in votes.values())
 
 
 def extract(inputs, model, folder):
@@ -239,15 +247,16 @@ def extract(inputs, model, folder):
             for key, candidate in pool.items():
                 previous = checks.setdefault(key, {})
                 for source, evidence in observations.items():
-                    if source in previous:
-                        continue
-                    if executable:
-                        previous[source] = ease_rules.verify_rules(candidate["rules"], evidence)
-                    else:
-                        phase = f"verify/{ident}/{source}/{key}"
-                        previous[source] = verify_text(inputs, model, phase, candidate, incumbent.get("skill"),
-                                                       source == ident, evidence, key not in options)
-            eligible = [k for k in pool if all(v["verdict"] == "support" for v in checks[k].values())]
+                    if source not in previous:
+                        if executable:
+                            previous[source] = ease_rules.verify_rules(candidate["rules"], evidence)
+                        else:
+                            phase = f"verify/{ident}/{source}/{key}"
+                            previous[source] = verify_text(inputs, model, phase, candidate, incumbent.get("skill"),
+                                                           source == ident, evidence, key not in options)
+                    if previous[source]["verdict"] == "contradict":
+                        break
+            eligible = [k for k in pool if supports_history(checks[k], history)]
             if eligible:
                 feedback = None
                 if new and not any(k in eligible for k in new):
@@ -272,7 +281,7 @@ def extract(inputs, model, folder):
         pool = {k: v for k, v in pool.items() if k in keep}
         checks = {k: v for k, v in checks.items() if k in keep}
 
-    if current is None or any(v["verdict"] != "support" for v in checks[current].values()):
+    if current is None or not supports_history(checks[current], history):
         save(folder / "INCOMPLETE_SKILLS.json", {"reason": "No skill passed every public trajectory",
                                                  "incumbent_verdicts": checks.get(current, {}),
                                                  "failure_feedback": feedback})
