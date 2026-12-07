@@ -64,7 +64,8 @@ def main(*, families=False):
     run = commands.add_parser("extract")
     extract_methods = (*METHODS, "ease_replay")
     if families:
-        extract_methods += ("skill_state",)
+        extract_methods += ("skill_state", "skill_state_triples")
+        run.add_argument("--case", help="Extract triples for a single public training trajectory")
     run.add_argument("--method", choices=extract_methods, required=True)
     run.add_argument("--config", type=Path, required=True, help="Benchmark config with an extraction endpoint")
     run.add_argument("--out", type=Path, required=True)
@@ -81,15 +82,20 @@ def main(*, families=False):
     args = parser.parse_args()
     if getattr(args, "match", None) == "situation" and args.family != "boolean":
         parser.error("Situation matching is supported only for boolean.")
+    if getattr(args, "case", None) and args.command == "extract" and args.method != "skill_state_triples":
+        parser.error("--case on extract requires --method skill_state_triples")
     adapter = FamilyInputs(args.family, args.instance, protocol=args.protocol)
-    if args.command == "extract" and args.method == "skill_state":
-        from algorithm.skill_state import extract
+    if args.command == "extract" and args.method in ("skill_state", "skill_state_triples"):
+        from algorithm import skill_state, skill_state_triples
         from .model import RecordedModel
 
         config, settings, counter, transport = extraction_runtime(args.config, args.method)
         args.out.mkdir(parents=True, exist_ok=False)
         model = RecordedModel(args.out, settings, counter, transport, actual=True, endpoints=config["endpoints"])
-        extract(adapter, model, args.out)
+        if args.method == "skill_state_triples":
+            skill_state_triples.extract(adapter, model, args.out, case=args.case)
+        else:
+            skill_state.extract(adapter, model, args.out)
         return
     if args.command == "direct20":
         print(json.dumps(adapter.history_messages(args.case), ensure_ascii=False, indent=2))
