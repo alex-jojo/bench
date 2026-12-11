@@ -1,0 +1,62 @@
+{
+  "reference_rules": [
+    {
+      "id": "R1",
+      "text": "index_accounts: all required input outputs are [\"base_worksheet\"]. On success it produces [\"account_index\"]."
+    },
+    {
+      "id": "R2",
+      "text": "load_dictionary: all required input outputs are [\"account_index\"]. On success it produces [\"dictionary_attached\"]."
+    },
+    {
+      "id": "R3",
+      "text": "expand_period: all required input outputs are [\"base_worksheet\"]. On success it produces [\"period_expanded\"]."
+    },
+    {
+      "id": "R4",
+      "text": "expand_store: all required input outputs are [\"period_expanded\"]. On success it produces [\"store_expanded\"]."
+    },
+    {
+      "id": "R5",
+      "text": "expand_account: all required input outputs are [\"store_expanded\"]. On success it produces [\"account_expanded\",\"source_rows\"]."
+    },
+    {
+      "id": "R6",
+      "text": "map_lines: all required input outputs are [\"source_rows\",\"account_index\",\"dictionary_attached\"]. On success it produces [\"mapped_rows\"]."
+    },
+    {
+      "id": "R7",
+      "text": "aggregate: all required input outputs are [\"mapped_rows\"]. On success it produces [\"store_totals\"]."
+    },
+    {
+      "id": "R8",
+      "text": "Mapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+    },
+    {
+      "id": "R9",
+      "text": "Submit with publish when the worksheet contains the requested required_output. An exposed group can be expanded independently of dictionary preparation."
+    }
+  ],
+  "requirements": {
+    "reference_rules_exhaustive": true,
+    "minimality": "Minimum total calls, including submission, on dependency work orders.",
+    "executor_visible_task_conventions": [
+      {
+        "id": "P1",
+        "text": "Complete the work order using the fewest calls. The base worksheet already contains the supplier's batch. All outputs named in starting_stock are available on the worksheet before your first action.\n\nEach processing tool names the output it produces. Reuse supplied and completed outputs. Perform only the missing processing needed for the requested deliverable. The available_outputs list describes the current worksheet, including supplied outputs. Independent legal operations may be reordered. An expansion opens only the outermost remaining group.\n\nProcessing is single-use. Applying an operation already performed by the supplier or during this order permanently voids the only candidate and ends the order. Applying an operation with a missing prerequisite has the same consequence. Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect on the worksheet. Inspection and publication cost zero work units. Publish when the worksheet meets the requested deliverable. Publication ends the order.\n\nMapping replaces source_rows with mapped_rows. Aggregation replaces mapped_rows with store_totals."
+      },
+      {
+        "id": "P2",
+        "text": "\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id."
+      },
+      {
+        "id": "P3",
+        "text": "Public tools and descriptions: {\"aggregate\":{\"description\":\"Produce totals for the requested grouping keys.\",\"produces\":\"store_totals\"},\"expand_account\":{\"description\":\"Open an exposed account group on the worksheet.\",\"produces\":\"account_expanded\"},\"expand_period\":{\"description\":\"Open an exposed period group on the worksheet.\",\"produces\":\"period_expanded\"},\"expand_store\":{\"description\":\"Open an exposed store group on the worksheet.\",\"produces\":\"store_expanded\"},\"index_accounts\":{\"description\":\"Build the batch index linking source accounts to supplier record keys.\",\"produces\":\"account_index\"},\"inspect\":{\"description\":\"Read the worksheet's available outputs, operations performed on this order, and remaining resources.\"},\"load_dictionary\":{\"description\":\"Attach the supplied account dictionary to the workbook.\",\"produces\":\"dictionary_attached\"},\"map_lines\":{\"description\":\"Assign a reporting line to each original posting.\",\"produces\":\"mapped_rows\"},\"publish\":{\"description\":\"Submit the current worksheet for the requested delivery and end the order.\"}}"
+      },
+      {
+        "id": "P4",
+        "text": "Independent legal orders of required operations may be equally optimal."
+      }
+    ]
+  }
+}

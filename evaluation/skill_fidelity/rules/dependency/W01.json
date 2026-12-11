@@ -1,0 +1,74 @@
+{
+  "reference_rules": [
+    {
+      "id": "R1",
+      "text": "treat_core: no other processing output is required. On success it produces [\"output:treat_core\"]."
+    },
+    {
+      "id": "R2",
+      "text": "form_core: all required input outputs are [\"output:treat_core\"]. On success it produces [\"output:form_core\"]."
+    },
+    {
+      "id": "R3",
+      "text": "activate_joint: no other processing output is required. On success it produces [\"output:activate_joint\"]."
+    },
+    {
+      "id": "R4",
+      "text": "shape_joint: all required input outputs are [\"output:activate_joint\"]. On success it produces [\"output:shape_joint\"]."
+    },
+    {
+      "id": "R5",
+      "text": "assemble_unit: all required input outputs are [\"output:form_core\",\"output:shape_joint\"]. On success it produces [\"output:assemble_unit\"]."
+    },
+    {
+      "id": "R6",
+      "text": "calibrate_bench: no other processing output is required. On success it produces [\"output:calibrate_bench\"]."
+    },
+    {
+      "id": "R7",
+      "text": "tune_unit: all required input outputs are [\"output:assemble_unit\",\"output:calibrate_bench\"]. On success it produces [\"output:tune_unit\"]."
+    },
+    {
+      "id": "R8",
+      "text": "package_unit: all required input outputs are [\"output:tune_unit\"]. On success it produces [\"output:package_unit\"]."
+    },
+    {
+      "id": "R9",
+      "text": "To accept product-luma, require all of [\"output:assemble_unit\"]."
+    },
+    {
+      "id": "R10",
+      "text": "To accept product-nova, require all of [\"output:tune_unit\"]."
+    },
+    {
+      "id": "R11",
+      "text": "To accept delivered, require all of [\"output:package_unit\"]."
+    },
+    {
+      "id": "R12",
+      "text": "A local work order naming a single processing output requires that output. Submit the specified tool. Use deliver for the final delivered product and finish_work_order for the other work orders."
+    }
+  ],
+  "requirements": {
+    "reference_rules_exhaustive": true,
+    "minimality": "Minimum total calls, including submission, on dependency work orders.",
+    "executor_visible_task_conventions": [
+      {
+        "id": "P1",
+        "text": "Complete the work order using the fewest calls, including submission. All outputs named in starting_stock are available on the supplied workpiece before your first action.\n\nEach processing tool requires all of its inputs and names the output it produces. Reuse supplied and completed outputs. A local order requires the named output. A product or delivery order requires all outputs in its acceptance rule. These rules are fixed within this instance. Perform only the missing processing needed for the requested deliverable. Independent legal operations may be reordered.\n\nProcessing is single-use. Repeating a completed operation or processing with a missing prerequisite permanently scraps the only workpiece and ends the order. Every attempted action costs one call. Applied processing costs one work unit. With no work units left, a processing attempt has no effect. Successful processing and inspection report available_outputs. Inspection also reports the operations completed on this order. Inspection and submission cost zero work units. Use the specified submission tool when the workpiece meets the target. Submission ends the order."
+      },
+      {
+        "id": "P2",
+        "text": "\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id."
+      },
+      {
+        "id": "P3",
+        "text": "Public tools and descriptions: {\"activate_joint\":{\"description\":\"Run the joint-activation station to produce its activated joint output.\",\"produces\":\"output:activate_joint\"},\"assemble_unit\":{\"description\":\"Run the assembly station to produce its assembly-station output.\",\"produces\":\"output:assemble_unit\"},\"calibrate_bench\":{\"description\":\"Run fixture calibration to produce its calibrated fixture output.\",\"produces\":\"output:calibrate_bench\"},\"form_core\":{\"description\":\"Run the core-forming station to produce its formed core output.\",\"produces\":\"output:form_core\"},\"package_unit\":{\"description\":\"Run the packaging station to produce its packaging-station output.\",\"produces\":\"output:package_unit\"},\"shape_joint\":{\"description\":\"Run the joint-shaping station to produce its shaped joint output.\",\"produces\":\"output:shape_joint\"},\"treat_core\":{\"description\":\"Run the core-treatment station to produce its treated core output.\",\"produces\":\"output:treat_core\"},\"tune_unit\":{\"description\":\"Run the tuning station to produce its tuning-station output.\",\"produces\":\"output:tune_unit\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"deliver\":{\"description\":\"Submit the current product for delivery acceptance and end the work order.\"},\"finish_work_order\":{\"description\":\"Submit the stated local or product target for acceptance and end the work order.\"}}"
+      },
+      {
+        "id": "P4",
+        "text": "Independent legal orders of required operations may be equally optimal."
+      }
+    ]
+  }
+}
