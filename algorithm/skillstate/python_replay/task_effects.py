@@ -132,6 +132,11 @@ def bucket_signature(row, schema=SEMANTIC_SCHEMA):
     if schema == LEGACY_SEMANTIC_SCHEMA or row["family"] not in {"multi_select", "dependency"}:
         return event, effect
 
+    if row["family"] == "multi_select" and row["instance"][:-2] == "PR" and event.get("tool") == "inspect":
+        # Findings and call-budget changes belong to individual receipts. Only
+        # the immediate reward distinguishes outcomes of the same inspection.
+        return event, channels(feedback=select(row["feedback"], "reward"))
+
     # Missing sides describe receipt coverage, not a transition. Each member
     # retains its missing paths for replay. Read-only stock is an observation.
     entries = []

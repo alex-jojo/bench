@@ -50,6 +50,18 @@ applies only to GB, MR and OL. Use the recorded revision and training format
 when reproducing archived experiments. The current MR and OL inputs use
 structured histories. Regenerate buckets and skills when switching from chat.
 
+## Supplier review
+
+Within each PR instance, L1 groups inspections by the normalized action
+(`inspect` with its `check_id`) and immediate `reward`. The current application's
+ID is bound to the work order. Each member retains its original action,
+`observations["observation.finding"]` and `state_diff`. These fields can vary
+within a bucket. Cross checks compare different rewards for the same check.
+`submit_report` remains completion evidence.
+
+Regenerate PR buckets and L1 cards in a fresh directory after this change.
+Use the recorded revision and inputs for archived runs.
+
 ## Dependency tasks
 
 The dependency writer supports component upgrade (`CU`), floor plan (`FP`),

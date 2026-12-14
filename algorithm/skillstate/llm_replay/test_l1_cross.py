@@ -132,15 +132,16 @@ class CrossReviewTests(unittest.TestCase):
         self.assertEqual(len(receipt["without_cross_evidence"]), 1)
         self.assertFalse((args.output / "L2").exists())
 
-    def test_pr_different_findings_with_same_reward_and_mr_action_arguments(self):
+    def test_cross_reviews_only_other_rewards_for_the_same_pr_check_and_preserves_mr_arguments(self):
         for iid in ("PR01", "MR01"):
             with self.subTest(instance=iid), TemporaryDirectory() as tmp:
                 histories = {}
-                for i, name in enumerate(("A", "B", "C")):
+                cases = ("A", "B", "C", "D") if iid == "PR01" else ("A", "B", "C")
+                for i, name in enumerate(cases):
                     if iid == "PR01":
                         args = dict(application_id=name, check_id="X" if i == 2 else "Y")
                         action = dict(tool="inspect", arguments=args)
-                        observation = dict(reward=1, observation=dict(finding=f"finding-{name}"))
+                        observation = dict(reward=int(name != "D"), observation=dict(finding=f"finding-{name}"))
                     else:
                         action = dict(tool="set_device", arguments=dict(device="a", on=i != 2))
                         observation = dict(reward=i % 2)
@@ -152,7 +153,7 @@ class CrossReviewTests(unittest.TestCase):
 
                 def reply(data, meta):
                     name = meta["record_id"][0]
-                    reward = int(iid == "PR01" or name == "B")
+                    reward = histories[name]["step/1"]["observation"]["reward"]
                     if meta["phase"] == "l1_predict":
                         return {"prediction": reward}
                     self.assertEqual(meta["phase"], "l1_cross_review")
@@ -164,8 +165,9 @@ class CrossReviewTests(unittest.TestCase):
                     return answer("no_counterexample")
 
                 receipt = cli.run_instance(inputs, iid, args, lambda _: Model(reply))
-                self.assertCountEqual(seen, ["A", "B"])
-                self.assertEqual((receipt["cross_counts"]["no_counterexample"], receipt["passed"]), (2, 3))
+                expected = ["A", "B", "D"] if iid == "PR01" else ["A", "B"]
+                self.assertCountEqual(seen, expected)
+                self.assertEqual((receipt["cross_counts"]["no_counterexample"], receipt["passed"]), (len(expected), 3))
 
     def test_leaf_without_siblings_keeps_ordinary_prediction_rewrite(self):
         inputs, args = archive(self.root, "GB01", {"S": gb_cases()["S"]})

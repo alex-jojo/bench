@@ -240,6 +240,36 @@ class PublicEffectsTests(unittest.TestCase):
                 answer = {"r": {"applies": "yes", "reason": "Applicable"}}
                 self.assertEqual(assess_record(records[0], [rule], answer, {"r": set()})["verdict"], verdict)
 
+    def test_pr_inspection_groups_by_check_and_reward_but_keeps_raw_receipts(self):
+        rows = []
+        for case, check, reward, finding, state in (
+                ("A", "A", 1, "consistent", {}),
+                ("B", "A", 1, "consistent", {"remaining_calls": 10}),
+                ("C", "A", 1, "subject_identity_mismatch", {"remaining_calls": 10}),
+                ("D", "A", 0, "consistent", {}),
+                ("E", "B", 1, "consistent", {})):
+            rows.extend(extract_steps("multi_select", "PR01", case, {
+                "initial": {"application": {"application_id": case}, **state},
+                "step/1": {"action": {"tool": "inspect", "arguments": {"application_id": case, "check_id": check}},
+                           "observation": {"reward": reward, "remaining_calls": 9,
+                                           "observation": {"finding": finding}}},
+                "outcome": {"task_success": case == "A"}}))
+        original = json.loads(json.dumps(rows))
+        data = group(rows)
+        tasks = build_tasks(data, "PR01")
+        self.assertEqual(len(tasks), 3)
+        by_key = {}
+        for task in tasks:
+            reward = task["effect"]["feedback"]["value"]["reward"]
+            self.assertEqual(task["effect"], {"feedback": {"kind": "feedback", "value": {"reward": reward}}})
+            by_key[task["event"]["arguments"]["check_id"], reward] = [m["case"] for m in task["evidence"]]
+        self.assertEqual(by_key, {("A", 1): ["A", "B", "C"], ("A", 0): ["D"], ("B", 1): ["E"]})
+        members = {m["case"]: m for task in tasks for m in task["evidence"]}
+        for row in original:
+            for key in ("observations", "state_diff", "event", "feedback"):
+                self.assertEqual(members[row["case"]][key], row[key])
+        self.assertEqual(rows, original)
+
     def test_receipts_and_report_arguments_are_scoped_to_the_case(self):
         def episode(case, ref, citation):
             return list(extract_steps("multi_select", "PR01", case, {
