@@ -424,6 +424,21 @@ def ident(value):
     return hashlib.sha256(value.encode()).hexdigest()[:20]
 
 
+def training_text(inputs, instance, case):
+    """Serialize a whole demonstration for replay clients that consume one text value."""
+    messages = inputs.induction_messages(instance, case)
+    if instance.startswith("MR") and len(messages) > 2:
+        from meeting_room_env.transcript import RESULT_HEADING
+        final = messages[-1]["content"]
+        if not final.startswith(RESULT_HEADING):
+            raise ValueError("Expected an MR historical result after ready")
+        outcome = json.loads(final.removeprefix(RESULT_HEADING))
+        if outcome["id"] != case:
+            raise ValueError("Mismatched MR training episode")
+        return compact({"messages": messages[1:-1], **outcome})
+    return messages[-1]["content"]
+
+
 def public_events(raw):
     """Index native public JSON and recorded-experience envelopes without reading author files."""
     start, marker, tail = raw.partition("<recorded_experience>")
@@ -442,6 +457,9 @@ def public_events(raw):
         events.update({k: v for k, v in value.items() if k != "trajectories"})
     else:
         record = value
+    if "messages" in record and "step_scores" in record and "terminal_event" in record:
+        from meeting_room_env.transcript import replay_events
+        record = replay_events(record)
     for k, v in record.items():
         if k == "steps":
             events.update({f"step/{n}": step for n, step in enumerate(v, 1)})
@@ -766,7 +784,7 @@ def extract(inputs, model, folder):
          "model": model.settings.model, "public_context": state.context})
     for n, row in enumerate(inputs.training(inputs.instance), 1):
         case = inputs.training_id(row)
-        raw = inputs.induction_messages(inputs.instance, case)[-1]["content"]
+        raw = training_text(inputs, inputs.instance, case)
         events = public_events(raw)
         evidence_path = folder / "evidence" / f"{case}.json"
         evidence = {"original": raw, "events": events}

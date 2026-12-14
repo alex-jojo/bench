@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from ...skill_state import public_events, trajectory_actions
+from ...skill_state import public_events, training_text, trajectory_actions
 from .public_steps import extract_steps
 
 
@@ -31,7 +31,7 @@ def project_inputs(inputs, instance):
     family = inputs.family
     for example in inputs.training(instance):
         case = inputs.training_id(example)
-        raw = inputs.induction_messages(instance, case)[-1]["content"]
+        raw = training_text(inputs, instance, case)
         events = public_events(raw)
         rows = list(extract_steps(family, instance, case, events))
         native = trajectory_actions(events)

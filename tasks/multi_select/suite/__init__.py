@@ -37,6 +37,9 @@ def profile_for_record(family, row):
     if family == "PR":
         return row["initial"]["application"]["profile"]
     if family == "MR":
+        if "messages" in row:
+            from meeting_room_env.recover import booking_from_order
+            return booking_from_order(row["messages"][1]["content"])
         return row["booking"]
     if family == "OL":
         return row.get("work_order", row)["flags"]
@@ -138,7 +141,11 @@ def messages(instance, case, condition="direct", *, skill=None):
     elif condition == "skill":
         body = with_reference(body, "skill", skill)
     elif condition == "direct20":
-        evidence = "\n".join(compact(row) for row in histories(instance))
+        records = histories(instance)
+        if instance.startswith("MR"):
+            from meeting_room_env.transcript import experience
+            records = [experience(row) for row in records]
+        evidence = "\n".join(compact(row) for row in records)
         body = with_reference(body, "experiences", evidence)
     elif condition != "direct":
         raise ValueError(f"Unknown condition: {condition}")

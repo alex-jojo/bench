@@ -18,9 +18,10 @@ MARKDOWN_DIRECTIVES = (
 def from_single_baseline(messages):
     from .induction_prompts import SINGLE
 
-    system, user = messages
+    system, *history = messages
     content = system["content"]
-    if (system["role"] != "system" or user["role"] != "user"
+    if (system["role"] != "system" or not history or history[0]["role"] != "user"
+            or history[-1]["role"] != "user"
             or not (SINGLE in content or "This call contains exactly one training trajectory." in content)
             or not any(text in content for text in MARKDOWN_DIRECTIVES)):
         raise ValueError("Expected a qwen_twenty single-history induction prompt")
@@ -28,4 +29,4 @@ def from_single_baseline(messages):
         content = content.replace(directive + " ", "").replace(directive, "")
     content = content.replace("### Skill output", "### Summary output")
     content = content.replace("Write the skill without executing", "Write the summary without executing")
-    return [{**system, "content": content.rstrip() + "\n\n" + OUTPUT}, user]
+    return [{**system, "content": content.rstrip() + "\n\n" + OUTPUT}, *history]

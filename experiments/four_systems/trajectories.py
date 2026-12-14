@@ -4,7 +4,7 @@ from skill_experiments.model import json_object
 from onboarding_letter_env.core import public_order
 
 
-def trajectory(instance, case, log, result):
+def trajectory(instance, case, log, result, *, messages=None):
     success = result['exact']
     if type(success) is not bool:
         raise ValueError('A completed, graded episode is required')
@@ -23,7 +23,10 @@ def trajectory(instance, case, log, result):
 
     record = {'id': case['id'], 'steps': steps}
     if instance.startswith('MR'):
-        return {**record, 'booking': case['booking'], 'initial_on': case['initial_on'], 'task_success': success}
+        from meeting_room_env.transcript import transcript
+        if messages is None:
+            raise ValueError('MR export requires the recorded conversation')
+        return transcript(case['id'], messages, steps, success)
     record['source'] = 'model_interaction'
     if instance.startswith('OL'):
         return {**record, 'work_order': public_order(case), 'task_success': success}

@@ -33,12 +33,13 @@ def history(env, adapter, instance):
         trace = row["trace"] if env == "puzzle" else row
         if env in STATE_CONTROLS:
             initial = {key: trace[key] for key in ("initial", "goal", "budget")}
-        elif env in {"mr", "ol"}:
-            # Qwen reads the recorded booking/work order, without a live device or section catalog.
+        elif env == "mr":
+            initial = trace["messages"][1]["content"]
+        elif env == "ol":
             initial = {k: v for k, v in trace.items() if k not in ("steps", "task_success", "outcome")}
         else:
             initial = trace["initial_observation"] if env in {"mail", "puzzle"} else trace["initial"]
-        messages = [{"role": "user", "content": compact(initial)}]
+        messages = [{"role": "user", "content": initial if env == "mr" else compact(initial)}]
         for number, step in enumerate(trace["steps"], 1):
             if env == "puzzle" or env in STATE_CONTROLS:
                 control = STATE_CONTROLS.get(env, "action")

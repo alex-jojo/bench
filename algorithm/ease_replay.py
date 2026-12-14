@@ -3,6 +3,7 @@ import hashlib
 import json
 
 from . import ease_rules
+from .skill_state import training_text
 from .ease_observations import public_case, visible_ids
 from skill_experiments.model import IncompleteSkill, json_object, save
 
@@ -273,7 +274,7 @@ def extract(inputs, model, folder):
         ident = inputs.training_id(row)
         if ident in history:
             raise ValueError(f"Duplicate training trajectory: {ident}")
-        text = inputs.induction_messages(inputs.instance, ident)[-1]["content"]
+        text = training_text(inputs, inputs.instance, ident)
         incumbent = pool.get(current, {})
         request = {"current_skill": incumbent.get("skill", ""), "trajectory_id": ident, "trajectory": text}
         prior_votes = checks.get(current, {})

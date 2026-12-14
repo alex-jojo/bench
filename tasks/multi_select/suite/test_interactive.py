@@ -60,6 +60,57 @@ def scripted_chat(generate):
 
 
 class InteractiveTests(unittest.TestCase):
+    def test_mr_training_matches_live_requests_and_post_episode_scores(self):
+        from meeting_room_env.core import INSTANCES
+        from meeting_room_env.recover import booking_from_order, recover_messages
+        from meeting_room_env.transcript import RESULT_HEADING, experience
+        from skill_experiments.family_inputs import FamilyInputs
+        from algorithm.skill_state import public_events, training_text
+
+        for instance in INSTANCES:
+            inputs = FamilyInputs("multi_select", instance, protocol="interactive")
+            env = inputs.selection
+            pooled = inputs.induction_messages(instance)
+            direct = inputs.public_cases()["Q04"]
+            demo = inputs.history_messages("Q04")
+            self.assertEqual([demo[0], demo[-1]], direct)
+            self.assertEqual(demo[1:-1], pooled[1:])
+            extracted = []
+            for record in env.train:
+                rid = record["id"]
+                with self.subTest(instance=instance, case=rid):
+                    history = record["messages"]
+                    booking = booking_from_order(history[1]["content"])
+                    case = dict(id=rid, booking=booking, initial_on=[])
+                    live = env.case_opening(case, "direct", "", show_step_rewards=False)
+                    room, _ = env.start(case)
+                    self.assertEqual(history[:2], live)
+                    self.assertNotIn("Complete operating policy", str(history))
+                    self.assertNotIn('"booking":', str(history))
+                    self.assertTrue(4 <= len(record["steps"]) <= 8)
+                    for step in record["steps"]:
+                        text = json.dumps(step["action"], separators=(",", ":"))
+                        event, content, done = env.step(room, text, True)
+                        self.assertNotIn("reward", event)
+                        live.append(dict(role="assistant", content=text))
+                        if not done:
+                            live.append(dict(role="user", content=content))
+                    self.assertEqual(history, live)
+                    self.assertEqual(room.status, "ready")
+                    single = inputs.induction_messages(instance, rid)
+                    self.assertEqual(single[1:-1], live[1:])
+                    result = json.loads(single[-1]["content"].removeprefix(RESULT_HEADING))
+                    self.assertEqual(result["step_scores"], [
+                        {"reward": s["observation"]["reward"], "points": s["points"]} for s in record["steps"]])
+                    self.assertEqual(result["task_success"], record["task_success"])
+                    text = training_text(inputs, instance, rid)
+                    self.assertEqual(json.loads(text), experience(record))
+                    events = public_events(text)
+                    for n, step in enumerate(record["steps"], 1):
+                        self.assertEqual(events[f"step/{n}"], {k: step[k] for k in ("action", "observation")})
+                    extracted.append({"messages": single[1:-1], "task_success": result["task_success"]})
+            self.assertEqual(len(recover_messages(extracted)), 8)
+
     def test_mr_openings_match_standalone_benchmark(self):
         from evaluation.baseline_suites import Suite
         from meeting_room_env.core import INSTANCES

@@ -71,8 +71,9 @@ def reflection_payload(inputs, instance, policy, report, cards, model, summary, 
         payload["case_outcomes"] = outcomes
     for row in failures:
         case = row["source"]["case"]
+        from ...skill_state import training_text
         trial = {**payload, "failures": [*payload["failures"], row],
-                 "trajectories": {**payload["trajectories"], case: inputs.induction_messages(instance, case)[-1]["content"]},
+                 "trajectories": {**payload["trajectories"], case: training_text(inputs, instance, case)},
                  "deferred_record_ids": [k for k in payload["deferred_record_ids"] if k != row["record_id"]]}
         if model.counter(baseline.messages(inputs.pyramid_context, instruction, trial)) + 4096 <= model.settings.context_window:
             payload = trial

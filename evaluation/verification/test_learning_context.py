@@ -47,11 +47,11 @@ class LearningContextTests(unittest.TestCase):
                     self.assertTrue(all(v.casefold() in str(case).casefold() for v in names))
                     for rollout, events in history(family.lower(), env, iid):
                         induction = env.induction(rollout["id"])
-                        self.assertEqual(visible, all(v.casefold() in str(induction).casefold() for v in names))
+                        self.assertEqual(visible or family == "MR", all(v.casefold() in str(induction).casefold() for v in names))
                         self.assertEqual(rules, rollout["target_system_prompt"])
                         reflection = str([rules, events]).casefold()
-                        self.assertEqual(visible, all(v.casefold() in reflection for v in names))
+                        self.assertEqual(visible or family == "MR", all(v.casefold() in reflection for v in names))
                         if family == "MR":
-                            initial = json.loads(events[0]["content"])
-                            self.assertEqual(initial["initial_on"], [])
-                            self.assertNotIn("devices", initial)
+                            self.assertIn("From the organizer", events[0]["content"])
+                            self.assertIn("All devices are off.", events[0]["content"])
+                            self.assertNotIn('"booking":', events[0]["content"])

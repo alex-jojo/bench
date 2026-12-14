@@ -160,6 +160,9 @@ class Env:
     def success(self, row):
         return row.get("outcome", row)["task_success"]
     def history(self, row):
+        if self.inst.startswith("MR"):
+            from meeting_room_env.transcript import experience
+            return experience(row)
         if not self.inst.startswith("OL"): return row
         return letter.public_history(row)
     @cached_property
@@ -169,9 +172,16 @@ class Env:
 
     def induction(self, rid=None):
         if len(self.train)!=20: raise ValueError("Twenty public training trajectories are required")
-        records = [self.history(row) for row in self.train if rid is None or row["id"] == rid]
+        records = [row for row in self.train if rid is None or row["id"] == rid]
         if rid is not None and len(records) != 1:
             raise ValueError(f"Unknown or duplicate training trajectory: {rid}")
+        if self.inst.startswith("MR"):
+            from meeting_room_env.transcript import recorded_messages
+            objective = ("Each historical result follows ready. Its step_scores give reward and cumulative "
+                         "points in action order. Cite evidence for inclusion, exclusion and unresolved alternatives.")
+            system = induction_system(self.skill_context + "\n\n" + objective, single=rid is not None)
+            return [block("system", system), *recorded_messages(records)]
+        records = [self.history(row) for row in records]
         if self.inst.startswith("GB"):
             objective = gd.prompt("induction")
             evidence = gd.format_records(records)
@@ -272,6 +282,9 @@ class Env:
 
     def opening_messages(self, user, method, context, *, show_step_rewards, observed_box=None):
         system = self.execution_system(show_step_rewards=show_step_rewards, include_history=method == "direct20")
+        if method == "direct20" and self.inst.startswith("MR"):
+            from meeting_room_env.transcript import demonstrations
+            return demonstrations(block("system", system), user, self.train)
         if method == "direct20":
             kind, context = "experiences", self.reference_histories()
         elif method == "given_rules":
@@ -359,7 +372,7 @@ class Env:
                       exact=result.get("task_success",result.get("success")),
                       system_sha256=system_sha, prompt_sha256=prompt_sha)
         if type(result["exact"]) is bool and all("reward" in row for row in log):
-            save(folder / "trajectory.json", trajectory(self.inst, q, log, result))
+            save(folder / "trajectory.json", trajectory(self.inst, q, log, result, messages=messages[:-1]))
         save(folder/"RESULT.json",result)
         print(self.inst,method,q["id"],result["exact"],flush=True)
         return result

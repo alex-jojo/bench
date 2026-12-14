@@ -122,6 +122,9 @@ def flag_pairs(bucket):
         values = member["condition"].get("opening")
         for field in path:
             values = values.get(field) if isinstance(values, dict) else None
+        if tool == "enable_device" and isinstance(values, str):
+            from meeting_room_env.recover import booking_from_order
+            values = booking_from_order(values)
         flags.append(values if isinstance(values, dict) else {})
     names = sorted({k for row in flags for k, v in row.items() if type(v) is bool})
     cells = {(False, False): "neither", (False, True): "right_only",

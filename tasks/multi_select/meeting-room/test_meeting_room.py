@@ -4,6 +4,7 @@ import unittest
 
 from meeting_room_env.core import INSTANCES, Room, grade, initial_observation, questions, step_reward
 from meeting_room_env.prompts import histories, opening
+from meeting_room_env.transcript import RESULT_HEADING, experience, outcome
 from meeting_room_env.selection import required_ids, score
 from meeting_room_env.verify import verify_suite
 
@@ -70,8 +71,19 @@ class MeetingRoomTests(unittest.TestCase):
                         direct[1]["content"] + "\n\n### Reference material (rules)\n\nComplete operating policy for " + instance))
                     self.assertEqual("enable_device" in direct[1]["content"], protocol == "interactive")
             messages = opening("MR01", "Q01", "direct20", protocol=protocol)
-            evidence = messages[1]["content"].split("### Reference material (experiences)\n\n")[1]
-            self.assertEqual(list(map(json.loads, evidence.splitlines())), histories("MR01"))
+            rows = histories("MR01")
+            if protocol == "interactive":
+                offset = 1
+                for row in rows:
+                    self.assertEqual(row["messages"][0], messages[0])
+                    end = offset + len(row["messages"]) - 1
+                    self.assertEqual(messages[offset:end], row["messages"][1:])
+                    self.assertEqual(json.loads(messages[end]["content"].removeprefix(RESULT_HEADING)), outcome(row))
+                    offset = end + 1
+                self.assertEqual(messages[offset:], opening("MR01", "Q01")[1:])
+            else:
+                evidence = messages[1]["content"].split("### Reference material (experiences)\n\n")[1]
+                self.assertEqual(list(map(json.loads, evidence.splitlines())), [experience(r) for r in rows])
             skill = opening("MR01", "Q01", "skill", protocol=protocol, skill="Example")
             self.assertTrue(skill[1]["content"].endswith("### Reference material (skill)\n\nExample"))
             with self.assertRaises(ValueError):

@@ -1,8 +1,14 @@
-"""Recover the eight device truth tables from one public replay directory."""
+"""Recover device truth tables from public English orders and successful conversations."""
 import argparse
+from functools import lru_cache
 from itertools import combinations, product
 import json
 from pathlib import Path
+
+if __package__:
+    from .scenarios import organizer_note
+else:
+    from scenarios import organizer_note
 
 
 FLAGS = ("presentation", "remote_attendees", "training", "large_meeting", "breakout_groups")
@@ -10,25 +16,56 @@ DEVICES = "abcdefxy"
 PROFILES = tuple(product((False, True), repeat=5))
 
 
+@lru_cache(maxsize=1)
+def order_profiles():
+    profiles = {organizer_note(dict(zip(FLAGS, p))): p for p in PROFILES}
+    if len(profiles) != len(PROFILES):
+        raise ValueError("Two profiles share an organizer note")
+    return profiles
+
+
+def booking_from_order(text):
+    """Invert the public English template without access to venue rules or answers."""
+    note = "\n\n".join(text.split("\n\n")[1:3])
+    if note not in order_profiles():
+        raise ValueError("Unrecognized organizer note")
+    return dict(zip(FLAGS, order_profiles()[note]))
+
+
 def recover(directory):
+    if directory.is_file():
+        return recover_messages([json.loads(line) for line in directory.read_bytes().splitlines()])
     outcomes = json.loads((directory / "RESULTS.json").read_text(encoding="utf-8"))["episodes"]
     ids = [row["id"] for row in outcomes]
     assert sorted(ids) == [f"R{i:02d}" for i in range(1, 21)]
     assert {p.stem for p in directory.glob("*.jsonl")} == set(ids)
-    examples = {}
+    histories = []
     for row in outcomes:
         steps = [json.loads(s) for s in (directory / (row["id"] + ".jsonl")).read_text(encoding="utf-8").splitlines()]
-        opening = steps[0]["request"]["messages"][1]["content"]
-        observation = json.loads(opening)
-        assert observation["on"] == []
-        booking = observation["booking"]
-        assert set(booking) == set(FLAGS) and all(type(booking[k]) is bool for k in FLAGS)
+        last = steps[-1]
+        messages = [*last["request"]["messages"], last["response"]["choices"][0]["message"]]
+        histories.append({"messages": messages, "task_success": row["task_success"]})
+    return recover_messages(histories)
+
+
+def recover_messages(histories):
+    """Even without scores, ten successful transcripts must identify a unique rule."""
+    examples = {}
+    for row in histories:
+        messages = row["messages"]
+        if messages[0]["role"] == "system":
+            messages = messages[1:]
+        booking = booking_from_order(messages[0]["content"])
         profile = tuple(booking[k] for k in FLAGS)
-        final = steps[-1]["event"]
-        assert type(row["task_success"]) is bool and final["status"] == "ready"
-        assert set(final["on"]) <= set(DEVICES)
-        on = set(final["on"])
+        if type(row["task_success"]) is not bool:
+            raise ValueError("Missing terminal label")
         if row["task_success"]:
+            actions = [json.loads(m["content"]) for m in messages if m["role"] == "assistant"]
+            if not actions or actions.pop() != {"tool": "ready", "arguments": {}}:
+                raise ValueError("Success requires a submitted on-list")
+            on = {a["arguments"]["device"] for a in actions if a["tool"] == "enable_device"}
+            if not on <= set(DEVICES) or profile in examples:
+                raise ValueError("Invalid successful booking")
             examples[profile] = on
     assert len(examples) == 10
     candidates = {tuple(bool(mask & (1 << (2*p[i]+p[j]))) for p in PROFILES)

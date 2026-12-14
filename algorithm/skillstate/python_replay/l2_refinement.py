@@ -921,7 +921,8 @@ def reflection_payload(inputs, instance, policy, report, cards, model, summary, 
         trial = json.loads(json.dumps(payload))
         if family is None:
             case = failure["source"]["case"]
-            trial["trajectories"][case] = inputs.induction_messages(instance, case)[-1]["content"]
+            from ...skill_state import training_text
+            trial["trajectories"][case] = training_text(inputs, instance, case)
             trial["failures"].append(failure)
         else:
             detail = {k: failure[k] for k in ("record_id", "bucket_id", "assessments", "verdict", "reason")}

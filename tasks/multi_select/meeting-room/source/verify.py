@@ -90,7 +90,12 @@ def verify_suite():
         assert all(set(keys[a][k]) ^ set(keys[b][k]) == {device} for k in diff)
         pairs.append({"venues": [a, b], "device": device, "different_answers": diff,
                       "witness": {"case": qid, a: first, b: second}})
+    lengths = {len(json.loads(line)["steps"]) for instance in INSTANCES
+               for line in (data_for(instance) / "public/training/trajectories.jsonl").read_bytes().splitlines()}
+    assert lengths == set(range(4, 9))
     return {"training_replays": sum(v["training_replays"] for v in venues),
+            "training_turns": sum(v["training_turns"] for v in venues),
+            "training_step_counts": sorted(lengths),
             "reference_passes": sum(v["reference_passes"] for v in venues),
             "terminal_configurations_checked": sum(v["verified_terminal_configurations"] for v in venues),
             "uniquely_identified_device_rules": sum(v["uniquely_identified_device_rules"] for v in venues),

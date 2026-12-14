@@ -93,8 +93,8 @@ class RefinerTest(unittest.TestCase):
             with self.subTest(iid=iid, schema=getattr(adapter, "skill_schema", None)):
                 row = adapter.training(iid)[0]
                 baseline = adapter.induction_messages(iid, adapter.training_id(row))
-                system, user = single_summary.from_single_baseline(baseline)
-                self.assertEqual(user, baseline[1])
+                system, *history = single_summary.from_single_baseline(baseline)
+                self.assertEqual(history, baseline[1:])
                 self.assertIn(SINGLE, system["content"])
                 self.assertNotIn("Markdown skill", system["content"])
                 self.assertIn(single_summary.OUTPUT, system["content"])

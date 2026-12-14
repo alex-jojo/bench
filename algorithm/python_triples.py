@@ -11,7 +11,7 @@ from tempfile import NamedTemporaryFile
 
 from skill_experiments.family_inputs import FamilyInputs
 
-from .skill_state import public_events
+from .skill_state import public_events, training_text
 from .skill_state_triples import timeline
 
 
@@ -98,7 +98,7 @@ def run(instances, out):
                 counts[instance] = 0
                 for training_row in inputs.training(instance):
                     case = inputs.training_id(training_row)
-                    raw = inputs.induction_messages(instance, case)[-1]["content"]
+                    raw = training_text(inputs, instance, case)
                     for row in extract_case(instance, case, timeline(public_events(raw))):
                         stream.write(json.dumps(row, ensure_ascii=False) + "\n")
                         counts[instance] += 1

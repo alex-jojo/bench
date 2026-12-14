@@ -1,6 +1,6 @@
 # Meeting-room setup v2
 
-The simulator, prompts, fixtures and native tests come from [Meeting Room v2 at 41ef6b8](https://github.com/alex-jojo/meeting-room-v2/tree/41ef6b89089d89a73a3724753c951116590c285f). Bench uses the same openings for both protocols. Run held-out evaluations with `python -m skill_experiments eval multi_select MR01 given_rules` and the [shared evaluator options](../../../evaluation/README.md).
+The simulator is based on [Meeting Room v2 at 41ef6b8](https://github.com/alex-jojo/meeting-room-v2/tree/41ef6b89089d89a73a3724753c951116590c285f). Bench packages training examples as live-format conversations. See the [shared evaluator options](../../../evaluation/README.md) for held-out runs.
 
 **MR01** · [Training histories](source/data/MR01/public/training/trajectories.jsonl) · [Held-out cases](source/data/MR01/public/test/questions.jsonl) · [Protocol](../suite/README.md) · [Grader](source/core.py) · [Native package](source/)
 
@@ -26,7 +26,17 @@ The protocol identifier is `mr_enable_only_v2`. The five attributes, eight devic
 
 All venues share the same twelve test bookings. In v1, Q10 repeated Q04 and Q12 repeated Q05 with different starting switches. In v2, Q10 uses R, T, L and G. Q12 uses P, T, L and G. The other ten bookings keep their original targets. Compare those ten IDs per venue when matching bookings across versions.
 
-Each venue has twenty disjoint training bookings and twelve test bookings. Together they cover all 32 possible flag combinations once. Ten scripted histories succeed. Each of the ten failed histories differs from the target by exactly one device. The compact [training histories](source/data/MR01/public/training/trajectories.jsonl) and [turn-by-turn replays](source/data/MR01/public/training/replays/) record the same actions. Join each replay ID to [RESULTS.json](source/data/MR01/public/training/replays/RESULTS.json) for the terminal label. Retrospective rewards appear in the logged events and compact observations. They are excluded from the replay requests.
+## Training conversations
+
+Each venue has 20 distinct scripted training bookings and 12 disjoint test bookings. Together they cover all 32 flag combinations once. Ten demonstrations succeed and ten fail by one missing or extra device. Each has 4–8 actions including the final `ready`. The scripts use the simulator and the same message format as the live executor. The [source receipt](source/data/MR01/public/training/replays/RESULTS.json) identifies them as scripted.
+
+Each line in [trajectories.jsonl](source/data/MR01/public/training/trajectories.jsonl) is one `mr_chat_history_v1` record.
+
+* `messages` starts with the public system prompt and the organizer's English work order with the device table. Each assistant message contains a single JSON action as text. Each nonterminal reply is a user message containing `Observation`, a newline and the returned JSON. The final assistant message submits the room. [Per-turn replays](source/data/MR01/public/training/replays/) preserve each request prefix.
+* `steps` is the scoring log. Each entry contains the parsed action, the environment event with `observation.reward` and cumulative `points`. The terminal event stays in the log. `process_points` sums all rewards. `task_success` is the exact terminal label. A failed booking can earn process points.
+* Interactive Direct20 uses one system prompt, the 20 conversations and finally the fresh test order. Each completed demonstration gets a separate historical result with its ID, terminal event, ordered `step_scores`, process total and success label. Single and pooled skill induction reuse the same conversations under the learner's system prompt. The optional single-response interface embeds the conversations as reference data. Live observations omit rewards by default.
+
+The verifier reads the English orders and assistant actions. The ten successful transcripts alone must identify each device rule uniquely among 112 Boolean functions of at most two flags. It then checks the inferred rule against the policy on all 32 profiles. Use revision `31b043f5` to reproduce the previous structured histories.
 
 ## Venue policies
 
@@ -64,6 +74,8 @@ From an editable installation at the repository root, preview a prompt, check al
 
 ```sh
 python -B -m multi_select messages MR01 Q01
+python -B -m multi_select messages MR01 Q01 --condition direct20
+python -B -m meeting_room_env.recover tasks/multi_select/meeting-room/source/data/MR01/public/training/trajectories.jsonl
 python -B -m meeting_room_env verify-suite
 python -B -m multi_select.verify_training
 ```
