@@ -44,7 +44,7 @@ class BucketReviewTests(unittest.TestCase):
             "evaluation.baseline_suites": SimpleNamespace(Suite=lambda *_: suite),
         }), patch.object(prepare_event_suite, "catalog", return_value=set(projects)), \
                 patch.object(prepare_event_suite, "training_plan",
-                             side_effect=lambda *a, cross: dict(training, cross_members=3) if cross else training):
+                             side_effect=lambda *a, cross, selection: dict(training, cross_members=3) if cross else training):
             plan = prepare_event_suite.build_plan(self.root)
             predictive = prepare_event_suite.build_plan(self.root, l1_check="predict")
             cross_plan = prepare_event_suite.build_plan(self.root, l1_check="predict_cross")

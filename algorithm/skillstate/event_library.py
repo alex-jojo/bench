@@ -79,6 +79,9 @@ def run_library(inputs, instance, args, factory, version, refiner, *, partitione
     """Build the same event library with the selected record verification protocol."""
     data = for_family(read(args.buckets), inputs.family)
     allowed, section, cases = training_scope(inputs, instance, data, selection=proposal_only)
+    if proposal_only and inputs.family == 'multi_select':
+        from .llm_replay.selection_policy import selection_publication
+        version, title = selection_publication(inputs, instance, section)
     folder = args.output / 'L2' / inputs.family / instance
     manifest = folder / 'manifest.json'
     if folder.exists() and any(folder.iterdir()) and not manifest.exists():

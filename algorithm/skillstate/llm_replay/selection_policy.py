@@ -1,23 +1,36 @@
 """Publish compact multi-select decisions or the original v8 action text."""
 import json
+import re
 
 from ..python_replay.bucket_skills import dump
 from ..transition_evidence import GUIDES
+from . import action_rules
 from .group_refinement import VERSION as EVENT_VERSION
 
 VERSION = EVENT_VERSION + "_gb_ol_proposal_only_v1"
 OPTION_VERSION = EVENT_VERSION + "_pr_mr_proposal_only_v1"
+SELECTION_VERSION = EVENT_VERSION + "_gb_mr_ol_proposal_only_v2"
+SELECTION_TOOLS = {"GB": "pack", "MR": "enable_device", "OL": "add_section"}
 ACTION_VERSION = EVENT_VERSION + "_action_proposal_only_v1"
 DEPENDENCY_VERSION = EVENT_VERSION + "_dependency_proposal_only_v2"
 STATE_VERSION = EVENT_VERSION + "_state_prediction_proposal_only_v1"
 
 
-def publication(family, instance):
+def publication(family, instance, *, tool=None, skill_schema=""):
+    """Default to current actions. Archived switches and field writes keep their original protocol."""
     prefix = instance[:-2]
-    if family in (None, "multi_select") and prefix in ("GB", "OL"):
-        return VERSION, "Packing Policy" if prefix == "GB" else "Section Policy"
-    if family in (None, "multi_select") and prefix in ("PR", "MR"):
-        return OPTION_VERSION, ("Applicable Checks" if prefix == "PR" else "Devices That Should Be On")
+    if family in (None, "multi_select"):
+        if prefix == "PR":
+            return OPTION_VERSION, "Applicable Checks"
+        if prefix in SELECTION_TOOLS:
+            title = {"GB": "Packing Policy", "MR": "Devices That Should Be On", "OL": "Section Policy"}[prefix]
+            if prefix == "MR" and tool == "set_device":
+                return OPTION_VERSION, title
+            if prefix == "OL" and (tool == "write_section" or "section-ids-v2" in skill_schema.split("/")):
+                return VERSION, title
+            if tool is not None and tool != SELECTION_TOOLS[prefix]:
+                raise ValueError(f"{instance}: unexpected selection tool {tool!r}")
+            return SELECTION_VERSION, title
     if family == "dependency" and prefix in ("CU", "FP", "R", "W"):
         return DEPENDENCY_VERSION, "Dependency Skill Library"
     if family == "state_prediction" and prefix in GUIDES:
@@ -26,6 +39,15 @@ def publication(family, instance):
             (family is None and prefix in ("P", "Q"))):
         return ACTION_VERSION, "L2 Skill Library"
     raise ValueError("--no-replay supports GB/OL/PR/MR, MX/OD, state_prediction P/TK/Q/R and dependency CU/FP/R/W")
+
+
+def selection_publication(inputs, instance, section):
+    """Resolve the same action edition for planning and the final library manifest."""
+    tools = {leaf["event"].get("tool") for parent in section["buckets"] for leaf in parent["event_buckets"]}
+    if len(tools) > 1:
+        raise ValueError(f"{instance}: mixed selection tools in one library")
+    return publication(inputs.family, instance, tool=next(iter(tools), None),
+                       skill_schema=getattr(inputs, "skill_schema", ""))
 
 
 INSTRUCTION = """L1 skills are hypotheses. They may conflict with each other or with the
@@ -37,6 +59,47 @@ with the same decision into a short condition using the original flag names.
 Put only Include or Skip on the first line of each effect. Put the option
 and observed outcome on the next line. Keep any remaining ambiguity in
 unresolved."""
+
+
+CONDITIONS = """Use public task attributes in when, or "always" for a
+constant decision. Keep case, profile, record, state and opening identifiers
+out of conditions. Cite bucket IDs only in supporting_buckets. Combine identical
+conditions and effects into one branch with all supporting buckets."""
+
+REPAIR = """Return only the replacement when fields listed in editable_fields.
+Keep the named branch keys. The action, effects, citations and other branches
+are fixed. Use each cited bucket's state_counts to look up pre_action_states
+and its opening facts. Resolve opening_id by combining shared_opening with
+the corresponding entry in openings. Use identical wording for identical
+conditions with the same effect. Never invent a distinction to keep branches
+separate.
+""" + CONDITIONS
+
+
+_EXAMPLE = re.compile(
+    r"\b(?:(?:GB|MR|OL)\d{2}(?:-\d+)?|(?:R|S|O|E)\d+|profile[ _-]\d+|step/\d+|"
+    r"(?:task|profile|case|sample|training|record|bucket|state|opening|instance|trajectory|work[ _-]?order)"
+    r"[ _-]?(?:ids?|number|index)|source[./]case)\b|"
+    r"\b(?:case|profile|sample|trajectory|record|bucket|state|opening|work[ _-]?order)"
+    r"\s*(?:[=!<>]|\b(?:in|matches|prefix|suffix)\b|#?\d+)", re.I)
+
+
+def condition_check(records, evidence):
+    """Keep local evidence keys out of a policy while allowing catalog IDs and public fact names."""
+    identifiers = set(evidence.get("openings", ())) | set(evidence.get("pre_action_states", ()))
+    identifiers.update(evidence.get("concrete_events", ()))
+    identifiers.update(row["case"] for row in evidence.get("case_outcomes", ()))
+    for row in records:
+        identifiers.update((row["record_id"], row["bucket_id"], row["source"]["case"]))
+    literals = "|".join(re.escape(s) for s in sorted(identifiers, key=len, reverse=True) if len(s) > 1)
+    local = re.compile(r"(?<!\w)(?:" + literals + r")(?!\w)", re.I) if literals else None
+
+    def check(condition):
+        hit = _EXAMPLE.search(condition) or (local and local.search(condition))
+        if hit:
+            raise action_rules.ExampleIdentifier(hit.group())
+
+    return check
 
 
 def action_label(event):

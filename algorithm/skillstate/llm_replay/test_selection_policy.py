@@ -9,8 +9,9 @@ from unittest.mock import Mock, patch
 
 from ..python_replay.bucket_skills import build_tasks
 from ..python_replay.effect_buckets import for_family, group
+from ..python_replay import prepare_suite
 from ..python_replay.public_steps import extract_steps
-from . import action_rules, l2_refinement, selection_policy, synthesize_skills
+from . import action_rules, l2_refinement, prepare_event_suite, selection_policy, synthesize_skills
 from . import synthesize_event_l2 as cli
 from .test_replay import Model, finding, review
 
@@ -62,6 +63,133 @@ def proposal(data):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_selection_plan_and_public_actions(self):
+        projects = [("multi_select", p + "01") for p in ("GB", "MR", "OL", "PR")]
+        with TemporaryDirectory() as tmp, patch.object(prepare_event_suite, "catalog", return_value=set(projects)):
+            root = Path(tmp)
+            prepare_suite.prepare(root / "inputs", instances=projects)
+            default = prepare_event_suite.build_plan(root, "predict_cross")
+            jobs = prepare_event_suite.build_plan(root, "predict_cross", selection_no_replay=True)
+            for old, job in zip(default, jobs, strict=True):
+                iid = job["instance"]
+                if iid == "PR01":
+                    self.assertEqual(job, old)
+                    continue
+                self.assertNotIn("no_replay", old)
+                self.assertEqual(job["algorithm"], selection_policy.SELECTION_VERSION)
+                self.assertTrue(job["no_replay"])
+                self.assertIsNone(job["verification_protocol"])
+                self.assertEqual((job["training_cases"], job["groups"]), (20, 8))
+                receipt = job["l1_verification"]
+                self.assertEqual((receipt["algorithm"], receipt["prediction_target"], receipt["max_rewrites"]),
+                                 ("l1_bucket_prediction_cross_v2", "reward", 3))
+
+    def test_only_current_selection_actions_use_v2(self):
+        for iid, tool, version in (("PR01", "inspect", selection_policy.OPTION_VERSION),
+                                   ("MR01", "set_device", selection_policy.OPTION_VERSION),
+                                   ("OL01", "write_section", selection_policy.VERSION)):
+            self.assertEqual(selection_policy.publication("multi_select", iid, tool=tool)[0], version)
+        old = selection_policy.publication("multi_select", "OL01", tool="add_section",
+                                           skill_schema="multi_select/OL/section-ids-v2/interactive")
+        self.assertEqual(old[0], selection_policy.VERSION)
+        check = selection_policy.condition_check([], {"case_outcomes": [{"case": "sample-alpha"}]})
+        for condition in ("always", "not normally_remote", "first_order and gift_wrap", "training or large_meeting"):
+            check(condition)
+        for condition in ("R01/step/2", "OL01-002", "profile-18", "state_id == S1", "sample-alpha", "O2"):
+            with self.subTest(condition=condition), self.assertRaises(action_rules.ExampleIdentifier):
+                check(condition)
+
+    def test_selection_repairs_only_flagged_conditions_and_merges_in_round_zero(self):
+        for prefix, tool, arg, flag, final, detail in (
+                ("GB", "pack", "item", "birthday", "seal", "valid first pack"),
+                ("MR", "enable_device", "device", "presentation", "ready", "valid enable"),
+                ("OL", "add_section", "section", "normally_remote", "submit", "valid first addition")):
+            iid = prefix + "01"
+            action = dict(tool=tool, arguments={arg: "c"})
+            histories = {f"R{n:02d}": {
+                "initial": {flag: bool(n % 2)},
+                "step/1": dict(action=action, observation=dict(ok=True, reward=n % 2)),
+                "step/2": dict(action=dict(tool=final, arguments={}), observation=dict(ok=True)),
+                "task_success": bool(n % 2)} for n in (1, 2)}
+            with self.subTest(instance=iid), TemporaryDirectory() as tmp:
+                inputs, args = archive(Path(tmp), iid, histories)
+                args.l1_check = "predict_cross"
+                attempts = []
+                saved = dict(when="not " + flag, effect="Skip\nObserved zero.", supporting_buckets=[iid + "-001"])
+
+                def reply(data, meta):
+                    if meta["phase"] == "l1_predict":
+                        self.assertEqual(set(data), {"state", "action", "skill"})
+                        return {"prediction": int(meta["record_id"].startswith("R01/"))}
+                    if meta["phase"] == "l1_cross_review":
+                        return dict(verdict="no_counterexample", claim="Scoped claim.", reason="Outside scope.")
+                    self.assertEqual((meta["phase"], meta["round"]), ("propose", 0))
+                    attempts.append(data)
+                    self.assertEqual(data["action"], action)
+                    self.assertEqual(len(data["case_outcomes"]), 2)
+                    self.assertNotIn("operation_receipts", data)
+                    if len(attempts) == 1:
+                        first = dict(when="R01", effect="Include\nObserved one.", supporting_buckets=[iid + "-002"])
+                        other = dict(first, when=iid + "-001", supporting_buckets=[iid + "-001", iid + "-002"])
+                        rule = dict(id="R1", event=action, branches=[first, saved, other])
+                        return dict(rules=[rule], unresolved=["Check later."])
+                    self.assertEqual(data["branches"]["branch_2"], saved)
+                    if len(attempts) == 2:
+                        self.assertEqual(data["editable_fields"], {"branch_1": ["when"], "branch_3": ["when"]})
+                        return {"branch_1": {"when": flag}, "branch_3": {"when": "S1"}}
+                    self.assertEqual(data["editable_fields"], {"branch_3": ["when"]})
+                    return {"branch_3": {"when": " " + flag + " "}}
+
+                with patch.object(l2_refinement.baseline, "request", wraps=l2_refinement.baseline.request) as calls:
+                    cli.run_instance(inputs, iid, args, lambda _: Model(reply))
+                prompt, = [c.args[2][-1]["content"] for c in calls.call_args_list if c.args[5]["phase"] == "propose"]
+                self.assertIn(action_rules.SELECTION_PROPOSAL, prompt)
+                self.assertIn("including absent options", prompt)
+                self.assertIn(detail, prompt)
+                self.assertIn(selection_policy.CONDITIONS, prompt)
+                self.assertEqual(len(attempts), 3)
+                root = args.output / "L2/multi_select" / iid
+                manifest = cli.read(root / "manifest.json")
+                self.assertFalse(manifest["replay"])
+                self.assertEqual(manifest["algorithm"], selection_policy.SELECTION_VERSION)
+                self.assertEqual(manifest["l1_verification"]["prediction_target"], "reward")
+                selection, = manifest["selections"]
+                self.assertEqual(selection["selected_round"], 0)
+                result = cli.read(root / selection["directory"] / selection["policy_source"])["value"]
+                self.assertEqual(result["unresolved"], ["Check later."])
+                self.assertEqual(result["rules"][0]["branches"], [
+                    dict(when=flag, effect="Include\nObserved one.", supporting_buckets=[iid + "-002", iid + "-001"]),
+                    saved])
+                text = (root / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn(("ON if " if prefix == "MR" else "Include if ") + flag, text)
+                self.assertFalse(list(root.rglob("round-1")))
+                cli.run_instance(inputs, iid, args, lambda _: Model(self.fail))
+
+    def test_selection_rejects_conflicts_and_out_of_scope_repairs(self):
+        for conflict in (False, True):
+            with self.subTest(conflict=conflict), TemporaryDirectory() as tmp:
+                inputs, args = archive(Path(tmp), "GB01", gb_cases())
+                args.verify_l1 = "off"
+                attempts = []
+
+                def reply(data, meta):
+                    self.assertEqual((meta["phase"], meta["round"]), ("propose", 0))
+                    attempts.append(data)
+                    if "editable_fields" in data:
+                        return {"branch_1": {"when": "always", "effect": "Include"}}
+                    draft = proposal(data)
+                    branches = draft["rules"][0]["branches"]
+                    if conflict:
+                        branches.append(dict(branches[0], effect="Include"))
+                    else:
+                        branches[0]["when"] = "case_id == R01"
+                    return draft
+
+                with self.assertRaises(l2_refinement.baseline.InvalidCandidate):
+                    cli.run_instance(inputs, "GB01", args, lambda _: Model(reply))
+                self.assertEqual(len(attempts), 3)
+                self.assertFalse(list((args.output / "L2").rglob("SKILL.md")))
+
     def test_structured_histories_preserve_selection_evidence(self):
         from skill_experiments.family_inputs import FamilyInputs
         from ..python_replay.l2_refinement import prepare
@@ -182,6 +310,8 @@ class SelectionTests(unittest.TestCase):
                 manifest = cli.read(folder / "manifest.json")
                 self.assertEqual(manifest["groups"], original["groups"])
                 self.assertFalse(manifest["replay"])
+                self.assertEqual(manifest["algorithm"], selection_policy.SELECTION_VERSION if instance == "GB01"
+                                 else selection_policy.VERSION)
                 self.assertEqual(set(captured), set(old))
                 self.assertEqual(calls, ["propose"] * len(old))
                 for key, (prompt, schema) in captured.items():
@@ -189,7 +319,10 @@ class SelectionTests(unittest.TestCase):
                     self.assertEqual(schema, old_schema)
                     self.assertEqual(prompt[0], first[0])
                     self.assertIn("may conflict", prompt[1]["content"])
-                    self.assertEqual(prompt[1]["content"].replace("\n\n" + selection_policy.INSTRUCTION, ""),
+                    added = "\n\n" + selection_policy.INSTRUCTION
+                    if instance == "GB01":
+                        added += "\n" + selection_policy.CONDITIONS
+                    self.assertEqual(prompt[1]["content"].replace(added, ""),
                                      first[1]["content"])
                 for g in manifest["groups"]:
                     current = folder / g["directory"]

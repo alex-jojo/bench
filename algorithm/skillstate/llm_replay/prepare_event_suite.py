@@ -49,7 +49,8 @@ def training_plan(data, instance, training_ids, l1_file, *, cross=False, selecti
     return plan
 
 
-def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_replay=False, only_family=None):
+def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_replay=False,
+               selection_no_replay=False, only_family=None):
     from evaluation.baseline_suites import Suite
     from skill_experiments.family_inputs import FamilyInputs
 
@@ -72,14 +73,16 @@ def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_
             if not inputs.pyramid_context.strip():
                 raise ValueError(f'Missing public task context for {family}/{instance}')
             state_first = family == 'state_prediction' and state_no_replay
-            if state_first or (family == 'multi_select' and instance.startswith('OL')):
-                training_ids, _, _ = training_scope(inputs, instance, data, selection=state_first)
+            selection = (selection_no_replay and family == 'multi_select'
+                         and instance[:-2] in selection_policy.SELECTION_TOOLS)
+            if state_first or selection or (family == 'multi_select' and instance.startswith('OL')):
+                training_ids, section, _ = training_scope(inputs, instance, data, selection=state_first or selection)
             else:
                 training_ids = {inputs.training_id(row) for row in inputs.training(instance)}
             method = ('review' if l1_check == 'predict_cross' and family not in l1_verification.CROSS_FAMILIES
                       else l1_check)
             training = training_plan(data, instance, training_ids, root / 'l1' / family / instance / 'skills.json',
-                                     cross=method == 'predict_cross')
+                                     cross=method == 'predict_cross', selection=selection)
             suite = Suite(family, instance)
             if len(suite.questions) != 12 or (family == 'multi_select' and suite.protocol != 'interactive'):
                 raise ValueError(f'Unexpected held-out plan for {family}/{instance}')
@@ -87,8 +90,9 @@ def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_
                               algorithm=VERSION, verification_protocol=PROTOCOL, **training,
                               protocol=suite.protocol, heldout_cases=len(suite.questions),
                               case_workers=12, external_run=None)
-            if state_first or (family == 'dependency' and dependency_no_replay):
-                version, _ = selection_policy.publication(family, instance)
+            if state_first or selection or (family == 'dependency' and dependency_no_replay):
+                version, _ = (selection_policy.selection_publication(inputs, instance, section) if selection
+                              else selection_policy.publication(family, instance))
                 plans[key].update(no_replay=True, algorithm=version, verification_protocol=None)
             predictive_dependency = family == 'dependency' and method in ('predict', 'predict_cross')
             if family in l1_verification.DEFAULT_FAMILIES or predictive_dependency:
@@ -96,6 +100,8 @@ def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_
                                                      max_rewrites=l1_verification.MAX_L1_REWRITES)
                 if predictive_dependency or (family == 'state_prediction' and method == 'predict_cross'):
                     plans[key]['reuse_l1'] = False
+                    plans[key]['l1_verification']['prediction_target'] = l1_prediction.profile(family, instance)[0]
+                elif selection and method in ('predict', 'predict_cross'):
                     plans[key]['l1_verification']['prediction_target'] = l1_prediction.profile(family, instance)[0]
                 if method != 'review':
                     plans[key]['l1_verification']['mode'] = method
@@ -175,9 +181,11 @@ def validate_library(folder, job):
     return data
 
 
-def write_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_replay=False, only_family=None):
+def write_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_replay=False,
+               selection_no_replay=False, only_family=None):
     plan = build_plan(root, l1_check, dependency_no_replay=dependency_no_replay,
-                      state_no_replay=state_no_replay, only_family=only_family)
+                      state_no_replay=state_no_replay, selection_no_replay=selection_no_replay,
+                      only_family=only_family)
     target = root / 'plan.json'
     if target.exists() and read(target) != plan and (root / 'jobs').exists():
         raise ValueError('Existing job receipts belong to a different plan. Use a fresh run directory.')
@@ -196,6 +204,9 @@ if __name__ == '__main__':
                         help='Publish the first L2 proposal for P, TK, Q and rail R without L2 replay.')
     parser.add_argument('--dependency-no-replay', action='store_true',
                         help='Publish the first L2 proposal for CU, FP, ledger R and W without L2 replay.')
+    parser.add_argument('--selection-no-replay', action='store_true',
+                        help='Publish round-zero decisions for GB, MR v2 and OL v3 without L2 replay.')
     args = parser.parse_args()
     write_plan(args.run_dir, args.l1_check, dependency_no_replay=args.dependency_no_replay,
-               state_no_replay=args.state_no_replay, only_family=args.family)
+               state_no_replay=args.state_no_replay, selection_no_replay=args.selection_no_replay,
+               only_family=args.family)

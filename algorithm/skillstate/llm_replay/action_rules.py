@@ -3,6 +3,7 @@ from collections import defaultdict
 
 from jsonschema import Draft7Validator
 
+from ..python_replay import l2_refinement as baseline
 from ..python_replay.l1_support import encode
 from ..python_replay.l2_refinement import object_schema
 
@@ -68,6 +69,8 @@ targets, including unchanged devices. The starting state only affects which call
 are needed. Keep it out of the target conditions.""",
 }
 
+NO_REPLAY_PROPOSALS = {**SELECTION_PROPOSALS, **OPTION_PROPOSALS}
+
 REFLECT = """Revise the branches of the single action rule using the supplied training
 triples and replay findings. Compare the selected branch's prediction to the observed
 effect. For an uncovered state, add a branch only when supported. Keep supported cases,
@@ -94,6 +97,56 @@ def policy_schema(event, cards):
                           'branches': {'type': 'array', 'items': branch}})
     return object_schema({'rules': {'type': 'array', 'minItems': 1, 'maxItems': 1, 'items': rule},
                           'unresolved': {'type': 'array', 'items': text}})
+
+
+class ExampleIdentifier(ValueError):
+    def __init__(self, token, message=None):
+        self.token = token
+        super().__init__(message or f"Branch 'when' uses an example identifier ({token!r}).")
+
+
+def prepare_branches(branches, *, check):
+    """Report every offending condition against the original branch numbering."""
+    invalid = {}
+    for index, branch in enumerate(branches, 1):
+        try:
+            check(branch["when"].strip())
+        except ExampleIdentifier as exc:
+            invalid[f"branch_{index}"] = exc.token
+    if invalid:
+        raise baseline.RuleFieldError(
+            "Example identifiers found in when (first match per branch): " + encode(invalid),
+            {name: ["when"] for name in invalid})
+
+    # Merge only exact matches. The action validator still rejects a shared
+    # condition with conflicting effects. Retain the first appearance of each ID.
+    merged = {}
+    for branch in branches:
+        key = branch["when"].strip(), branch["effect"].strip()
+        if key not in merged:
+            merged[key] = branch
+        else:
+            first = merged[key]
+            citations = dict.fromkeys(first["supporting_buckets"] + branch["supporting_buckets"])
+            merged[key] = dict(first, supporting_buckets=list(citations))
+    return list(merged.values())
+
+
+def repair_conditions(context, instruction, facts, policy, error):
+    """Constrain retries to invalid predicates and reconstruct the entire rule locally."""
+    rule, = policy["rules"]
+    branches = {f"branch_{i}": b for i, b in enumerate(rule["branches"], 1)}
+    field = object_schema({"when": {"type": "string", "minLength": 1}})
+    wire = object_schema({name: field for name in error.fields})
+    payload = dict(facts, branches=branches, validation_error=str(error), editable_fields=error.fields)
+    prompt = baseline.messages(context, instruction, payload, compact=True)
+
+    def assemble(edits):
+        updated = [dict(branch, when=edits[name]["when"]) if name in error.fields else branch
+                   for name, branch in branches.items()]
+        return {**policy, "rules": [{**rule, "branches": updated}]}
+
+    return prompt, wire, assemble
 
 
 def validator(schema, *, check_condition=None, prepare_branches=None):

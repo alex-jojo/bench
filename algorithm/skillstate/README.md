@@ -1,32 +1,63 @@
-# SkillState Predict Cross v2 + L2 No Replay
+# SkillState Predict Cross v2 + L2 No Replay v2
 
 For Board, Tank, Queue Editor and Rail Junction, see the
 [one-step state prediction guide](STATE_PREDICTION.md).
 
-## Dependency tasks
-
 This writer learns an action policy from the 20 public training trajectories
-of a single dependency instance. It supports component upgrade (`CU`),
-floor plan (`FP`), grouped ledger (`R`) and workshop (`W`), IDs 01 through 12.
-Use `--family dependency` to distinguish ledger IDs from railway IDs.
+of one instance. Install the package with `python -m pip install -e ".[skillstate]"`.
+The writer uses a local vLLM server with the served model name `Qwen3-8B`, a
+32,768-token context window, thinking enabled and structured JSON output.
+The examples assume physical GPU 0, port 19210 and an available `nvidia-smi`.
+Use a fresh output directory when changing inputs or verification settings.
 
-## Run the writer
+## Gift boxes, meeting rooms and onboarding letters
 
-From the repository root, install the package and prepare all four dependency
-environments. This step runs on the CPU. It groups public actions by observed
-effect and event, checks training coverage, and separates protocol steps.
+The three environments share L1 extraction, blind reward prediction,
+same-action counterexample checks and up to three rewrites. L2 receives
+one group per catalog ID with its verified cards, public observations and
+all 20 completion records. The existing selection prompt checks successful
+final sets and first-use rewards. Submission stays outside the learned actions.
+
+| Environment | Action | Completion | Policy wording |
+| --- | --- | --- | --- |
+| GB | `pack(item)` | `seal()` | Include / Skip |
+| MR v2 | `enable_device(device)` | `ready()` | ON / OFF |
+| OL v3 | `add_section(section)` | `submit()` | Include / Skip |
+
+Prepare the current public histories and run the writer for MR01 from the
+repository root. Change both occurrences of the instance ID and the bucket
+file prefix together for a different store, venue or company.
 
 ```sh
-python -m pip install -e ".[skillstate]"
-python -m algorithm.skillstate.python_replay.prepare_suite runs/cross/inputs --family dependency
+python -m algorithm.skillstate.python_replay.prepare_suite runs/selection/inputs --family multi_select
+python -m algorithm.skillstate.llm_replay.synthesize_event_l2 MR01 \
+  --family multi_select --gpu 0 --port 19210 --workers 4 \
+  --buckets runs/selection/inputs/multi_select/MR-buckets.json \
+  --output runs/selection/MR01 --verify-l1 --l1-check predict_cross \
+  --l1-rewrites 3 --no-replay --max-reflections 0
 ```
 
-Use a local vLLM server with the served model name `Qwen3-8B`, a 32,768-token
-context window, thinking enabled and support for structured JSON output.
-The example assumes physical GPU 0, port 19210 and an available `nvidia-smi`.
-Choose a fresh output directory when changing inputs or verification settings.
+Check `L2/multi_select/MR01/manifest.json` under the output directory for
+the algorithm suffix `_gb_mr_ol_proposal_only_v2`, L1 target `reward`,
+`replay: false` and eight selections at round 0. The sibling `SKILL.md`
+contains the compact decisions. The writer validates their structure.
+Accuracy requires separate evaluation.
+
+To plan the full multi-select suite, pass `--family multi_select`,
+`--selection-no-replay` and `--l1-check predict_cross` to
+`algorithm.skillstate.llm_replay.prepare_event_suite`. The selection switch
+applies only to GB, MR and OL. Use the recorded revision and training format
+when reproducing archived experiments. The current MR and OL inputs use
+structured histories. Regenerate buckets and skills when switching from chat.
+
+## Dependency tasks
+
+The dependency writer supports component upgrade (`CU`), floor plan (`FP`),
+grouped ledger (`R`) and workshop (`W`), IDs 01 through 12. Use
+`--family dependency` to distinguish ledger IDs from railway IDs.
 
 ```sh
+python -m algorithm.skillstate.python_replay.prepare_suite runs/cross/inputs --family dependency
 python -m algorithm.skillstate.llm_replay.synthesize_event_l2 CU02 \
   --family dependency --gpu 0 --port 19210 --workers 4 \
   --buckets runs/cross/inputs/dependency/CU-buckets.json \
@@ -44,7 +75,7 @@ the card's full round before rewriting it. Cached responses keep their
 original record paths. With one writer per GPU, seven GPUs running four
 requests each allow up to 28 concurrent requests.
 
-## How the two stages work
+### How the dependency writer works
 
 1. The writer produces an L1 observation card for each action and effect
    bucket. The dependency prompt distinguishes the available inventory,
@@ -60,7 +91,9 @@ requests each allow up to 28 concurrent requests.
    `--no-replay` publishes each group's first valid proposal at round 0.
    The L1 checks still run. The writer skips L2 replay and reflection.
 
-The dependency proposal protocol v2 reserves bucket IDs for
+## Shared round-zero validation
+
+Both v2 proposal protocols reserve bucket IDs for
 `supporting_buckets`. If a condition uses a training identifier, the
 next request can edit only the flagged `when` fields. Each response is
 checked again within the existing three attempts for round 0. A repair
@@ -70,7 +103,7 @@ outer whitespace share one branch with all citations in first-seen order.
 Different effects under one condition still fail validation. Use a fresh
 output directory for the new version.
 
-## Outputs and evaluation
+## Dependency outputs and evaluation
 
 Paths below are relative to `runs/cross/CU02`.
 
@@ -98,12 +131,14 @@ python -m skill_experiments eval dependency CU02 skill_state \
 
 ## Offline checks
 
-These tests exercise dependency and state prediction prompts, ordered
+These tests exercise multi-select, dependency and state prediction prompts, ordered
 feedback, the shared request limit, cache reuse and round-zero publication.
 They use scripted model responses and require no inference server.
 
 ```sh
-python -m unittest algorithm.skillstate.llm_replay.test_dependency_cross \
+python -m unittest algorithm.skillstate.llm_replay.test_selection_policy \
+  algorithm.skillstate.llm_replay.test_l1_cross \
+  algorithm.skillstate.llm_replay.test_dependency_cross \
   algorithm.skillstate.llm_replay.test_state_cross \
   algorithm.skillstate.llm_replay.test_l1_concurrency
 ```

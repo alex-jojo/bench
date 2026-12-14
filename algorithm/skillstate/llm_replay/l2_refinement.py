@@ -94,6 +94,9 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
     field_repair = None
     evidence_format = "unique_pre_action_states_with_l1_skills_v2"
     evidence_guide = baseline.STATE_EVIDENCE
+    compact = False
+    if proposal_only and (family is None or max_reflections):
+        raise ValueError("Proposal-only publication requires one action without reflections")
     if family is None:
         schema = baseline.scoped_policy_schema(cards)
         validate = lambda value: baseline.validate_policy(baseline.scope_candidate_priorities(value), cards)
@@ -108,7 +111,19 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         proposal = action_rules.PROPOSE + baseline.LEGACY_INVENTORY
         source = records[0]["source"]
         tool = event.get("tool") if isinstance(event, dict) else None
-        if source.get("family", getattr(inputs, "family", None)) == "multi_select" and isinstance(tool, str):
+        if proposal_only:
+            protocol, _ = selection_policy.publication(
+                inputs.family, instance, tool=tool, skill_schema=getattr(inputs, "skill_schema", ""))
+            judge = None
+            compact = protocol in (selection_policy.SELECTION_VERSION, selection_policy.VERSION,
+                                   selection_policy.OPTION_VERSION)
+        else:
+            protocol, judge = action_rules.PROTOCOL, FILTERED_JUDGE + "\n" + action_rules.JUDGE
+        if compact:
+            proposal = action_rules.NO_REPLAY_PROPOSALS.get((instance[:-2], tool))
+            if proposal is None:
+                raise ValueError("Expected a multi-select decision")
+        elif source.get("family", getattr(inputs, "family", None)) == "multi_select" and isinstance(tool, str):
             proposal = action_rules.SELECTION_PROPOSALS.get((instance[:-2], tool), proposal)
         reflection = action_rules.REFLECT + baseline.LEGACY_INVENTORY
         check_condition = None
@@ -119,21 +134,24 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
             evidence_guide = transition_evidence.guide(instance)
             evidence = transition_evidence.proposal_evidence(event, cards, records)
             evidence_format = "one_step_transitions_with_l1_skills_v1"
+        elif protocol == selection_policy.SELECTION_VERSION:
+            check = selection_policy.condition_check(records, evidence)
+            prepare_branches = partial(action_rules.prepare_branches, check=check)
+            field_repair = partial(action_rules.repair_conditions, inputs.pyramid_context,
+                                   selection_policy.REPAIR, evidence)
         elif source.get("family") == "dependency":
             check = dependency_conditions.condition_check(records, evidence)
             if proposal_only:
                 proposal = dependency_conditions.PROPOSE
                 calls = dependency_conditions.operation_receipts(records)
                 evidence.update(operation_receipts=calls, inventory_counts=dependency_conditions.inventory_counts(calls))
-                prepare_branches = partial(dependency_conditions.prepare_branches, check=check)
+                prepare_branches = partial(action_rules.prepare_branches, check=check)
                 field_repair = partial(dependency_conditions.repair_conditions, inputs.pyramid_context, evidence)
             else:
                 check_condition = check
             proposal += dependency_conditions.INSTRUCTION
             reflection += dependency_conditions.INSTRUCTION
-        elif proposal_only and (instance[:-2], tool) in action_rules.OPTION_PROPOSALS:
-            proposal = action_rules.OPTION_PROPOSALS[instance[:-2], tool]
-        elif event != source["event"]:
+        elif event != source["event"] and tool == "write_section":
             proposal += "\n" + action_rules.OL_BINDING
             reflection += "\n" + action_rules.OL_BINDING
         schema = action_rules.policy_schema(event, cards)
@@ -143,7 +161,6 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
                      "Only group_record_ids are replayed for this action. Use those records for group-level claims.")
             proposal += scope
             reflection += scope
-        protocol, judge = action_rules.PROTOCOL, FILTERED_JUDGE + "\n" + action_rules.JUDGE
     outcomes = evidence.get("case_outcomes", [])
     if outcomes:
         proposal += "\n" + baseline.outcome_instruction(outcomes)
@@ -159,18 +176,10 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
             instructions += DELTA_INSTRUCTION
         proposal = proposal.replace(baseline.LEGACY_INVENTORY, instructions)
         reflection = reflection.replace(baseline.LEGACY_INVENTORY, instructions)
-    if proposal_only:
-        if family is None or max_reflections:
-            raise ValueError("Proposal-only publication requires one action without reflections")
-        protocol, _ = selection_policy.publication(inputs.family, instance)
-        judge = None
-        compact = protocol in (selection_policy.VERSION, selection_policy.OPTION_VERSION)
-        if compact:
-            proposals = (action_rules.OPTION_PROPOSALS if protocol == selection_policy.OPTION_VERSION
-                         else action_rules.SELECTION_PROPOSALS)
-            if (instance[:-2], tool) not in proposals:
-                raise ValueError("Expected a multi-select decision")
-            proposal += "\n\n" + selection_policy.INSTRUCTION
+    if compact:
+        proposal += "\n\n" + selection_policy.INSTRUCTION
+        if protocol == selection_policy.SELECTION_VERSION:
+            proposal += "\n" + selection_policy.CONDITIONS
     if not 0 <= max_reflections <= 3:
         raise ValueError("At most three reflection rounds are supported")
     folder.mkdir(parents=True, exist_ok=True)
