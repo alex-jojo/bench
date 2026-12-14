@@ -90,13 +90,17 @@ def policy_schema(event, cards):
                           'unresolved': {'type': 'array', 'items': text}})
 
 
-def validator(schema, *, check_condition=None):
+def validator(schema, *, check_condition=None, prepare_branches=None):
     check = Draft7Validator(schema)
 
     def validate(policy):
         error = next(check.iter_errors(policy), None)
         if error:
             raise ValueError(f'Invalid action rule at {list(error.path)}: {error.message}')
+        if prepare_branches:
+            rule, = policy['rules']
+            branches = prepare_branches(rule['branches'])
+            policy = {**policy, 'rules': [{**rule, 'branches': branches}]}
         conditions = set()
         for b in policy['rules'][0]['branches']:
             condition = b['when'].strip()

@@ -89,6 +89,7 @@ def refine(inputs, instance, rows, data, folder, factory, workers, max_reflectio
 
 def refine_group(inputs, instance, cards, evidence, records, bucket_schema, folder, factory, workers,
                  max_reflections, *, family=None, proposal_only=False, l1_verification=None):
+    field_repair = None
     if family is None:
         schema = baseline.scoped_policy_schema(cards)
         validate = lambda value: baseline.validate_policy(baseline.scope_candidate_priorities(value), cards)
@@ -108,12 +109,17 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
             proposal = action_rules.SELECTION_PROPOSALS.get((instance[:-2], tool), proposal)
         reflection = action_rules.REFLECT + baseline.LEGACY_INVENTORY
         check_condition = None
+        prepare_branches = None
         if source.get("family") == "dependency":
-            check_condition = dependency_conditions.condition_check(records, evidence)
+            check = dependency_conditions.condition_check(records, evidence)
             if proposal_only:
                 proposal = dependency_conditions.PROPOSE
                 calls = dependency_conditions.operation_receipts(records)
                 evidence.update(operation_receipts=calls, inventory_counts=dependency_conditions.inventory_counts(calls))
+                prepare_branches = partial(dependency_conditions.prepare_branches, check=check)
+                field_repair = partial(dependency_conditions.repair_conditions, inputs.pyramid_context, evidence)
+            else:
+                check_condition = check
             proposal += dependency_conditions.INSTRUCTION
             reflection += dependency_conditions.INSTRUCTION
         elif proposal_only and (instance[:-2], tool) in action_rules.OPTION_PROPOSALS:
@@ -121,7 +127,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         elif event != source["event"]:
             proposal += "\n" + action_rules.OL_BINDING
             reflection += "\n" + action_rules.OL_BINDING
-        validate = action_rules.validator(schema, check_condition=check_condition)
+        validate = action_rules.validator(schema, check_condition=check_condition, prepare_branches=prepare_branches)
         if any('evidence_scope' in card for card in cards):
             scope = ("\nFor a card with evidence_scope, its text summarizes source_card_count records. "
                      "Only group_record_ids are replayed for this action. Use those records for group-level claims.")
@@ -185,7 +191,8 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         try:
             propose = partial(baseline.request, factory, current / "candidate", prompt, schema, validate,
                               {"endpoint": "extraction", "phase": "propose" if round_id == 0 else "reflection",
-                               "instance": instance, "round": round_id}, candidate_cards=cards)
+                               "instance": instance, "round": round_id}, candidate_cards=cards,
+                              field_repair=field_repair)
             policy = propose() if request_pool is None else request_pool.submit(propose).result()
         except baseline.InvalidCandidate as exc:
             if not candidates:

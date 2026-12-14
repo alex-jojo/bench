@@ -7,7 +7,7 @@ from .group_refinement import VERSION as EVENT_VERSION
 VERSION = EVENT_VERSION + "_gb_ol_proposal_only_v1"
 OPTION_VERSION = EVENT_VERSION + "_pr_mr_proposal_only_v1"
 ACTION_VERSION = EVENT_VERSION + "_action_proposal_only_v1"
-DEPENDENCY_VERSION = EVENT_VERSION + "_dependency_proposal_only_v1"
+DEPENDENCY_VERSION = EVENT_VERSION + "_dependency_proposal_only_v2"
 
 
 def publication(family, instance):

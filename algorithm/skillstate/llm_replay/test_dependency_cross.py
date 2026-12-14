@@ -2,17 +2,20 @@
 import json
 import unittest
 from collections import Counter
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from ..python_replay import dependency_evidence as evidence
+from ..python_replay import l2_refinement as baseline
 from ..python_replay import prepare_suite
 from ..python_replay.effect_buckets import for_family, group
 from ..python_replay.public_steps import extract_steps
 from . import dependency_conditions, l1_cross, l1_prediction, selection_policy, synthesize_event_l2 as cli, synthesize_skills
 from .prepare_event_suite import training_plan, validate_library
+from . import action_rules
 from .test_event_l2 import action_rule
 from .test_replay import Model
 
@@ -155,6 +158,100 @@ class DependencyCross(unittest.TestCase):
         (folder / "manifest.json").write_text(json.dumps(manifest))
         with self.assertRaisesRegex(ValueError, "one v8 rule"):
             validate_library(folder, job)
+
+    def test_repair_only_bad_conditions_then_merge_in_round_zero(self):
+        good = "'input' in available_outputs"
+        saved = dict(when="'input' not in available_outputs", effect="The candidate is void.",
+                     supporting_buckets=["FP08-002"])
+        requests = []
+
+        def reply(data, meta):
+            if meta["phase"] == "bucket_skill":
+                return {"skill": "Processing completes with input."}
+            if meta["phase"] == "l1_predict":
+                return {"prediction": "processing_completed" if data["state"]["state"]["available_outputs"]
+                        else "candidate_void"}
+            if meta["phase"] == "l1_cross_review":
+                return dict(verdict="no_counterexample", claim="Requires input.", reason="Consistent.")
+            self.assertEqual((meta["phase"], meta["round"]), ("propose", 0))
+            requests.append(data)
+            if len(requests) == 1:
+                rule = action_rule(data, "work_order_id == 'floor-plan-FP08-training-R02'")
+                first, = rule["branches"]
+                first["supporting_buckets"] = ["FP08-001"]
+                rule["branches"].extend([saved, dict(first, when="bucket_id == 'FP08-002'",
+                                                     supporting_buckets=["FP08-002"])])
+                return dict(rules=[rule], unresolved=["The cost is unknown."])
+            self.assertEqual(data["branches"]["branch_2"], saved)
+            self.assertEqual(data["operation_receipts"], requests[0]["operation_receipts"])
+            if len(requests) == 2:
+                self.assertEqual(data["editable_fields"], {"branch_1": ["when"], "branch_3": ["when"]})
+                return {"branch_1": {"when": good}, "branch_3": {"when": "state is S1"}}
+            self.assertEqual(data["editable_fields"], {"branch_3": ["when"]})
+            self.assertEqual(data["branches"]["branch_1"]["when"], good)
+            return {"branch_3": {"when": good}}
+
+        histories = {
+            "R02": history("floor-plan-FP08-training-R02", "process", ["input"], "processing_completed"),
+            "R01": history("floor-plan-FP08-training-R01", "process", [], "candidate_void"),
+        }
+        folder = self.writer("FP08", histories, reply) / "L2/dependency/FP08"
+        self.assertEqual(len(requests), 3)
+        self.assertFalse(list(folder.rglob("verification.json")))
+        self.assertFalse(list(folder.rglob("round-1")))
+        policy = cli.read(next(folder.glob("*/round-0/candidate/result.json")))["value"]
+        self.assertEqual(policy["unresolved"], ["The cost is unknown."])
+        self.assertEqual(policy["rules"][0]["branches"], [
+            dict(when=good, effect="The recorded action succeeds.", supporting_buckets=["FP08-001", "FP08-002"]),
+            saved])
+        self.assertIn("evidence: FP08-001, FP08-002", (folder / "SKILL.md").read_text(encoding="utf-8"))
+
+    def test_duplicate_branches_keep_evidence_and_reject_conflicts(self):
+        cards = [dict(bucket_id=bid) for bid in ("B1", "B2", "B3")]
+        event = {"name": "process"}
+        schema = action_rules.policy_schema(event, cards)
+        prepare = partial(dependency_conditions.prepare_branches, check=dependency_conditions.condition_check([], {}))
+        validate = action_rules.validator(schema, prepare_branches=prepare)
+        first = dict(when="Input present", effect="Produce output.", supporting_buckets=["B2", "B1"])
+        other = dict(first, when="Alternative present")
+        duplicate = dict(first, supporting_buckets=["B1", "B3", "B3"])
+        rule = dict(id="R1", event=event, branches=[first, other, duplicate])
+        draft = dict(rules=[rule], unresolved=[])
+        result = validate(draft)
+        self.assertEqual(result["rules"][0]["branches"],
+                         [dict(first, supporting_buckets=["B2", "B1", "B3"]), other])
+        self.assertEqual(validate(result), result)
+        self.assertEqual(first["supporting_buckets"], ["B2", "B1"])
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            action_rules.validator(schema)(draft)
+        for change in [dict(effect="Void the candidate."), dict(effect="Produce output. Cite bucket B3."),
+                       dict(supporting_buckets=["unknown"]), dict(when=" "), dict(effect=" ")]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate(dict(draft, rules=[dict(rule, branches=[first, dict(duplicate, **change)])]))
+
+    def test_repair_rejects_out_of_scope_edits_and_stops_after_three_attempts(self):
+        cards = [dict(bucket_id="B1")]
+        schema = action_rules.policy_schema({"name": "process"}, cards)
+        check = dependency_conditions.condition_check([], {"pre_action_states": {"S1": {}}})
+        validate = action_rules.validator(schema, prepare_branches=partial(dependency_conditions.prepare_branches,
+                                                                          check=check))
+        draft = action_rule(dict(action={"name": "process"}, buckets=cards), "S1")
+        attempts = []
+
+        def reply(data, meta):
+            attempts.append(data)
+            if len(attempts) == 1:
+                return dict(rules=[draft], unresolved=[])
+            if len(attempts) == 2:
+                return {"branch_1": dict(when="Input present", effect="Unrelated effect.")}
+            return {"branch_1": dict(when="Input present"), "branch_2": dict(when="Always")}
+
+        with self.assertRaises(baseline.InvalidCandidate):
+            baseline.request(lambda _: Model(reply), self.root, baseline.messages("Context", "Propose", {}),
+                             schema, validate, {"phase": "propose"}, candidate_cards=cards,
+                             field_repair=partial(dependency_conditions.repair_conditions, "Context", {}))
+        self.assertEqual(len(attempts), 3)
+        self.assertFalse((self.root / "result.json").exists())
 
     def test_workshop_submission_targets_and_excluded_handoff(self):
         cases = {

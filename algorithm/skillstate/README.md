@@ -48,6 +48,16 @@ output directory together. For example, `R01` uses `R-buckets.json`.
    `--no-replay` publishes each group's first valid proposal at round 0.
    The L1 checks still run. The writer skips L2 replay and reflection.
 
+The dependency proposal protocol v2 reserves bucket IDs for
+`supporting_buckets`. If a condition uses a training identifier, the
+next request can edit only the flagged `when` fields. Each response is
+checked again within the existing three attempts for round 0. A repair
+cannot change an effect, the action, the evidence list or an unrelated
+condition. Branches with identical `when` and `effect` text after trimming
+outer whitespace share one branch with all citations in first-seen order.
+Different effects under one condition still fail validation. Use a fresh
+output directory for the new version.
+
 ## Outputs and evaluation
 
 Paths below are relative to `runs/cross/CU02`.
