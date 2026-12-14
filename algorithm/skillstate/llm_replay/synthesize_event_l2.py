@@ -14,9 +14,13 @@ from .synthesize_skills import main
 def run_instance(inputs, instance, args, factory):
     mode = verification_mode(args, inputs.family)
     if getattr(args, 'no_replay', False):
-        version, title = selection_policy.publication(inputs.family, instance)
+        version, title = selection_policy.publication(inputs.family, instance, l1_check=getattr(args, 'l1_check', None))
         if args.max_reflections:
             raise ValueError('--no-replay cannot run reflections')
+        if version == selection_policy.BOOLEAN_VERSION:
+            # The default event partition unites all four labels under submitted:*.
+            return run_library(inputs, instance, args, factory, version, refine_group,
+                               proposal_only=True, title=title, l1_mode=mode)
         return run_library(inputs, instance, args, factory, version, refine_group,
                            partitioner=partial(partition_actions, selection=True),
                            parallel_actions=True, proposal_only=True, title=title,

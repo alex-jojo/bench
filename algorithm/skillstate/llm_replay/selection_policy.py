@@ -1,4 +1,4 @@
-"""Publish compact multi-select decisions or the original v8 action text."""
+"""Select the first-proposal protocol and publish its solver-facing policy."""
 import json
 import re
 
@@ -14,9 +14,10 @@ SELECTION_TOOLS = {"GB": "pack", "MR": "enable_device", "OL": "add_section"}
 ACTION_VERSION = EVENT_VERSION + "_action_proposal_only_v1"
 DEPENDENCY_VERSION = EVENT_VERSION + "_dependency_proposal_only_v2"
 STATE_VERSION = EVENT_VERSION + "_state_prediction_proposal_only_v1"
+BOOLEAN_VERSION = EVENT_VERSION + "_boolean_ordered_proposal_only_v1"
 
 
-def publication(family, instance, *, tool=None, skill_schema=""):
+def publication(family, instance, *, tool=None, skill_schema="", l1_check=None):
     """Default to current actions. Archived switches and field writes keep their original protocol."""
     prefix = instance[:-2]
     if family in (None, "multi_select"):
@@ -35,10 +36,13 @@ def publication(family, instance, *, tool=None, skill_schema=""):
         return DEPENDENCY_VERSION, "Dependency Skill Library"
     if family == "state_prediction" and prefix in GUIDES:
         return STATE_VERSION, "One-Step State Transitions"
-    if ((family in (None, "boolean") and prefix in ("MX", "OD")) or
-            (family is None and prefix in ("P", "Q"))):
+    if family in (None, "boolean") and prefix in ("MX", "OD", "CO", "HT"):
+        if l1_check == "predict_cross":
+            return BOOLEAN_VERSION, "Boolean Decision Policy"
         return ACTION_VERSION, "L2 Skill Library"
-    raise ValueError("--no-replay supports GB/OL/PR/MR, MX/OD, state_prediction P/TK/Q/R and dependency CU/FP/R/W")
+    if family is None and prefix in ("P", "Q"):
+        return ACTION_VERSION, "L2 Skill Library"
+    raise ValueError("--no-replay supports GB/OL/PR/MR, MX/OD/CO/HT, state_prediction P/TK/Q/R and dependency CU/FP/R/W")
 
 
 def selection_publication(inputs, instance, section):

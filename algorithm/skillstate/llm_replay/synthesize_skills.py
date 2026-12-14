@@ -46,7 +46,7 @@ def main(*, runner=run_instance, description=__doc__, allow_no_replay=False):
     parser.add_argument("--max-reflections", type=int, choices=range(4))
     if allow_no_replay:
         parser.add_argument("--no-replay", action="store_true",
-                            help="Publish the first L2 proposal for GB/OL/PR/MR, MX/OD, state_prediction or dependency")
+                            help="Publish the first L2 proposal for GB/OL/PR/MR, MX/OD/CO/HT, state_prediction or dependency")
     if allow_no_replay or runner is run_instance:
         from .l1_verification import CHECKS, CROSS_FAMILIES, MAX_L1_REWRITES
 
@@ -60,7 +60,7 @@ def main(*, runner=run_instance, description=__doc__, allow_no_replay=False):
         parser.add_argument("--l1-check", choices=CHECKS,
                             help="Use review (default), predict, or predict_cross for blind in-bucket "
                                  "prediction and same-action counterexample review in multi_select, "
-                                 "state_prediction or dependency")
+                                 "state_prediction, boolean or dependency")
         parser.add_argument("--l1-rewrites", type=int, choices=range(MAX_L1_REWRITES + 1),
                             help="Maximum rewrites per L1 card after the initial review "
                                  f"(default 0 for audit only, {MAX_L1_REWRITES} before L2)")
@@ -89,11 +89,11 @@ def main(*, runner=run_instance, description=__doc__, allow_no_replay=False):
                 family, _ = resolve(iid, args.family or families.get(iid))
                 if selection:
                     from .selection_policy import publication
-                    publication(family, iid)
+                    publication(family, iid, l1_check=args.l1_check)
             except ValueError as exc:
                 parser.error(str(exc))
             if cross and family not in CROSS_FAMILIES:
-                parser.error("--l1-check predict_cross is available only for multi_select, state_prediction and dependency")
+                parser.error("--l1-check predict_cross is available only for multi_select, state_prediction, boolean and dependency")
     from .replay_pool import replay_factory
     if selection or getattr(args, "verify_l1", None) == "only":
         factory = model_factory(args.gpu, args.port)

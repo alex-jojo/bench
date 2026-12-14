@@ -3,11 +3,11 @@ import hashlib
 import json
 from functools import partial
 
-from .. import transition_evidence
+from .. import boolean_evidence, transition_evidence
 from ..python_replay.bucket_skills import dump
 from ..python_replay import l2_refinement as baseline
 from ..python_replay.task_effects import DELTA_INSTRUCTION, PUBLIC_SCHEMAS, SEMANTIC_SCHEMA, SEMANTIC_SCHEMAS
-from . import action_rules, dependency_conditions, group_refinement as grouped, selection_policy
+from . import action_rules, boolean_policy, dependency_conditions, group_refinement as grouped, selection_policy
 from .event_family import rule_action
 from .replay import FILTERED_JUDGE, JUDGE, summarize, verify
 
@@ -97,7 +97,16 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
     compact = False
     if proposal_only and (family is None or max_reflections):
         raise ValueError("Proposal-only publication requires one action without reflections")
-    if family is None:
+    boolean = proposal_only and family == "submitted:*" and inputs.family == "boolean"
+    if boolean:
+        labels = inputs.training(instance)[0]["initial_observation"]["options"]
+        schema, validate = boolean_policy.proposal(instance[:-2], cards, labels)
+        evidence = boolean_policy.evidence(cards, records, labels)
+        evidence_format = "boolean_submission_buckets_v1"
+        evidence_guide = ""
+        proposal, reflection = boolean_policy.PROPOSE, None
+        protocol, judge = selection_policy.BOOLEAN_VERSION, None
+    elif family is None:
         schema = baseline.scoped_policy_schema(cards)
         validate = lambda value: baseline.validate_policy(baseline.scope_candidate_priorities(value), cards)
         proposal, reflection = baseline.PROPOSE, REFLECT
@@ -165,7 +174,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
     if outcomes:
         proposal += "\n" + baseline.outcome_instruction(outcomes)
         reflection += "\n" + baseline.outcome_instruction(outcomes)
-    if bucket_schema in PUBLIC_SCHEMAS:
+    if bucket_schema in PUBLIC_SCHEMAS and not boolean:
         instructions = ("\nUse opening facts and the recorded pre-action state. State paths use zero-based JSON "
                         "Pointers. Predict supported channels independently. Missing fields are unknown.")
         if bucket_schema in SEMANTIC_SCHEMAS:
@@ -201,7 +210,10 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
                     "proposal_evidence_format": evidence_format,
                     "record_count": len(records), "selection": ["first proposal"] if proposal_only else
                     ["support descending", "conflict ascending", "round ascending"]})
-    prompt = baseline.messages(inputs.pyramid_context, proposal + "\n\n" + evidence_guide, evidence, compact=True)
+    if boolean:
+        prompt = boolean_evidence.messages(inputs.pyramid_context, proposal, evidence)
+    else:
+        prompt = baseline.messages(inputs.pyramid_context, proposal + "\n\n" + evidence_guide, evidence, compact=True)
     regression_check = support_regressions if family is None else grouped.pair_regressions
     candidates = []
     stopped = {}
@@ -222,7 +234,10 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
             break
         dump(current / "candidate.json", policy)
         if proposal_only:
-            text = selection_policy.render(policy) if compact else action_rules.render(policy, cards)
+            if boolean:
+                text = boolean_policy.render(policy)
+            else:
+                text = selection_policy.render(policy) if compact else action_rules.render(policy, cards)
             return selection_policy.publish(folder, policy, records, text)
         report = verify(inputs.pyramid_context, policy, records, factory, current / "replay", instance, workers,
                         branched=family is not None)

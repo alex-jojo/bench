@@ -10,3 +10,6 @@ For each complete observation, submit one of the four labels allowed by the inst
 | [Hotel booking](hotel-booking/README.md) | HT01–HT12 | [By company](hotel-booking/source/historical_references.json) | [HT01](hotel-booking/source/public/en/HT01/test12.jsonl) | [Protocol](../../experiments/skill_experiments/bool_protocol.py) · [Grader](hotel-booking/source/__init__.py) |
 
 The numbered links open the first instance. Substitute another listed instance ID in that path. Shared sources identify instances within the file or in the linked loader.
+
+[Predict Cross v2 + L2 No Replay](../../algorithm/skillstate/README.md#boolean-classification)
+learns one ordered decision list per instance from the twenty public submissions.

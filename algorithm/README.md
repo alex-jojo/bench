@@ -1,7 +1,7 @@
 # Skill induction algorithms
 
 - [EASE history replay](ease_replay.md)
-- [SkillState Predict Cross v2 with first-proposal L2](skillstate/README.md) for GB, MR v2, OL v3, [state prediction](skillstate/STATE_PREDICTION.md) and dependency tasks
+- [SkillState Predict Cross v2 with first-proposal L2](skillstate/README.md) for [Boolean classification](skillstate/README.md#boolean-classification), GB, MR v2, OL v3, [state prediction](skillstate/STATE_PREDICTION.md) and dependency tasks
 
 ## SkillState
 

@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 
 from jsonschema import Draft7Validator
 
-from .. import transition_evidence
+from .. import boolean_evidence, transition_evidence
 from ..python_replay import l2_refinement as baseline
 from .event_family import canonical
 
@@ -106,13 +106,16 @@ def validate(value):
     return value
 
 
-def outcome(key, expected, receipts, state_cross):
+def outcome(key, expected, receipts, state_cross, boolean_cross=False):
     if receipts is not None:
         return receipts[key]
+    if boolean_cross:
+        return {"correct": expected}
     return {"next_state" if state_cross else "reward": expected}
 
 
-def review(context, skill, items, folder, factory, metadata, *, receipts=None, state_cross=False, request_pool=None):
+def review(context, skill, items, folder, factory, metadata, *, receipts=None, state_cross=False,
+           boolean_cross=False, request_pool=None):
     """Expose the observed outcome only to the reviewer, without sibling skills or IDs."""
     counts = Counter(dict.fromkeys(VERDICTS, 0))
     reviews = {}
@@ -121,8 +124,10 @@ def review(context, skill, items, folder, factory, metadata, *, receipts=None, s
 
     def check(entry):
         index, (key, (source, query, expected)) = entry
-        observed = outcome(key, expected, receipts, state_cross)
-        prompt = baseline.messages(context, instruction, dict(skill=skill, **query, **observed), compact=True)
+        observed = outcome(key, expected, receipts, state_cross, boolean_cross)
+        payload = dict(skill=skill, **query, **observed)
+        prompt = (boolean_evidence.messages(context, boolean_evidence.REVIEW, payload) if boolean_cross
+                  else baseline.messages(context, instruction, payload, compact=True))
         path = folder / "cross" / f"record-{index:04d}"
         reply = baseline.request(factory, path, prompt, SCHEMA, validate,
                                  dict(metadata, phase="l1_cross_review", record_id=key),
@@ -137,7 +142,7 @@ def review(context, skill, items, folder, factory, metadata, *, receipts=None, s
     return counts, reviews
 
 
-def rewrite_payload(draft, items, cross_items, *, receipts=None, state_cross=False):
+def rewrite_payload(draft, items, cross_items, *, receipts=None, state_cross=False, boolean_cross=False):
     own = [dict(**query, prediction=draft["predictions"][key]["prediction"], expected=expected)
            for key, (query, expected) in items.items()]
     if receipts is not None:
@@ -147,7 +152,7 @@ def rewrite_payload(draft, items, cross_items, *, receipts=None, state_cross=Fal
     for key, result in draft.get("cross_reviews", {}).items():
         if result["verdict"] in ("counterexample", "uncertain"):
             _, query, expected = cross_items[key]
-            observed = outcome(key, expected, receipts, state_cross)
+            observed = outcome(key, expected, receipts, state_cross, boolean_cross)
             feedback.append(dict(**query, **observed, verdict=result["verdict"],
                                  claim=result["claim"], reason=result["reason"]))
     return dict(skill=draft["skill"], counts=draft["counts"], in_bucket=own,

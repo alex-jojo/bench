@@ -3,6 +3,7 @@ import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 
+from .. import boolean_evidence
 from .task_effects import DELTA_INSTRUCTION, PUBLIC_SCHEMAS, SEMANTIC_SCHEMA, SEMANTIC_SCHEMAS, bucket_signature
 from .l1_support import support
 from .effect_buckets import action_section, case_outcomes, outcome_instruction
@@ -59,6 +60,9 @@ def prompt_version(family, tasks):
 
 
 def bucket_messages(system, bucket, *, family=None, compact=False, predictive=False, instance=None):
+    if family == "boolean" and predictive:
+        payload = json.dumps(boolean_evidence.induction_bucket(bucket), ensure_ascii=False, separators=(",", ":"))
+        return [system, {"role": "user", "content": boolean_evidence.INDUCE + "\n\n" + payload}]
     prompt = USER
     if predictive and family == "state_prediction":
         from .. import transition_evidence
@@ -210,7 +214,8 @@ def l1_reuse_plan(rows, data, instance):
 
 def generate_instance(inputs, instance, buckets, output, workers, model_factory, gpu, model_name, *, tasks=None,
                       predictive=False):
-    system = system_message(inputs)
+    system = (boolean_evidence.system(inputs.pyramid_context)
+              if predictive and inputs.family == "boolean" else system_message(inputs))
     source = buckets.read_bytes()
     source_hash = hashlib.sha256(source).hexdigest()
     from .effect_buckets import for_family
@@ -224,6 +229,8 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
         raise ValueError("Use a fresh output directory for a different system prompt.")
     manifest = root / "manifest.json"
     version = prompt_version(inputs.family, tasks)
+    if predictive and inputs.family == "boolean":
+        version = "boolean_correct_predict_v1"
     if predictive and inputs.family == "dependency":
         version = "dependency_inventory_predict_v2"
     if predictive and inputs.family == "state_prediction":

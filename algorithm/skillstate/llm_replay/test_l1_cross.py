@@ -226,9 +226,8 @@ class CrossReviewTests(unittest.TestCase):
         self.assertEqual(receipt["cross_counts"]["uncertain"], 1)
 
     def test_reject_other_families_and_invalid_or_legacy_reviews(self):
-        for family in ("boolean", "unsupported"):
-            with self.assertRaisesRegex(ValueError, "multi_select"):
-                verification_mode(SimpleNamespace(l1_check="predict_cross"), family)
+        with self.assertRaisesRegex(ValueError, "multi_select"):
+            verification_mode(SimpleNamespace(l1_check="predict_cross"), "unsupported")
         for value in [dict(applicability="applicable", prediction=1, reason="Old protocol."),
                       answer("support"), answer("not_applicable"), dict(answer("uncertain"), prediction=1),
                       dict(verdict="counterexample", reason="Missing claim."),

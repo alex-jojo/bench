@@ -51,7 +51,8 @@ class BucketReviewTests(unittest.TestCase):
             first_plan = prepare_event_suite.build_plan(self.root, l1_check="predict_cross", dependency_no_replay=True)
         for job, blind, cross, first in zip(plan, predictive, cross_plan, first_plan, strict=True):
             if job["family"] == "boolean":
-                self.assertEqual(job, cross)
+                self.assertEqual(cross["l1_verification"]["prediction_target"], "correct")
+                self.assertFalse(cross["reuse_l1"])
             if job["family"] == "state_prediction":
                 self.assertEqual(cross["l1_verification"]["prediction_target"], "tracks")
                 self.assertFalse(cross["reuse_l1"])
@@ -101,7 +102,7 @@ class BucketReviewTests(unittest.TestCase):
             predicted["prediction_counts"] = dict(consistent=2, contradicted=1, unknown=0)
             path.write_text(json.dumps(dict(manifest, l1_verification=predicted)))
             prepare_event_suite.validate_library(folder, blind)
-            if job["family"] in ("multi_select", "state_prediction"):
+            if job["family"] in ("multi_select", "state_prediction", "boolean"):
                 self.assertEqual(cross["l1_verification"]["mode"], "predict_cross")
                 checked = dict(receipt, **cross["l1_verification"], without_cross_evidence=[],
                                prediction_counts=dict(consistent=3, contradicted=0, unknown=0),
@@ -134,7 +135,7 @@ class BucketReviewTests(unittest.TestCase):
             data = group(extract_steps(family, iid, "H1", history))
             task, = build_tasks(data, iid)
             modes = [(False, False), (True, False)]
-            if iid[:-2] in ("MX", "OD", "P", "TK", "Q", "R"):
+            if iid[:-2] in ("MX", "OD", "CO", "HT", "P", "TK", "Q", "R"):
                 modes.append((True, True))
             for reuse, no_replay in modes:
                 with self.subTest(instance=iid, reuse=reuse, no_replay=no_replay):

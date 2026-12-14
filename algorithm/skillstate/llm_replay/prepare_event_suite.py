@@ -9,7 +9,7 @@ from ..python_replay.effect_buckets import action_section, for_family
 from ..python_replay.l2_refinement import prepare
 from ..python_replay.python_triples import catalog
 from .action_rules import PROTOCOL
-from .event_family import partition_actions
+from .event_family import partition, partition_actions
 from .group_refinement import VERSION
 from . import l1_cross, l1_prediction, l1_verification, selection_policy
 
@@ -25,8 +25,12 @@ def training_plan(data, instance, training_ids, l1_file, *, cross=False, selecti
     # These placeholders are used only to project the records for planning.
     preview = [dict(bucket=task, skill='Planning only') for task in tasks]
     cards, evidence, records = prepare(preview, data, instance)
-    groups = [] if evidence.get('case_outcomes') and not cards else partition_actions(
-        cards, records, selection=selection)
+    family = data.get('families', {}).get(instance)
+    if family == 'boolean' and cross and selection:
+        groups = partition(cards, records)
+    else:
+        groups = [] if evidence.get('case_outcomes') and not cards else partition_actions(
+            cards, records, selection=selection)
     reuse = False
     if l1_file.is_file():
         try:
@@ -39,18 +43,18 @@ def training_plan(data, instance, training_ids, l1_file, *, cross=False, selecti
     plan = dict(training_cases=len(seen), records=len(records), cards=len(cards), groups=len(groups),
                 reuse_l1=reuse)
     if cross:
-        family = data.get('families', {}).get(instance)
-        if family in ('dependency', 'state_prediction'):
+        if family in ('dependency', 'state_prediction', 'boolean'):
             target, _, schema = l1_prediction.profile(family, instance)
             for task in tasks:
-                l1_prediction.examples(task, target, schema, state_cross=family == 'state_prediction')
+                l1_prediction.examples(task, target, schema, state_cross=family == 'state_prediction',
+                                       boolean_cross=family == 'boolean')
         siblings = l1_cross.siblings(tasks)
         plan['cross_members'] = sum(len(b['evidence']) for others in siblings.values() for b in others)
     return plan
 
 
 def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_replay=False,
-               selection_no_replay=False, only_family=None):
+               selection_no_replay=False, boolean_no_replay=False, only_family=None):
     from evaluation.baseline_suites import Suite
     from skill_experiments.family_inputs import FamilyInputs
 
@@ -73,16 +77,18 @@ def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_
             if not inputs.pyramid_context.strip():
                 raise ValueError(f'Missing public task context for {family}/{instance}')
             state_first = family == 'state_prediction' and state_no_replay
+            boolean_first = family == 'boolean' and boolean_no_replay
             selection = (selection_no_replay and family == 'multi_select'
                          and instance[:-2] in selection_policy.SELECTION_TOOLS)
-            if state_first or selection or (family == 'multi_select' and instance.startswith('OL')):
-                training_ids, section, _ = training_scope(inputs, instance, data, selection=state_first or selection)
+            check_inputs = state_first or boolean_first or selection
+            if check_inputs or (family == 'multi_select' and instance.startswith('OL')):
+                training_ids, section, _ = training_scope(inputs, instance, data, selection=check_inputs)
             else:
                 training_ids = {inputs.training_id(row) for row in inputs.training(instance)}
             method = ('review' if l1_check == 'predict_cross' and family not in l1_verification.CROSS_FAMILIES
                       else l1_check)
             training = training_plan(data, instance, training_ids, root / 'l1' / family / instance / 'skills.json',
-                                     cross=method == 'predict_cross', selection=selection)
+                                     cross=method == 'predict_cross', selection=selection or boolean_first)
             suite = Suite(family, instance)
             if len(suite.questions) != 12 or (family == 'multi_select' and suite.protocol != 'interactive'):
                 raise ValueError(f'Unexpected held-out plan for {family}/{instance}')
@@ -90,15 +96,15 @@ def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_
                               algorithm=VERSION, verification_protocol=PROTOCOL, **training,
                               protocol=suite.protocol, heldout_cases=len(suite.questions),
                               case_workers=12, external_run=None)
-            if state_first or selection or (family == 'dependency' and dependency_no_replay):
+            if state_first or boolean_first or selection or (family == 'dependency' and dependency_no_replay):
                 version, _ = (selection_policy.selection_publication(inputs, instance, section) if selection
-                              else selection_policy.publication(family, instance))
+                              else selection_policy.publication(family, instance, l1_check=method))
                 plans[key].update(no_replay=True, algorithm=version, verification_protocol=None)
             predictive_dependency = family == 'dependency' and method in ('predict', 'predict_cross')
             if family in l1_verification.DEFAULT_FAMILIES or predictive_dependency:
                 plans[key]['l1_verification'] = dict(algorithm=l1_verification.CHECKS[method],
                                                      max_rewrites=l1_verification.MAX_L1_REWRITES)
-                if predictive_dependency or (family == 'state_prediction' and method == 'predict_cross'):
+                if predictive_dependency or (family in ('state_prediction', 'boolean') and method == 'predict_cross'):
                     plans[key]['reuse_l1'] = False
                     plans[key]['l1_verification']['prediction_target'] = l1_prediction.profile(family, instance)[0]
                 elif selection and method in ('predict', 'predict_cross'):
@@ -172,6 +178,8 @@ def validate_library(folder, job):
                for entry in manifest['selections']):
             raise ValueError('Expected one v8 rule per concrete action')
     expected = {g['event_family'] for g in manifest['groups']}
+    if job.get('algorithm') == selection_policy.BOOLEAN_VERSION and expected != {'submitted:*'}:
+        raise ValueError('Expected a single Boolean submission policy')
     selected = {g['event_family'] for g in manifest['selections']}
     if len(expected) != job['groups'] or expected != selected or len(manifest['selections']) != len(expected):
         raise ValueError('Incomplete group selection')
@@ -182,10 +190,10 @@ def validate_library(folder, job):
 
 
 def write_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_replay=False,
-               selection_no_replay=False, only_family=None):
+               selection_no_replay=False, boolean_no_replay=False, only_family=None):
     plan = build_plan(root, l1_check, dependency_no_replay=dependency_no_replay,
                       state_no_replay=state_no_replay, selection_no_replay=selection_no_replay,
-                      only_family=only_family)
+                      boolean_no_replay=boolean_no_replay, only_family=only_family)
     target = root / 'plan.json'
     if target.exists() and read(target) != plan and (root / 'jobs').exists():
         raise ValueError('Existing job receipts belong to a different plan. Use a fresh run directory.')
@@ -199,7 +207,9 @@ if __name__ == '__main__':
     parser.add_argument('run_dir', type=Path, help='Run directory containing inputs/<family>/*-buckets.json')
     parser.add_argument('--family', help='Require the complete plan for just this benchmark family')
     parser.add_argument('--l1-check', choices=l1_verification.CHECKS, default='review',
-                        help='predict_cross applies to multi_select, state_prediction and dependency.')
+                        help='predict_cross applies to multi_select, state_prediction, boolean and dependency.')
+    parser.add_argument('--boolean-no-replay', action='store_true',
+                        help='Publish the first L2 proposal for MX, OD, CO and HT without L2 replay.')
     parser.add_argument('--state-no-replay', action='store_true',
                         help='Publish the first L2 proposal for P, TK, Q and rail R without L2 replay.')
     parser.add_argument('--dependency-no-replay', action='store_true',
@@ -209,4 +219,4 @@ if __name__ == '__main__':
     args = parser.parse_args()
     write_plan(args.run_dir, args.l1_check, dependency_no_replay=args.dependency_no_replay,
                state_no_replay=args.state_no_replay, selection_no_replay=args.selection_no_replay,
-               only_family=args.family)
+               boolean_no_replay=args.boolean_no_replay, only_family=args.family)

@@ -10,6 +10,71 @@ The writer uses a local vLLM server with the served model name `Qwen3-8B`, a
 The examples assume physical GPU 0, port 19210 and an available `nvidia-smi`.
 Use a fresh output directory when changing inputs or verification settings.
 
+## Boolean classification
+
+The Boolean writer uses the [public Boolean definitions](../../experiments/skill_experiments/bool_protocol.py)
+and the four allowed labels of the current instance. Each environment has 12 instances.
+
+| Prefix | Observation | Decision | Allowed mixed condition |
+| --- | --- | --- | --- |
+| MX | Email | Priority | `(X AND Y) OR Z` |
+| OD | Order | Promotion | None |
+| CO | Changed file path | Owning team | `X AND (Y OR Z)` or `X OR (Y AND Z)` |
+| HT | Trip itinerary | Contract hotel | `X AND (Y OR Z)` or `X OR (Y AND Z)` |
+
+Prepare all 48 instances and inspect the plan on the CPU. The second command
+writes `runs/boolean-cross/plan.json`. Neither command calls a model.
+
+```sh
+python -m algorithm.skillstate.python_replay.prepare_suite runs/boolean-cross/inputs --family boolean
+python -m algorithm.skillstate.llm_replay.prepare_event_suite runs/boolean-cross \
+  --family boolean --l1-check predict_cross --boolean-no-replay
+```
+
+Run the writer for one instance. To switch instances, change `CO01` in both
+positions and use the matching prefix in the bucket filename.
+
+```sh
+python -m algorithm.skillstate.llm_replay.synthesize_event_l2 CO01 \
+  --family boolean --gpu 0 --port 19210 --workers 4 \
+  --buckets runs/boolean-cross/inputs/boolean/CO-buckets.json \
+  --output runs/boolean-cross/CO01 --verify-l1 --l1-check predict_cross \
+  --l1-rewrites 3 --no-replay --max-reflections 0
+```
+
+1. [L1 induction](boolean_evidence.py) groups inputs by submitted label and
+   correctness. Each card proposes a testable hypothesis using facts a through f.
+   A correct submission confirms a winner. A rejection excludes only the
+   submitted label for that input.
+2. [Predict Cross v2](llm_replay/l1_prediction.py) gives the model a card, the
+   input and submitted label. It withholds the recorded answer and accepts
+   `true`, `false` or `null`. Cross reviews see observed correctness on other
+   records with the **same submitted label**. Labels observed with only one
+   outcome still receive blind checks. The manifest lists their cards under
+   `without_cross_evidence`. The usual three-rewrite limit and draft ranking apply.
+3. [L2](llm_replay/boolean_policy.py) treats submission as one decision. It
+   sees all selected cards, all 20 inputs with feedback and all four options,
+   including any option never submitted. The first valid proposal has three
+   ordered conditions and a default. Each fact and each label occurs once.
+   Format checks enforce the public grammar and citations. They do not score
+   the rule against training examples. There is no L2 replay or reflection.
+
+Check `runs/boolean-cross/CO01/L2/boolean/CO01/manifest.json` for the
+algorithm suffix `_boolean_ordered_proposal_only_v1`, L1 algorithm
+`l1_bucket_prediction_cross_v2`, `prediction_target` set to `correct`, one
+`submitted:*` group, `replay` set to `false` and `selected_round` set to 0.
+The solver receives the ordered policy
+and any unresolved alternatives. The full proposal retains the evidence IDs.
+Use the shared classification evaluator with a separate solver endpoint.
+
+```sh
+python -m skill_experiments eval boolean CO01 skill_state \
+  --skill-file runs/boolean-cross/CO01/L2/boolean/CO01/SKILL.md \
+  --base-url http://127.0.0.1:19211/v1 --model Qwen3-4B \
+  --tokenizer /path/to/Qwen3-4B --feedback hidden --case-workers 8 --test-tokens 8192 \
+  --out runs/boolean-cross/CO01-eval
+```
+
 ## Gift boxes, meeting rooms and onboarding letters
 
 The three environments share L1 extraction, blind reward prediction,
@@ -169,12 +234,13 @@ python -m skill_experiments eval dependency CU02 skill_state \
 
 ## Offline checks
 
-These tests exercise multi-select, dependency and state prediction prompts, ordered
+These tests exercise Boolean, multi-select, dependency and state prediction prompts, ordered
 feedback, the shared request limit, cache reuse and round-zero publication.
 They use scripted model responses and require no inference server.
 
 ```sh
 python -m unittest algorithm.skillstate.llm_replay.test_selection_policy \
+  algorithm.skillstate.llm_replay.test_boolean_cross \
   algorithm.skillstate.llm_replay.test_l1_cross \
   algorithm.skillstate.llm_replay.test_dependency_cross \
   algorithm.skillstate.llm_replay.test_state_cross \

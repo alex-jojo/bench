@@ -6,7 +6,7 @@ from itertools import combinations
 
 from jsonschema import Draft7Validator
 
-from .. import transition_evidence
+from .. import boolean_evidence, transition_evidence
 from ..python_replay import l2_refinement as baseline
 from ..python_replay.bucket_skills import SKILL_FORMAT, dump, l1_reuse_plan, model_skill
 from ..python_replay.l1_support import support
@@ -17,7 +17,7 @@ VERSION = "l1_bucket_review_v3"
 CHECKS = {"review": VERSION, "predict": l1_prediction.VERSION, "predict_cross": l1_cross.VERSION}
 MAX_L1_REWRITES = 3
 DEFAULT_FAMILIES = frozenset({"multi_select", "boolean", "state_prediction"})
-CROSS_FAMILIES = frozenset({"multi_select", "dependency", "state_prediction"})
+CROSS_FAMILIES = frozenset({"multi_select", "dependency", "state_prediction", "boolean"})
 
 
 def verification_mode(args, family):
@@ -28,7 +28,7 @@ def verification_mode(args, family):
     if check == "predict" and family not in DEFAULT_FAMILIES and family != "dependency":
         raise ValueError(f"No L1 prediction target for {family}")
     if check == "predict_cross" and family not in CROSS_FAMILIES:
-        raise ValueError("predict_cross is available only for multi_select, state_prediction and dependency")
+        raise ValueError("predict_cross is available only for multi_select, state_prediction, boolean and dependency")
     if mode is None:
         mode = "before_l2" if family in DEFAULT_FAMILIES or check in ("predict", "predict_cross") else "off"
     if mode == "off":
@@ -252,7 +252,10 @@ def verify_instance(inputs, instance, args, factory, data, rows):
                     target_profile]
         if method == "predict_cross":
             siblings = l1_cross.siblings(task for task, _ in plan)
-            if inputs.family == "state_prediction":
+            if inputs.family == "boolean":
+                protocol = [boolean_evidence.PREDICT, boolean_evidence.REVIEW, boolean_evidence.REWRITE,
+                            target_profile, l1_cross.SCHEMA]
+            elif inputs.family == "state_prediction":
                 context += "\n\n" + transition_evidence.guide(instance)
                 protocol = [l1_prediction.PREDICT, target_profile, transition_evidence.REVIEW,
                             transition_evidence.REWRITE, l1_cross.SCHEMA]
