@@ -1,5 +1,10 @@
 # SkillState Predict Cross v2 + L2 No Replay
 
+For Board, Tank, Queue Editor and Rail Junction, see the
+[one-step state prediction guide](STATE_PREDICTION.md).
+
+## Dependency tasks
+
 This writer learns an action policy from the 20 public training trajectories
 of a single dependency instance. It supports component upgrade (`CU`),
 floor plan (`FP`), grouped ledger (`R`) and workshop (`W`), IDs 01 through 12.
@@ -23,7 +28,7 @@ Choose a fresh output directory when changing inputs or verification settings.
 
 ```sh
 python -m algorithm.skillstate.llm_replay.synthesize_event_l2 CU02 \
-  --family dependency --gpu 0 --port 19210 --workers 8 \
+  --family dependency --gpu 0 --port 19210 --workers 4 \
   --buckets runs/cross/inputs/dependency/CU-buckets.json \
   --output runs/cross/CU02 --verify-l1 --l1-check predict_cross \
   --l1-rewrites 3 --no-replay --max-reflections 0
@@ -31,6 +36,13 @@ python -m algorithm.skillstate.llm_replay.synthesize_event_l2 CU02 \
 
 For a different instance, change the instance ID, bucket file prefix and
 output directory together. For example, `R01` uses `R-buckets.json`.
+
+During L1 verification, predictions, cross-bucket checks and rewrites share
+the writer's `--workers` request limit. Records from a single card can use
+all four slots. The writer collects responses in input order and waits for
+the card's full round before rewriting it. Cached responses keep their
+original record paths. With one writer per GPU, seven GPUs running four
+requests each allow up to 28 concurrent requests.
 
 ## How the two stages work
 
@@ -84,5 +96,14 @@ python -m skill_experiments eval dependency CU02 skill_state \
   --out runs/cross/CU02-eval
 ```
 
-For an offline check of the prompts, rewrites and first-proposal publication,
-run `python -m unittest algorithm.skillstate.llm_replay.test_dependency_cross`.
+## Offline checks
+
+These tests exercise dependency and state prediction prompts, ordered
+feedback, the shared request limit, cache reuse and round-zero publication.
+They use scripted model responses and require no inference server.
+
+```sh
+python -m unittest algorithm.skillstate.llm_replay.test_dependency_cross \
+  algorithm.skillstate.llm_replay.test_state_cross \
+  algorithm.skillstate.llm_replay.test_l1_concurrency
+```

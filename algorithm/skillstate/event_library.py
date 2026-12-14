@@ -61,6 +61,9 @@ def training_scope(inputs, instance, data, *, selection=False):
             edition = 'OL v3' if 'section-ids-v3' in schema else 'OL v2'
     elif multi and selection and instance.startswith(('PR', 'MR')):
         edition = instance[:-2]
+    elif inputs.family == 'state_prediction' and selection and hasattr(inputs, 'skill_schema'):
+        # Native and counterfactual rail histories share IDs but use different maps.
+        edition = inputs.skill_schema
     if edition:
         # Check the public states, actions, rewards and completion evidence.
         from .python_replay.effect_buckets import group

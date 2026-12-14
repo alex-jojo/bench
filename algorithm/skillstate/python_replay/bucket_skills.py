@@ -58,8 +58,15 @@ def prompt_version(family, tasks):
             else "condition_counts_model_skill_v1")
 
 
-def bucket_messages(system, bucket, *, family=None, compact=False, predictive=False):
+def bucket_messages(system, bucket, *, family=None, compact=False, predictive=False, instance=None):
     prompt = USER
+    if predictive and family == "state_prediction":
+        from .. import transition_evidence
+        prompt = transition_evidence.INDUCE + "\n\n" + transition_evidence.guide(instance)
+        evidence = dict(action=transition_evidence.action_name(bucket["event"]), effect=bucket["effect"],
+                        transitions=[transition_evidence.transition(m) for m in bucket["evidence"]])
+        payload = json.dumps(evidence, separators=(",", ":"))
+        return [system, {"role": "user", "content": prompt + "\n\n" + payload}]
     if family == "dependency":
         prompt = DEPENDENCY_USER
         if predictive:
@@ -214,8 +221,11 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
     if prompt_path.exists() and prompt_path.read_text() != system["content"]:
         raise ValueError("Use a fresh output directory for a different system prompt.")
     manifest = root / "manifest.json"
-    version = ("dependency_inventory_predict_v2" if predictive and inputs.family == "dependency"
-               else prompt_version(inputs.family, tasks))
+    version = prompt_version(inputs.family, tasks)
+    if predictive and inputs.family == "dependency":
+        version = "dependency_inventory_predict_v2"
+    if predictive and inputs.family == "state_prediction":
+        version = "state_transition_predict_v1"
     previous = json.loads(manifest.read_bytes()) if manifest.exists() else {}
     if previous and previous.get("prompt_version", "legacy") != version:
         raise ValueError("Use a fresh output directory for a different prompt version.")
@@ -230,7 +240,8 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
     def generate(bucket):
         folder = root / bucket["id"]
         folder.mkdir(exist_ok=True)
-        messages = bucket_messages(system, bucket, family=inputs.family, predictive=predictive, compact=predictive)
+        messages = bucket_messages(system, bucket, family=inputs.family, predictive=predictive,
+                                   compact=predictive, instance=instance)
         if (folder / "skill.json").is_file():
             old = json.loads((folder / "skill.json").read_bytes())
             if old["bucket"] != bucket or json.loads((folder / old["attempt"] / "calls/000001/request.json").read_bytes())["messages"] != messages:

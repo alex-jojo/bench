@@ -224,7 +224,7 @@ class CrossReviewTests(unittest.TestCase):
         self.assertEqual(receipt["cross_counts"]["uncertain"], 1)
 
     def test_reject_other_families_and_invalid_or_legacy_reviews(self):
-        for family in ("boolean", "state_prediction"):
+        for family in ("boolean", "unsupported"):
             with self.assertRaisesRegex(ValueError, "multi_select"):
                 verification_mode(SimpleNamespace(l1_check="predict_cross"), family)
         for value in [dict(applicability="applicable", prediction=1, reason="Old protocol."),

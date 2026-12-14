@@ -1,8 +1,10 @@
 """Score blind in-bucket predictions and optionally review same-action counterexamples."""
 from collections import Counter
+from functools import partial
 
 from jsonschema import Draft7Validator
 
+from .. import transition_evidence
 from ..python_replay import l2_refinement as baseline
 from ..python_replay.bucket_skills import SKILL_FORMAT, dump
 from ..python_replay import dependency_evidence
@@ -50,7 +52,7 @@ processing. Return null if no supported condition applies.""",
            {"type": "array", "items": {"type": "integer"}}),
     "Q": ("queue", "Predict the full ordered list of card IDs after the action.",
           {"type": "array", "items": {"type": "string"}}),
-    "R": ("tracks", "Predict all track IDs connected after the action as a list without duplicates.",
+    "R": ("tracks", "List every track present after the press exactly once. Use [] for an empty map.",
           {"type": "array", "items": {"type": "string"}}),
 }
 
@@ -74,11 +76,13 @@ def observed(member, target):
 
 def matches(target, prediction, expected):
     if target == "tracks":
-        return sorted(prediction) == sorted(expected)
+        # The rail grader treats BA and AB as one edge and rejects duplicates.
+        edges = ["".join(sorted(edge)) for edge in prediction]
+        return len(edges) == len(set(edges)) and sorted(edges) == sorted(expected)
     return prediction == expected
 
 
-def examples(bucket, target, value_schema):
+def examples(bucket, target, value_schema, *, state_cross=False):
     """Separate observed targets from the pre-action input used for blind prediction."""
     validator = Draft7Validator(value_schema)
     items = {}
@@ -93,8 +97,13 @@ def examples(bucket, target, value_schema):
         expected = observed(row, target)
         if not validator.is_valid(expected):
             raise ValueError(f"Invalid recorded {target} for {key}")
-        query = (dependency_evidence.prediction_input(row, action) if target == "operation_status"
-                 else dict(state=state, action=action))
+        if state_cross:
+            field = "colors" if target == "colors" else "value"
+            query = dict(before=condition["state"][field], action=transition_evidence.action_name(action))
+        elif target == "operation_status":
+            query = dependency_evidence.prediction_input(row, action)
+        else:
+            query = dict(state=state, action=action)
         items[key] = (query, expected)
     if not items:
         raise ValueError("Cannot verify an empty L1 bucket")
@@ -106,12 +115,14 @@ def draft_rank(draft):
     return (draft["counts"]["consistent"], -cross.get("counterexample", 0), -cross.get("uncertain", 0))
 
 
-def predict_card(context, instance, bucket, skill, folder, factory, rewrites, target_profile, *, siblings=None):
+def predict_card(context, instance, bucket, skill, folder, factory, rewrites, target_profile, *,
+                 siblings=None, request_pool=None):
     target, instruction, value_schema = target_profile
-    items = examples(bucket, target, value_schema)
+    state_cross = siblings is not None and target in ("colors", "levels", "queue", "tracks")
+    items = examples(bucket, target, value_schema, state_cross=state_cross)
     cross_items = {}
     for other in siblings or ():
-        for key, (query, expected) in examples(other, target, value_schema).items():
+        for key, (query, expected) in examples(other, target, value_schema, state_cross=state_cross).items():
             if key in items or key in cross_items:
                 raise ValueError(f"Duplicate cross-bucket record ID {key}")
             cross_items[key] = (other["id"], query, expected)
@@ -134,19 +145,24 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
             raise ValueError("Expected a nonempty L1 skill")
         return value
 
+    ordered_map = request_pool.map if request_pool is not None else map
     rounds = []
     for n in range(rewrites + 1):
         current = folder / f"round-{n}"
         predictions = {}
         errors = {}
         counts = Counter(consistent=0, contradicted=0, unknown=0)
-        for index, (key, (query, expected)) in enumerate(items.items(), 1):
+
+        def predict(entry):
+            index, (key, (query, expected)) = entry
             prompt = baseline.messages(context, PREDICT + "\n" + instruction, dict(skill=skill, **query), compact=True)
             path = current / "predict" / f"record-{index:04d}"
             reply = baseline.request(factory, path, prompt, schema, validate,
                                      dict(metadata, phase="l1_predict", round=n, record_id=key),
                                      retry_truncated=True)
-            prediction = reply["prediction"]
+            return key, query, expected, path, reply["prediction"]
+
+        for key, query, expected, path, prediction in ordered_map(predict, enumerate(items.items(), 1)):
             label = ("unknown" if prediction is None else
                      "consistent" if matches(target, prediction, expected) else "contradicted")
             counts[label] += 1
@@ -158,7 +174,8 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
         draft = dict(skill=skill, predictions=predictions, counts=counts, passed=not errors)
         if siblings is not None:
             cross_counts, cross_reviews = l1_cross.review(
-                context, skill, cross_items, current, factory, dict(metadata, round=n), receipts=receipts)
+                context, skill, cross_items, current, factory, dict(metadata, round=n),
+                receipts=receipts, state_cross=state_cross, request_pool=request_pool)
             draft.update(cross_counts=cross_counts, cross_reviews=cross_reviews,
                          passed=not (errors or cross_counts["counterexample"] or cross_counts["uncertain"]))
         rounds.append(draft)
@@ -169,17 +186,19 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
         if (update / "truncated.json").exists():
             draft["rewrite_error"] = "output_limit"
             break
-        if cross_items or receipts is not None:
-            rewrite = l1_cross.DEPENDENCY_REWRITE if receipts is not None else l1_cross.REWRITE
-            payload = l1_cross.rewrite_payload(draft, items, cross_items, receipts=receipts)
+        if state_cross or cross_items or receipts is not None:
+            rewrite = (transition_evidence.REWRITE if state_cross else
+                       l1_cross.DEPENDENCY_REWRITE if receipts is not None else l1_cross.REWRITE)
+            payload = l1_cross.rewrite_payload(draft, items, cross_items, receipts=receipts, state_cross=state_cross)
         else:
             rewrite = "Task for the revised skill\n" + instruction + "\n" + REWRITE
             payload = dict(skill=skill, target=target, counts=counts, errors=errors)
         try:
             prompt = baseline.messages(context, rewrite, payload, compact=True)
-            result = baseline.request(factory, update, prompt,
-                                      SKILL_FORMAT["json_schema"]["schema"], revision,
-                                      dict(metadata, phase="l1_predict_rewrite", round=n), retry_truncated=True)
+            revise = partial(baseline.request, factory, update, prompt,
+                             SKILL_FORMAT["json_schema"]["schema"], revision,
+                             dict(metadata, phase="l1_predict_rewrite", round=n), retry_truncated=True)
+            result = request_pool.submit(revise).result() if request_pool is not None else revise()
         except baseline.TruncatedResponse:
             # The previous predictions are still valid. Never score a partial skill.
             draft["rewrite_error"] = "output_limit"

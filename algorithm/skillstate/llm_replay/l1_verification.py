@@ -6,6 +6,7 @@ from itertools import combinations
 
 from jsonschema import Draft7Validator
 
+from .. import transition_evidence
 from ..python_replay import l2_refinement as baseline
 from ..python_replay.bucket_skills import SKILL_FORMAT, dump, l1_reuse_plan, model_skill
 from ..python_replay.l1_support import support
@@ -16,7 +17,7 @@ VERSION = "l1_bucket_review_v3"
 CHECKS = {"review": VERSION, "predict": l1_prediction.VERSION, "predict_cross": l1_cross.VERSION}
 MAX_L1_REWRITES = 3
 DEFAULT_FAMILIES = frozenset({"multi_select", "boolean", "state_prediction"})
-CROSS_FAMILIES = frozenset({"multi_select", "dependency"})
+CROSS_FAMILIES = frozenset({"multi_select", "dependency", "state_prediction"})
 
 
 def verification_mode(args, family):
@@ -27,7 +28,7 @@ def verification_mode(args, family):
     if check == "predict" and family not in DEFAULT_FAMILIES and family != "dependency":
         raise ValueError(f"No L1 prediction target for {family}")
     if check == "predict_cross" and family not in CROSS_FAMILIES:
-        raise ValueError("predict_cross is available only for multi_select and dependency")
+        raise ValueError("predict_cross is available only for multi_select, state_prediction and dependency")
     if mode is None:
         mode = "before_l2" if family in DEFAULT_FAMILIES or check in ("predict", "predict_cross") else "off"
     if mode == "off":
@@ -251,7 +252,11 @@ def verify_instance(inputs, instance, args, factory, data, rows):
                     target_profile]
         if method == "predict_cross":
             siblings = l1_cross.siblings(task for task, _ in plan)
-            if dependency:
+            if inputs.family == "state_prediction":
+                context += "\n\n" + transition_evidence.guide(instance)
+                protocol = [l1_prediction.PREDICT, target_profile, transition_evidence.REVIEW,
+                            transition_evidence.REWRITE, l1_cross.SCHEMA]
+            elif dependency:
                 protocol.extend([l1_cross.DEPENDENCY_REVIEW, l1_cross.SCHEMA])
             else:
                 protocol.extend([l1_cross.REVIEW, l1_cross.REWRITE, l1_cross.SCHEMA])
@@ -275,12 +280,15 @@ def verify_instance(inputs, instance, args, factory, data, rows):
         task, row = entry
         if target_profile:
             return l1_prediction.predict_card(context, instance, task, row["skill"], root / task["id"],
-                                              factory, rewrites, target_profile, siblings=siblings.get(task["id"]))
+                                              factory, rewrites, target_profile, siblings=siblings.get(task["id"]),
+                                              request_pool=requests)
         return review_card(context, instance, task, row["skill"],
                            root / task["id"], factory, rewrites)
 
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        reports = list(pool.map(check, plan))
+    # Card coordinators may block on a round. All predictive calls, including
+    # rewrites, share one independent pool with the instance's request budget.
+    with ThreadPoolExecutor(args.workers) as requests, ThreadPoolExecutor(args.workers) as cards:
+        reports = list(cards.map(check, plan))
     selected_rounds = {r["bucket_id"]: r["selected_round"] for r in reports}
     selected = {r["bucket_id"]: r["rounds"][r["selected_round"]] for r in reports}
     unresolved = [bid for bid, draft in selected.items() if not draft["passed"]]

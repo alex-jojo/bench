@@ -3,6 +3,7 @@ import hashlib
 import json
 from functools import partial
 
+from .. import transition_evidence
 from ..python_replay.bucket_skills import dump
 from ..python_replay import l2_refinement as baseline
 from ..python_replay.task_effects import DELTA_INSTRUCTION, PUBLIC_SCHEMAS, SEMANTIC_SCHEMA, SEMANTIC_SCHEMAS
@@ -91,6 +92,8 @@ def refine(inputs, instance, rows, data, folder, factory, workers, max_reflectio
 def refine_group(inputs, instance, cards, evidence, records, bucket_schema, folder, factory, workers,
                  max_reflections, *, family=None, proposal_only=False, l1_verification=None):
     field_repair = None
+    evidence_format = "unique_pre_action_states_with_l1_skills_v2"
+    evidence_guide = baseline.STATE_EVIDENCE
     if family is None:
         schema = baseline.scoped_policy_schema(cards)
         validate = lambda value: baseline.validate_policy(baseline.scope_candidate_priorities(value), cards)
@@ -101,7 +104,6 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         event = action(records[0])
         if any(baseline.encode(action(r)) != baseline.encode(event) for r in records):
             raise ValueError("Each refinement group must contain exactly one concrete action")
-        schema = action_rules.policy_schema(event, cards)
         evidence = {**evidence, "action": event}
         proposal = action_rules.PROPOSE + baseline.LEGACY_INVENTORY
         source = records[0]["source"]
@@ -111,7 +113,13 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         reflection = action_rules.REFLECT + baseline.LEGACY_INVENTORY
         check_condition = None
         prepare_branches = None
-        if source.get("family") == "dependency":
+        if proposal_only and inputs.family == "state_prediction":
+            event = transition_evidence.action_name(event)
+            proposal = transition_evidence.PROPOSE
+            evidence_guide = transition_evidence.guide(instance)
+            evidence = transition_evidence.proposal_evidence(event, cards, records)
+            evidence_format = "one_step_transitions_with_l1_skills_v1"
+        elif source.get("family") == "dependency":
             check = dependency_conditions.condition_check(records, evidence)
             if proposal_only:
                 proposal = dependency_conditions.PROPOSE
@@ -128,6 +136,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         elif event != source["event"]:
             proposal += "\n" + action_rules.OL_BINDING
             reflection += "\n" + action_rules.OL_BINDING
+        schema = action_rules.policy_schema(event, cards)
         validate = action_rules.validator(schema, check_condition=check_condition, prepare_branches=prepare_branches)
         if any('evidence_scope' in card for card in cards):
             scope = ("\nFor a card with evidence_scope, its text summarizes source_card_count records. "
@@ -170,7 +179,8 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
     if l1_verification:
         signature = hashlib.sha256((signature + l1_verification["input_sha256"]).encode()).hexdigest()
     if family is not None:
-        signature = grouped.signature(signature, family, proposal, reflection, schema, factory, folder)
+        signature = grouped.signature(signature, family, proposal, reflection, schema, factory, folder,
+                                      evidence_guide=evidence_guide)
     manifest = folder / "refinement.json"
     if manifest.exists() and json.loads(manifest.read_bytes())["input_sha256"] != signature:
         raise ValueError("Use a fresh output directory for changed refinement inputs")
@@ -179,10 +189,10 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
     dump(manifest, {"input_sha256": signature, "verification_protocol": None if proposal_only else protocol,
                     **({"l1_verification": l1_verification} if l1_verification else {}),
                     "max_reflections": max_reflections,
-                    "proposal_evidence_format": "unique_pre_action_states_with_l1_skills_v2",
+                    "proposal_evidence_format": evidence_format,
                     "record_count": len(records), "selection": ["first proposal"] if proposal_only else
                     ["support descending", "conflict ascending", "round ascending"]})
-    prompt = baseline.messages(inputs.pyramid_context, proposal + "\n\n" + baseline.STATE_EVIDENCE, evidence, compact=True)
+    prompt = baseline.messages(inputs.pyramid_context, proposal + "\n\n" + evidence_guide, evidence, compact=True)
     regression_check = support_regressions if family is None else grouped.pair_regressions
     candidates = []
     stopped = {}

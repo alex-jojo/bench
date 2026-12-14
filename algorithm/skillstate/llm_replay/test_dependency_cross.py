@@ -300,8 +300,10 @@ class DependencyCross(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "operation.status"):
             evidence.operation_status(row)
         self.assertEqual(l1_prediction.profile("state_prediction", "R01")[0], "tracks")
-        with self.assertRaises(ValueError):
-            selection_policy.publication("state_prediction", "R01")
+        self.assertEqual(selection_policy.publication("state_prediction", "R01")[0],
+                         selection_policy.STATE_VERSION)
+        self.assertNotEqual(selection_policy.publication("dependency", "R01")[0],
+                            selection_policy.STATE_VERSION)
 
     def test_no_sibling_rewrite_preserves_unknown_stock_and_current_order_binding(self):
         h = history("private-order", "process", "Unspecified stock.", "processing_completed")

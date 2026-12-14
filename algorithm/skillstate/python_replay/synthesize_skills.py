@@ -129,7 +129,9 @@ def synthesis_messages(public_context, rows):
 
 def load_l1(inputs, instance, args, factory, scope, data, *, generate=generate_instance):
     root = args.output / "L1" / scope
-    if inputs.family == "dependency" and getattr(args, "l1_check", None) in ("predict", "predict_cross"):
+    check = getattr(args, "l1_check", None)
+    if ((inputs.family == "dependency" and check in ("predict", "predict_cross"))
+            or (inputs.family == "state_prediction" and check == "predict_cross")):
         generate = partial(generate, predictive=True)
     tasks = None
     if args.l1_root is not None:

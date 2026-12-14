@@ -2,12 +2,14 @@
 import json
 
 from ..python_replay.bucket_skills import dump
+from ..transition_evidence import GUIDES
 from .group_refinement import VERSION as EVENT_VERSION
 
 VERSION = EVENT_VERSION + "_gb_ol_proposal_only_v1"
 OPTION_VERSION = EVENT_VERSION + "_pr_mr_proposal_only_v1"
 ACTION_VERSION = EVENT_VERSION + "_action_proposal_only_v1"
 DEPENDENCY_VERSION = EVENT_VERSION + "_dependency_proposal_only_v2"
+STATE_VERSION = EVENT_VERSION + "_state_prediction_proposal_only_v1"
 
 
 def publication(family, instance):
@@ -18,10 +20,12 @@ def publication(family, instance):
         return OPTION_VERSION, ("Applicable Checks" if prefix == "PR" else "Devices That Should Be On")
     if family == "dependency" and prefix in ("CU", "FP", "R", "W"):
         return DEPENDENCY_VERSION, "Dependency Skill Library"
+    if family == "state_prediction" and prefix in GUIDES:
+        return STATE_VERSION, "One-Step State Transitions"
     if ((family in (None, "boolean") and prefix in ("MX", "OD")) or
-            (family in (None, "state_prediction") and prefix in ("P", "Q"))):
+            (family is None and prefix in ("P", "Q"))):
         return ACTION_VERSION, "L2 Skill Library"
-    raise ValueError("--no-replay supports GB/OL/PR/MR, MX/OD, P/Q and dependency CU/FP/R/W")
+    raise ValueError("--no-replay supports GB/OL/PR/MR, MX/OD, state_prediction P/TK/Q/R and dependency CU/FP/R/W")
 
 
 INSTRUCTION = """L1 skills are hypotheses. They may conflict with each other or with the

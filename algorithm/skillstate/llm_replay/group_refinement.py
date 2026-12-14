@@ -25,9 +25,9 @@ of operations. Each concrete_event_counts entry gives a state ID, concrete event
 multiplicity for a normalized action. Return the complete policy including unresolved items."""
 
 
-def signature(base, family, proposal, reflection, schema, factory, folder):
+def signature(base, family, proposal, reflection, schema, factory, folder, *, evidence_guide=baseline.STATE_EVIDENCE):
     settings = vars(factory(folder / 'count').settings)
-    return digest([VERSION, base, family, proposal, baseline.STATE_EVIDENCE, reflection, schema, settings])
+    return digest([VERSION, base, family, proposal, evidence_guide, reflection, schema, settings])
 
 
 def candidate_validator(family, cards, schema):

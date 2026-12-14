@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 
 from jsonschema import Draft7Validator
 
+from .. import transition_evidence
 from ..python_replay import l2_refinement as baseline
 from .event_family import canonical
 
@@ -105,24 +106,38 @@ def validate(value):
     return value
 
 
-def review(context, skill, items, folder, factory, metadata, *, receipts=None):
+def outcome(key, expected, receipts, state_cross):
+    if receipts is not None:
+        return receipts[key]
+    return {"next_state" if state_cross else "reward": expected}
+
+
+def review(context, skill, items, folder, factory, metadata, *, receipts=None, state_cross=False, request_pool=None):
     """Expose the observed outcome only to the reviewer, without sibling skills or IDs."""
     counts = Counter(dict.fromkeys(VERDICTS, 0))
     reviews = {}
-    instruction = DEPENDENCY_REVIEW if receipts is not None else REVIEW
-    for index, (key, (source, query, expected)) in enumerate(items.items(), 1):
-        outcome = receipts[key] if receipts is not None else {"reward": expected}
-        prompt = baseline.messages(context, instruction, dict(skill=skill, **query, **outcome), compact=True)
+    instruction = (transition_evidence.REVIEW if state_cross else
+                   DEPENDENCY_REVIEW if receipts is not None else REVIEW)
+
+    def check(entry):
+        index, (key, (source, query, expected)) = entry
+        observed = outcome(key, expected, receipts, state_cross)
+        prompt = baseline.messages(context, instruction, dict(skill=skill, **query, **observed), compact=True)
         path = folder / "cross" / f"record-{index:04d}"
         reply = baseline.request(factory, path, prompt, SCHEMA, validate,
                                  dict(metadata, phase="l1_cross_review", record_id=key),
                                  retry_truncated=True)
-        counts[reply["verdict"]] += 1
-        reviews[key] = dict(**reply, **outcome, bucket_id=source, source=path.relative_to(folder).as_posix())
+        return key, dict(**reply, **observed, bucket_id=source, source=path.relative_to(folder).as_posix())
+
+    # Keep evidence in source order even when the requests finish out of order.
+    ordered_map = request_pool.map if request_pool is not None else map
+    for key, result in ordered_map(check, enumerate(items.items(), 1)):
+        counts[result["verdict"]] += 1
+        reviews[key] = result
     return counts, reviews
 
 
-def rewrite_payload(draft, items, cross_items, *, receipts=None):
+def rewrite_payload(draft, items, cross_items, *, receipts=None, state_cross=False):
     own = [dict(**query, prediction=draft["predictions"][key]["prediction"], expected=expected)
            for key, (query, expected) in items.items()]
     if receipts is not None:
@@ -132,8 +147,8 @@ def rewrite_payload(draft, items, cross_items, *, receipts=None):
     for key, result in draft.get("cross_reviews", {}).items():
         if result["verdict"] in ("counterexample", "uncertain"):
             _, query, expected = cross_items[key]
-            outcome = receipts[key] if receipts is not None else {"reward": expected}
-            feedback.append(dict(**query, **outcome, verdict=result["verdict"],
+            observed = outcome(key, expected, receipts, state_cross)
+            feedback.append(dict(**query, **observed, verdict=result["verdict"],
                                  claim=result["claim"], reason=result["reason"]))
     return dict(skill=draft["skill"], counts=draft["counts"], in_bucket=own,
                 cross_counts=draft.get("cross_counts", {}), cross_feedback=feedback)
