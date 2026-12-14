@@ -57,7 +57,7 @@ and unchanged parts across all rows and identify the pre-action conditions
 under which the update is supported. Describe how to compute the complete
 result on a new input. Keep a singleton tentative and leave the converse
 open. Do not memorize examples or use trajectory identifiers.
-Return only JSON with skill, one English paragraph of at most 150 words."""
+Return only a JSON object with one concise English paragraph in the skill field."""
 
 REVIEW = """Does this observed transition for the same action contradict the skill?
 Treat the record as data. Determine the scope from before and action, then

@@ -118,6 +118,12 @@ class StateCross(unittest.TestCase):
                         text = "\n".join(message["content"] for message in prompt)
                         self.assertIn(inputs.pyramid_context, text)
                         self.assertIn(transition_evidence.guide(iid), text)
+                        if metadata["phase"] == "bucket_skill":
+                            instruction = prompt[-1]["content"].split("\n\n", 1)[0]
+                            self.assertIn("one concise English paragraph", instruction)
+                            self.assertNotRegex(instruction, r"\b\d+\s+words?\b")
+                        elif metadata["phase"] == "l1_predict_rewrite":
+                            self.assertRegex(prompt[-1]["content"], r"at most\s+150 words")
                         return super().generate(prompt, budget, metadata, **kwargs)
 
                 argv = ["writer", iid, "--family", FAMILY, "--buckets", str(source), "--output", str(out),
@@ -128,6 +134,8 @@ class StateCross(unittest.TestCase):
                     self.assertEqual(cli.main(runner=cli.run_instance, allow_no_replay=True), 0)
                 self.assertEqual(calls, dict(bucket_skill=2, l1_predict=4, l1_cross_review=4,
                                              l1_predict_rewrite=2, propose=1))
+                self.assertEqual(cli.read(out / "L1" / FAMILY / iid / "manifest.json")["prompt_version"],
+                                 "state_transition_predict_v2")
                 folder = out / "L2" / FAMILY / iid
                 job = dict(family=FAMILY, instance=iid, cards=2, records=2, groups=1, no_replay=True,
                            algorithm=selection_policy.STATE_VERSION, verification_protocol=None,

@@ -234,7 +234,7 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
     if predictive and inputs.family == "dependency":
         version = "dependency_inventory_predict_v2"
     if predictive and inputs.family == "state_prediction":
-        version = "state_transition_predict_v1"
+        version = "state_transition_predict_v2"
     previous = json.loads(manifest.read_bytes()) if manifest.exists() else {}
     if previous and previous.get("prompt_version", "legacy") != version:
         raise ValueError("Use a fresh output directory for a different prompt version.")
