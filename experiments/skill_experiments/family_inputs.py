@@ -77,7 +77,8 @@ class FamilyInputs:
             return
         self.skill_schema = f"{family}/{self.prefix}/qwen-trajectories-v1"
         if family == "multi_select" and self.prefix == "OL":
-            self.skill_schema += "/section-ids-v3"
+            from onboarding_letter_env.transcript import HISTORY_VERSION
+            self.skill_schema += "/section-ids-v3/" + HISTORY_VERSION
         if family == "multi_select" and self.prefix == "MR":
             from meeting_room_env.core import VERSION
             from meeting_room_env.transcript import HISTORY_VERSION

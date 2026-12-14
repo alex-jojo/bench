@@ -51,7 +51,7 @@ class HistoryRewardPrompts(unittest.TestCase):
                             self.assertEqual("Live tool results omit reward" in system, not live)
                             self.assertEqual("top-level reward" in system, live)
                             self.assertNotIn("Live test observations hide step rewards.", system)
-                        if instance.startswith("MR") and method == "direct20":
+                        if instance.startswith(("MR", "OL")) and method == "direct20":
                             self.assertEqual(messages[-1], user)
                             self.assertEqual(messages[1:-1], env.induction()[1:])
                             self.assertEqual(sum(m["role"] == "system" for m in messages), 1)

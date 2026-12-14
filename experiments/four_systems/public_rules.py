@@ -25,6 +25,10 @@ def public_rules(instance, *, show_step_rewards=False, for_skill_creation=False,
     guide = guide.removesuffix(" Live test observations hide step rewards.")
     if for_skill_creation:
         feedback = STEP_INPUT[instance[:2]].format(recovery="")
+        if instance.startswith("OL"):
+            feedback = ("Each recorded draft entry has a section ID under section and the copied fields "
+                        "under fields. The historical result follows submit. Its step_scores list reward "
+                        "and cumulative points in call order. The terminal event lists IDs.")
         return "\n\n".join((task, guide, feedback, "The episode allows 12 calls, including rejected calls and submission. "
                                                  "Live observations hide step rewards."))
     parts = (task, guide, observation_protocol(instance, show_step_rewards=show_step_rewards), CALL_BUDGET)

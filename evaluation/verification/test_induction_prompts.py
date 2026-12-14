@@ -32,7 +32,7 @@ class SharedInductionTests(unittest.TestCase):
                 with self.subTest(instance=instance, runner=runner.__module__):
                     env = runner(instance)
                     first, second = [row["id"] for row in env.train[:2]]
-                    if family == "MR" and runner is Interactive:
+                    if family in ("MR", "OL") and runner is Interactive:
                         pooled, single = env.induction(), env.induction(second)
                         self.assertTrue(pooled[0]["content"].startswith(POOLED))
                         self.assertTrue(single[0]["content"].startswith(SINGLE))

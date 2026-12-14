@@ -160,11 +160,11 @@ class Env:
     def success(self, row):
         return row.get("outcome", row)["task_success"]
     def history(self, row):
-        if self.inst.startswith("MR"):
-            from meeting_room_env.transcript import experience
+        if self.inst.startswith(("MR", "OL")) and "messages" in row:
+            from multi_select.chat_history import experience
             return experience(row)
-        if not self.inst.startswith("OL"): return row
-        return letter.public_history(row)
+        return row
+
     @cached_property
     def skill_context(self):
         from multi_select import learning_rules
@@ -175,9 +175,10 @@ class Env:
         records = [row for row in self.train if rid is None or row["id"] == rid]
         if rid is not None and len(records) != 1:
             raise ValueError(f"Unknown or duplicate training trajectory: {rid}")
-        if self.inst.startswith("MR"):
-            from meeting_room_env.transcript import recorded_messages
-            objective = ("Each historical result follows ready. Its step_scores give reward and cumulative "
+        if self.inst.startswith(("MR", "OL")):
+            from multi_select.chat_history import recorded_messages
+            terminal = "ready" if self.inst.startswith("MR") else "submit"
+            objective = (f"Each historical result follows {terminal}. Its step_scores give reward and cumulative "
                          "points in action order. Cite evidence for inclusion, exclusion and unresolved alternatives.")
             system = induction_system(self.skill_context + "\n\n" + objective, single=rid is not None)
             return [block("system", system), *recorded_messages(records)]
@@ -282,8 +283,8 @@ class Env:
 
     def opening_messages(self, user, method, context, *, show_step_rewards, observed_box=None):
         system = self.execution_system(show_step_rewards=show_step_rewards, include_history=method == "direct20")
-        if method == "direct20" and self.inst.startswith("MR"):
-            from meeting_room_env.transcript import demonstrations
+        if method == "direct20" and self.inst.startswith(("MR", "OL")):
+            from multi_select.chat_history import demonstrations
             return demonstrations(block("system", system), user, self.train)
         if method == "direct20":
             kind, context = "experiences", self.reference_histories()
@@ -306,7 +307,7 @@ class Env:
                                          observed_box=observed_box)
         if turn_prompt == letter.OBSERVED_DRAFT_PROMPT:
             state = self.initial_observation(case)
-            messages[1]["content"] = letter.with_next_action(messages[1]["content"], state["draft"], state["calls_left"])
+            messages[-1]["content"] = letter.with_next_action(messages[-1]["content"], state["draft"], state["calls_left"])
         return messages
 
     def play(self,method,q,context,model, *, show_step_rewards=False, action_protocol="default", turn_prompt="default"):

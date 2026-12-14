@@ -45,12 +45,6 @@ def initial_observation(case, company):
     return dict(company=company, work_order=public_order(case), catalog=CATALOG, draft=[], calls_left=BUDGET)
 
 
-def public_history(row):
-    """Expose the reset state and every observed draft for step-level replay."""
-    return {**row, "initial": {"draft": [], "status": "open", "calls_left": BUDGET},
-            "final_draft": row["steps"][-1]["observation"]["draft"]}
-
-
 def with_next_action(content, draft, calls_left):
     """Use only the visible draft and budget, never the company's answer key."""
     if calls_left == 1:

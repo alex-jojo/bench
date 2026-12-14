@@ -27,8 +27,8 @@ class PolicyInputs:
     def analysis_messages(self, row):
         name = "success" if self.success(row) else "error"
         schema = (METHODS / "prompts" / (name + "_memory_schema.txt")).read_text()
-        if self.env.inst.startswith("MR"):
-            from meeting_room_env.transcript import recorded_messages
+        if self.env.inst.startswith(("MR", "OL")):
+            from multi_select.chat_history import recorded_messages
             return [block("system", self.env.skill_context + "\n\nAnalyze the recorded attempt. "
                           "Cite its trajectory ID and the observed steps. Follow this memory schema.\n\n" + schema),
                     *recorded_messages([row])]

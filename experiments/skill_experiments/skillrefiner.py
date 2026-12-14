@@ -99,7 +99,7 @@ def inputs(adapter, instance, *, summary_profile=single_summary.PROFILE, aligned
                 events = history_events(adapter.refinement_history(instance, record))
             elif instance[:2] in ("GB", "PR", "MR", "OL"):
                 initial = {k: v for k, v in record.items() if k not in ("steps", "outcome", "task_success")}
-                if instance.startswith("MR") and "messages" in record:
+                if instance.startswith(("MR", "OL")) and "messages" in record:
                     initial = {"id": ident, "work_order": record["messages"][1]["content"]}
                 events = [("task_context", {"step_reward_guide": reward_guide(instance)}),
                           ("initial", initial), *(("step", step) for step in record["steps"]),

@@ -67,12 +67,11 @@ class Env:
     def success(self, row):
         return row.get("outcome", row)["task_success"]
     def history(self, row):
-        if self.inst.startswith("MR"):
-            from meeting_room_env.transcript import experience
+        if self.inst.startswith(("MR", "OL")) and "messages" in row:
+            from multi_select.chat_history import experience
             return experience(row)
-        if not self.inst.startswith("OL"): return row
-        from onboarding_letter_env import core as letter
-        return letter.public_history(row)
+        return row
+
     @cached_property
     def skill_context(self):
         from multi_select import learning_rules

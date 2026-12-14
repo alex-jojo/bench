@@ -1,7 +1,6 @@
 """Export held-out tool interactions in each family's public history layout."""
 from skill_experiments.adapters import review_initial
 from skill_experiments.model import json_object
-from onboarding_letter_env.core import public_order
 
 
 def trajectory(instance, case, log, result, *, messages=None):
@@ -22,14 +21,12 @@ def trajectory(instance, case, log, result, *, messages=None):
         steps.append({'action': action, 'observation': {**turn['event'], 'reward': turn['reward']}})
 
     record = {'id': case['id'], 'steps': steps}
-    if instance.startswith('MR'):
-        from meeting_room_env.transcript import transcript
+    if instance.startswith(('MR', 'OL')):
+        from multi_select.chat_history import transcript
         if messages is None:
-            raise ValueError('MR export requires the recorded conversation')
+            raise ValueError('Export requires the recorded conversation')
         return transcript(case['id'], messages, steps, success)
     record['source'] = 'model_interaction'
-    if instance.startswith('OL'):
-        return {**record, 'work_order': public_order(case), 'task_success': success}
     outcome = {'task_success': success}
     initial = case['initial']
     if instance.startswith('PR'):

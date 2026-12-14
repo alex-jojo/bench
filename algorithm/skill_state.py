@@ -427,14 +427,14 @@ def ident(value):
 def training_text(inputs, instance, case):
     """Serialize a whole demonstration for replay clients that consume one text value."""
     messages = inputs.induction_messages(instance, case)
-    if instance.startswith("MR") and len(messages) > 2:
-        from meeting_room_env.transcript import RESULT_HEADING
+    if instance.startswith(("MR", "OL")) and len(messages) > 2:
+        from multi_select.chat_history import RESULT_HEADING
         final = messages[-1]["content"]
         if not final.startswith(RESULT_HEADING):
-            raise ValueError("Expected an MR historical result after ready")
+            raise ValueError("Expected a historical result after the final action")
         outcome = json.loads(final.removeprefix(RESULT_HEADING))
         if outcome["id"] != case:
-            raise ValueError("Mismatched MR training episode")
+            raise ValueError("Mismatched training episode")
         return compact({"messages": messages[1:-1], **outcome})
     return messages[-1]["content"]
 
@@ -458,7 +458,10 @@ def public_events(raw):
     else:
         record = value
     if "messages" in record and "step_scores" in record and "terminal_event" in record:
-        from meeting_room_env.transcript import replay_events
+        if "draft" in record["terminal_event"]:
+            from onboarding_letter_env.transcript import replay_events
+        else:
+            from meeting_room_env.transcript import replay_events
         record = replay_events(record)
     for k, v in record.items():
         if k == "steps":

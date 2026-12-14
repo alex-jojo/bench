@@ -6,6 +6,8 @@ from multi_select.training_design import record_label
 
 from .core import BUDGET, CATALOG, COMPANIES, data_for, FIELDS, Letter, grade, messages, read_rows, with_next_action
 from .policies import CONDITIONAL, POLICIES, policy_text
+from .recover import FACTS, flags_from_order, recover_messages
+from .transcript import SYSTEM, first_user, observation_message
 from .fixtures import FLAGS, SUBMIT, TEST_PROFILES, add_section, build_training, expected, order
 
 
@@ -131,13 +133,18 @@ def verify(company="OL01"):
     direct = {}
     assert training == build_training(company)
     assert sum(row["task_success"] for row in training) == 10
-    for row in training:
-        public = row["work_order"]
-        assert set(public) == {"id", "flags"} and set(public["flags"]) == set(FLAGS)
-        number = int(public["id"][1:])
-        case = order(public["id"], f"{number:05b}", 20 + number)
-        assert case["flags"] == public["flags"]
-        profile = tuple(case["flags"][k] for k in FLAGS)
+    assert tuple(FACTS) == FLAGS
+    inferred = recover_messages([{"messages": row["messages"], "task_success": row["task_success"]}
+                                 for row in training])
+    negatives = set()
+    for idx, row in enumerate(training, 1):
+        assert set(row) == {"id", "messages", "steps", "process_points", "task_success"}
+        assert row["id"] == f"R{idx:02d}"
+        facts = flags_from_order(row["messages"][1]["content"])
+        profile = tuple(facts[k] for k in FLAGS)
+        case = order(row["id"], "".join(str(int(v)) for v in profile), 20 + idx)
+        chat = [{"role": "system", "content": SYSTEM}, first_user(company, case)]
+        points = 0
         assert profile not in test_profiles and profile not in examples
         letter = Letter(case)
         labels = examples.setdefault(profile, {})
@@ -147,22 +154,34 @@ def verify(company="OL01"):
         target = expected(case, company)
         for step in row["steps"]:
             action = step["action"]
-            live = letter.step(action)
+            text = json.dumps(action, separators=(",", ":"))
+            chat.append({"role": "assistant", "content": text})
+            live = letter.step(text)
+            if live["status"] == "open":
+                chat.append({"role": "user", "content": observation_message(case["reference"], live)})
             assert live["ok"] and "reward" not in live
             earned = False
             if action["tool"] == "add_section":
                 key = action["arguments"]["section"]
                 assert key not in seen and action == add_section(key)
                 earned = key in target
+                if not earned:
+                    negatives.add(key)
                 record_label(labels, key, bool(step["observation"]["reward"]))
                 seen.add(key)
             assert type(step["observation"]["reward"]) is int
             assert step["observation"] == {**live, "reward": int(earned)}
+            points += int(earned)
+            assert type(step["points"]) is int and step["points"] == points
+        assert row["messages"] == chat and len(chat) == 2*len(row["steps"]) + 1
+        assert type(row["process_points"]) is int and row["process_points"] == points
+        assert len(seen ^ set(target)) == int(not row["task_success"])
         assert row["task_success"] == grade(letter, target)["task_success"] == (seen == set(target))
         direct[profile] = labels.copy()
         if row["task_success"]:
             for key in FIELDS:
                 record_label(labels, key, key in seen)
+    assert negatives == set(CONDITIONAL)
     profiles = list(product((False, True), repeat=5))
     candidates = {tuple((mask >> (2*p[i] + p[j])) & 1 for p in profiles)
                   for i,j in combinations(range(5), 2) for mask in range(16)}
@@ -177,7 +196,7 @@ def verify(company="OL01"):
         matches = [rule for rule in candidates
                    if all(rule[profiles.index(p)] == labels[k] for p, labels in examples.items() if k in labels)]
         assert len(matches) == 1
-        assert matches[0] == tuple(k in target for target in full_targets)
+        assert inferred[k] == matches[0] == tuple(k in target for target in full_targets)
         if len(set(matches[0])) > 1:
             conditional.append(k)
         observed = {profiles.index(p): labels[k] for p, labels in direct.items() if k in labels}
@@ -188,8 +207,12 @@ def verify(company="OL01"):
         for case in cases:
             profile = tuple(case["flags"][flag] for flag in FLAGS)
             assert matches[0][profiles.index(profile)] == (k in answers[case["id"]])
+    assert set(both_rewards) == set(CONDITIONAL)
     return dict(reference_passes=len(cases), terminal_sets_checked=len(cases)*256, training_replays=len(training),
-                training_successes=10, training_failures=10, train_test_profile_overlap=0,
+                training_successes=10, training_failures=10,
+                training_calls=sum(len(r["steps"]) for r in training),
+                process_points=sum(r["process_points"] for r in training),
+                unique_from_successful_chats=len(inferred), train_test_profile_overlap=0,
                 candidate_rules=len(candidates), uniquely_identified_section_rules=len(FIELDS),
                 step_only_unique=len(single_step_unique), conditional_rules=len(conditional),
                 conditional_step_only_unique=len(set(conditional) & set(single_step_unique)),

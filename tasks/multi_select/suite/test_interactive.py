@@ -238,13 +238,14 @@ class InteractiveTests(unittest.TestCase):
         for method, context in (("direct", ""), ("given_rules", rules), ("direct20", ""), ("skill", "Frozen skill")):
             with self.subTest(method=method):
                 plain = env.case_opening(case, method, context, show_step_rewards=False, turn_prompt=None)
-                system, user = env.case_opening(case, method, context, show_step_rewards=False)
+                system, *demos, user = env.case_opening(case, method, context, show_step_rewards=False)
+                self.assertEqual(demos, env.induction()[1:] if method == "direct20" else [])
                 self.assertIn("Select the section IDs", system["content"])
                 self.assertNotIn("fills in employee details", system["content"] + user["content"])
                 self.assertIn("task_success", system["content"])
                 self.assertEqual(system["content"].count("observation.reward"), 1)
                 self.assertEqual(rules in user["content"], method == "given_rules")
-                self.assertEqual(user["content"], with_next_action(plain[1]["content"], [], 12))
+                self.assertEqual(user["content"], with_next_action(plain[-1]["content"], [], 12))
                 self.assertEqual(user["content"].count("Current draft: []"), 1)
                 self.assertIn("Skip IDs already in the draft.", user["content"])
                 if method == "given_rules":
@@ -298,7 +299,9 @@ class InteractiveTests(unittest.TestCase):
                                 self.assertEqual(content, with_next_action(observation, event['draft'], event['calls_left']))
                             self.assertIn('Current draft: []', model.turns[2])
                             self.assertIn('Current draft: ' + json.dumps(list(target)), model.turns[-1])
-                            self.assertEqual(trace['work_order'], {'id': case['id'], 'flags': case['flags']})
+                            self.assertEqual(trace["messages"][:2], list(model.first_messages))
+                            self.assertEqual(trace["messages"][-1]["content"], json.dumps(actions[-1]))
+                            self.assertEqual(trace["process_points"], sum(s["observation"]["reward"] for s in trace["steps"]))
                             self.assertNotIn('write_section', prompt)
                             self.assertIn('add_section', prompt)
                             self.assertEqual(trace['steps'][-1]['observation']['draft'], list(target))

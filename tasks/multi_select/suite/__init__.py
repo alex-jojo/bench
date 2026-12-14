@@ -42,6 +42,9 @@ def profile_for_record(family, row):
             return booking_from_order(row["messages"][1]["content"])
         return row["booking"]
     if family == "OL":
+        if "messages" in row:
+            from onboarding_letter_env.recover import flags_from_order
+            return flags_from_order(row["messages"][1]["content"])
         return row.get("work_order", row)["flags"]
     raise ValueError(f"Unknown multi-select family: {family}")
 
@@ -142,8 +145,8 @@ def messages(instance, case, condition="direct", *, skill=None):
         body = with_reference(body, "skill", skill)
     elif condition == "direct20":
         records = histories(instance)
-        if instance.startswith("MR"):
-            from meeting_room_env.transcript import experience
+        if instance.startswith(("MR", "OL")):
+            from .chat_history import experience
             records = [experience(row) for row in records]
         evidence = "\n".join(compact(row) for row in records)
         body = with_reference(body, "experiences", evidence)

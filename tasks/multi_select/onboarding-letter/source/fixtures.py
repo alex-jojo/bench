@@ -1,13 +1,16 @@
 """Generate distinct company work orders and scripted, outcome-labeled training histories."""
 import argparse
 from datetime import date, timedelta
+from itertools import combinations
 import json
 import random
 
-from multi_select.training_design import successful_orders
+from multi_select.chat_history import transcript
+from multi_select.training_design import boolean_rules
 
-from .core import CATALOG, COMPANIES, data_for, FIELDS, Letter, grade, public_order
+from .core import CATALOG, COMPANIES, data_for, FIELDS, Letter, grade
 from .core import step_reward as training_reward
+from .transcript import SYSTEM, first_user, observation_message
 from .policies import CONDITIONAL, POLICIES, applies, policy_text
 
 
@@ -60,12 +63,17 @@ def history(case, sections, run_id, company="OL01"):
     target = expected(case, company)
     letter = Letter(case)
     actions = [add_section(key) for key in sections] + [SUBMIT]
+    messages = [{"role": "system", "content": SYSTEM}, first_user(company, case)]
     steps = []
     for action in actions:
-        event = letter.step(action)
-        steps.append(dict(action=action, observation={**event, "reward": training_reward(action, event, target)}))
-    passed = grade(letter, target)["task_success"]
-    return dict(id=run_id, source="scripted", work_order=public_order(case), steps=steps, task_success=passed)
+        text = json.dumps(action, separators=(",", ":"))
+        messages.append({"role": "assistant", "content": text})
+        event = letter.step(text)
+        if event["status"] == "open":
+            messages.append({"role": "user", "content": observation_message(case["reference"], event)})
+        reward = training_reward(action, event, target)
+        steps.append({"action": action, "observation": {**event, "reward": reward}})
+    return transcript(run_id, messages, steps, grade(letter, target)["task_success"])
 
 
 def write_rows(path, rows):
@@ -73,36 +81,65 @@ def write_rows(path, rows):
     path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8", newline="\n")
 
 
+def _extra_sections(targets, remaining, keys=CONDITIONAL):
+    """Match each conditional ID to one failure where adding it earns zero."""
+    if not keys:
+        # The three remaining letters each omit one required section.
+        return {} if all(len(targets[n]) >= 4 for n in remaining) else None
+    options = {k: [n for n in remaining if k not in targets[n] and len(targets[n]) <= 6]
+               for k in keys}
+    key = min(keys, key=lambda k: len(options[k]))
+    for n in sorted(options[key], key=lambda n: len(targets[n])):
+        rest = _extra_sections(targets, [m for m in remaining if m != n], keys.replace(key, ""))
+        if rest is not None:
+            return {**rest, n: key}
+    return None
+
+
+def _design(targets, allowed):
+    """Each alternative to each true rule must disagree on a successful order."""
+    candidates = boolean_rules()
+    eligible = [n for n in allowed if 3 <= len(targets[n]) <= 7]
+    witnesses = set()
+    for key in CATALOG:
+        truth = tuple(key in target for target in targets)
+        if truth not in candidates:
+            raise ValueError(f"Unsupported section rule for {key}")
+        for rule in candidates - {truth}:
+            witnesses.add(sum(1 << n for n in eligible if truth[n] != rule[n]))
+    witnesses = sorted(witnesses, key=int.bit_count)
+    for success in combinations(eligible, 10):
+        mask = sum(1 << n for n in success)
+        if not all(mask & diff for diff in witnesses):
+            continue
+        errors = _extra_sections(targets, [n for n in allowed if n not in success])
+        if errors is not None:
+            return success, errors
+    raise ValueError("No balanced ten-success design identifies all eight rules")
+
+
 def build_training(company):
-    cases = [order(f"T{n:02d}", f"{n:05b}", 20 + n) for n in range(32)]
-    targets = [list(expected(case, company)) for case in cases]
-    held_out = {int(bits, 2) for bits in TEST_PROFILES}
-    allowed = [n for n in range(32) if n not in held_out]
+    targets = [set(expected(order("design", f"{n:05b}", n), company)) for n in range(32)]
+    allowed = [n for n in range(32) if f"{n:05b}" not in TEST_PROFILES]
     rng = random.Random(15000 + int(company[2:]))
     rng.shuffle(allowed)
-    mistakes = {}
-    for i, n in enumerate(allowed):
-        target = targets[n]
-        extras = sorted(CATALOG.keys() - set(target))
-        if len(target) == 2:
-            # Two-section letters are too short for a successful training episode.
-            sections = target + rng.sample(extras, 4)
-        elif len(target) == 7 or (len(target) >= 4 and i % 2):
-            # Seven additions already fill the training budget before submission.
-            omitted = rng.choice(target)
-            sections = [key for key in target if key != omitted]
-        else:
-            count = rng.randint(1, min(4, 7 - len(target)))
-            sections = target + rng.sample(extras, count)
-        mistakes[n] = sections
-    # A successful draft also labels its absent sections. Only the combined
-    # evidence must distinguish the policy from all competing two-flag rules.
-    successes = successful_orders(targets, mistakes, CATALOG, rng)
+    successes, extras = _design(targets, allowed)
+    varied = set(rng.sample(allowed, 2))
     records = []
     for i, n in enumerate(allowed, 1):
-        sections = list(targets[n] if n in successes else mistakes[n])
-        rng.shuffle(sections)
-        row = history(cases[n], sections, f"R{i:02d}", company)
+        rid = f"R{i:02d}"
+        case = order(rid, f"{n:05b}", 20 + i)
+        sections = targets[n].copy()
+        if n in extras:
+            sections.add(extras[n])
+        elif n not in successes:
+            sections.remove(rng.choice(sorted(sections - {"a"})))
+        # Live traces start with the appointment and usually follow catalog order.
+        sequence = sorted(sections)
+        if n in varied:
+            j, k = rng.sample(range(1, len(sequence)), 2)
+            sequence[j], sequence[k] = sequence[k], sequence[j]
+        row = history(case, sequence, rid, company)
         assert 4 <= len(row["steps"]) <= 8 and row["task_success"] == (n in successes)
         records.append(row)
     return records

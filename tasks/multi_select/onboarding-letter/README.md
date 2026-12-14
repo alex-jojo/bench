@@ -18,9 +18,27 @@ Use one call per turn. For example, an agent may add section f on one turn and s
 
 The observation contains `ok`, the ordered draft, `status` and `calls_left`. The original work-order view expands each ID with its mail-merge fields. The compact view shows the IDs alone. Rejected actions leave the draft unchanged. The twelve-call budget includes rejected calls and submission. Constrained decoding offers all eight IDs and submission on every turn, including unnecessary and previously selected sections.
 
-Each company uses the same twelve held-out profiles and the remaining twenty profiles once each for training. Ten scripted training letters succeed and ten fail, each in four to eight calls including submission. Failed letters omit a required section or add one to four unnecessary sections. The generator shuffles the addition order and never repeats a section. The seed is 15000 plus the company number.
+## Training conversations
 
-Each historical step has an integer `observation.reward`. The first accepted addition of each required section earns 1. An unnecessary section, duplicate, invalid call or submission earns 0. Live observations hide step scores by default. A successful draft also labels every absent section as unnecessary for that profile. The verifier checks that these combined observations identify a single rule per section among the 112 Boolean functions of at most two attributes. Individual actions need not have both positive and negative examples.
+Each company has 20 scripted conversations in [trajectories.jsonl](source/data/OL01/public/training/trajectories.jsonl). Ten succeed and ten fail. Each uses a different employee profile and takes four to eight calls including the final submission. The other twelve profiles are held out. The ten failures include seven extra-section errors, one for each conditional ID, and three omissions. Each failed letter differs from its target by one ID.
+
+Each record contains the original system message, the English request and mail-merge table, one assistant JSON call per turn and the expanded draft returned after each addition. The messages stop at the final assistant submission. The [same renderer](source/transcript.py) builds the expanded live interface and the scripted conversations. Every script starts with the appointment. Two per company vary the order of later additions. The random seed is 15000 plus the company number.
+
+Scores are separate from the live conversation. In the evaluator log, `steps[].observation` stores the ID draft and `reward`. Each required ID earns 1 on its first accepted addition. Unnecessary IDs, duplicates, rejected calls and submission earn 0. `steps[].points` accumulates this credit and `process_points` is the total. `task_success` grades the exact submitted draft separately. A failure may retain all its process points after adding one unnecessary section.
+
+Interactive induction and Direct20 use the original message roles and append `step_scores`, the terminal event, `process_points` and `task_success` after each completed demonstration. Only the user request and subsequent messages repeat across histories. Neither the company policy nor pre-extracted employee flags appear in the demonstrations. Interactive Direct and Given Rules receive no demonstrations.
+
+The [public ZIP exporter](source/export.py) also provides one JSONL file per replay. Each line carries the exact request message prefix, the scripted JSON action in `response.choices[0].text`, the evaluator event, reward and points. `RESULTS.json` records the terminal labels. These files contain no model-generated reasoning, private policies, answer keys or held-out cases.
+
+### Rule recovery
+
+The generator chooses successful profiles that distinguish each true section rule from every other Boolean function of at most two employee facts. The [standalone recovery program](source/recover.py) reads the English work orders, submitted actions and success labels. It needs no author files or step scores. For every company the ten successful conversations alone identify a unique truth table for each section among 112 candidates. The verifier also checks the step rewards, both reward values for every conditional ID, the complete 32-profile truth tables and all twelve held-out answer keys.
+
+Run from the repository root to print the eight recovered truth tables for OL01.
+
+```sh
+python tasks/multi_select/onboarding-letter/source/recover.py tasks/multi_select/onboarding-letter/source/data/OL01/public/training/trajectories.jsonl
+```
 
 ## Differences between companies
 
@@ -47,11 +65,12 @@ The [policy generator](source/policies.py) pairs each predicate with its English
 
 Exact success requires a valid submission with exactly one copy of every applicable section, in any order. Partial credit is the fraction of required sections present. An extra section, a duplicate or a missing submission gives zero partial credit.
 
-From the repository root with the project installed, regenerate the policy files, keys and histories, verify the suite or preview a compact work order.
+From the repository root with the project installed, regenerate the training conversations, verify the suite or preview a compact work order. Omit `--training-only` to regenerate the policies and keys as well.
 
 ```sh
-python -B -m onboarding_letter_env.fixtures
+python -B -m onboarding_letter_env.fixtures --training-only
 python -B -m onboarding_letter_env.verify
+python -B -m onboarding_letter_env.export OL-training.zip
 python -B -m multi_select messages OL01 Q01
 python -B -m multi_select messages OL01 Q01 --condition given_rules
 ```

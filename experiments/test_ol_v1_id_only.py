@@ -49,6 +49,64 @@ class OriginalLetterTests(unittest.TestCase):
                     self.assertTrue(done)
                     self.assertTrue(env.grade(session, case)["task_success"])
 
+    def test_training_conversations_and_retrospective_scores(self):
+        from algorithm.skill_state import public_events, training_text
+        from experiments.four_systems.trajectories import trajectory
+        from multi_select.chat_history import RESULT_HEADING, outcome
+        from onboarding_letter_env.export import turns
+        from onboarding_letter_env.fixtures import order
+        from onboarding_letter_env.recover import flags_from_order, recover_messages
+        from skill_experiments.family_inputs import FamilyInputs
+
+        for company in COMPANIES:
+            env = OriginalLetter(company)
+            inputs = FamilyInputs("multi_select", company, protocol="interactive")
+            pooled = inputs.induction_messages(company)
+            demo = env.case_opening(env.tests[0], "direct20", "", show_step_rewards=False)
+            self.assertEqual(demo[1:-1], pooled[1:])
+            self.assertEqual([demo[0], demo[-1]], env.case_opening(
+                env.tests[0], "direct", "", show_step_rewards=False))
+            self.assertEqual(len(env.train), 20)
+            self.assertEqual(sum(r["task_success"] for r in env.train), 10)
+            chats = []
+            for idx, row in enumerate(env.train, 1):
+                rid = row["id"]
+                with self.subTest(company=company, case=rid):
+                    flags = flags_from_order(row["messages"][1]["content"])
+                    bits = "".join(str(int(v)) for v in flags.values())
+                    case = order(rid, bits, 20 + idx)
+                    live = env.case_opening(case, "direct", "", show_step_rewards=False)
+                    session, _ = env.start(case)
+                    self.assertTrue(4 <= len(row["steps"]) <= 8)
+                    log = []
+                    for replay, step in zip(turns(row), row["steps"], strict=True):
+                        self.assertEqual(replay["request"]["messages"], live)
+                        self.assertEqual(replay["reward"], step["observation"]["reward"])
+                        self.assertEqual(replay["points"], step["points"])
+                        action = json.dumps(step["action"], separators=(",", ":"))
+                        self.assertEqual(replay["response"]["choices"][0]["text"], action)
+                        event, visible, done = env.step(session, action, True)
+                        self.assertEqual(replay["event"], event)
+                        self.assertNotIn("reward", json.loads(visible.split("\n", 1)[1]))
+                        live.append({"role": "assistant", "content": action})
+                        if not done:
+                            live.append({"role": "user", "content": visible})
+                        log.append(dict(usable=True, action=action, event=event,
+                                        reward=step["observation"]["reward"]))
+                    self.assertEqual(live, row["messages"])
+                    self.assertNotIn("### Reference material", live[1]["content"])
+                    self.assertEqual(session.status, "submitted")
+                    self.assertEqual(trajectory(company, case, log, {"exact": row["task_success"]},
+                                                messages=live), row)
+                    single = inputs.induction_messages(company, rid)
+                    self.assertEqual(single[1:-1], live[1:])
+                    self.assertEqual(json.loads(single[-1]["content"].removeprefix(RESULT_HEADING)),
+                                     outcome(row))
+                    events = public_events(training_text(inputs, company, rid))
+                    self.assertEqual([events[f"step/{n+1}"] for n in range(len(log))], row["steps"])
+                    chats.append({"messages": single[1:-1], "task_success": row["task_success"]})
+            self.assertEqual(len(recover_messages(chats)), 8)
+
     def test_original_completion_boundary_and_payload(self):
         client, tokenizer = Mock(), Mock()
         tokenizer.apply_chat_template.return_value = [100, 101]
