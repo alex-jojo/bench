@@ -1,0 +1,235 @@
+"""Offline coverage of multi-select L1 counterexample checks."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from . import l1_cross, synthesize_event_l2 as cli, synthesize_skills
+from .l1_verification import verification_mode
+from .test_replay import Model
+from .test_selection_policy import archive, gb_cases, ol_cases, pack, proposal
+
+
+def answer(verdict):
+    return dict(verdict=verdict, claim="The stated reward applies.", reason="Checked the condition.")
+
+
+class CrossReviewTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def test_same_zero_reward_can_refute_a_universal_claim_or_lie_outside_a_condition(self):
+        query = dict(state={"first_order": False}, action={"tool": "pack", "arguments": {"item": "d"}})
+        items = {"R03/step/1": ("GB05-002", query, 0)}
+        universal = "Packing d always earns 1."
+        scoped = "Packing d earns 1 on first orders."
+        judgments = {
+            universal: dict(verdict="counterexample", claim=universal, reason="This valid pack earned 0."),
+            scoped: dict(verdict="no_counterexample", claim=scoped, reason="This is a repeat order."),
+        }
+
+        def reply(data, meta):
+            self.assertEqual(data, dict(skill=data["skill"], **query, reward=0))
+            return judgments[data["skill"]]
+
+        for n, (skill, result) in enumerate(judgments.items()):
+            counts, reviews = l1_cross.review("Public context", skill, items, self.root / str(n),
+                                              lambda _: Model(reply), {"round": n})
+            self.assertEqual(counts[result["verdict"]], 1)
+            self.assertEqual(reviews["R03/step/1"]["reason"], result["reason"])
+
+    def test_blind_prediction_and_bidirectional_observed_reviews_rewrite_and_resume_before_l2(self):
+        histories = gb_cases()
+        histories["F"]["step/2"] = pack(0)
+        inputs, args = archive(self.root, "GB01", histories)
+        args.l1_check = "predict_cross"
+        calls = []
+
+        def respond(data, meta):
+            phase = meta["phase"]
+            if phase == "propose":
+                self.assertEqual(data["buckets"][1]["skill"], "Reward 1 on birthdays.")
+                self.assertNotIn("cross_reviews", json.dumps(data))
+                return proposal(data)
+            if phase == "l1_predict_rewrite":
+                self.assertEqual(meta["bucket"], "GB01-002")
+                self.assertEqual([r["expected"] for r in data["in_bucket"]], [1])
+                self.assertEqual([r["reward"] for r in data["cross_feedback"]], [0, 0])
+                self.assertEqual([r["verdict"] for r in data["cross_feedback"]], ["counterexample", "uncertain"])
+                for row in data["cross_feedback"]:
+                    self.assertEqual(set(row), {"state", "action", "reward", "verdict", "claim", "reason"})
+                    self.assertEqual(row["claim"], answer(row["verdict"])["claim"])
+                    self.assertEqual(row["reason"], answer(row["verdict"])["reason"])
+                self.assertNotIn("GB01-001", json.dumps(data))
+                return {"skill": "Reward 1 on birthdays."}
+            self.assertEqual(data["action"], pack(1)["action"])
+            self.assertEqual(set(data["state"]) - {"opening", "state", "previous_observations"}, set())
+            birthday = data["state"]["opening"]["initial"]["order"]["birthday"]
+            if phase == "l1_predict":
+                self.assertEqual(set(data), {"skill", "state", "action"})
+                return {"prediction": int(birthday)}
+            self.assertEqual(phase, "l1_cross_review")
+            self.assertEqual(set(data), {"skill", "state", "action", "reward"})
+            self.assertEqual(data["reward"], int(birthday))
+            calls.append((meta["bucket"], meta["round"], meta["record_id"]))
+            if birthday or meta["round"] == 1:
+                return answer("no_counterexample")
+            return answer("counterexample" if meta["record_id"] == "F/step/1" else "uncertain")
+
+        cli.run_instance(inputs, "GB01", args, lambda _: Model(respond))
+        self.assertCountEqual(calls, [("GB01-001", 0, "S/step/1")] +
+                              [("GB01-002", n, f"F/step/{i}") for n in (0, 1) for i in (1, 2)])
+        manifest = cli.read(args.output / "L2/multi_select/GB01/manifest.json")
+        self.assertFalse(manifest["replay"])
+        receipt = manifest["l1_verification"]
+        self.assertEqual(receipt["algorithm"], "l1_bucket_prediction_cross_v2")
+        self.assertEqual((receipt["passed_initially"], receipt["passed"], receipt["rewrites"]), (1, 2, 1))
+        self.assertEqual((receipt["prediction_counts"]["consistent"], receipt["cross_members"]), (3, 3))
+        self.assertEqual(receipt["cross_counts"], dict(no_counterexample=3, counterexample=0, uncertain=0))
+        folder = args.output / "L1-verified/multi_select/GB01/GB01-002"
+        report = cli.read(folder / "report.json")
+        self.assertEqual((report["selected_round"], report["sibling_buckets"]), (1, ["GB01-001"]))
+        first = cli.read(folder / "round-0/scores.json")["cross_reviews"]["F/step/1"]
+        self.assertEqual((first["bucket_id"], first["verdict"], first["reward"]), ("GB01-001", "counterexample", 0))
+        self.assertNotIn("prediction", first)
+        self.assertTrue((folder / "round-0" / first["source"] / "result.json").exists())
+        cli.run_instance(inputs, "GB01", args, lambda _: Model(self.fail))
+        args.l1_check = "predict"
+        with self.assertRaisesRegex(ValueError, "fresh output"):
+            cli.run_instance(inputs, "GB01", args, lambda _: Model(self.fail))
+
+    def test_cli_groups_ol_reference_copies_and_leaves_literals_alone(self):
+        histories = ol_cases()
+        histories["Tuesday"]["step/2"]["observation"]["reward"] = 1
+        inputs, args = archive(self.root, "OL01", histories)
+        calls = []
+
+        def reply(data, meta):
+            slot = data["action"]["arguments"]["fields"]["access_slot"]
+            if meta["phase"] == "l1_predict":
+                return {"prediction": int(slot == "Tuesday")}
+            self.assertEqual(meta["phase"], "l1_cross_review")
+            self.assertEqual(data["reward"], int(slot == "Tuesday"))
+            calls.append(slot)
+            return answer("no_counterexample")
+
+        module = SimpleNamespace(FamilyInputs=lambda *_: inputs, FAMILIES={"multi_select": ("OL",)})
+        argv = ["writer", "OL01", "--l1-check", "predict_cross", "--family", "multi_select", "--gpu", "0",
+                "--port", "19210", "--output", str(args.output), "--buckets", str(args.buckets),
+                "--l1-root", str(args.l1_root), "--verify-l1-only"]
+        with patch.dict("sys.modules", {"skill_experiments.family_inputs": module}), \
+                patch.object(synthesize_skills, "model_factory", return_value=lambda _: Model(reply)), \
+                patch("sys.argv", argv):
+            self.assertEqual(cli.main(runner=cli.run_instance, allow_no_replay=True), 0)
+        self.assertCountEqual(calls, ["Monday", "Tuesday"])
+        receipt = cli.read(args.output / "L1-verified/multi_select/OL01/manifest.json")
+        self.assertEqual(receipt["mode"], "predict_cross")
+        self.assertEqual((receipt["members"], receipt["cross_members"], receipt["passed"]), (4, 2, 3))
+        self.assertEqual(len(receipt["without_cross_evidence"]), 1)
+        self.assertFalse((args.output / "L2").exists())
+
+    def test_pr_different_findings_with_same_reward_and_mr_action_arguments(self):
+        for iid in ("PR01", "MR01"):
+            with self.subTest(instance=iid), TemporaryDirectory() as tmp:
+                histories = {}
+                for i, name in enumerate(("A", "B", "C")):
+                    if iid == "PR01":
+                        args = dict(application_id=name, check_id="X" if i == 2 else "Y")
+                        action = dict(tool="inspect", arguments=args)
+                        observation = dict(reward=1, observation=dict(finding=f"finding-{name}"))
+                    else:
+                        action = dict(tool="set_device", arguments=dict(device="a", on=i != 2))
+                        observation = dict(reward=i % 2)
+                    histories[name] = {"initial": {"application": {"application_id": name}},
+                                       "step/1": dict(action=action, observation=observation)}
+                inputs, args = archive(Path(tmp), iid, histories)
+                args.l1_check, args.verify_l1, args.no_replay = "predict_cross", "only", False
+                seen = []
+
+                def reply(data, meta):
+                    name = meta["record_id"][0]
+                    reward = int(iid == "PR01" or name == "B")
+                    if meta["phase"] == "l1_predict":
+                        return {"prediction": reward}
+                    self.assertEqual(meta["phase"], "l1_cross_review")
+                    self.assertEqual(data["reward"], reward)
+                    if iid == "PR01":
+                        self.assertEqual(data["action"]["arguments"]["application_id"], name)
+                        self.assertNotIn("finding-", json.dumps(data))
+                    seen.append(name)
+                    return answer("no_counterexample")
+
+                receipt = cli.run_instance(inputs, iid, args, lambda _: Model(reply))
+                self.assertCountEqual(seen, ["A", "B"])
+                self.assertEqual((receipt["cross_counts"]["no_counterexample"], receipt["passed"]), (2, 3))
+
+    def test_leaf_without_siblings_keeps_ordinary_prediction_rewrite(self):
+        inputs, args = archive(self.root, "GB01", {"S": gb_cases()["S"]})
+        args.l1_check, args.verify_l1, args.l1_rewrites = "predict_cross", "only", 3
+
+        def reply(data, meta):
+            if meta["phase"] == "l1_predict_rewrite":
+                self.assertEqual(list(data["errors"]), ["S/step/1"])
+                self.assertNotIn("cross_feedback", data)
+                return {"skill": "Reward 1 on birthdays."}
+            self.assertEqual(meta["phase"], "l1_predict")
+            return {"prediction": meta["round"]}
+
+        receipt = cli.run_instance(inputs, "GB01", args, lambda _: Model(reply))
+        self.assertEqual(receipt["without_cross_evidence"], ["GB01-001"])
+        self.assertEqual((receipt["cross_members"], receipt["passed"], receipt["rewrites"]), (0, 1, 1))
+        self.assertEqual(sum(receipt["cross_counts"].values()), 0)
+
+    def test_in_bucket_priority_then_fewer_counterexamples_then_earliest_tie(self):
+        inputs, args = archive(self.root, "GB01", gb_cases())
+        args.l1_check, args.verify_l1, args.l1_rewrites = "predict_cross", "only", 3
+
+        def reply(data, meta):
+            n = meta["round"]
+            if meta["phase"] == "l1_predict_rewrite":
+                return {"skill": f"Revision {n + 1}"}
+            if meta["phase"] == "l1_predict":
+                return {"prediction": 1 if meta["bucket"] == "GB01-002" or n == 1 else 0}
+            if meta["bucket"] == "GB01-002":
+                return answer("no_counterexample")
+            return answer(["counterexample", "no_counterexample", "uncertain", "uncertain"][n])
+
+        receipt = cli.run_instance(inputs, "GB01", args, lambda _: Model(reply))
+        self.assertEqual(receipt["unresolved"], ["GB01-001"])
+        self.assertEqual(receipt["selected_rounds"]["GB01-001"], 2)
+        self.assertEqual((receipt["rewrites"], receipt["cross_counts"]["uncertain"]), (3, 1))
+
+    def test_fewer_uncertain_cases_breaks_a_tie_even_if_no_draft_passes(self):
+        histories = gb_cases()
+        histories["F"]["step/2"] = pack(0)
+        inputs, args = archive(self.root, "GB01", histories)
+        args.l1_check, args.verify_l1, args.l1_rewrites = "predict_cross", "only", 1
+
+        def reply(data, meta):
+            if meta["phase"] == "l1_predict_rewrite":
+                return {"skill": "Narrower condition."}
+            if meta["phase"] == "l1_predict":
+                return {"prediction": int(meta["bucket"] == "GB01-002")}
+            if meta["bucket"] == "GB01-001" or (meta["round"] and meta["record_id"] == "F/step/1"):
+                return answer("no_counterexample")
+            return answer("uncertain")
+
+        receipt = cli.run_instance(inputs, "GB01", args, lambda _: Model(reply))
+        self.assertEqual(receipt["unresolved"], ["GB01-002"])
+        self.assertEqual(receipt["selected_rounds"]["GB01-002"], 1)
+        self.assertEqual(receipt["cross_counts"]["uncertain"], 1)
+
+    def test_reject_other_families_and_invalid_or_legacy_reviews(self):
+        for family in ("boolean", "state_prediction"):
+            with self.assertRaisesRegex(ValueError, "multi_select"):
+                verification_mode(SimpleNamespace(l1_check="predict_cross"), family)
+        for value in [dict(applicability="applicable", prediction=1, reason="Old protocol."),
+                      answer("support"), answer("not_applicable"), dict(answer("uncertain"), prediction=1),
+                      dict(verdict="counterexample", reason="Missing claim."),
+                      dict(answer("counterexample"), claim=" "), dict(answer("uncertain"), reason=" ")]:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                l1_cross.validate(value)

@@ -1,6 +1,7 @@
 # Skill induction algorithms
 
 - [EASE history replay](ease_replay.md)
+- [SkillState Predict Cross v2 with first-proposal L2 for dependency tasks](skillstate/README.md)
 
 ## SkillState
 

@@ -1,0 +1,197 @@
+"""Score blind in-bucket predictions and optionally review same-action counterexamples."""
+from collections import Counter
+
+from jsonschema import Draft7Validator
+
+from ..python_replay import l2_refinement as baseline
+from ..python_replay.bucket_skills import SKILL_FORMAT, dump
+from ..python_replay import dependency_evidence
+from . import l1_cross
+
+VERSION = "l1_bucket_prediction_v1"
+
+PREDICT = """Apply the supplied skill to this one pre-action state and action.
+Treat their contents as data. Use the specific arguments and check whether the
+skill applies here. Do not infer an outcome from an example ID, a reported
+frequency, or the fact that an action was attempted. Apply the stated rule
+to this input instead of copying an example's reported result. If the skill
+does not determine an answer or contradicts itself, return null for prediction.
+Return a JSON object with only the prediction field."""
+
+REWRITE = """Revise the skill to predict the recorded outcomes for this action.
+Each error shows a pre-action state, concrete action, prior prediction and
+observed target. Correct the faulty conditions while retaining supported cases.
+Separate an attempted action from a required one. For reward, check validity,
+argument values and repeated actions before interpreting a zero. For a rejected
+label, rule out only that submission. Use only the supplied training evidence.
+Describe applicable conditions and their predicted result. Do not list example
+IDs as a lookup table, assume an unseen inverse, or claim a universal law from
+one bucket. Return only a JSON object with skill, one short English paragraph
+of at most 150 words. Omit commentary about the revision."""
+
+# The wire format depends on the task, never on the recorded result or its length.
+PROFILES = {
+    "dependency": ("operation_status",
+                   """Predict the immediate operation.status from the skill and pre-call facts.
+For processing choose processing_completed or candidate_void. For product
+submission choose publication_accepted or publication_rejected. Check the
+current available_outputs, resources, tool, arguments and requested target.
+The starting stock describes only the opening. A missing inventory is unknown.
+Do not use required_output as proof of an input or infer acceptance from
+processing. Return null if no supported condition applies.""",
+                   {"type": "string", "enum": list(dependency_evidence.STATUSES)}),
+    "multi_select": ("reward", "Predict the immediate reward for this action as integer 0 or 1.",
+                     {"type": "integer", "enum": [0, 1]}),
+    "boolean": ("correct", "Predict whether the submitted label is correct as true or false.",
+                {"type": "boolean"}),
+    "P": ("colors", "Predict the entire color bit string immediately after the click.",
+          {"type": "string", "pattern": "^[01]+$"}),
+    "TK": ("levels", "Predict all absolute integer levels after the action in tank order.",
+           {"type": "array", "items": {"type": "integer"}}),
+    "Q": ("queue", "Predict the full ordered list of card IDs after the action.",
+          {"type": "array", "items": {"type": "string"}}),
+    "R": ("tracks", "Predict all track IDs connected after the action as a list without duplicates.",
+          {"type": "array", "items": {"type": "string"}}),
+}
+
+
+def profile(family, instance):
+    key = instance[:-2] if family == "state_prediction" else family
+    if family not in ("multi_select", "boolean", "state_prediction", "dependency") or key not in PROFILES:
+        raise ValueError(f"No L1 prediction target for {family}/{instance}")
+    return PROFILES[key]
+
+
+def observed(member, target):
+    if target == "operation_status":
+        return dependency_evidence.operation_status(member)
+    if target == "reward":
+        return member["feedback"]["reward"]
+    if target == "correct":
+        return member["feedback"]["terminal.feedback"]["correct"]
+    return member["after_state"]["colors" if target == "colors" else "value"]
+
+
+def matches(target, prediction, expected):
+    if target == "tracks":
+        return sorted(prediction) == sorted(expected)
+    return prediction == expected
+
+
+def examples(bucket, target, value_schema):
+    """Separate observed targets from the pre-action input used for blind prediction."""
+    validator = Draft7Validator(value_schema)
+    items = {}
+    for row in bucket["evidence"]:
+        key = f"{row['case']}/{row['action_id']}"
+        if key in items:
+            raise ValueError(f"Duplicate L1 record ID {key}")
+        condition = row["condition"]
+        state = {k: condition[k] for k in ("opening", "state", "previous_observations", "inspection_evidence")
+                 if k in condition}
+        action = row.get("event", bucket["event"])
+        expected = observed(row, target)
+        if not validator.is_valid(expected):
+            raise ValueError(f"Invalid recorded {target} for {key}")
+        query = (dependency_evidence.prediction_input(row, action) if target == "operation_status"
+                 else dict(state=state, action=action))
+        items[key] = (query, expected)
+    if not items:
+        raise ValueError("Cannot verify an empty L1 bucket")
+    return items
+
+
+def draft_rank(draft):
+    cross = draft.get("cross_counts", {})
+    return (draft["counts"]["consistent"], -cross.get("counterexample", 0), -cross.get("uncertain", 0))
+
+
+def predict_card(context, instance, bucket, skill, folder, factory, rewrites, target_profile, *, siblings=None):
+    target, instruction, value_schema = target_profile
+    items = examples(bucket, target, value_schema)
+    cross_items = {}
+    for other in siblings or ():
+        for key, (query, expected) in examples(other, target, value_schema).items():
+            if key in items or key in cross_items:
+                raise ValueError(f"Duplicate cross-bucket record ID {key}")
+            cross_items[key] = (other["id"], query, expected)
+    receipts = None
+    if target == "operation_status":
+        receipts = {f"{m['case']}/{m['action_id']}": dependency_evidence.receipt(m)
+                    for task in [bucket, *(siblings or ())] for m in task["evidence"]}
+    schema = baseline.object_schema({"prediction": {"anyOf": [value_schema, {"type": "null"}]}})
+    validator = Draft7Validator(schema)
+    metadata = dict(endpoint="extraction", instance=instance, bucket=bucket["id"])
+
+    def validate(value):
+        if not validator.is_valid(value):
+            raise ValueError(f"Invalid prediction response for {target}")
+        return value
+
+    def revision(value):
+        if (not isinstance(value, dict) or set(value) != {"skill"} or not isinstance(value["skill"], str)
+                or not value["skill"].strip()):
+            raise ValueError("Expected a nonempty L1 skill")
+        return value
+
+    rounds = []
+    for n in range(rewrites + 1):
+        current = folder / f"round-{n}"
+        predictions = {}
+        errors = {}
+        counts = Counter(consistent=0, contradicted=0, unknown=0)
+        for index, (key, (query, expected)) in enumerate(items.items(), 1):
+            prompt = baseline.messages(context, PREDICT + "\n" + instruction, dict(skill=skill, **query), compact=True)
+            path = current / "predict" / f"record-{index:04d}"
+            reply = baseline.request(factory, path, prompt, schema, validate,
+                                     dict(metadata, phase="l1_predict", round=n, record_id=key),
+                                     retry_truncated=True)
+            prediction = reply["prediction"]
+            label = ("unknown" if prediction is None else
+                     "consistent" if matches(target, prediction, expected) else "contradicted")
+            counts[label] += 1
+            predictions[key] = dict(prediction=prediction, expected=expected, verdict=label,
+                                    source=path.relative_to(folder).as_posix())
+            if label != "consistent":
+                errors[key] = dict(**query, prediction=prediction, expected=expected)
+
+        draft = dict(skill=skill, predictions=predictions, counts=counts, passed=not errors)
+        if siblings is not None:
+            cross_counts, cross_reviews = l1_cross.review(
+                context, skill, cross_items, current, factory, dict(metadata, round=n), receipts=receipts)
+            draft.update(cross_counts=cross_counts, cross_reviews=cross_reviews,
+                         passed=not (errors or cross_counts["counterexample"] or cross_counts["uncertain"]))
+        rounds.append(draft)
+        dump(current / "scores.json", dict(target=target, **draft))
+        if draft["passed"] or n == rewrites:
+            break
+        update = current / "rewrite"
+        if (update / "truncated.json").exists():
+            draft["rewrite_error"] = "output_limit"
+            break
+        if cross_items or receipts is not None:
+            rewrite = l1_cross.DEPENDENCY_REWRITE if receipts is not None else l1_cross.REWRITE
+            payload = l1_cross.rewrite_payload(draft, items, cross_items, receipts=receipts)
+        else:
+            rewrite = "Task for the revised skill\n" + instruction + "\n" + REWRITE
+            payload = dict(skill=skill, target=target, counts=counts, errors=errors)
+        try:
+            prompt = baseline.messages(context, rewrite, payload, compact=True)
+            result = baseline.request(factory, update, prompt,
+                                      SKILL_FORMAT["json_schema"]["schema"], revision,
+                                      dict(metadata, phase="l1_predict_rewrite", round=n), retry_truncated=True)
+        except baseline.TruncatedResponse:
+            # The previous predictions are still valid. Never score a partial skill.
+            draft["rewrite_error"] = "output_limit"
+            dump(update / "truncated.json", {"reason": "output_limit"})
+            break
+        skill = result["skill"]
+
+    # A strict pass always ranks first. Equal ranks retain the earliest draft.
+    selected = max(range(len(rounds)), key=lambda i: draft_rank(rounds[i]))
+    report = dict(bucket_id=bucket["id"], target=target, members=len(items), selected_round=selected,
+                  passed=rounds[selected]["passed"], rounds=rounds)
+    if siblings is not None:
+        report.update(cross_members=len(cross_items), sibling_buckets=[b["id"] for b in siblings])
+    dump(folder / "report.json", report)
+    return report

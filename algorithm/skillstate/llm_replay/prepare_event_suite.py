@@ -1,0 +1,188 @@
+"""Plan v8 event-conditioned generation for the complete benchmark catalog."""
+import argparse
+from collections import Counter
+from pathlib import Path
+
+from ..event_library import read, training_scope
+from ..python_replay.bucket_skills import build_tasks, dump, l1_reuse_plan
+from ..python_replay.effect_buckets import action_section, for_family
+from ..python_replay.l2_refinement import prepare
+from ..python_replay.python_triples import catalog
+from .action_rules import PROTOCOL
+from .event_family import partition_actions
+from .group_refinement import VERSION
+from . import l1_cross, l1_prediction, l1_verification, selection_policy
+
+
+def training_plan(data, instance, training_ids, l1_file, *, cross=False, selection=False):
+    section = action_section(data, instance)
+    tasks = build_tasks(data, instance)
+    seen = {r['case'] for task in tasks for r in task['evidence']}
+    seen.update(r['case'] for name in ('completion_steps', 'protocol_steps') for r in section.get(name, []))
+    if seen != training_ids or len(training_ids) != 20:
+        raise ValueError(f'{instance}: bucket coverage differs from the twenty public training cases')
+
+    # These placeholders are used only to project the records for planning.
+    preview = [dict(bucket=task, skill='Planning only') for task in tasks]
+    cards, evidence, records = prepare(preview, data, instance)
+    groups = [] if evidence.get('case_outcomes') and not cards else partition_actions(
+        cards, records, selection=selection)
+    reuse = False
+    if l1_file.is_file():
+        try:
+            reuse_plan = l1_reuse_plan(read(l1_file), data, instance)
+        except ValueError:
+            pass  # Generate fresh L1 for incompatible archived buckets.
+        else:
+            # load_l1 regenerates cards whose learnable membership changed.
+            reuse = all(row is None or row['skill'].strip() for _, row in reuse_plan)
+    plan = dict(training_cases=len(seen), records=len(records), cards=len(cards), groups=len(groups),
+                reuse_l1=reuse)
+    if cross:
+        if data.get('families', {}).get(instance) == 'dependency':
+            target, _, schema = l1_prediction.profile('dependency', instance)
+            for task in tasks:
+                l1_prediction.examples(task, target, schema)
+        siblings = l1_cross.siblings(tasks)
+        plan['cross_members'] = sum(len(b['evidence']) for others in siblings.values() for b in others)
+    return plan
+
+
+def build_plan(root, l1_check='review', *, dependency_no_replay=False):
+    from evaluation.baseline_suites import Suite
+    from skill_experiments.family_inputs import FamilyInputs
+
+    expected = catalog()
+    plans = {}
+    for path in sorted((root / 'inputs').glob('*/*-buckets.json')):
+        family = path.parent.name
+        data = for_family(read(path), family)
+        for instance in data['instances']:
+            key = family, instance
+            if key not in expected or key in plans:
+                raise ValueError(f'Unexpected or duplicate instance: {family}/{instance}')
+            inputs = FamilyInputs(family, instance)
+            if not inputs.pyramid_context.strip():
+                raise ValueError(f'Missing public task context for {family}/{instance}')
+            if family == 'multi_select' and instance.startswith('OL'):
+                training_ids, _, _ = training_scope(inputs, instance, data)
+            else:
+                training_ids = {inputs.training_id(row) for row in inputs.training(instance)}
+            method = ('review' if l1_check == 'predict_cross' and family not in l1_verification.CROSS_FAMILIES
+                      else l1_check)
+            training = training_plan(data, instance, training_ids, root / 'l1' / family / instance / 'skills.json',
+                                     cross=method == 'predict_cross')
+            suite = Suite(family, instance)
+            if len(suite.questions) != 12 or (family == 'multi_select' and suite.protocol != 'interactive'):
+                raise ValueError(f'Unexpected held-out plan for {family}/{instance}')
+            plans[key] = dict(family=family, instance=instance, buckets=path.relative_to(root).as_posix(),
+                              algorithm=VERSION, verification_protocol=PROTOCOL, **training,
+                              protocol=suite.protocol, heldout_cases=len(suite.questions),
+                              case_workers=12, external_run=None)
+            if family == 'dependency' and dependency_no_replay:
+                version, _ = selection_policy.publication(family, instance)
+                plans[key].update(no_replay=True, algorithm=version, verification_protocol=None)
+            predictive_dependency = family == 'dependency' and method in ('predict', 'predict_cross')
+            if family in l1_verification.DEFAULT_FAMILIES or predictive_dependency:
+                plans[key]['l1_verification'] = dict(algorithm=l1_verification.CHECKS[method],
+                                                     max_rewrites=l1_verification.MAX_L1_REWRITES)
+                if predictive_dependency:
+                    plans[key]['reuse_l1'] = False
+                    plans[key]['l1_verification']['prediction_target'] = 'operation_status'
+                if method != 'review':
+                    plans[key]['l1_verification']['mode'] = method
+                if method == 'predict_cross':
+                    plans[key]['l1_verification']['cross_members'] = plans[key].pop('cross_members')
+    if expected != plans.keys():
+        missing = ', '.join(f'{f}/{i}' for f, i in sorted(expected - plans.keys()))
+        raise ValueError(f'Missing public bucket inputs for: {missing}')
+    return sorted(plans.values(), key=lambda p: (int(p['instance'][-2:]), p['family'], p['instance']))
+
+
+def validate_library(folder, job):
+    """Check the completed library against its training plan before evaluation."""
+    manifest = read(folder / 'manifest.json')
+    if manifest.get('status') != 'completed':
+        raise ValueError('Missing completed generation manifest')
+    if manifest['family'] != job['family'] or manifest['instance'] != job['instance']:
+        raise ValueError('Library identity differs from the dispatched instance')
+    if job.get('l1_verification'):
+        receipt = manifest.get('l1_verification', {})
+        expected_l1 = dict(job['l1_verification'], cards=job['cards'], members=job['records'])
+        selected = receipt.get('selected_rounds', {})
+        unresolved = receipt.get('unresolved', [])
+        required = {bid for group in manifest['groups'] for bid in group['bucket_ids']}
+        if (any(receipt.get(k) != v for k, v in expected_l1.items())
+                or set(selected) != required or len(selected) != job['cards']
+                or any(type(n) is not int or not 0 <= n <= expected_l1['max_rewrites'] for n in selected.values())
+                or not set(unresolved) <= required or len(set(unresolved)) != len(unresolved)
+                or receipt.get('passed') != job['cards'] - len(unresolved)):
+            raise ValueError('L1 verification differs from the planned protocol or training coverage')
+        if expected_l1.get('mode') in ('predict', 'predict_cross'):
+            counts = receipt.get('prediction_counts', {})
+            values = [counts.get(k) for k in ('consistent', 'contradicted', 'unknown')]
+            if any(type(n) is not int or n < 0 for n in values) or sum(values) != job['records']:
+                raise ValueError('Incomplete L1 prediction coverage')
+            errors = values[1] + values[2]
+            if expected_l1['mode'] == 'predict_cross':
+                counts = receipt.get('cross_counts', {})
+                verdicts = {'counterexample', 'no_counterexample', 'uncertain'}
+                if not isinstance(counts, dict) or set(counts) != verdicts:
+                    raise ValueError('Invalid L1 cross-bucket verdicts')
+                missing = receipt.get('without_cross_evidence')
+                if (job['family'] not in ('multi_select', 'dependency')
+                        or any(type(n) is not int or n < 0 for n in counts.values())
+                        or sum(counts.values()) != expected_l1.get('cross_members')
+                        or not isinstance(missing, list) or not set(missing) <= required
+                        or len(set(missing)) != len(missing)
+                        or bool(expected_l1['cross_members']) != bool(required - set(missing))):
+                    raise ValueError('Incomplete L1 cross-bucket coverage')
+                errors += counts['counterexample'] + counts['uncertain']
+            if bool(errors) != bool(unresolved):
+                raise ValueError('Incomplete L1 prediction coverage')
+    if 'algorithm' in job:
+        if manifest.get('algorithm') != job['algorithm']:
+            raise ValueError('Library algorithm differs from the planned version')
+        no_replay = job.get('no_replay', False)
+        if no_replay and manifest.get('replay') is not False:
+            raise ValueError('Expected an L2 library without replay')
+        for group in manifest['groups']:
+            refinement = read(folder / group['directory'] / 'refinement.json')
+            if ('verification_protocol' not in refinement
+                    or refinement['verification_protocol'] != job['verification_protocol']):
+                raise ValueError('Action group replay protocol differs from the plan')
+            if no_replay and (refinement.get('max_reflections') != 0 or refinement.get('selection') != ['first proposal']):
+                raise ValueError('Expected an unrefined first proposal')
+        if any(entry.get('rules') != 1 or (entry.get('selected_round') != 0 if no_replay
+                                          else entry.get('operational_rules') != 1)
+               for entry in manifest['selections']):
+            raise ValueError('Expected one v8 rule per concrete action')
+    expected = {g['event_family'] for g in manifest['groups']}
+    selected = {g['event_family'] for g in manifest['selections']}
+    if len(expected) != job['groups'] or expected != selected or len(manifest['selections']) != len(expected):
+        raise ValueError('Incomplete group selection')
+    data = (folder / 'SKILL_LIBRARY.md').read_bytes()
+    if not data.strip():
+        raise ValueError('Empty library')
+    return data
+
+
+def write_plan(root, l1_check='review', *, dependency_no_replay=False):
+    plan = build_plan(root, l1_check, dependency_no_replay=dependency_no_replay)
+    target = root / 'plan.json'
+    if target.exists() and read(target) != plan and (root / 'jobs').exists():
+        raise ValueError('Existing job receipts belong to a different plan. Use a fresh run directory.')
+    dump(target, plan)
+    print(f'{len(plan)} instances, {sum(p["groups"] for p in plan)} action groups, '
+          f'{sum(p["heldout_cases"] for p in plan)} held-out cases', dict(Counter(p['family'] for p in plan)))
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('run_dir', type=Path, help='Run directory containing inputs/<family>/*-buckets.json')
+    parser.add_argument('--l1-check', choices=l1_verification.CHECKS, default='review',
+                        help='predict_cross applies to multi_select and dependency. Other families keep their defaults.')
+    parser.add_argument('--dependency-no-replay', action='store_true',
+                        help='Publish the first L2 proposal for CU, FP, ledger R and W without L2 replay.')
+    args = parser.parse_args()
+    write_plan(args.run_dir, args.l1_check, dependency_no_replay=args.dependency_no_replay)
