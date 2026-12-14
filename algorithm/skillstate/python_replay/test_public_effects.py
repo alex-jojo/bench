@@ -128,6 +128,50 @@ class PublicEffectsTests(unittest.TestCase):
         answer = {"r": {"applies": "yes", "reason": "Submission."}}
         self.assertEqual(assess_record(records[0], [rule], answer, {"r": set()})["channels"]["state"], "conflict")
 
+    def test_dependency_bucket_uses_immediate_status_binding_and_actual_changes(self):
+        def call(case, *, status="processing_completed", keep=False, cost=1, target=None, slot="left"):
+            initial = {"work_order_id": case, "starting_stock": ["source_rows", case],
+                       "resources": {"work_units": 5}}
+            args = {"work_order_id": target or case, "slot": slot}
+            after = ["mapped_rows", case] + (["source_rows"] if keep else [])
+            return next(extract_steps("dependency", "R02", case, {
+                "initial": initial,
+                "step/1": {"action": {"name": "map_lines", "arguments": args}, "observation": {
+                    "operation": {"status": status},
+                    "observation": {"available_outputs": after, "work_units": 5 - cost}}},
+                "terminal": {"task_success": case == "A"}}))
+
+        rows = [call("A"), call("B"), call("C", status="candidate_void"), call("D", keep=True),
+                call("E", cost=2), call("F", target="wrong"), call("G", slot="right")]
+        tasks = build_tasks(group(rows), "R02")
+        self.assertEqual(len(tasks), 6)
+        shared, = [t for t in tasks if len(t["evidence"]) == 2]
+        self.assertEqual([m["case"] for m in shared["evidence"]], ["A", "B"])
+        self.assertEqual([m["feedback"]["terminal.terminal"]["task_success"]
+                          for m in shared["evidence"]], [True, False])
+        self.assertEqual(shared["effect"]["state"]["changes"], [
+            {"path": "/available_outputs", "op": "removed", "before": "source_rows"},
+            {"path": "/available_outputs", "op": "added", "after": "mapped_rows"},
+            {"path": "/work_units", "op": "delta", "value": -1}])
+
+    def test_dependency_regroup_old_triples_without_changing_archived_buckets(self):
+        row, = project("dependency", "FP02", {"initial": {"work_order_id": "order"},
+            "step/1": {"action": {"name": "build", "arguments": {"work_order_id": "order"}},
+                       "observation": {"operation": {"status": "processing_completed"},
+                                       "observation": {"available_outputs": ["input", "product"]}}}})
+        row["condition"]["opening"]["initial"]["starting_stock"] = "The supplied drawing contains input."
+        event, effect = bucket_signature(row, dependency_profile=None)
+        self.assertIn("available_outputs_snapshot", effect["observations"]["value"])
+        leaf = {"event": event, "members": [row], "count": 1}
+        archive = {"schema": "task_effect_event_v5", "families": {"FP02": "dependency"},
+                   "instances": {"FP02": {"buckets": [{"effect": effect, "event_buckets": [leaf]}]}}}
+        new, = build_tasks(group([row]), "FP02")
+        self.assertEqual(new["effect"]["state"]["changes"], [
+            {"path": "/available_outputs", "op": "added", "after": "product"}])
+        old, = build_tasks(archive, "FP02")
+        self.assertEqual(old["effect"], effect)
+        self.assertNotIn("available_outputs", row["condition"]["state"])
+
     def test_bucket_key_excludes_unchanged_values_and_preserves_members(self):
         rows = []
         for i, before in enumerate(("00", "01")):

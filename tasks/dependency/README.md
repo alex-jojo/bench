@@ -11,6 +11,10 @@ Each instance defines prerequisites and acceptance rules. The grader runs the en
 
 The numbered links open the first instance. Substitute another listed instance ID in that path. Shared sources identify instances within the file or in the linked loader.
 
+The [SkillState dependency guide](../../algorithm/skillstate/README.md#dependency-tasks)
+explains how to use the [L1 buckets](../../algorithm/skillstate/inputs/dependency/)
+for these four environments and regenerate them from public training trajectories.
+
 ## Revised Workshop edition
 
 [Revised W12](trajectories/README.md#revised-workshop-edition) is an alternative Workshop mechanism with twenty training trajectories and twelve held-out cases.

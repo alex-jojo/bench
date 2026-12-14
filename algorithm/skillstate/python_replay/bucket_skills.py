@@ -130,7 +130,9 @@ def build_tasks(data, instance):
             if schema in PUBLIC_SCHEMAS and row["family"] != data["families"][instance]:
                 raise ValueError("Bucket family differs from member")
             if schema in SEMANTIC_SCHEMAS:
-                if bucket_signature(row, schema) != (leaf["event"], value):
+                # Archived v5 files predate the dependency status/delta profile.
+                signature = bucket_signature(row, schema, dependency_profile=data.get("dependency_profile"))
+                if signature != (leaf["event"], value):
                     raise ValueError("Semantic bucket differs from member signature")
             elif row["event"] != leaf["event"]:
                 raise ValueError("Bucket event differs from member")

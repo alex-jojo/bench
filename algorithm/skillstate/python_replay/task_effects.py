@@ -1,6 +1,8 @@
 """Task-level action and effect used for induction. Members retain the complete public row."""
+from .dependency_evidence import bound_action, operation_status
 from .state_diff import canonical, evidence_effect
 
+DEPENDENCY_PROFILE = "operation_status_delta_v1"
 LEGACY_SEMANTIC_SCHEMA = "task_effect_event_v4"
 SEMANTIC_SCHEMA = "task_effect_event_v5"
 SEMANTIC_SCHEMAS = {LEGACY_SEMANTIC_SCHEMA, SEMANTIC_SCHEMA}
@@ -127,10 +129,20 @@ def legacy_signature(row):
     raise ValueError(f"No task-effect profile for family {family!r}")
 
 
-def bucket_signature(row, schema=SEMANTIC_SCHEMA):
-    event, effect = legacy_signature(row)
+def bucket_signature(row, schema=SEMANTIC_SCHEMA, *, dependency_profile=DEPENDENCY_PROFILE):
     if schema == LEGACY_SEMANTIC_SCHEMA or row["family"] not in {"multi_select", "dependency"}:
-        return event, effect
+        return legacy_signature(row)
+
+    if row["family"] == "dependency" and dependency_profile is not None:
+        if dependency_profile != DEPENDENCY_PROFILE:
+            raise ValueError(f"Unknown dependency bucket profile: {dependency_profile}")
+        event = bound_action(row["event"], row["condition"])
+        # The immediate result belongs to this call. Terminal grades and full
+        # inventory snapshots remain evidence on the original member only.
+        effect = (channels(observations={"operation_status": operation_status(row)})
+                  if "operation" in row["observations"] else {})
+    else:
+        event, effect = legacy_signature(row)
 
     if row["family"] == "multi_select" and row["instance"][:-2] == "PR" and event.get("tool") == "inspect":
         # Findings and call-budget changes belong to individual receipts. Only

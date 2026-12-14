@@ -1,7 +1,6 @@
-"""Project public dependency receipts without changing the v5 training buckets."""
-import re
-
-from .public_steps import initial_outputs
+"""Share public dependency evidence across bucketing, induction and verification."""
+from .public_steps import opening_inventory
+from .state_diff import diff
 
 
 STATUSES = ("processing_completed", "candidate_void", "publication_accepted", "publication_rejected")
@@ -15,21 +14,30 @@ def inventory(member):
         return state["available_outputs"]
     if member["action_id"] != "step/1":
         return None
-    initial = condition.get("opening", {}).get("initial", {})
-    stock = initial.get("starting_stock")
-    if isinstance(stock, list):
-        return stock
-    if not isinstance(stock, str):
-        return None
-    if stock == ("The supplied image has no ready component outputs. "
-                 "The supplier has performed no other listed installations."):
-        return []
-    for pattern in (r"The supplied image already contains ({})\. The supplier has performed no other listed installations\.",
-                    r"The supplied drawing contains ({})\."):
-        match = re.fullmatch(pattern.format(r"[a-zA-Z0-9_]+(?:, [a-zA-Z0-9_]+)*"), stock)
-        if match:
-            return match[1].split(", ")
-    return initial_outputs({"action_id": "step/1", "condition": initial})
+    return opening_inventory(condition.get("opening", {}).get("initial", {}))
+
+
+def with_opening_inventory(row):
+    """Restore the first processing step when regrouping older public triples."""
+    condition = row["condition"]
+    if row["action_id"] != "step/1" or "available_outputs" in condition["state"]:
+        return row
+    stock = inventory(row)
+    if stock is None:
+        return row
+    before = dict(condition["state"], available_outputs=stock)
+    refs = dict(row["refs"]["before"], available_outputs="/initial/starting_stock")
+    return dict(row, condition=dict(condition, state=before), refs=dict(row["refs"], before=refs),
+                state_diff=diff(before, row["after_state"], types=row["state_types"]))
+
+
+def bound_action(event, condition):
+    """Share the current-order binding across L1 and L2, preserving other arguments."""
+    args = event.get("arguments", {})
+    order = condition.get("opening", {}).get("initial", {}).get("work_order_id")
+    if isinstance(order, str) and order and args.get("work_order_id") == order:
+        return dict(event, arguments=dict(args, work_order_id={"from": "opening.initial.work_order_id"}))
+    return event
 
 
 def operation_status(member):

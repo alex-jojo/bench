@@ -68,17 +68,43 @@ The dependency writer supports component upgrade (`CU`), floor plan (`FP`),
 grouped ledger (`R`) and workshop (`W`), IDs 01 through 12. Use
 `--family dependency` to distinguish ledger IDs from railway IDs.
 
+The [dependency inputs](inputs/dependency/) contain 690 L1 buckets for the
+48 instances. The [coverage summary](inputs/input-summary.json) lists the
+record counts for each instance. Use the checked-in buckets directly.
+
 ```sh
-python -m algorithm.skillstate.python_replay.prepare_suite runs/cross/inputs --family dependency
 python -m algorithm.skillstate.llm_replay.synthesize_event_l2 CU02 \
   --family dependency --gpu 0 --port 19210 --workers 4 \
-  --buckets runs/cross/inputs/dependency/CU-buckets.json \
+  --buckets algorithm/skillstate/inputs/dependency/CU-buckets.json \
   --output runs/cross/CU02 --verify-l1 --l1-check predict_cross \
   --l1-rewrites 3 --no-replay --max-reflections 0
 ```
 
 For a different instance, change the instance ID, bucket file prefix and
 output directory together. For example, `R01` uses `R-buckets.json`.
+To reproduce the buckets, their source triples and the coverage summary from
+the public training trajectories, run the following command.
+
+```sh
+python -m algorithm.skillstate.python_replay.prepare_suite runs/cross/inputs --family dependency
+```
+
+Fresh dependency bucket files record `dependency_profile` as
+`operation_status_delta_v1`. Regenerate the inputs and L1 cards in a fresh
+directory when switching profiles. Existing v5 bucket files without this field
+retain their original grouping for archived runs.
+
+Within each instance, L1 groups calls by action and argument bindings, immediate
+`operation.status`, inventory additions and removals, and other observed changes
+such as resource costs or termination. A matching work order ID refers to the
+current order. Each member keeps its concrete call, pre-call inventory and
+terminal feedback. The first call uses the public opening stock when it can be
+decoded completely. An unknown opening leaves the inventory change unknown.
+
+For example, all eleven `build_wall_footprints` calls in FP02 add only
+`wall_footprints` and consume one call and one work unit. They share one card.
+The R17 opening includes `door_positions` and R08 lacks it at step 4, so the
+card has evidence that this item can be absent on a successful call.
 
 During L1 verification, predictions, cross-bucket checks and rewrites share
 the writer's `--workers` request limit. Records from a single card can use

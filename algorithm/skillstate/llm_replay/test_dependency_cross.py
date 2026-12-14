@@ -11,6 +11,7 @@ from unittest.mock import patch
 from ..python_replay import dependency_evidence as evidence
 from ..python_replay import l2_refinement as baseline
 from ..python_replay import prepare_suite
+from ..python_replay.bucket_skills import build_tasks
 from ..python_replay.effect_buckets import for_family, group
 from ..python_replay.public_steps import extract_steps
 from . import dependency_conditions, l1_cross, l1_prediction, selection_policy, synthesize_event_l2 as cli, synthesize_skills
@@ -42,7 +43,8 @@ class DependencyCross(unittest.TestCase):
     def test_prepare_dependency_inputs_from_public_training(self):
         from skill_experiments.family_inputs import FamilyInputs
 
-        instances = ["CU01", "FP01", "R01", "W01"]
+        # A single outcome per action leaves no sibling records to review.
+        instances = {"CU01": (15, 17), "FP01": (12, 0), "R01": (11, 40), "W01": (17, 54)}
         catalog = {("dependency", iid) for iid in instances} | {("state_prediction", "R01")}
         args = ["prepare_suite", str(self.root), "--family", "dependency"]
         with patch.object(prepare_suite, "catalog", return_value=catalog), patch("sys.argv", args):
@@ -55,10 +57,29 @@ class DependencyCross(unittest.TestCase):
                 self.assertEqual(set(data["instances"]), {iid})
                 inputs = FamilyInputs("dependency", iid)
                 ids = {inputs.training_id(row) for row in inputs.training(iid)}
-                plan = training_plan(data, iid, ids, self.root / "unused", cross=True, selection=True)
+                plan = training_plan(data, iid, ids, self.root / "unused", cross=True)
                 self.assertEqual(plan["training_cases"], 20)
                 self.assertGreater(plan["groups"], 0)
-                self.assertGreater(plan["cross_members"], 0)
+                self.assertEqual((plan["cards"], plan["cross_members"]), instances[iid])
+
+    def test_fp02_footprints_share_one_effect_across_opening_and_later_calls(self):
+        prepare_suite.prepare(self.root, instances=[("dependency", "FP02")])
+        tasks = build_tasks(cli.read(self.root / "dependency/FP-buckets.json"), "FP02")
+        task, = [t for t in tasks if t["event"]["name"] == "build_wall_footprints"]
+        self.assertEqual(l1_cross.siblings(tasks)[task["id"]], [])
+        self.assertEqual(task["effect"]["observations"]["value"], {"operation_status": "processing_completed"})
+        self.assertEqual(task["effect"]["state"]["changes"], [
+            {"path": "/available_outputs", "op": "added", "after": "wall_footprints"},
+            {"path": "/remaining_calls", "op": "delta", "value": -1},
+            {"path": "/work_units", "op": "delta", "value": -1}])
+        members = {m["case"]: m for m in task["evidence"]}
+        self.assertEqual(len(members), 11)
+        opening, later = members["R17"], members["R08"]
+        self.assertEqual((opening["action_id"], later["action_id"]), ("step/1", "step/4"))
+        self.assertEqual(opening["refs"]["before"]["available_outputs"], "/initial/starting_stock")
+        self.assertIn("door_positions", opening["condition"]["state"]["available_outputs"])
+        self.assertNotIn("door_positions", later["condition"]["state"]["available_outputs"])
+        self.assertNotEqual(opening["event"]["arguments"], later["event"]["arguments"])
 
     def writer(self, iid, histories, reply, *, extra=()):
         source = self.root / f"{iid}.json"

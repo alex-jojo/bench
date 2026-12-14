@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 from ..python_replay import l2_refinement as baseline
+from ..python_replay.dependency_evidence import bound_action
 from ..python_replay.task_effects import bind_ol_fields
 
 
@@ -131,10 +132,7 @@ def rule_action(record, *, selection=False):
         return {**event, 'arguments': {**args, 'fields': fields}}
     if source.get('family') != 'dependency':
         return event
-    order = record['condition'].get('opening', {}).get('initial', {}).get('work_order_id')
-    if isinstance(order, str) and order and args.get('work_order_id') == order:
-        return {**event, 'arguments': {**args, 'work_order_id': {'from': 'opening.initial.work_order_id'}}}
-    return event
+    return bound_action(event, record['condition'])
 
 
 def partition_actions(cards, records, *, selection=False):

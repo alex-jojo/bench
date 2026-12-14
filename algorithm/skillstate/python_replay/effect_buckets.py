@@ -4,10 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 
+from .dependency_evidence import with_opening_inventory
 from .legacy_effects import observed_effect as legacy_effect
 from .public_steps import initial_outputs
 from .state_diff import evidence_effect
-from .task_effects import PUBLIC_SCHEMAS, SEMANTIC_SCHEMA, bucket_signature
+from .task_effects import DEPENDENCY_PROFILE, PUBLIC_SCHEMAS, SEMANTIC_SCHEMA, bucket_signature
 
 
 COMPLETION_TOOLS = {"GB": "seal", "PR": "submit_report", "MR": "ready", "OL": "submit"}
@@ -164,6 +165,8 @@ def group(rows):
         if channel:
             evidence.setdefault((family, iid), {}).setdefault(channel, []).append(row)
             continue
+        if family == "dependency" and current == SEMANTIC_SCHEMA:
+            row = with_opening_inventory(row)
         event, effect = bucket_signature(row) if current == SEMANTIC_SCHEMA else (row["event"], observed_effect(row))
         events = effects.setdefault(json_key(effect), {})
         events.setdefault(json_key(event), []).append(row)
@@ -181,6 +184,8 @@ def group(rows):
     result = {"schema": version or "effect_event_v2", "instances": instances}
     if version in PUBLIC_SCHEMAS:
         result["families"] = families
+        if "dependency" in families.values():
+            result["dependency_profile"] = DEPENDENCY_PROFILE
     return result
 
 

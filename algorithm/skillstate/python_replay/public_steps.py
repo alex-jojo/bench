@@ -1,4 +1,6 @@
 """Map public benchmark envelopes into action-local state, observations and feedback."""
+import re
+
 from .state_diff import child, diff
 
 # Field meanings belong to the public interfaces, not to the diff engine.
@@ -45,7 +47,10 @@ def initial_outputs(row):
     """Decode the workshop's complete public opening inventory only at its first step."""
     if row["action_id"] != "step/1" or row.get("previous_action_id") is not None:
         return None
-    stock = row["condition"].get("starting_stock")
+    return workshop_stock(row["condition"].get("starting_stock"))
+
+
+def workshop_stock(stock):
     if stock == "No listed processing operation has been performed on the supplied stock.":
         return []
     ending = " All other listed processing has not been performed."
@@ -60,6 +65,24 @@ def initial_outputs(row):
     if not all(s in lookup for s in sentences):
         return None
     return sorted({lookup[s] for s in sentences})
+
+
+def opening_inventory(initial):
+    """Decode only complete public stocks. An unrecognized description stays unknown."""
+    stock = initial.get("starting_stock")
+    if isinstance(stock, list):
+        return stock
+    if not isinstance(stock, str):
+        return None
+    if stock == ("The supplied image has no ready component outputs. "
+                 "The supplier has performed no other listed installations."):
+        return []
+    for pattern in (r"The supplied image already contains ({})\. The supplier has performed no other listed installations\.",
+                    r"The supplied drawing contains ({})\."):
+        match = re.fullmatch(pattern.format(r"[a-zA-Z0-9_]+(?:, [a-zA-Z0-9_]+)*"), stock)
+        if match:
+            return match[1].split(", ")
+    return workshop_stock(stock)
 
 
 def action_ids(events):
@@ -116,8 +139,8 @@ def extract_steps(family, instance, case, events):
     if "initial_on" in opening:
         previous["on"] = opening["initial_on"]
         previous_refs["on"] = "/initial_on"
-    if family == "dependency" and instance[:-2] == "W" and "starting_stock" in initial:
-        stock = initial_outputs({"action_id": "step/1", "condition": initial})
+    if family == "dependency" and ids[0] == "step/1" and "available_outputs" not in previous:
+        stock = opening_inventory(initial)
         if stock is not None:
             previous["available_outputs"] = stock
             previous_refs["available_outputs"] = "/initial/starting_stock"
