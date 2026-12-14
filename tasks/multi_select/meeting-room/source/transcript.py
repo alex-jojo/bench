@@ -7,7 +7,8 @@ from .core import ROOT, initial_observation
 from .scenarios import room_task
 
 
-HISTORY_VERSION = "mr_chat_history_v1"
+HISTORY_VERSION = "mr_structured_history_v1"
+CHAT_VERSION = "mr_chat_history_v1"
 
 
 def opening_messages(instance, case):

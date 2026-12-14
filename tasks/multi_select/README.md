@@ -9,4 +9,6 @@ The four environments use interactive tool episodes with hidden step rewards by 
 | [Meeting-room setup v2](meeting-room/README.md) | MR01–MR12 | [MR01](meeting-room/source/data/MR01/public/training/trajectories.jsonl) | [MR01](meeting-room/source/data/MR01/public/test/questions.jsonl) | [Protocol](suite/README.md) · [Grader](meeting-room/source/core.py) |
 | [Onboarding letters](onboarding-letter/README.md) | OL01–OL12 | [OL01](onboarding-letter/source/data/OL01/public/training/trajectories.jsonl) | [OL01](onboarding-letter/source/data/OL01/public/test/questions.jsonl) | [Protocol](suite/README.md) · [Grader](onboarding-letter/source/core.py) |
 
+MR v2 and OL v3 use structured training records with an English `initial.request`, recorded `steps` and a separate `outcome`. Their [shared formatter](suite/structured_history.py) preserves the public actions and rewards. The original conversations remain available in `public/training/chat_history_v1.jsonl`. See the [MR](meeting-room/README.md#training-records) and [OL](onboarding-letter/README.md#training-records) field guides.
+
 The numbered links open the first instance. Substitute another listed instance ID in that path. Shared sources identify instances within the file or in the linked loader.

@@ -62,6 +62,37 @@ def proposal(data):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_structured_histories_preserve_selection_evidence(self):
+        from skill_experiments.family_inputs import FamilyInputs
+        from ..python_replay.l2_refinement import prepare
+        from ..python_replay.python_triples import project_inputs
+        from .event_family import partition_actions
+
+        for family in ("MR", "OL"):
+            for number in range(1, 13):
+                instance = f"{family}{number:02d}"
+                with self.subTest(instance=instance):
+                    inputs = FamilyInputs("multi_select", instance)
+                    steps = {f"{h['id']}/step/{n}": step for h in inputs.histories
+                             for n, step in enumerate(h["steps"], 1)
+                             if step["action"]["tool"] not in ("ready", "submit")}
+                    data = group(project_inputs(inputs, instance))
+                    rows = [dict(bucket=t, skill="Test hypothesis") for t in build_tasks(data, instance)]
+                    cards, evidence, records = prepare(rows, data, instance)
+                    groups = partition_actions(cards, records, selection=True)
+                    self.assertEqual(len(groups), 8)
+                    self.assertCountEqual([r["record_id"] for g in groups for r in g.records], steps.keys())
+                    for r in records:
+                        step = steps[r["record_id"]]
+                        source = r["source"]
+                        self.assertFalse(source["unmapped_paths"])
+                        self.assertEqual(source["event"], step["action"])
+                        self.assertEqual(source["feedback"]["points"], step["points"])
+                        self.assertEqual(source["feedback"]["reward"], step["observation"]["reward"])
+                    self.assertCountEqual(
+                        [(r["case"], r["feedback"]["terminal.outcome"]) for r in evidence["case_outcomes"]],
+                        [(h["id"], h["outcome"]) for h in inputs.histories])
+
     def test_mr_v2_enables_share_one_device_rule(self):
         event = dict(tool="enable_device", arguments=dict(device="c"))
         histories = {

@@ -175,13 +175,6 @@ class Env:
         records = [row for row in self.train if rid is None or row["id"] == rid]
         if rid is not None and len(records) != 1:
             raise ValueError(f"Unknown or duplicate training trajectory: {rid}")
-        if self.inst.startswith(("MR", "OL")):
-            from multi_select.chat_history import recorded_messages
-            terminal = "ready" if self.inst.startswith("MR") else "submit"
-            objective = (f"Each historical result follows {terminal}. Its step_scores give reward and cumulative "
-                         "points in action order. Cite evidence for inclusion, exclusion and unresolved alternatives.")
-            system = induction_system(self.skill_context + "\n\n" + objective, single=rid is not None)
-            return [block("system", system), *recorded_messages(records)]
         records = [self.history(row) for row in records]
         if self.inst.startswith("GB"):
             objective = gd.prompt("induction")
@@ -283,9 +276,6 @@ class Env:
 
     def opening_messages(self, user, method, context, *, show_step_rewards, observed_box=None):
         system = self.execution_system(show_step_rewards=show_step_rewards, include_history=method == "direct20")
-        if method == "direct20" and self.inst.startswith(("MR", "OL")):
-            from multi_select.chat_history import demonstrations
-            return demonstrations(block("system", system), user, self.train)
         if method == "direct20":
             kind, context = "experiences", self.reference_histories()
         elif method == "given_rules":

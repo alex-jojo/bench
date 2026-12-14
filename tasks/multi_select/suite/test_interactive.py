@@ -63,7 +63,7 @@ class InteractiveTests(unittest.TestCase):
     def test_mr_training_matches_live_requests_and_post_episode_scores(self):
         from meeting_room_env.core import INSTANCES
         from meeting_room_env.recover import booking_from_order, recover_messages
-        from meeting_room_env.transcript import RESULT_HEADING, experience
+        from multi_select.structured_history import CHAT_FILE, structured_record
         from skill_experiments.family_inputs import FamilyInputs
         from algorithm.skill_state import public_events, training_text
 
@@ -73,13 +73,19 @@ class InteractiveTests(unittest.TestCase):
             pooled = inputs.induction_messages(instance)
             direct = inputs.public_cases()["Q04"]
             demo = inputs.history_messages("Q04")
-            self.assertEqual([demo[0], demo[-1]], direct)
-            self.assertEqual(demo[1:-1], pooled[1:])
-            extracted = []
-            for record in env.train:
+            self.assertEqual(demo[0], direct[0])
+            self.assertEqual(len(pooled), 2)
+            self.assertEqual(len(demo), 2)
+            current, evidence = demo[1]["content"].split("\n\n### Reference material (experiences)\n\n")
+            self.assertEqual(current, direct[1]["content"])
+            self.assertEqual(evidence, pooled[1]["content"])
+            self.assertEqual(list(map(json.loads, evidence.splitlines())), env.train)
+            chats = list(map(json.loads, inputs.history_path.with_name(CHAT_FILE).read_bytes().splitlines()))
+            for record, chat in zip(env.train, chats, strict=True):
                 rid = record["id"]
                 with self.subTest(instance=instance, case=rid):
-                    history = record["messages"]
+                    history = chat["messages"]
+                    self.assertEqual(record, structured_record(instance, chat))
                     booking = booking_from_order(history[1]["content"])
                     case = dict(id=rid, booking=booking, initial_on=[])
                     live = env.case_opening(case, "direct", "", show_step_rewards=False)
@@ -98,18 +104,17 @@ class InteractiveTests(unittest.TestCase):
                     self.assertEqual(history, live)
                     self.assertEqual(room.status, "ready")
                     single = inputs.induction_messages(instance, rid)
-                    self.assertEqual(single[1:-1], live[1:])
-                    result = json.loads(single[-1]["content"].removeprefix(RESULT_HEADING))
-                    self.assertEqual(result["step_scores"], [
-                        {"reward": s["observation"]["reward"], "points": s["points"]} for s in record["steps"]])
-                    self.assertEqual(result["task_success"], record["task_success"])
+                    self.assertEqual(len(single), 2)
+                    self.assertEqual(json.loads(single[1]["content"]), record)
+                    self.assertEqual(record["outcome"]["task_success"], chat["task_success"])
+                    self.assertIn(record["initial"]["request"], history[1]["content"])
                     text = training_text(inputs, instance, rid)
-                    self.assertEqual(json.loads(text), experience(record))
+                    self.assertEqual(json.loads(text), record)
                     events = public_events(text)
                     for n, step in enumerate(record["steps"], 1):
-                        self.assertEqual(events[f"step/{n}"], {k: step[k] for k in ("action", "observation")})
-                    extracted.append({"messages": single[1:-1], "task_success": result["task_success"]})
-            self.assertEqual(len(recover_messages(extracted)), 8)
+                        self.assertEqual(events[f"step/{n}"], step)
+            self.assertEqual(len(recover_messages(env.train)), 8)
+            self.assertEqual(recover_messages(env.train), recover_messages(chats))
 
     def test_mr_openings_match_standalone_benchmark(self):
         from evaluation.baseline_suites import Suite
@@ -239,7 +244,9 @@ class InteractiveTests(unittest.TestCase):
             with self.subTest(method=method):
                 plain = env.case_opening(case, method, context, show_step_rewards=False, turn_prompt=None)
                 system, *demos, user = env.case_opening(case, method, context, show_step_rewards=False)
-                self.assertEqual(demos, env.induction()[1:] if method == "direct20" else [])
+                self.assertEqual(demos, [])
+                if method == "direct20":
+                    self.assertIn(env.induction()[1]["content"], user["content"])
                 self.assertIn("Select the section IDs", system["content"])
                 self.assertNotIn("fills in employee details", system["content"] + user["content"])
                 self.assertIn("task_success", system["content"])
@@ -299,9 +306,10 @@ class InteractiveTests(unittest.TestCase):
                                 self.assertEqual(content, with_next_action(observation, event['draft'], event['calls_left']))
                             self.assertIn('Current draft: []', model.turns[2])
                             self.assertIn('Current draft: ' + json.dumps(list(target)), model.turns[-1])
-                            self.assertEqual(trace["messages"][:2], list(model.first_messages))
-                            self.assertEqual(trace["messages"][-1]["content"], json.dumps(actions[-1]))
-                            self.assertEqual(trace["process_points"], sum(s["observation"]["reward"] for s in trace["steps"]))
+                            self.assertNotIn("messages", trace)
+                            self.assertIn("request", trace["initial"])
+                            self.assertEqual(trace["outcome"]["process_points"],
+                                             sum(s["observation"]["reward"] for s in trace["steps"]))
                             self.assertNotIn('write_section', prompt)
                             self.assertIn('add_section', prompt)
                             self.assertEqual(trace['steps'][-1]['observation']['draft'], list(target))

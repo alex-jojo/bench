@@ -3,7 +3,6 @@ import json
 
 from .core import ROOT, data_for, initial_observation, questions
 from .scenarios import organizer_note, room_task, table, with_reference
-from .transcript import demonstrations, experience
 
 
 def get_case(instance, case_id):
@@ -45,9 +44,7 @@ def opening(instance, case_id, condition="direct", *, protocol="interactive", sk
         body = with_reference(body, "rules", policy)
     elif condition == "direct20":
         records = histories(instance)
-        if protocol == "interactive":
-            return demonstrations({"role": "system", "content": system}, {"role": "user", "content": body}, records)
-        evidence = "\n".join(json.dumps(experience(r), separators=(",", ":")) for r in records)
+        evidence = "\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in records)
         body = with_reference(body, "experiences", evidence)
     elif condition == "skill":
         body = with_reference(body, "skill", skill)

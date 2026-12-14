@@ -37,14 +37,16 @@ def profile_for_record(family, row):
     if family == "PR":
         return row["initial"]["application"]["profile"]
     if family == "MR":
-        if "messages" in row:
+        if "initial" in row or "messages" in row:
             from meeting_room_env.recover import booking_from_order
-            return booking_from_order(row["messages"][1]["content"])
+            request = row["initial"]["request"] if "initial" in row else row["messages"][1]["content"]
+            return booking_from_order(request)
         return row["booking"]
     if family == "OL":
-        if "messages" in row:
+        if "initial" in row or "messages" in row:
             from onboarding_letter_env.recover import flags_from_order
-            return flags_from_order(row["messages"][1]["content"])
+            request = row["initial"]["request"] if "initial" in row else row["messages"][1]["content"]
+            return flags_from_order(request)
         return row.get("work_order", row)["flags"]
     raise ValueError(f"Unknown multi-select family: {family}")
 
@@ -101,6 +103,12 @@ def learning_rules(instance, protocol, records=None):
         rules = public_rules(instance)
     else:
         raise ValueError(f"Unknown multi-select training protocol: {protocol}")
+    if instance.startswith(("MR", "OL")):
+        catalog = DEVICES if instance.startswith("MR") else {k: v["title"] for k, v in CATALOG.items()}
+        return (rules + "\n\nCatalog (ID to name) " + compact(catalog) +
+                "\n\nRead initial.request as the original English request. Each step contains the action, "
+                "its observation with immediate reward, and cumulative points. The outcome records "
+                "process_points and the separate exact grade task_success.")
     if instance.startswith("GB"):
         rows = histories(instance) if records is None else records
         shelf = rows[0]["initial"]["shelf"]
@@ -145,9 +153,6 @@ def messages(instance, case, condition="direct", *, skill=None):
         body = with_reference(body, "skill", skill)
     elif condition == "direct20":
         records = histories(instance)
-        if instance.startswith(("MR", "OL")):
-            from .chat_history import experience
-            records = [experience(row) for row in records]
         evidence = "\n".join(compact(row) for row in records)
         body = with_reference(body, "experiences", evidence)
     elif condition != "direct":

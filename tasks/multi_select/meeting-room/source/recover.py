@@ -26,7 +26,8 @@ def order_profiles():
 
 def booking_from_order(text):
     """Invert the public English template without access to venue rules or answers."""
-    note = "\n\n".join(text.split("\n\n")[1:3])
+    note = ("\n\n".join(text.split("\n\n")[1:3]) if "\n\n" in text
+            else f'From the organizer\n\n"{text}"')
     if note not in order_profiles():
         raise ValueError("Unrecognized organizer note")
     return dict(zip(FLAGS, order_profiles()[note]))
@@ -52,15 +53,18 @@ def recover_messages(histories):
     """Even without scores, ten successful transcripts must identify a unique rule."""
     examples = {}
     for row in histories:
-        messages = row["messages"]
-        if messages[0]["role"] == "system":
-            messages = messages[1:]
-        booking = booking_from_order(messages[0]["content"])
-        profile = tuple(booking[k] for k in FLAGS)
-        if type(row["task_success"]) is not bool:
-            raise ValueError("Missing terminal label")
-        if row["task_success"]:
+        if "initial" in row:
+            booking = booking_from_order(row["initial"]["request"])
+            actions = [step["action"] for step in row["steps"]]
+        else:
+            messages = row["messages"]
+            booking = booking_from_order(next(m["content"] for m in messages if m["role"] == "user"))
             actions = [json.loads(m["content"]) for m in messages if m["role"] == "assistant"]
+        profile = tuple(booking[k] for k in FLAGS)
+        success = row.get("outcome", row)["task_success"]
+        if type(success) is not bool:
+            raise ValueError("Missing terminal label")
+        if success:
             if not actions or actions.pop() != {"tool": "ready", "arguments": {}}:
                 raise ValueError("Success requires a submitted on-list")
             on = {a["arguments"]["device"] for a in actions if a["tool"] == "enable_device"}

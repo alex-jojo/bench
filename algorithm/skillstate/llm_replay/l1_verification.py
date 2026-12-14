@@ -120,6 +120,12 @@ def flag_pairs(bucket):
     flags = []
     for member in bucket["evidence"]:
         values = member["condition"].get("opening")
+        request = (values or {}).get("initial", {}).get("request") if tool in ("enable_device", "add_section") else None
+        if request:
+            from multi_select import profile_for_record
+            family = "MR" if tool == "enable_device" else "OL"
+            flags.append(profile_for_record(family, values))
+            continue
         for field in path:
             if field == "flags" and tool == "add_section" and isinstance(values, dict) and "text" in values:
                 from onboarding_letter_env.recover import flags_from_order

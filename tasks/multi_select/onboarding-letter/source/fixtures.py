@@ -6,6 +6,7 @@ import json
 import random
 
 from multi_select.chat_history import transcript
+from multi_select.structured_history import structured_record, write_training
 from multi_select.training_design import boolean_rules
 
 from .core import CATALOG, COMPANIES, data_for, FIELDS, Letter, grade
@@ -118,7 +119,7 @@ def _design(targets, allowed):
     raise ValueError("No balanced ten-success design identifies all eight rules")
 
 
-def build_training(company):
+def build_chats(company):
     targets = [set(expected(order("design", f"{n:05b}", n), company)) for n in range(32)]
     allowed = [n for n in range(32) if f"{n:05b}" not in TEST_PROFILES]
     rng = random.Random(15000 + int(company[2:]))
@@ -145,10 +146,13 @@ def build_training(company):
     return records
 
 
+def build_training(company):
+    return [structured_record(company, chat) for chat in build_chats(company)]
+
+
 def build(company="OL01", *, training_only=False):
     data = data_for(company)
-    records = build_training(company)
-    write_rows(data / "public/training/trajectories.jsonl", records)
+    write_training(data / "public/training", company, build_chats(company))
     if training_only:
         return
     (data / "private").mkdir(parents=True, exist_ok=True)

@@ -153,6 +153,9 @@ def extract_steps(family, instance, case, events):
         if "after" in step:
             state = snapshot(step["after"])
             refs["state"] = ptr + "/after"
+        if family == "multi_select" and instance.startswith(("MR", "OL")) and "points" in step:
+            feedback["points"] = step["points"]
+            refs["feedback/points"] = ptr + "/points"
         for k in ("feedback", "reward", "outcome"):
             if k in step:
                 feedback[k] = step[k]
@@ -187,6 +190,8 @@ def extract_steps(family, instance, case, events):
         if prior_observations:
             condition["previous_observations"] = prior_observations
         unknown = set(step) - {"step", "action", "before", "after", "reward", "feedback", "outcome", "observation"} - INLINE_ACTION
+        if "points" in feedback:
+            unknown.discard("points")
         unmapped_paths = [child("", k) for k in unmapped] + [child(ptr, k) for k in sorted(unknown)]
         action_ref = ptr
         if "action" in step:

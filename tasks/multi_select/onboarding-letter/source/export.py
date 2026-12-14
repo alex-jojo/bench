@@ -5,7 +5,8 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from .core import COMPANIES, ROOT, data_for, read_rows
-from .transcript import HISTORY_VERSION
+from multi_select.structured_history import CHAT_FILE, structured_record
+from .transcript import CHAT_VERSION, HISTORY_VERSION
 
 
 def turns(row):
@@ -29,14 +30,18 @@ def export(path):
         for company in COMPANIES:
             source = data_for(company) / "public/training/trajectories.jsonl"
             archive.writestr(f"{company}/trajectories.jsonl", source.read_text(encoding="utf-8"))
+            chats = source.with_name(CHAT_FILE)
+            archive.write(chats, f"{company}/{CHAT_FILE}")
             results = []
-            for row in read_rows(source):
+            for record, row in zip(read_rows(source), read_rows(chats), strict=True):
+                if record != structured_record(company, row):
+                    raise ValueError(f"Training record differs from replay for {company}/{row['id']}")
                 rid = row["id"]
                 replay = "".join(json.dumps(turn, ensure_ascii=False) + "\n" for turn in turns(row))
                 archive.writestr(f"{company}/replays/{rid}.jsonl", replay)
                 results.append({"id": rid, "calls": len(row["steps"]), "process_points": row["process_points"],
                                 "task_success": row["task_success"]})
-            summary = {"company": company, "history_format": HISTORY_VERSION,
+            summary = {"company": company, "history_format": HISTORY_VERSION, "replay_format": CHAT_VERSION,
                        "source": "scripted_environment_replay", "episodes": results}
             archive.writestr(f"{company}/replays/RESULTS.json", json.dumps(summary, indent=2) + "\n")
 

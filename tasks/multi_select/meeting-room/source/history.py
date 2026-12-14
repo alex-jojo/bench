@@ -2,10 +2,12 @@
 import json
 from random import Random
 
+from multi_select.structured_history import CHAT_FILE, structured_record, write_training
+
 from .core import DEVICES, FIELDS, INSTANCES, VERSION, Room, data_for, grade, questions
 from .core import step_reward as claim_training_reward
 from .recover import FLAGS, PROFILES, booking_from_order, recover, recover_messages
-from .transcript import HISTORY_VERSION, observation_message, opening_messages, transcript
+from .transcript import CHAT_VERSION, HISTORY_VERSION, observation_message, opening_messages, transcript
 from .venues import target_for
 
 
@@ -55,9 +57,7 @@ def build_history(instance="MR01"):
         success = grade(room, target)["task_success"]
         assert success == (bits in SUCCESSES)
         records.append(transcript(rid, messages, steps, success))
-    path = data_for(instance) / HISTORY
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(record) + "\n" for record in records), encoding="utf-8", newline="\n")
+    write_training((data_for(instance) / HISTORY).parent, instance, records)
     export_replays(instance)
 
 
@@ -68,7 +68,7 @@ def export_replays(instance):
     destination = training / "replays"
     destination.mkdir(exist_ok=True)
     outcomes = []
-    for line in (training / "trajectories.jsonl").read_text(encoding="utf-8").splitlines():
+    for line in (training / CHAT_FILE).read_text(encoding="utf-8").splitlines():
         record = json.loads(line)
         rid = record["id"]
         conversation = record["messages"][:2]
@@ -92,7 +92,7 @@ def export_replays(instance):
             rows.append(json.dumps(dict(request=request, response=response, event=annotated, points=step["points"])))
         (destination / (rid + ".jsonl")).write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
         outcomes.append(dict(id=rid, process_points=record["process_points"], task_success=record["task_success"]))
-    summary = dict(venue=instance, version=VERSION, history_format=HISTORY_VERSION,
+    summary = dict(venue=instance, version=VERSION, history_format=CHAT_VERSION,
                    source="scripted_environment_replay", episodes=outcomes)
     (destination / "RESULTS.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
 
@@ -109,15 +109,17 @@ def verify_history(instance="MR01"):
     turns = 0
     summary = json.loads((directory / "RESULTS.json").read_text(encoding="utf-8"))
     assert summary["version"] == VERSION and summary["venue"] == instance
-    assert summary["history_format"] == HISTORY_VERSION
+    assert summary["history_format"] == CHAT_VERSION
     outcomes = summary["episodes"]
     histories = [json.loads(line) for line in (data_for(instance) / HISTORY).read_text(encoding="utf-8").splitlines()]
-    assert recover_messages(histories) == rules
-    training = {tuple(booking_from_order(h["messages"][1]["content"]).values()) for h in histories}
+    chats = [json.loads(line) for line in (directory.parent / CHAT_FILE).read_bytes().splitlines()]
+    assert histories == [structured_record(instance, chat) for chat in chats]
+    assert recover_messages(histories) == recover_messages(chats) == rules
+    training = {tuple(booking_from_order(h["initial"]["request"]).values()) for h in histories}
     assert len(histories) == len(training) == 20 and len(tests) == 12
     assert training.isdisjoint(tests) and training | tests == set(PROFILES)
     negatives = set()
-    for row, history in zip(outcomes, histories, strict=True):
+    for row, history in zip(outcomes, chats, strict=True):
         assert row == {k: history[k] for k in ("id", "process_points", "task_success")}
         assert set(history) == {"id", "messages", "steps", "process_points", "task_success"}
         path = directory / (row["id"] + ".jsonl")
@@ -159,7 +161,7 @@ def verify_history(instance="MR01"):
             assert len(room.on ^ target) == 1
         turns += room.calls
     assert negatives == set("cdefxy")
-    assert sum(r["task_success"] for r in histories) == 10
+    assert sum(r["outcome"]["task_success"] for r in histories) == 10
     lengths = [len(r["steps"]) for r in histories]
     return {"training_replays": len(outcomes), "successful": 10, "failed": 10, "training_turns": turns,
             "minimum_steps": min(lengths), "maximum_steps": max(lengths), "history_format": HISTORY_VERSION,

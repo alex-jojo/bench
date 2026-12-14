@@ -23,9 +23,11 @@ def trajectory(instance, case, log, result, *, messages=None):
     record = {'id': case['id'], 'steps': steps}
     if instance.startswith(('MR', 'OL')):
         from multi_select.chat_history import transcript
+        from multi_select.structured_history import structured_record
         if messages is None:
             raise ValueError('Export requires the recorded conversation')
-        return transcript(case['id'], messages, steps, success)
+        chat = transcript(case['id'], messages, steps, success)
+        return structured_record(instance, chat, source='model_interaction')
     record['source'] = 'model_interaction'
     outcome = {'task_success': success}
     initial = case['initial']

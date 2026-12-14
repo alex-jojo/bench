@@ -35,7 +35,7 @@ class LearningContextTests(unittest.TestCase):
                 env = adapter.selection
                 rules = skill_rules(env, iid)
                 names = list(question(iid, "Q01")["catalog"].values())
-                visible = family == "GB" or (family == "PR" and protocol == "interactive")
+                visible = family != "PR" or protocol == "interactive"
                 case = adapter.public_cases()["Q01"]
                 creation = adapter.creation_inputs(case)
                 with self.subTest(protocol=protocol, instance=iid):
@@ -47,11 +47,13 @@ class LearningContextTests(unittest.TestCase):
                     self.assertTrue(all(v.casefold() in str(case).casefold() for v in names))
                     for rollout, events in history(family.lower(), env, iid):
                         induction = env.induction(rollout["id"])
-                        self.assertEqual(visible or family in ("MR", "OL"), all(v.casefold() in str(induction).casefold() for v in names))
+                        self.assertEqual(visible, all(v.casefold() in str(induction).casefold() for v in names))
                         self.assertEqual(rules, rollout["target_system_prompt"])
                         reflection = str([rules, events]).casefold()
-                        self.assertEqual(visible or family in ("MR", "OL"), all(v.casefold() in reflection for v in names))
-                        if family == "MR":
-                            self.assertIn("From the organizer", events[0]["content"])
-                            self.assertIn("All devices are off.", events[0]["content"])
-                            self.assertNotIn('"booking":', events[0]["content"])
+                        self.assertEqual(visible, all(v.casefold() in reflection for v in names))
+                        if family in ("MR", "OL"):
+                            initial = json.loads(events[0]["content"])
+                            self.assertIsInstance(initial["request"], str)
+                            self.assertEqual(initial["on" if family == "MR" else "draft"], [])
+                            self.assertNotIn("flags", initial)
+                            self.assertNotIn("booking", initial)

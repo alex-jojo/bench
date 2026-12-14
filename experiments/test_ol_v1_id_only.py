@@ -52,7 +52,7 @@ class OriginalLetterTests(unittest.TestCase):
     def test_training_conversations_and_retrospective_scores(self):
         from algorithm.skill_state import public_events, training_text
         from experiments.four_systems.trajectories import trajectory
-        from multi_select.chat_history import RESULT_HEADING, outcome
+        from multi_select.structured_history import CHAT_FILE, structured_record
         from onboarding_letter_env.export import turns
         from onboarding_letter_env.fixtures import order
         from onboarding_letter_env.recover import flags_from_order, recover_messages
@@ -63,13 +63,18 @@ class OriginalLetterTests(unittest.TestCase):
             inputs = FamilyInputs("multi_select", company, protocol="interactive")
             pooled = inputs.induction_messages(company)
             demo = env.case_opening(env.tests[0], "direct20", "", show_step_rewards=False)
-            self.assertEqual(demo[1:-1], pooled[1:])
-            self.assertEqual([demo[0], demo[-1]], env.case_opening(
+            self.assertEqual(len(demo), 2)
+            self.assertEqual(len(pooled), 2)
+            current, evidence = demo[1]["content"].split("\n\n### Reference material (experiences)\n\n")
+            self.assertEqual(evidence, pooled[1]["content"])
+            self.assertEqual(list(map(json.loads, evidence.splitlines())), env.train)
+            self.assertEqual([demo[0], {"role": "user", "content": current}], env.case_opening(
                 env.tests[0], "direct", "", show_step_rewards=False))
             self.assertEqual(len(env.train), 20)
-            self.assertEqual(sum(r["task_success"] for r in env.train), 10)
-            chats = []
-            for idx, row in enumerate(env.train, 1):
+            self.assertEqual(sum(r["outcome"]["task_success"] for r in env.train), 10)
+            chats = list(map(json.loads, inputs.history_path.with_name(CHAT_FILE).read_bytes().splitlines()))
+            for idx, (row, record) in enumerate(zip(chats, env.train, strict=True), 1):
+                self.assertEqual(record, structured_record(company, row))
                 rid = row["id"]
                 with self.subTest(company=company, case=rid):
                     flags = flags_from_order(row["messages"][1]["content"])
@@ -97,15 +102,15 @@ class OriginalLetterTests(unittest.TestCase):
                     self.assertNotIn("### Reference material", live[1]["content"])
                     self.assertEqual(session.status, "submitted")
                     self.assertEqual(trajectory(company, case, log, {"exact": row["task_success"]},
-                                                messages=live), row)
+                                                messages=live), {**record, "source": "model_interaction"})
                     single = inputs.induction_messages(company, rid)
-                    self.assertEqual(single[1:-1], live[1:])
-                    self.assertEqual(json.loads(single[-1]["content"].removeprefix(RESULT_HEADING)),
-                                     outcome(row))
+                    self.assertEqual(len(single), 2)
+                    self.assertEqual(json.loads(single[1]["content"]), record)
+                    self.assertIn(record["initial"]["request"], live[1]["content"])
                     events = public_events(training_text(inputs, company, rid))
                     self.assertEqual([events[f"step/{n+1}"] for n in range(len(log))], row["steps"])
-                    chats.append({"messages": single[1:-1], "task_success": row["task_success"]})
             self.assertEqual(len(recover_messages(chats)), 8)
+            self.assertEqual(recover_messages(env.train), recover_messages(chats))
 
     def test_original_completion_boundary_and_payload(self):
         client, tokenizer = Mock(), Mock()

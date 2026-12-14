@@ -3,12 +3,13 @@ from itertools import combinations, product
 import json
 
 from multi_select.training_design import record_label
+from multi_select.structured_history import CHAT_FILE, structured_record
 
 from .core import BUDGET, CATALOG, COMPANIES, data_for, FIELDS, Letter, grade, messages, read_rows, with_next_action
 from .policies import CONDITIONAL, POLICIES, policy_text
 from .recover import FACTS, flags_from_order, recover_messages
 from .transcript import SYSTEM, first_user, observation_message
-from .fixtures import FLAGS, SUBMIT, TEST_PROFILES, add_section, build_training, expected, order
+from .fixtures import FLAGS, SUBMIT, TEST_PROFILES, add_section, build_chats, expected, order
 
 
 def verify_policy_text(policy, profiles, targets):
@@ -83,7 +84,8 @@ def verify(company="OL01"):
     data = data_for(company)
     cases = read_rows(data / "public/test/questions.jsonl")
     answers = json.loads((data / "private/answers.json").read_text(encoding="utf-8"))
-    training = read_rows(data / "public/training/trajectories.jsonl")
+    records = read_rows(data / "public/training/trajectories.jsonl")
+    training = read_rows(data / "public/training" / CHAT_FILE)
     policy = (data / "private/policy.txt").read_text(encoding="utf-8").strip()
     assert policy == policy_text(company).strip()
     test_profiles = set()
@@ -131,11 +133,13 @@ def verify(company="OL01"):
 
     examples = {}
     direct = {}
-    assert training == build_training(company)
+    assert training == build_chats(company)
+    assert records == [structured_record(company, chat) for chat in training]
     assert sum(row["task_success"] for row in training) == 10
     assert tuple(FACTS) == FLAGS
     inferred = recover_messages([{"messages": row["messages"], "task_success": row["task_success"]}
                                  for row in training])
+    assert recover_messages(records) == inferred
     negatives = set()
     for idx, row in enumerate(training, 1):
         assert set(row) == {"id", "messages", "steps", "process_points", "task_success"}

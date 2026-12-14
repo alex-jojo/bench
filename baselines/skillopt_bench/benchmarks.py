@@ -35,7 +35,7 @@ def history(env, adapter, instance):
             initial = {key: trace[key] for key in ("initial", "goal", "budget")}
         elif env in {"mr", "ol"} and "messages" in trace:
             initial = trace["messages"][1]["content"]
-        elif env == "ol":
+        elif env == "ol" and "initial" not in trace:
             initial = {k: v for k, v in trace.items() if k not in ("steps", "task_success", "outcome")}
         else:
             initial = trace["initial_observation"] if env in {"mail", "puzzle"} else trace["initial"]
@@ -63,7 +63,7 @@ def history(env, adapter, instance):
         elif env in {"workflow", "grouped_ledger"}:
             outcome = trace["terminal"]
             soft = float(outcome["necessary_output_process_score"])
-        elif env in {"pr", "gb", "component_upgrade", "floor_plan"}:
+        elif env in {"pr", "gb", "component_upgrade", "floor_plan"} or (env in {"mr", "ol"} and "outcome" in trace):
             outcome = trace["outcome"]
         else:
             outcome = {"task_success": trace["task_success"]}

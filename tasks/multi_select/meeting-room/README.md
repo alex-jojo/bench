@@ -1,6 +1,6 @@
 # Meeting-room setup v2
 
-The simulator is based on [Meeting Room v2 at 41ef6b8](https://github.com/alex-jojo/meeting-room-v2/tree/41ef6b89089d89a73a3724753c951116590c285f). Bench packages training examples as live-format conversations. See the [shared evaluator options](../../../evaluation/README.md) for held-out runs.
+The simulator is based on [Meeting Room v2 at 41ef6b8](https://github.com/alex-jojo/meeting-room-v2/tree/41ef6b89089d89a73a3724753c951116590c285f). Bench provides structured training records and archived live conversations. See the [shared evaluator options](../../../evaluation/README.md) for held-out runs.
 
 **MR01** · [Training histories](source/data/MR01/public/training/trajectories.jsonl) · [Held-out cases](source/data/MR01/public/test/questions.jsonl) · [Protocol](../suite/README.md) · [Grader](source/core.py) · [Native package](source/)
 
@@ -22,21 +22,21 @@ Exact success requires submitting precisely the target set. A submitted subset r
 
 ## Data and versioning
 
-The protocol identifier is `mr_enable_only_v2`. The five attributes, eight device IDs and twelve venue policies match the original revision `6668655220d9e8a09620ef227d7d85f52780136a`. Use that revision for archived v1 experiments. Regenerate skills from the new training histories for v2. The serialized field `initial_on` is always an empty list. The executor rejects a nonempty initial list.
+The protocol identifier is `mr_enable_only_v2`. The five attributes, eight device IDs and twelve venue policies match the original revision `6668655220d9e8a09620ef227d7d85f52780136a`. Use that revision for archived v1 experiments. Regenerate skills from the new training histories for v2. The test field `initial_on` and the training field `initial.on` are always empty lists. The executor rejects a nonempty initial list.
 
 All venues share the same twelve test bookings. In v1, Q10 repeated Q04 and Q12 repeated Q05 with different starting switches. In v2, Q10 uses R, T, L and G. Q12 uses P, T, L and G. The other ten bookings keep their original targets. Compare those ten IDs per venue when matching bookings across versions.
 
-## Training conversations
+## Training records
 
 Each venue has 20 distinct scripted training bookings and 12 disjoint test bookings. Together they cover all 32 flag combinations once. Ten demonstrations succeed and ten fail by one missing or extra device. Each has 4–8 actions including the final `ready`. The scripts use the simulator and the same message format as the live executor. The [source receipt](source/data/MR01/public/training/replays/RESULTS.json) identifies them as scripted.
 
-Each line in [trajectories.jsonl](source/data/MR01/public/training/trajectories.jsonl) is one `mr_chat_history_v1` record.
+Each line in [trajectories.jsonl](source/data/MR01/public/training/trajectories.jsonl) is one `mr_structured_history_v1` record. The English organizer request is stored in `initial.request`. The initial state includes the empty `on` list, `calls_left` and `status`. Learners read the booking facts from the request. The public learning context supplies the device catalog once.
 
-* `messages` starts with the public system prompt and the organizer's English work order with the device table. Each assistant message contains a single JSON action as text. Each nonterminal reply is a user message containing `Observation`, a newline and the returned JSON. The final assistant message submits the room. [Per-turn replays](source/data/MR01/public/training/replays/) preserve each request prefix.
-* `steps` is the scoring log. Each entry contains the parsed action, the environment event with `observation.reward` and cumulative `points`. The terminal event stays in the log. `process_points` sums all rewards. `task_success` is the exact terminal label. A failed booking can earn process points.
-* Interactive Direct20 uses one system prompt, the 20 conversations and finally the fresh test order. Each completed demonstration gets a separate historical result with its ID, terminal event, ordered `step_scores`, process total and success label. Single and pooled skill induction reuse the same conversations under the learner's system prompt. The optional single-response interface embeds the conversations as reference data. Live observations omit rewards by default.
+Each step includes an action, the observed on-list, `observation.reward` and cumulative `points`. The last step calls `ready`. The `outcome` object records `process_points` and `task_success`. A failed booking can earn process points. Direct20 and skill induction read these structured records.
 
-The verifier reads the English orders and assistant actions. The ten successful transcripts alone must identify each device rule uniquely among 112 Boolean functions of at most two flags. It then checks the inferred rule against the policy on all 32 profiles. Use revision `31b043f5` to reproduce the previous structured histories.
+The [archived conversations](source/data/MR01/public/training/chat_history_v1.jsonl) and [per-turn replays](source/data/MR01/public/training/replays/) preserve the original live messages. Use revision `9c8c8b6e` to reproduce chat-based training. Regenerate buckets and skills when changing history formats.
+
+The verifier recovers a unique rule per device from the ten successful records alone among 112 Boolean functions of at most two booking attributes. It compares both public formats with the simulator on all 32 profiles.
 
 ## Venue policies
 

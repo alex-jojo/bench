@@ -17,7 +17,7 @@ SECTIONS = "abcdefxy"
 
 
 def flags_from_order(text):
-    paragraph = text.split("\n\n")[1]
+    paragraph = text.split("\n\n")[1] if "\n\n" in text else text
     flags = {}
     for name, (negative, positive) in FACTS.items():
         if (positive in paragraph) == (negative in paragraph):
@@ -30,14 +30,19 @@ def recover_messages(records):
     """Independently enumerate every Boolean function on zero, one or two facts."""
     examples = {}
     for row in records:
-        if type(row["task_success"]) is not bool:
+        success = row.get("outcome", row)["task_success"]
+        if type(success) is not bool:
             raise ValueError("Expected a Boolean outcome")
-        if not row["task_success"]:
+        if not success:
             continue
-        messages = row["messages"]
-        opening = next(m["content"] for m in messages if m["role"] == "user")
+        if "initial" in row:
+            opening = row["initial"]["request"]
+            actions = [step["action"] for step in row["steps"]]
+        else:
+            messages = row["messages"]
+            opening = next(m["content"] for m in messages if m["role"] == "user")
+            actions = [json.loads(m["content"]) for m in messages if m["role"] == "assistant"]
         n = PROFILES.index(tuple(flags_from_order(opening).values()))
-        actions = [json.loads(m["content"]) for m in messages if m["role"] == "assistant"]
         if not actions or actions.pop() != {"tool": "submit", "arguments": {}}:
             raise ValueError("Expected a final submit call")
         ids = {a["arguments"]["section"] for a in actions if a["tool"] == "add_section"}

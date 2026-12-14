@@ -5,7 +5,8 @@ from multi_select.scenarios import table
 from .core import BUDGET, FIELDS, ROOT, TEMPLATES
 
 
-HISTORY_VERSION = "ol_chat_history_v1"
+HISTORY_VERSION = "ol_structured_history_v1"
+CHAT_VERSION = "ol_chat_history_v1"
 SYSTEM = (ROOT.parents[3] / "experiments/four_systems/ol_v1_id_only.txt").read_text(encoding="utf-8").strip()
 
 
