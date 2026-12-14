@@ -3,6 +3,7 @@ import json
 from random import Random
 
 from multi_select.structured_history import CHAT_FILE, structured_record, write_training
+from multi_select.training_design import exploratory_orders, verify_exploration
 
 from .core import DEVICES, FIELDS, INSTANCES, VERSION, Room, data_for, grade, questions
 from .core import step_reward as claim_training_reward
@@ -11,32 +12,25 @@ from .transcript import CHAT_VERSION, HISTORY_VERSION, observation_message, open
 from .venues import target_for
 
 
-# A common set of successes uniquely identifies every two-attribute rule.
-# Each successful list uses 3–6 distinct devices at every venue.
-SUCCESSES = ("00111", "01011", "01101", "01110", "10010",
-             "10100", "10101", "11000", "11010", "11101")
-# Each failure has one deliberate error. Probe every conditional and never-on
-# device when it should be off. On 11011 some venues require all six useful
-# devices, so one extra light plus ready gives eight distinct calls.
-FAILURES = {
-    "00001": "e", "00011": "c", "00101": "x", "01010": "f", "01100": "y",
-    "10011": "d", "10110": "x", "11011": "y", "11100": "b", "11110": "a",
-}
+# Preserve the original pre-shuffle order so each record ID keeps its booking.
+TRAINING_PROFILES = (
+    "00111", "01011", "01101", "01110", "10010", "10100", "10101", "11000", "11010", "11101",
+    "00001", "00011", "00101", "01010", "01100", "10011", "10110", "11011", "11100", "11110",
+)
 HISTORY = "public/training/trajectories.jsonl"
 
 
-def build_history(instance="MR01"):
+def build_chats(instance="MR01"):
     records = []
     rng = Random(17000 + int(instance[2:]))
-    profiles = [*SUCCESSES, *FAILURES]
+    profiles = [int(bits, 2) for bits in TRAINING_PROFILES]
     rng.shuffle(profiles)
-    for bits in profiles:
-        booking = dict(zip(FIELDS, (digit == "1" for digit in bits), strict=True))
-        target = target_for(booking, instance)
-        selected = target.copy()
-        if bits in FAILURES:
-            selected.symmetric_difference_update({FAILURES[bits]})
-        device_ids = sorted(selected)
+    bookings = [dict(zip(FIELDS, profile, strict=True)) for profile in PROFILES]
+    targets = [target_for(booking, instance) for booking in bookings]
+    successes, selected = exploratory_orders(targets, profiles, DEVICES, rng)
+    for n in profiles:
+        booking, target = bookings[n], targets[n]
+        device_ids = sorted(selected[n])
         rng.shuffle(device_ids)
         actions = [{"tool": "enable_device", "arguments": {"device": d}} for d in device_ids]
         actions.append({"tool": "ready", "arguments": {}})
@@ -55,9 +49,13 @@ def build_history(instance="MR01"):
             reward = claim_training_reward(action, event, pending)
             steps.append({"action": action, "observation": {**event, "reward": reward}})
         success = grade(room, target)["task_success"]
-        assert success == (bits in SUCCESSES)
+        assert success == (n in successes)
         records.append(transcript(rid, messages, steps, success))
-    write_training((data_for(instance) / HISTORY).parent, instance, records)
+    return records
+
+
+def build_history(instance="MR01"):
+    write_training((data_for(instance) / HISTORY).parent, instance, build_chats(instance))
     export_replays(instance)
 
 
@@ -118,7 +116,8 @@ def verify_history(instance="MR01"):
     training = {tuple(booking_from_order(h["initial"]["request"]).values()) for h in histories}
     assert len(histories) == len(training) == 20 and len(tests) == 12
     assert training.isdisjoint(tests) and training | tests == set(PROFILES)
-    negatives = set()
+    assert chats == build_chats(instance)
+    examples = []
     for row, history in zip(outcomes, chats, strict=True):
         assert row == {k: history[k] for k in ("id", "process_points", "task_success")}
         assert set(history) == {"id", "messages", "steps", "process_points", "task_success"}
@@ -143,8 +142,6 @@ def verify_history(instance="MR01"):
                 assert device not in seen
                 seen.add(device)
                 reward = int(device in target)
-                if not reward:
-                    negatives.add(device)
             else:
                 assert action == {"tool": "ready", "arguments": {}}
                 reward = 0
@@ -157,15 +154,15 @@ def verify_history(instance="MR01"):
         assert conversation == history["messages"]
         assert history["process_points"] == points
         assert room.status == "ready" and grade(room, target_for(case["booking"], instance))["task_success"] == row["task_success"]
-        if not row["task_success"]:
-            assert len(room.on ^ target) == 1
+        examples.append((room.on, target))
         turns += room.calls
-    assert negatives == set("cdefxy")
+    negatives = verify_exploration(examples, DEVICES)
     assert sum(r["outcome"]["task_success"] for r in histories) == 10
     lengths = [len(r["steps"]) for r in histories]
     return {"training_replays": len(outcomes), "successful": 10, "failed": 10, "training_turns": turns,
             "minimum_steps": min(lengths), "maximum_steps": max(lengths), "history_format": HISTORY_VERSION,
             "train_test_profile_overlap": 0, "train_test_booking_overlap": 0,
+            "explicit_negatives": negatives,
             "candidate_functions_per_device": 112, "uniquely_identified_device_rules": len(rules),
             "matching_candidates_per_device": {d: 1 for d in rules}}
 

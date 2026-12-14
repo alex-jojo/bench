@@ -28,7 +28,9 @@ All venues share the same twelve test bookings. In v1, Q10 repeated Q04 and Q12 
 
 ## Training records
 
-Each venue has 20 distinct scripted training bookings and 12 disjoint test bookings. Together they cover all 32 flag combinations once. Ten demonstrations succeed and ten fail by one missing or extra device. Each has 4–8 actions including the final `ready`. The scripts use the simulator and the same message format as the live executor. The [source receipt](source/data/MR01/public/training/replays/RESULTS.json) identifies them as scripted.
+Each venue has 20 distinct scripted training bookings and 12 disjoint test bookings. Together they cover all 32 flag combinations once. Ten demonstrations succeed. Two omit one required device each. The other eight enable one to four unnecessary devices each, for 16 explicit negative examples per venue. Each booking has 4–8 actions including the final `ready`. The scripts use the simulator and the same message format as the live executor. The [source receipt](source/data/MR01/public/training/replays/RESULTS.json) identifies them as scripted.
+
+The [shared design](../README.md#exploratory-failures-in-mr-and-ol) gives every non-universal device at least two explicit negatives except amplification (e) at MR01, MR07 and MR08. Only two training bookings at each of these venues require e to stay off. One successful booking must leave it off to distinguish its rule from always-on. The other booking enables it for zero reward.
 
 Each line in [trajectories.jsonl](source/data/MR01/public/training/trajectories.jsonl) is one `mr_structured_history_v1` record. The English organizer request is stored in `initial.request`. The initial state includes the empty `on` list, `calls_left` and `status`. Learners read the booking facts from the request. The public learning context supplies the device catalog once.
 
@@ -82,4 +84,4 @@ python -B -m multi_select.verify_training
 
 The suite checks all 256 device subsets for each of the 144 test cases. The [recovery script](source/recover.py) uses public training replays to identify exactly one of 112 distinct Boolean functions of at most two booking attributes for every device at every venue. The verifier checks those functions against the private policy on all 32 flag combinations.
 
-To regenerate the fixtures, run `python -B -m meeting_room_env.build` and repeat the checks. To inspect the optional single-response format, run `python -B -m multi_select messages MR01 Q01 --protocol selection`.
+To regenerate training records and replays only, run `python -B -m meeting_room_env.history`. To regenerate all fixtures, run `python -B -m meeting_room_env.build` and repeat the checks. To inspect the optional single-response format, run `python -B -m multi_select messages MR01 Q01 --protocol selection`.

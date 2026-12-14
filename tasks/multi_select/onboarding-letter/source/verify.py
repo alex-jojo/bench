@@ -2,7 +2,7 @@
 from itertools import combinations, product
 import json
 
-from multi_select.training_design import record_label
+from multi_select.training_design import record_label, verify_exploration
 from multi_select.structured_history import CHAT_FILE, structured_record
 
 from .core import BUDGET, CATALOG, COMPANIES, data_for, FIELDS, Letter, grade, messages, read_rows, with_next_action
@@ -140,7 +140,7 @@ def verify(company="OL01"):
     inferred = recover_messages([{"messages": row["messages"], "task_success": row["task_success"]}
                                  for row in training])
     assert recover_messages(records) == inferred
-    negatives = set()
+    submissions = []
     for idx, row in enumerate(training, 1):
         assert set(row) == {"id", "messages", "steps", "process_points", "task_success"}
         assert row["id"] == f"R{idx:02d}"
@@ -169,8 +169,6 @@ def verify(company="OL01"):
                 key = action["arguments"]["section"]
                 assert key not in seen and action == add_section(key)
                 earned = key in target
-                if not earned:
-                    negatives.add(key)
                 record_label(labels, key, bool(step["observation"]["reward"]))
                 seen.add(key)
             assert type(step["observation"]["reward"]) is int
@@ -179,13 +177,13 @@ def verify(company="OL01"):
             assert type(step["points"]) is int and step["points"] == points
         assert row["messages"] == chat and len(chat) == 2*len(row["steps"]) + 1
         assert type(row["process_points"]) is int and row["process_points"] == points
-        assert len(seen ^ set(target)) == int(not row["task_success"])
+        submissions.append((seen, set(target)))
         assert row["task_success"] == grade(letter, target)["task_success"] == (seen == set(target))
         direct[profile] = labels.copy()
         if row["task_success"]:
             for key in FIELDS:
                 record_label(labels, key, key in seen)
-    assert negatives == set(CONDITIONAL)
+    negatives = verify_exploration(submissions, CATALOG)
     profiles = list(product((False, True), repeat=5))
     candidates = {tuple((mask >> (2*p[i] + p[j])) & 1 for p in profiles)
                   for i,j in combinations(range(5), 2) for mask in range(16)}
@@ -213,7 +211,7 @@ def verify(company="OL01"):
             assert matches[0][profiles.index(profile)] == (k in answers[case["id"]])
     assert set(both_rewards) == set(CONDITIONAL)
     return dict(reference_passes=len(cases), terminal_sets_checked=len(cases)*256, training_replays=len(training),
-                training_successes=10, training_failures=10,
+                training_successes=10, training_failures=10, explicit_negatives=negatives,
                 training_calls=sum(len(r["steps"]) for r in training),
                 process_points=sum(r["process_points"] for r in training),
                 unique_from_successful_chats=len(inferred), train_test_profile_overlap=0,

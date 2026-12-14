@@ -1,5 +1,6 @@
 """Historical step credit and live feedback use separate interfaces."""
 import unittest
+from collections import Counter
 
 from gift_box_env.build import training_reward as packing_reward
 from gift_box_env.core import Box
@@ -8,8 +9,33 @@ from meeting_room_env.history import claim_training_reward
 from onboarding_letter_env.core import Letter
 from onboarding_letter_env.fixtures import training_reward as writing_reward
 
+from . import INSTANCES, histories
+
 
 class TrainingRewardTests(unittest.TestCase):
+    def test_exploratory_first_use_rewards(self):
+        for instance in INSTANCES:
+            if not instance.startswith(("MR", "OL")):
+                continue
+            with self.subTest(instance=instance):
+                field, options = ("device", "cdefxy") if instance.startswith("MR") else ("section", "bcdefxy")
+                negatives = Counter()
+                for row in histories(instance):
+                    seen = set()
+                    for step in row["steps"][:-1]:
+                        key = step["action"]["arguments"][field]
+                        self.assertTrue(step["observation"]["ok"])
+                        self.assertNotIn(key, seen)
+                        seen.add(key)
+                        if step["observation"]["reward"] == 0:
+                            self.assertFalse(row["outcome"]["task_success"])
+                            negatives[key] += 1
+                self.assertEqual(set(negatives), set(options))
+                self.assertEqual(sum(negatives.values()), 16)
+                # Only two training profiles leave amplification off at these venues.
+                singleton = {"e"} if instance in {"MR01", "MR07", "MR08"} else set()
+                self.assertEqual({k for k, count in negatives.items() if count == 1}, singleton)
+
     def check_steps(self, session, scorer, script):
         for tool, args, expected in script:
             with self.subTest(tool=tool, args=args):

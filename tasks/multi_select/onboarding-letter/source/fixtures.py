@@ -1,13 +1,12 @@
 """Generate distinct company work orders and scripted, outcome-labeled training histories."""
 import argparse
 from datetime import date, timedelta
-from itertools import combinations
 import json
 import random
 
 from multi_select.chat_history import transcript
 from multi_select.structured_history import structured_record, write_training
-from multi_select.training_design import boolean_rules
+from multi_select.training_design import exploratory_orders
 
 from .core import CATALOG, COMPANIES, data_for, FIELDS, Letter, grade
 from .core import step_reward as training_reward
@@ -82,61 +81,19 @@ def write_rows(path, rows):
     path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8", newline="\n")
 
 
-def _extra_sections(targets, remaining, keys=CONDITIONAL):
-    """Match each conditional ID to one failure where adding it earns zero."""
-    if not keys:
-        # The three remaining letters each omit one required section.
-        return {} if all(len(targets[n]) >= 4 for n in remaining) else None
-    options = {k: [n for n in remaining if k not in targets[n] and len(targets[n]) <= 6]
-               for k in keys}
-    key = min(keys, key=lambda k: len(options[k]))
-    for n in sorted(options[key], key=lambda n: len(targets[n])):
-        rest = _extra_sections(targets, [m for m in remaining if m != n], keys.replace(key, ""))
-        if rest is not None:
-            return {**rest, n: key}
-    return None
-
-
-def _design(targets, allowed):
-    """Each alternative to each true rule must disagree on a successful order."""
-    candidates = boolean_rules()
-    eligible = [n for n in allowed if 3 <= len(targets[n]) <= 7]
-    witnesses = set()
-    for key in CATALOG:
-        truth = tuple(key in target for target in targets)
-        if truth not in candidates:
-            raise ValueError(f"Unsupported section rule for {key}")
-        for rule in candidates - {truth}:
-            witnesses.add(sum(1 << n for n in eligible if truth[n] != rule[n]))
-    witnesses = sorted(witnesses, key=int.bit_count)
-    for success in combinations(eligible, 10):
-        mask = sum(1 << n for n in success)
-        if not all(mask & diff for diff in witnesses):
-            continue
-        errors = _extra_sections(targets, [n for n in allowed if n not in success])
-        if errors is not None:
-            return success, errors
-    raise ValueError("No balanced ten-success design identifies all eight rules")
-
-
 def build_chats(company):
     targets = [set(expected(order("design", f"{n:05b}", n), company)) for n in range(32)]
     allowed = [n for n in range(32) if f"{n:05b}" not in TEST_PROFILES]
     rng = random.Random(15000 + int(company[2:]))
     rng.shuffle(allowed)
-    successes, extras = _design(targets, allowed)
+    successes, selected = exploratory_orders(targets, allowed, CATALOG, rng, keep={"a"})
     varied = set(rng.sample(allowed, 2))
     records = []
     for i, n in enumerate(allowed, 1):
         rid = f"R{i:02d}"
         case = order(rid, f"{n:05b}", 20 + i)
-        sections = targets[n].copy()
-        if n in extras:
-            sections.add(extras[n])
-        elif n not in successes:
-            sections.remove(rng.choice(sorted(sections - {"a"})))
         # Live traces start with the appointment and usually follow catalog order.
-        sequence = sorted(sections)
+        sequence = sorted(selected[n])
         if n in varied:
             j, k = rng.sample(range(1, len(sequence)), 2)
             sequence[j], sequence[k] = sequence[k], sequence[j]

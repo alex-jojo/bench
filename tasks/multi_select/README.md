@@ -11,4 +11,12 @@ The four environments use interactive tool episodes with hidden step rewards by 
 
 MR v2 and OL v3 use structured training records with an English `initial.request`, recorded `steps` and a separate `outcome`. Their [shared formatter](suite/structured_history.py) preserves the public actions and rewards. The original conversations remain available in `public/training/chat_history_v1.jsonl`. See the [MR](meeting-room/README.md#training-records) and [OL](onboarding-letter/README.md#training-records) field guides.
 
+### Exploratory failures in MR and OL
+
+The [training generator](suite/training_design.py) keeps each record ID paired with the same request. It chooses ten successes whose final sets uniquely identify all eight rules. Two other orders omit one required option each. The remaining eight include the required options and try one to four unnecessary options each. These eight orders supply 16 distinct first-use zero rewards per instance, excluding submission. This is close to the roughly 15 per instance in GB and PR.
+
+The generator reserves at least two such observations per non-universal option where possible. It prioritizes options with few available orders, then favors actions that eliminate a larger fraction of competing rules. Ties favor more diverse profiles. It compares up to eight feasible splits by how many rules the recorded actions alone identify, then by the number of remaining candidates. Only training profiles supply observations.
+
+Regenerate buckets and skills from the corresponding histories. For the earlier single-error MR and OL training sets, use [revision 2f291deb](https://github.com/alex-jojo/bench/tree/2f291debaf80fd0200f3c3120c1870b0b4785e77). Test questions, answer keys, policies and live interfaces are unchanged.
+
 The numbered links open the first instance. Substitute another listed instance ID in that path. Shared sources identify instances within the file or in the linked loader.
