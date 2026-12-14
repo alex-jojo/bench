@@ -21,8 +21,7 @@ def successful_actions(instance, case, target):
     if instance.startswith('GB'):
         return [call('pack', item=k) for k in target] + [call('seal')]
     if instance.startswith('MR'):
-        changes = sorted(set(case['initial_on']) ^ set(target))
-        return [call('set_device', device=k, on=k in target) for k in changes] + [call('ready')]
+        return [call('enable_device', device=k) for k in sorted(target)] + [call('ready')]
     if instance.startswith('OL'):
         return [call('write_section', section=k, fields=v) for k, v in target.items()] + [call('submit')]
     application = case['initial']['application']['application_id']
@@ -58,6 +57,56 @@ def scripted_chat(generate):
 
 
 class InteractiveTests(unittest.TestCase):
+    def test_mr_openings_match_standalone_benchmark(self):
+        from evaluation.baseline_suites import Suite
+        from meeting_room_env.core import INSTANCES
+        from meeting_room_env.prompts import opening
+
+        for protocol in ("interactive", "selection"):
+            for instance in INSTANCES:
+                suite = Suite("multi_select", instance, protocol=protocol)
+                for case in suite.questions:
+                    for method in ("direct", "given_rules", "direct20", "skill"):
+                        with self.subTest(protocol=protocol, instance=instance, case=case, method=method):
+                            skill = "Example" if method == "skill" else None
+                            expected = opening(instance, case, method, protocol=protocol, skill=skill)
+                            self.assertEqual(suite.opening(case, method, skill or "", None), expected)
+
+    def test_mr_v2_rejects_legacy_actions_and_resets_between_bookings(self):
+        from meeting_room_env.core import INSTANCES, VERSION
+        from skill_experiments.family_inputs import FamilyInputs
+
+        for instance in INSTANCES:
+            env = Env(instance)
+            self.assertIn(VERSION, FamilyInputs("multi_select", instance).skill_schema)
+            with self.assertRaisesRegex(ValueError, "MR v2"):
+                env.start({**env.tests[0], "initial_on": ["a"]})
+            answers = json.loads((instance_dir(instance) / "private/answers.json").read_bytes())
+            for case in env.tests:
+                with self.subTest(instance=instance, case=case["id"]):
+                    session, opening = env.start(case)
+                    self.assertEqual(session.on, set())
+                    self.assertIn("All devices are off", opening["content"])
+                    for bad in (call("set_device", device="x", on=True),
+                                call("enable_device", device="x", on=False),
+                                call("enable_device", device="unknown"),
+                                call("ready", device="a")):
+                        event, _, done = env.step(session, json.dumps(bad), True)
+                        self.assertFalse(event["ok"] or done)
+                        self.assertEqual(event["on"], [])
+                    target = answers[case["id"]]
+                    for device in reversed(target):
+                        action = call("enable_device", device=device)
+                        event, _, done = env.step(session, json.dumps(action), True)
+                        self.assertTrue(event["ok"])
+                        self.assertFalse(done)
+                        self.assertNotIn("reward", event)
+                    self.assertFalse(env.grade(session, case)["task_success"])
+                    _, _, done = env.step(session, json.dumps(call("ready")), True)
+                    self.assertTrue(done and env.grade(session, case)["task_success"])
+                    with self.assertRaises(RuntimeError):
+                        session.step(call("ready"))
+
     def test_preview_defaults_to_interactive_and_keeps_explicit_selection(self):
         from multi_select import messages
         from multi_select.__main__ import main as preview

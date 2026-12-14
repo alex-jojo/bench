@@ -2,9 +2,10 @@
 import json
 from pathlib import Path
 
-from skill_experiments.execution_reference import with_reference
+from .scenarios import fact_definitions, room_task, with_reference
 
 
+VERSION = "mr_enable_only_v2"
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data" / "MR01"
 FIELDS = ("presentation", "remote_attendees", "training", "large_meeting", "breakout_groups")
@@ -26,13 +27,18 @@ def questions(instance="MR01"):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def check_start(case):
+    if case.get("initial_on", []) != []:
+        raise ValueError("MR v2 starts with all devices off. Replay v1 cases with the v1 checkout.")
+
+
 def initial_observation(case, instance):
+    check_start(case)
     return {"venue": instance, "booking": case["booking"], "devices": DEVICES,
-            "on": case["initial_on"], "calls_left": BUDGET}
+            "on": [], "calls_left": BUDGET}
 
 
 def messages(case, condition, instance="MR01", *, single_step=True):
-    from multi_select.scenarios import fact_definitions, room_task
     data = data_for(instance)
     system = (ROOT / "interface.txt").read_text(encoding="utf-8").strip()
     system += "\n\n" + fact_definitions(instance)
@@ -48,10 +54,8 @@ def messages(case, condition, instance="MR01", *, single_step=True):
 
 
 class Room:
-    def __init__(self, initial_on):
-        if len(set(initial_on)) != len(initial_on) or set(initial_on) - DEVICES.keys():
-            raise ValueError("Invalid initial device list.")
-        self.on = set(initial_on)
+    def __init__(self):
+        self.on = set()
         self.calls = 0
         self.status = "open"
 
@@ -68,13 +72,10 @@ class Room:
         if isinstance(action, dict) and set(action) == {"tool", "arguments"}:
             tool, args = action["tool"], action["arguments"]
         valid = False
-        if tool == "set_device" and isinstance(args, dict) and set(args) == {"device", "on"}:
+        if tool == "enable_device" and isinstance(args, dict) and set(args) == {"device"}:
             device = args["device"]
-            if isinstance(device, str) and device in DEVICES and type(args["on"]) is bool:
-                if args["on"]:
-                    self.on.add(device)
-                else:
-                    self.on.discard(device)
+            if isinstance(device, str) and device in DEVICES:
+                self.on.add(device)
                 valid = True
         elif tool == "ready" and args == {}:
             self.status = "ready"
@@ -84,19 +85,19 @@ class Room:
         event = {"ok": valid, "on": sorted(self.on), "calls_left": BUDGET - self.calls,
                  "status": self.status}
         if not valid:
-            event["error"] = "Invalid call. No device changed. Send exactly one valid JSON object."
+            event["error"] = "Invalid call. Use enable_device with one device ID or ready with empty arguments."
         return event
 
 
-def step_reward(action, event, target, pending):
-    if not event["ok"] or action["tool"] != "set_device":
+def step_reward(action, event, pending):
+    """Start pending with the required IDs. Credit each at most once."""
+    if not event["ok"] or action["tool"] != "enable_device":
         return 0
-    args = action["arguments"]
-    device = args["device"]
-    if device in pending and args["on"] == (device in target):
-        pending.remove(device)
-        return 1
-    return 0
+    device = action["arguments"]["device"]
+    if device not in pending:
+        return 0
+    pending.remove(device)
+    return 1
 
 
 def grade(room, target):

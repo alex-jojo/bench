@@ -1,10 +1,12 @@
-"""Replay recorded room actions for training-history validation."""
-
-if __name__ == "__main__":
-    raise SystemExit("This evaluator is archived. Use python -m skill_experiments eval FAMILY INSTANCE METHOD --out DIR.")
-
+"""Apply a scripted assistant response when replaying training histories."""
 import json
-from experiments.process_rewards import response_action
+
+
+def response_action(response):
+    choice = response["choices"][0]
+    text = choice["message"].get("content") or ""
+    return text.rsplit("</think>", 1)[-1].strip(), choice["finish_reason"] == "stop"
+
 
 SETTINGS = dict(model="Qwen3-4B", temperature=0.6, top_p=0.95, top_k=20, max_tokens=4096,
                 chat_template_kwargs={"enable_thinking": True}, n=1)

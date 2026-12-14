@@ -58,13 +58,13 @@ Call submit_report after inspecting every applicable check. Include each applica
 
 ### Task
 
-Set up the room for the current booking and confirm that it is ready. The device catalog identifies the switches. Use the current observation and any supplied reference material.
+Select the devices required for this booking. Enable each required device once, then confirm the room is ready. Use the device catalog and any supplied reference material.
 
 {{fact_definitions}}
 
 ### Historical records
 
-Each recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the final on-list gives the exact target state of every device, including any device that started in the correct state. When two attempts have the same booking attributes, compare their final on-lists, even if their starting settings differ.
+Each training booking starts with all devices off. A successful final on-list gives the complete set of required device IDs. A device left off in a failed episode has no individual label.
 
 ### Policy
 
@@ -74,11 +74,11 @@ This venue uses one fixed setup policy. Decide whether each device should be on 
 
 {{tool_catalog}}
 
-The room starts in the state shown in the booking observation. The on-list contains every device currently on. Set one switch at a time and read the updated list. Setting a switch to its current state leaves it there. If ok is false, no switch changed.
+All devices start off. Enable one device at a time. Each addition is permanent. The on-list shows every enabled ID. Repeating an ID or sending an invalid call consumes a turn and leaves the list unchanged.
 
 ### Completion
 
-Call ready when every required device is on and every other device is off. If the starting state already matches the target, call ready immediately. Reserve one call to finish. The final grade is hidden during the current episode.
+Reserve one call for ready. Confirm when the on-list contains exactly the required devices. Missing or extra devices cause failure. The final grade is hidden during the current episode.
 
 ## Onboarding letter
 

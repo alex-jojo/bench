@@ -54,8 +54,8 @@ def task_guidance(family, instance, *, section_ids_only=False):
             "GB": "Check the item and the box before packing. Distinguish first packs from repeats.",
             "PR": ("Separate check applicability, the returned finding and the final report. "
                    "Check the application and any earlier inspections before interpreting reward."),
-            "MR": ("Check the device, requested on/off value and actual state before the action. "
-                   "A request can leave the device unchanged."),
+            "MR": ("Check the device and the on-list before the action. Distinguish the first "
+                   "valid enable from repeats and rejected calls."),
             "OL": ("Check the section ID and distinguish its first addition from duplicates. "
                    "The system fills in employee details automatically." if section_ids_only else
                    "Check each section and field against the current work order. Distinguish "
@@ -113,7 +113,8 @@ def flag_pairs(bucket):
     tool = event.get("tool") if isinstance(event, dict) else None
     path = {"pack": ("initial", "order"), "write_section": ("work_order", "flags"),
             "add_section": ("work_order", "flags"),
-            "set_device": ("booking",), "inspect": ("initial", "application", "profile")}.get(tool)
+            "enable_device": ("booking",), "set_device": ("booking",),
+            "inspect": ("initial", "application", "profile")}.get(tool)
     if path is None:
         return []
     flags = []

@@ -118,10 +118,10 @@ def selection_constraints(prefix, row):
             if key not in seen and all(reference[k] == v for k, v in fields.items()):
                 constraints.append(Constraint(source, key, bool(reward), True))
             seen.add(key)
-        elif tool == "set_device":
-            key, on = args["device"], args["on"]
-            if key not in seen and on != (key in row["initial_on"]):
-                constraints.append(Constraint(source, key, on if reward else not on, True))
+        elif tool == "enable_device":
+            key = args["device"]
+            if key not in seen:
+                constraints.append(Constraint(source, key, bool(reward), True))
                 seen.add(key)
         elif tool == "seal":
             final_set = event["box"]
@@ -156,7 +156,7 @@ def selection_catalog(prefix, row):
 def visible_ids(prefix, row, catalog):
     if prefix in ("GB", "PR"):
         return set(catalog)
-    visible = set(row.get("initial_on", []))
+    visible = set()
     for step in row["steps"]:
         event = step["observation"]
         visible.update(event.get("on", []))

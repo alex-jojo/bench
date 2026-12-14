@@ -37,7 +37,7 @@ unresolved."""
 
 def action_label(event):
     args = event["arguments"]
-    if event["tool"] in ("inspect", "set_device"):
+    if event["tool"] in ("inspect", "enable_device", "set_device"):
         key = "check_id" if event["tool"] == "inspect" else "device"
         return args[key], f"**{args[key]}**"
     if event["tool"] == "pack":
@@ -73,7 +73,7 @@ def render(policy):
         first = effect.splitlines()[0].strip().rstrip(".")
         decision, _, rest = first.partition(" ")
         if decision in ("Include", "Skip") and rest in ("", option, repr(option), json.dumps(option)):
-            if rule["event"]["tool"] == "set_device":
+            if rule["event"]["tool"] in ("enable_device", "set_device"):
                 target = "ON" if decision == "Include" else "OFF"
                 text = f"Always {target}" if when.lower() == "always" else f"{target} if {when}"
             elif when.lower() == "always":

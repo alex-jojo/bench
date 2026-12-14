@@ -26,8 +26,7 @@ class SharedEvaluation(unittest.TestCase):
         for family, prefixes in families.items():
             for prefix in prefixes:
                 suite = Suite(family, prefix + "01")
-                # MR01/Q10 starts in its target state and has no process points to earn.
-                qid = "Q10" if prefix == "MR" else next(iter(suite.questions))
+                qid = next(iter(suite.questions))
                 sent = []
                 terminal = {"GB": "seal", "MR": "ready", "OL": "submit"}
                 answer = "{}"
@@ -77,8 +76,11 @@ class SharedEvaluation(unittest.TestCase):
                         first = out / "cases" / qid / "turn-01/request.json"
                         self.assertEqual(episode["initial_messages"], json.loads(first.read_bytes())["messages"])
                     if prefix == "MR":
-                        self.assertEqual(metrics["correct"], 1)
-                        self.assertEqual(metrics["process_rate_scored_cases"], 0)
+                        # Immediate confirmation leaves both required devices off.
+                        self.assertEqual(metrics["correct"], 0)
+                        self.assertEqual(metrics["mean_process_rate"], 0.0)
+                        self.assertEqual(metrics["cases"][0]["grade"]["max_process_points"], 2)
+                        self.assertEqual(metrics["turn_prompt"], "mr_enable_only_v2")
                     self.assertEqual(replay(suite, "given_rules", contexts, out), metrics)
                     if prefix == "TK":
                         # An archived single-answer run kept the native rejection but counted zero.

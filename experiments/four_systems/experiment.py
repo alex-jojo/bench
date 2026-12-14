@@ -236,7 +236,8 @@ class Env:
         if self.inst.startswith("GB"):
             return gift.Box()
         if self.inst.startswith("MR"):
-            return room.Room(q["initial_on"])
+            room.check_start(q)
+            return room.Room()
         return letter.Letter()
 
     def step(self,session,final,usable):
@@ -263,6 +264,8 @@ class Env:
         return "\n\n".join(parts)
 
     def turn_prompt(self, method):
+        if self.inst.startswith("MR"):
+            return room.VERSION
         return gd.OBSERVED_BOX_PROMPT if self.inst.startswith("GB") else None
 
     def opening_messages(self, user, method, context, *, show_step_rewards, observed_box=None):

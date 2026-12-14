@@ -76,6 +76,9 @@ class FamilyInputs:
             self.skill_schema = bool_protocol.SKILL_SCHEMA
             return
         self.skill_schema = f"{family}/{self.prefix}/qwen-trajectories-v1"
+        if family == "multi_select" and self.prefix == "MR":
+            from meeting_room_env.core import VERSION
+            self.skill_schema += "/" + VERSION
         if family == "state_prediction" and self.prefix == "R":
             self.skill_schema += "/counterfactual-v2"
         if self.protocol:

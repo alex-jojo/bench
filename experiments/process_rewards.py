@@ -42,9 +42,8 @@ class ProcessScore:
         if family == "GB":
             self.reward_for = partial(gift.step_reward, expected=target)
         elif family == "MR":
-            pending = set(case["initial_on"]) ^ set(target)
-            self.maximum = len(pending)
-            self.reward_for = partial(room.step_reward, target=target, pending=pending)
+            room.check_start(case)
+            self.reward_for = partial(room.step_reward, pending=set(target))
         elif family == "OL":
             self.reward_for = partial(letter.step_reward, target=target)
         else:
@@ -88,7 +87,7 @@ def score_archive(instance, case, data, path):
         return scorer.summary()
     family = instance[:2]
     if family == "MR":
-        session = room.Room(case["initial_on"])
+        session = room.Room()
     elif family == "GB":
         session = gift.Box()
     else:

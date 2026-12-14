@@ -51,6 +51,12 @@ On the first valid inspection of the check, reward 1 means applicable and 0 mean
 inapplicable. Rejected and repeated calls give no such evidence. The finding describes
 the material. Both consistent and defective checks can be required. A successful
 report lists exactly the required checks. Never reuse an application or evidence ID.""",
+    ('MR', 'enable_device'): SELECTION_PROPOSAL + """
+Use the five booking attributes to decide which devices should be on at ready.
+Every device starts off. Include means enable this device. Skip means leave it off.
+On the first valid enable, reward 1 means required and 0 means unnecessary.
+Repeats and rejected calls give no new evidence. A successful final on-list
+identifies the complete set of required devices.""",
     ('MR', 'set_device'): SELECTION_PROPOSAL + """
 Decide this device's target state from the five booking attributes. Include means the
 device should be ON at ready. Skip means it should be OFF, even if it started on.

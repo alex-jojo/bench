@@ -62,6 +62,30 @@ def proposal(data):
 
 
 class SelectionTests(unittest.TestCase):
+    def test_mr_v2_enables_share_one_device_rule(self):
+        event = dict(tool="enable_device", arguments=dict(device="c"))
+        histories = {
+            name: {"booking": {"presentation": bool(value)}, "initial_on": [],
+                   "step/1": dict(action=event, observation=dict(ok=True, on=["c"], reward=value)),
+                   "step/2": dict(action=dict(tool="ready", arguments={}), observation=dict(ok=True, on=["c"])),
+                   "task_success": bool(value)}
+            for name, value in (("A", 1), ("B", 0))}
+        with TemporaryDirectory() as tmp:
+            inputs, args = archive(Path(tmp), "MR01", histories)
+            args.verify_l1 = "off"
+
+            def respond(data, meta):
+                self.assertEqual(meta["phase"], "propose")
+                self.assertEqual(data["action"], event)
+                self.assertEqual(len(data["buckets"]), 2)
+                self.assertEqual(len(data["case_outcomes"]), 2)
+                return proposal(data)
+
+            cli.run_instance(inputs, "MR01", args, lambda _: Model(respond))
+            text = (args.output / "L2/multi_select/MR01/SKILL.md").read_text(encoding="utf-8")
+            self.assertEqual(text.count("**c**"), 1)
+            self.assertIn("Always OFF", text)
+
     def test_section_id_actions_share_one_selection_rule(self):
         event = dict(tool="add_section", arguments=dict(section="f"))
         histories = {

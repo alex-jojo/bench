@@ -73,9 +73,19 @@ class ProcessRewardTests(unittest.TestCase):
             self.assertEqual(score_archive("GB01", {"id":"Q01"}, Path(tmp), path),
                              {"process_scoring":"pending_answer_key"})
 
-    def test_no_initial_mismatch(self):
-        scorer = ProcessScore("MR", {"initial_on":["a","b"]}, ["a","b"])
-        self.assertEqual(scorer.summary(), {"process_points":0, "max_process_points":0, "process_rate":None})
+    def test_room_process_credit_uses_required_devices(self):
+        with self.assertRaisesRegex(ValueError, "MR v2"):
+            ProcessScore("MR", {"initial_on": ["a"]}, ["a", "b"])
+        case = Env("MR01").tests[0]
+        session, _ = Env("MR01").start(case)
+        scorer = ProcessScore("MR", case, ["a", "b"])
+        for action, credit in [(call("enable_device", device="b"), 1),
+                               (call("enable_device", device="b"), 0),
+                               (call("enable_device", device="a"), 1), (call("ready"), 0)]:
+            event = session.step(action)
+            self.assertNotIn("reward", event)
+            self.assertEqual(scorer.annotate({"event": event, "action": action})["reward"], credit)
+        self.assertEqual(scorer.summary(), {"process_points": 2, "max_process_points": 2, "process_rate": 1})
 
     def test_gift_completion_archive(self):
         from gift_box_env.core import Box

@@ -117,14 +117,12 @@ def supplier_task(initial):
 
 
 def room_task(case_id, initial):
-    switches = ((key, device, "On" if key in initial["on"] else "Off") for key, device in initial["devices"].items())
     return "\n\n".join((
         f"# Room setup · Booking {case_id} at venue {initial['venue']}", organizer_note(initial["booking"]),
-        "Please get the room ready under this venue's setup policy. When you arrive, the wall panel shows "
-        "the following switch positions.", table(("Switch", "Device", "Current position"), switches),
-        "Use set_device to change one switch at a time. When the room is set for this booking, confirm with "
-        f"ready. You have {initial['calls_left']} calls, including confirmation.",
-    ))
+        "All devices are off. Select the devices required by this venue's policy.",
+        table(("Device ID", "Device"), initial["devices"].items()),
+        "Use enable_device for one device at a time. Each addition is permanent. "
+        f"Call ready to confirm the final on-list. You have {initial['calls_left']} calls, including confirmation."))
 
 
 def letter_task(initial):

@@ -70,9 +70,12 @@ class ScenarioTests(unittest.TestCase):
                                  "This is a training session" if p["training"] else "no training session",
                                  "We'll have a presentation" if p["presentation"] else "haven't planned a presentation",
                                  "split into breakout groups" if p["breakout_groups"] else "stay together as one group"]
+                        self.assertEqual(q["initial_on"], [])
+                        self.assertIn("All devices are off", interactive)
+                        self.assertIn("enable_device", interactive)
+                        self.assertNotIn("Current position", interactive)
                         for key, name in DEVICES.items():
-                            state = "On" if key in q["initial_on"] else "Off"
-                            self.assertIn(f"| {key} | {name} | {state} |", interactive)
+                            self.assertIn(f"| {key} | {name} |", interactive)
                     else:
                         p = q["flags"]
                         facts = ["moving from another city" if p["cross_city_move"] else "staying in the same city",

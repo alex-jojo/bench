@@ -188,7 +188,7 @@ class BucketReviewTests(unittest.TestCase):
     def test_joint_support_counts_keep_missing_values_and_repeated_members(self):
         for tool, outer, inner in [("pack", "initial", "order"), ("write_section", "work_order", "flags"),
                                    ("add_section", "work_order", "flags"),
-                                   ("set_device", "booking", None)]:
+                                   ("enable_device", "booking", None), ("set_device", "booking", None)]:
             flags = [{"a": a, "b": b} for a, b in [
                 (True, True), (True, False), (True, False), (False, True), (False, False), (True, None)]]
             flags.append({"b": True})

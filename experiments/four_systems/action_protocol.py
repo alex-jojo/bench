@@ -13,7 +13,7 @@ TOOLS = {
         "The decision is approve or request_changes.",
     ),
     "MR": (
-        "set_device(device, on) — device is one catalog ID (string). on is a JSON boolean, true or false.",
+        "enable_device(device) — device is one catalog ID (string).",
         "ready() — takes an empty arguments object.",
     ),
     "OL": (
@@ -55,7 +55,7 @@ STEP_INPUT = {
 ACTION_EXAMPLE = {
     "GB": '{"tool":"pack","arguments":{"item":"<shelf ID>"}}',
     "PR": '{"tool":"inspect","arguments":{"application_id":"<current application ID>","check_id":"<check ID>"}}',
-    "MR": '{"tool":"set_device","arguments":{"device":"<device ID>","on":true}}',
+    "MR": '{"tool":"enable_device","arguments":{"device":"<device ID>"}}',
     "OL": '{"tool":"write_section","arguments":{"section":"<section ID>","fields":{"<field name>":"<value from reference>"}}}',
 }
 

@@ -53,5 +53,5 @@ class LearningContextTests(unittest.TestCase):
                         self.assertEqual(visible, all(v.casefold() in reflection for v in names))
                         if family == "MR":
                             initial = json.loads(events[0]["content"])
-                            self.assertIn("initial_on", initial)
+                            self.assertEqual(initial["initial_on"], [])
                             self.assertNotIn("devices", initial)

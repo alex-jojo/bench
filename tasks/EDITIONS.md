@@ -19,6 +19,8 @@ The [family guide](boolean/suite/README.md) groups the balanced MX, OD, CO and H
 
 ## Multi-select rule learning
 
+[Meeting Room v2](multi_select/meeting-room/README.md) starts every booking with all devices off. Each call enables one device permanently or confirms readiness. The new training histories and the replacement bookings Q10 and Q12 use this protocol. To reproduce earlier switch-based runs, use the [last v1 checkout](https://github.com/alex-jojo/bench/tree/ed910bae794c4bdc0a86acd123afe4abaea98bd5) with its original skills and data.
+
 The [multi-select guide](multi_select/suite/README.md) lists the four datasets, the shared single-response evaluator and paired baseline results for all 576 cases. Each instance provides 20 historical trajectories and 12 held-out profiles.
 
 ## Dependency environments

@@ -399,11 +399,15 @@ class ReplayTest(unittest.TestCase):
         inputs = FamilyInputs("multi_select", "MR01")
         row = copy.deepcopy(inputs.histories[0])
         row["steps"] = row["steps"][:1]
-        key = row["steps"][0]["action"]["arguments"]["device"]
-        row["steps"][0]["action"]["arguments"]["on"] = key in row["initial_on"]
-        row["steps"][0]["observation"]["reward"] = 0
+        first = row["steps"][0]
+        key = first["action"]["arguments"]["device"]
+        first["observation"]["reward"] = 1
+        row["steps"].append(copy.deepcopy(first))
+        row["steps"][-1]["observation"]["reward"] = 0
         row["task_success"] = False
-        self.assertFalse(selection_constraints("MR", row))
+        constraint, = selection_constraints("MR", row)
+        self.assertTrue(constraint.check({key: True}))
+        self.assertFalse(constraint.check({key: False}))
         inputs = FamilyInputs("multi_select", "GB01")
         row = copy.deepcopy(inputs.histories[0])
         row["steps"] = row["steps"][-1:]

@@ -1,12 +1,32 @@
-# Meeting-room setup across twelve venues
+# Meeting-room setup v2
+
+The simulator, prompts, fixtures and native tests come from [Meeting Room v2 at 41ef6b8](https://github.com/alex-jojo/meeting-room-v2/tree/41ef6b89089d89a73a3724753c951116590c285f). Bench uses the same openings for both protocols. Run held-out evaluations with `python -m skill_experiments eval multi_select MR01 given_rules` and the [shared evaluator options](../../../evaluation/README.md).
 
 **MR01** · [Training histories](source/data/MR01/public/training/trajectories.jsonl) · [Held-out cases](source/data/MR01/public/test/questions.jsonl) · [Protocol](../suite/README.md) · [Grader](source/core.py) · [Native package](source/)
 
-For the single-response [multi-select benchmark](../suite/README.md), run `python -m multi_select messages MR01 Q01 --protocol selection` from the repository root. The interactive environment below provides the original trajectories.
+Each booking starts with all eight devices off. Infer which devices the venue requires from the five booking flags, enable those devices in any order, then submit the list. The venue policy stays fixed across episodes. A new booking always opens a fresh room.
 
-The agent prepares one room for one booking. The booking lists five independent flags and the observation lists all switches currently on. Each call sets one switch or confirms readiness. There are twelve calls including confirmation. Device settings persist across turns within an episode. Each test starts a new session.
+## Interactive protocol
 
-The two baselines use the same English interface, booking, initial state and per-turn seed. The direct condition receives these inputs alone. The given-rules condition also receives the venue's full policy in its system message. Both system messages end with the single-step protocol evaluated in the MR01 trial. The public history for each venue is available separately for skill induction.
+Send one JSON object per turn. For MR01/Q01, all flags are false. Only the main lighting and occupancy sign are required. The three lines below are three separate turns.
+
+```jsonl
+{"tool":"enable_device","arguments":{"device":"a"}}
+{"tool":"enable_device","arguments":{"device":"b"}}
+{"tool":"ready","arguments":{}}
+```
+
+Each enable is permanent within the booking. A repeated device leaves the list unchanged. Repeats and invalid actions consume one of the 12 calls. Reserve a call for `ready`. A valid submission closes the session, including when the list is wrong. The default live observation shows the enabled devices and remaining budget and hides correctness.
+
+Exact success requires submitting precisely the target set. A submitted subset receives partial credit equal to its fraction of the target. An extra device or a missing submission gives zero partial credit. Process points are separate. The first valid enable of a required device earns one point. A repeat, an unnecessary device, an invalid action or submission earns zero. The maximum equals the number of required devices.
+
+## Data and versioning
+
+The protocol identifier is `mr_enable_only_v2`. The five attributes, eight device IDs and twelve venue policies match the original revision `6668655220d9e8a09620ef227d7d85f52780136a`. Use that revision for archived v1 experiments. Regenerate skills from the new training histories for v2. The serialized field `initial_on` is always an empty list. The executor rejects a nonempty initial list.
+
+All venues share the same twelve test bookings. In v1, Q10 repeated Q04 and Q12 repeated Q05 with different starting switches. In v2, Q10 uses R, T, L and G. Q12 uses P, T, L and G. The other ten bookings keep their original targets. Compare those ten IDs per venue when matching bookings across versions.
+
+Each venue has twenty disjoint training bookings and twelve test bookings. Together they cover all 32 possible flag combinations once. Ten scripted histories succeed. Each of the ten failed histories differs from the target by exactly one device. The compact [training histories](source/data/MR01/public/training/trajectories.jsonl) and [turn-by-turn replays](source/data/MR01/public/training/replays/) record the same actions. Join each replay ID to [RESULTS.json](source/data/MR01/public/training/replays/RESULTS.json) for the terminal label. Retrospective rewards appear in the logged events and compact observations. They are excluded from the replay requests.
 
 ## Venue policies
 
@@ -27,7 +47,7 @@ The flags are P (presentation), R (remote attendees), T (training), L (large mee
 | MR11 | P | R | L and no G | G |
 | MR12 | P | R | L and no G | G and no P |
 
-Each adjacent pair differs on one device. All venues use the same twelve test bookings at the same IDs and the same starting switches on Q01 through Q11. On Q12, MR01 through MR08 start with abdxy and MR09 through MR12 start with abd. This gives every venue at least one booking where a single ready call suffices. The two venues in each pair always receive identical bookings and initial states.
+Each adjacent pair differs on one device. The examples below distinguish the policies using identical inputs.
 
 | Pair | Example booking | Required on at the first venue | Required on at the second venue |
 | --- | --- | --- | --- |
@@ -38,53 +58,16 @@ Each adjacent pair differs on one device. All venues use the same twelve test bo
 | MR09 / MR10 | Q04, remote attendees, presentation and breakout groups | abcdf | abdf |
 | MR11 / MR12 | Q04, remote attendees, presentation and breakout groups | abcdf | abcd |
 
-Use both the venue ID and the question ID to identify an episode. Each venue has its own public training trajectories, public test cases, private policy and private answer key under its directory in `data/`.
+## Local verification
 
-In paired test runs, the private case JSONL records `reward` and cumulative `points` beside each public `event`. The grader uses the same first-correction rule as the training histories. Audit mode replays older records and adds missing scores. RESULTS.json includes the process totals for each case.
-
-### Training replay format
-
-Use `public/training/replays/R01.jsonl` through `R20.jsonl` as the training episodes. Each line contains one `request`, `response` and `event`, using the field layout of the real Qwen3-4B run. The first request contains the direct prompt, booking and initial switches. Later requests include all earlier actions and observations. Read the action from `response.choices[0].message.content`. Join the episode ID to `replays/RESULTS.json` for its binary outcome. In particular, a valid ready call acknowledges submission for both successful and failed episodes.
-
-Each replay event has an integer `reward`, also stored as `steps[].observation.reward` in the compact history. The first correction of a switch that started in the wrong state earns 1. Repeated settings, further toggles of a credited switch, changes to an initially correct switch, invalid calls and submission earn 0. The final outcome still grades the complete configuration. Live tool feedback and the replayed model requests hide the step scores.
-
-The action source is identified as `scripted-environment-replay`. The request parameters are fixture values. Token usage and creation time are null, and assistant content contains only the scripted action. The compact `trajectories.jsonl` contains the same 20 episodes.
-
-Run `python tasks/multi_select/meeting-room/source/recover.py tasks/multi_select/meeting-room/source/data/MR10/public/training/replays` to infer device truth tables using only that directory. For each device, the solver enumerates all distinct Boolean functions depending on at most two of the five booking flags. Each successful final configuration labels all eight devices. The verifier requires exactly one surviving truth table per device, then checks it against the author policy on all 32 bookings.
-
-## MR01 test cases
-
-| Test | True flags | Initially on | Target on | Reason for inclusion |
-| --- | --- | --- | --- | --- |
-| Q01 | None | abde | ab | Remove stale devices from a basic meeting |
-| Q02 | P | abde | abc | Presentation adds the projector |
-| Q03 | P, G | abde | abc | Local breakout groups alone do not require the shared link |
-| Q04 | P, R, G | abde | abcdf | Adding remote attendees activates two devices |
-| Q05 | R | ax | abd | Remote attendance alone activates the terminal |
-| Q06 | R, G | ax | abdf | Remote breakouts also require the shared link |
-| Q07 | T | cefy | abe | Training alone qualifies for amplification |
-| Q08 | L | cefy | abe | Large meetings also qualify |
-| Q09 | T, L | cefy | abe | Both qualifications use the same amplifier |
-| Q10 | P, R, G | abcdf | abcdf | Same booking as Q04, room already ready |
-| Q11 | P, R, T, L, G | xy | abcdef | All eight switches must change |
-| Q12 | R | abdxy | abd | Same booking as Q05, only the two distractors need switching off |
-
-After a valid ready call, exact success requires the complete target configuration. If any extra device is on, partial credit is zero. Otherwise partial credit is the number of active target devices divided by the target size. An episode that exhausts its budget receives zero on both metrics. A switch that was already correct counts toward the final state. Intermediate mistakes can be corrected.
-
-Each venue's 12 tests cover 10 distinct bookings. Q04/Q10 and Q05/Q12 repeat a booking with different initial switches. Twenty other booking profiles each have one public replay. Ten reach the required configuration. A failed replay differs from the correct configuration by one device. Historical records expose the outcome at termination. The suite verifier checks every terminal configuration for each of the 144 tests and uniquely recovers each device's target rule from its venue's histories among the 112 distinct Boolean functions of at most two booking attributes. The twelve sequences of test answers are distinct.
+From an editable installation at the repository root, preview a prompt, check all twelve venues, and verify the shared training format.
 
 ```sh
-python -B -m meeting_room_env verify
+python -B -m multi_select messages MR01 Q01
 python -B -m meeting_room_env verify-suite
-python -B -m meeting_room_env instances
-python -B -m meeting_room_env --instance MR09 messages Q04 --condition given_rules
-python -B -m meeting_room_env --instance MR10 play Q10 --condition direct
+python -B -m multi_select.verify_training
 ```
 
-To regenerate all fixtures, run `python -B -m meeting_room_env.build` and then `python -B -m meeting_room_env verify-suite`. Commands that select one venue default to MR01.
+The suite checks all 256 device subsets for each of the 144 test cases. The [recovery script](source/recover.py) uses public training replays to identify exactly one of 112 distinct Boolean functions of at most two booking attributes for every device at every venue. The verifier checks those functions against the private policy on all 32 flag combinations.
 
-Run held-out cases with the shared evaluator. Set `OPENAI_COMPATIBLE_BASE_URL` to the model API root ending in `/v1`.
-
-```sh
-python -m skill_experiments eval multi_select MR09 direct --out runs/mr09/direct
-```
+To regenerate the fixtures, run `python -B -m meeting_room_env.build` and repeat the checks. To inspect the optional single-response format, run `python -B -m multi_select messages MR01 Q01 --protocol selection`.

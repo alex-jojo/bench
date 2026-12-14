@@ -27,21 +27,27 @@ class TrainingRewardTests(unittest.TestCase):
             ("pack", {"item": "a"}, 1), ("pack", {"item": "a"}, 0), ("seal", {}, 0),
         ])
 
-    def test_first_switch_correction_in_either_direction(self):
-        target = {"a", "b"}
-        initial = {"b", "x"}
-        pending = initial ^ target
-        self.check_steps(Room(initial), lambda a, e: claim_training_reward(a, e, target, pending), [
-            ("set_device", {"device": "a", "on": 1}, 0),
+    def test_enable_only_from_empty_room(self):
+        pending = {"a", "b"}
+        session = Room()
+        self.assertEqual(session.on, set())
+        self.check_steps(session, lambda a, e: claim_training_reward(a, e, pending), [
+            ("enable_device", {"device": "a", "on": True}, 0),
+            ("enable_device", {"device": ["a"]}, 0),
+            ("enable_device", {"device": "unknown"}, 0),
+            ("enable_device", {"device": "x"}, 0),
+            ("enable_device", {"device": "a"}, 1),
+            ("enable_device", {"device": "a"}, 0),
             ("set_device", {"device": "a", "on": False}, 0),
-            ("set_device", {"device": "a", "on": True}, 1),
-            ("set_device", {"device": "a", "on": False}, 0),
-            ("set_device", {"device": "a", "on": True}, 0),
-            ("set_device", {"device": "x", "on": False}, 1),
-            ("set_device", {"device": "x", "on": False}, 0),
-            ("set_device", {"device": "b", "on": False}, 0),
-            ("set_device", {"device": "b", "on": True}, 0), ("ready", {}, 0),
+            ("enable_device", {"device": "b"}, 1),
+            ("ready", {}, 0),
         ])
+        self.assertEqual(session.on, {"a", "b", "x"})
+        self.assertEqual(pending, set())
+        from meeting_room_env.core import grade
+        self.assertFalse(grade(session, {"a", "b"})["task_success"])
+        with self.assertRaises(RuntimeError):
+            session.step({"tool": "ready", "arguments": {}})
 
     def test_first_append_with_matching_fields(self):
         appointment = {"position": "Clerk", "start_date": "2027-01-04"}
