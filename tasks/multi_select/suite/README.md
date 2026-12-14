@@ -11,11 +11,11 @@ Each instance represents one store, organization, venue or company with a fixed 
 
 The [message builder](__init__.py) combines each environment’s public task context with the [shared answer format](answer_format.txt). Interactive and single-response prompts share [five public fact definitions per environment](scenarios.py). The definitions map the wording in a work order to the fields used by the instance policy, including Boolean values and the supplier profile's named categories.
 
-Each of the 48 instances contains 20 distinct training profiles, one labeled trajectory per profile and 12 held-out cases, giving 960 trajectories and 576 held-out cases. The first user message presents the case as an English gift-counter order, procurement request, room booking or welcome-letter assignment. Interactive work orders include the shelf, documents, device catalog or mail-merge fields needed to use the tools. Single-response cases present the profile in prose and ask for the applicable catalog IDs. In both protocols, reference material follows the same work order. Each history records the opening work order, actions, observations and terminal outcome.
+Each of the 48 instances contains 20 distinct training profiles, one labeled trajectory per profile and 12 held-out cases, giving 960 trajectories and 576 held-out cases. The first user message presents the case as an English gift-counter order, procurement request, room booking or onboarding work order. Interactive work orders include the shelf, documents, device catalog or section catalog needed to use the tools. [OL v3](../onboarding-letter/README.md) uses `add_section` with an ID. The environment fills the template fields automatically. Single-response cases present the profile in prose and ask for the applicable catalog IDs. In both protocols, reference material follows the same work order. Each history records the opening work order, actions, observations and terminal outcome.
 
 ## Run a case
 
-For new GB, PR, MR, and OL experiments, use the prompt builders from `main` and run held-out cases through the interactive protocol by default. Use the original prompt revision to reproduce an archived run.
+For new GB, PR, MR, and OL experiments, use the prompt builders from `main` and run held-out cases through the interactive protocol by default. For OL v3, use `--protocol interactive --legal-actions --ol-v1-id-only` with Qwen3-4B and its local tokenizer. The last flag selects the expanded draft view for the current company policies. Use the original revision to reproduce an archived run.
 
 In GB, MR and OL, `steps[].observation.reward` labels individual actions in the training histories. Each required item, device or letter section can earn credit once per episode. The final outcome grades the complete result separately. Held-out cases provide no step scores for the current problem.
 
@@ -52,7 +52,7 @@ For every interactive GB method, the work order and each nonterminal observation
 
 MR v2 records `mr_enable_only_v2` in `turn_prompt`. Every booking starts with an empty on-list. Use `enable_device` once per required device, then `ready` to submit.
 
-`native/<method>/cases/<case>/trajectory.json` contains the completed trajectory. Each record uses the corresponding training history's fields, including `steps[].action`, `steps[].observation.reward` and the family's terminal `task_success`. PR keeps its nested inspection observation, [MR v2](../meeting-room/README.md) its booking and fixed empty starting list, and OL its full work order and drafts. A malformed response can appear as raw text and an incomplete generation as `null`. The raw response text and the tool error are saved in the per-case `episode.json`.
+`native/<method>/cases/<case>/trajectory.json` contains the completed trajectory. Each record uses the corresponding training history's fields, including `steps[].action`, `steps[].observation.reward` and the family's terminal `task_success`. PR keeps its nested inspection observation, [MR v2](../meeting-room/README.md) its booking and fixed empty starting list, and OL its five employee facts and draft IDs. A malformed response can appear as raw text and an incomplete generation as `null`. The raw response text and the tool error are saved in the per-case `episode.json`.
 
 ## Scoring and paired baselines
 

@@ -1,47 +1,58 @@
-"""Company rules for sections c, d, e and f, in catalog order."""
-from .core import TEMPLATES
+"""OL v3 company policies. Only the appointment is universal."""
+from .core import CATALOG
 
 
+# Each row is in section order b, c, d, e, f, x, y. Adjacent companies
+# change just one predicate. Each predicate uses one or two signed facts.
+CONDITIONAL = "bcdefxy"
 POLICIES = {
-    "OL01": ("T", "E", "M&S", "R"),
-    "OL02": ("T&R", "E", "M&S", "R"),
-    "OL03": ("T", "E", "S", "R"),
-    "OL04": ("T", "E&R", "S", "R"),
-    "OL05": ("T&R", "E", "M&S", "R|T"),
-    "OL06": ("T&R", "E", "M|S", "R|T"),
-    "OL07": ("T", "E&R", "M|S", "R"),
-    "OL08": ("T", "E&R", "M|S", "R|T"),
-    "OL09": ("T", "E", "M", "R"),
-    "OL10": ("T&!E", "E", "M", "R"),
-    "OL11": ("T&R", "E", "M", "R|T"),
-    "OL12": ("T&R", "E", "S", "R|T"),
+    "OL01": ("T&!M", "R|!T", "!E&!M", "!M&!S", "E|!R", "T|M", "S|!R"),
+    "OL02": ("T&!M", "!T&!R", "!E&!M", "!M&!S", "E|!R", "T|M", "S|!R"),
+    "OL03": ("T&M", "!T&!M", "!E&!R", "!S", "!T&!R", "!T|!R", "T|M"),
+    "OL04": ("T&M", "!T&!M", "R|!E", "!S", "!T&!R", "!T|!R", "T|M"),
+    "OL05": ("S&!T", "!T|!R", "S|!E", "!M", "T|!R", "T|M", "S|!M"),
+    "OL06": ("S&!T", "!T|!R", "S|!E", "!S", "T|!R", "T|M", "S|!M"),
+    "OL07": ("M&!S", "M&!T", "T|!E", "!M", "!M|!R", "E|!T", "E|!S"),
+    "OL08": ("M&!S", "M&!T", "T|!E", "!M", "!E&!R", "E|!T", "E|!S"),
+    "OL09": ("S&!R", "!T&!R", "!T&!E", "!M&!S", "!M&!R", "!T|!E", "T|M"),
+    "OL10": ("S&!R", "!T&!M", "!T&!E", "!M&!S", "!M&!R", "!T|!E", "T|M"),
+    "OL11": ("M&R", "M&!T", "!E&!R", "!M", "!S&!R", "S|!M", "M|!T"),
+    "OL12": ("M&R", "M&!T", "!E&!R", "!S", "!S&!R", "S|!M", "M|!T"),
 }
 
-RULES = {
-    "T": (lambda p: p["cohort_training"], "attends cohort training"),
-    "T&R": (lambda p: p["cohort_training"] and p["normally_remote"],
-            "both attends cohort training and normally works remotely"),
-    "T&!E": (lambda p: p["cohort_training"] and not p["company_equipment"],
-             "attends cohort training without receiving company equipment"),
-    "E": (lambda p: p["company_equipment"], "receives company equipment"),
-    "E&R": (lambda p: p["company_equipment"] and p["normally_remote"],
-            "both receives company equipment and normally works remotely"),
-    "M&S": (lambda p: p["cross_city_move"] and p["support_requested"],
-            "both moves to another city and has requested relocation support"),
-    "S": (lambda p: p["support_requested"], "has requested relocation support"),
-    "M": (lambda p: p["cross_city_move"], "moves to another city"),
-    "M|S": (lambda p: p["cross_city_move"] or p["support_requested"],
-            "moves to another city or has requested relocation support, including when both apply"),
-    "R": (lambda p: p["normally_remote"], "normally works remotely"),
-    "R|T": (lambda p: p["normally_remote"] or p["cohort_training"],
-            "normally works remotely or attends cohort training, including when both apply"),
+# Positive and negative phrases complete "the employee ...".
+FACTS = {
+    "T": ("cohort_training", "attends cohort training", "does not attend cohort training"),
+    "E": ("company_equipment", "receives company equipment", "receives no company equipment"),
+    "M": ("cross_city_move", "moves from another city", "stays in the same city"),
+    "S": ("support_requested", "has requested relocation support", "has not requested relocation support"),
+    "R": ("normally_remote", "usually works remotely", "usually works on site"),
 }
+
+
+def terms(rule):
+    """A single literal, a conjunction or an inclusive disjunction."""
+    operator = "|" if "|" in rule else "&"
+    return operator, rule.split(operator)
+
+
+def applies(rule, flags):
+    operator, literals = terms(rule)
+    combine = any if operator == "|" else all
+    return combine(flags[FACTS[token[-1]][0]] != token.startswith("!") for token in literals)
+
+
+def describe(rule):
+    operator, literals = terms(rule)
+    phrases = [FACTS[token[-1]][2 if token.startswith("!") else 1] for token in literals]
+    if operator == "|":
+        return " or ".join(phrases) + ", or both"
+    return " and ".join(phrases)
 
 
 def policy_text(company):
-    lines = [f"Company {company} onboarding letter policy",
-             "Include a (appointment) and b (onboarding contact) in every letter."]
-    for key, rule in zip("cdef", POLICIES[company]):
-        lines.append(f"Include {key} ({TEMPLATES[key][0].lower()}) exactly when the employee {RULES[rule][1]}.")
-    lines.append("Never include x (referral award) or y (anniversary benefit).")
+    lines = [f"Section policy for {company}", "Always include a (Appointment)."]
+    for key, rule in zip(CONDITIONAL, POLICIES[company], strict=True):
+        title = CATALOG[key]["title"]
+        lines.append(f"Include {key} ({title}) exactly when the employee {describe(rule)}.")
     return "\n".join(lines) + "\n"

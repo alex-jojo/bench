@@ -1,5 +1,6 @@
 """Replay the archived model replies through the same comparison evaluator."""
 import json
+from copy import copy
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -26,7 +27,20 @@ def replay(suite, method, contexts, source):
     if "physical_api_requests" in metrics:
         if any(metrics.get(key) != count for key, count in request_counts(source).items()):
             raise ValueError("Transport attempt records differ from the evaluation metrics")
-    legacy_interactive = suite.protocol == "interactive" and metrics.get("answer_protocol") != CHAT_PROTOCOL
+    protocol = metrics.get("answer_protocol")
+    legacy_interactive = suite.protocol == "interactive" and protocol != CHAT_PROTOCOL
+    if suite.protocol == "interactive":
+        from experiments.four_systems.ol_v1_id_only import OriginalLetter, PROFILE, TRANSPORT
+        from experiments.legal_actions import PROTOCOL as LEGAL_PROTOCOL, constraint_for
+        if protocol in (LEGAL_PROTOCOL, TRANSPORT):
+            # These transports keep each turn under cases/, unlike the legacy calls/ cache.
+            legacy_interactive = False
+            suite = copy(suite)
+            suite.answer_protocol = protocol
+            suite.legal_actions = protocol == LEGAL_PROTOCOL
+            if metrics.get("turn_prompt") == PROFILE:
+                assert suite.prefix == "OL"
+                suite.interactive = OriginalLetter(suite.instance)
     with tempfile.TemporaryDirectory() as temp:
         scratch = Path(temp)
         if suite.protocol == "interactive":
@@ -64,15 +78,25 @@ def replay(suite, method, contexts, source):
                                                 metrics["feedback"], action_protocol=protocol,
                                                 turn_prompt=metrics.get("turn_prompt"))
             else:
-                def recorded(client, settings, messages, budget, seed, turn):
+                def recorded(client, settings, messages, budget, seed, turn, *, application=None):
                     original = folder / turn.name
                     request = read(original / "request.json")
-                    if metrics.get("answer_protocol") == JSON_PROTOCOL:
+                    if suite.protocol == "interactive" and protocol == TRANSPORT:
+                        assert request["messages"] == messages and request["protocol"] == TRANSPORT
+                        assert request["settings"]["seed"] == seed and request["settings"]["model"] == settings.model
+                        raw = read(original / "response.json")
+                        choice, = raw["choices"]
+                        _, sep, text = choice["text"].partition("</think>")
+                        valid = bool(sep) and "</think>" not in text and choice["finish_reason"] == "stop"
+                        return text.strip(), valid, choice["finish_reason"], raw
+                    if protocol == JSON_PROTOCOL or (suite.protocol == "interactive" and protocol == LEGAL_PROTOCOL):
                         reasoning = read(original / "reasoning-request.json")
                         for stage in (reasoning, request):
                             assert stage["messages"] == messages and stage["settings"]["seed"] == seed
-                            assert stage["metadata"]["turn_budget"] == budget and stage["protocol"] == JSON_PROTOCOL
+                            assert stage["metadata"]["turn_budget"] == budget and stage["protocol"] == protocol
                             assert stage["settings"]["model"] == settings.model
+                        if suite.protocol == "interactive" and protocol == LEGAL_PROTOCOL:
+                            assert request["settings"]["structured_outputs"] == constraint_for(suite.prefix, application)
                         assert read(original / "reasoning-response.json")["model"] == settings.model
                         assert request["input_tokens"] - reasoning["input_tokens"] + request["settings"]["max_tokens"] <= budget
                         return completion_result(read(original / "response.json"))

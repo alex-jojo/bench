@@ -23,7 +23,7 @@ def successful_actions(instance, case, target):
     if instance.startswith('MR'):
         return [call('enable_device', device=k) for k in sorted(target)] + [call('ready')]
     if instance.startswith('OL'):
-        return [call('write_section', section=k, fields=v) for k, v in target.items()] + [call('submit')]
+        return [call('add_section', section=k) for k in target] + [call('submit')]
     application = case['initial']['application']['application_id']
     return [call('inspect', application_id=application, check_id=row['check_id']) for row in target['checks']] + [
         call('submit_report', application_id=application, report=target)]
@@ -35,6 +35,7 @@ class ScriptedModel:
     def __init__(self, replies):
         self.replies = iter(replies)
         self.observations = []
+        self.turns = []
         self.first_messages = None
 
     def generate(self, messages, budget, metadata):
@@ -42,8 +43,10 @@ class ScriptedModel:
             assert messages[0] == self.first_messages[0]
         if self.first_messages is None:
             self.first_messages = messages[:2]
+        content = messages[-1]['content']
+        self.turns.append(content)
         if len(messages) > 2:
-            self.observations.append(json.loads(messages[-1]['content'].split('\n\nObserved box now:', 1)[0].split('\n', 1)[1]))
+            self.observations.append(json.loads(content.split('\n\n', 1)[0].split('\n', 1)[1]))
         output = next(self.replies)
         return SimpleNamespace(closed=output is not None, finish='length' if output is None else 'stop',
                                final=output or '')
@@ -169,6 +172,34 @@ class InteractiveTests(unittest.TestCase):
                 result = json.loads((out / "native" / "given_rules" / "cases" / qid / "RESULT.json").read_bytes())
                 self.assertTrue(result["exact"])
 
+    def test_ol_opens_with_section_selection_and_a_visible_draft_after_references(self):
+        from multi_select.interactive import opening
+        from onboarding_letter_env.core import with_next_action
+
+        env = Env("OL04")
+        case = env.tests[0]
+        rules = env.rules()
+        self.assertIn("Always include a (Appointment).", rules)
+        self.assertIn("exactly when the employee usually works remotely or receives no company equipment, or both.", rules)
+        self.assertEqual(rules.count("exactly when"), 7)
+        self.assertNotIn("Never include", rules)
+        self.assertNotIn("=true", rules)
+        for method, context in (("direct", ""), ("given_rules", rules), ("direct20", ""), ("skill", "Frozen skill")):
+            with self.subTest(method=method):
+                plain = env.case_opening(case, method, context, show_step_rewards=False, turn_prompt=None)
+                system, user = env.case_opening(case, method, context, show_step_rewards=False)
+                self.assertIn("Select the section IDs", system["content"])
+                self.assertNotIn("fills in employee details", system["content"] + user["content"])
+                self.assertIn("task_success", system["content"])
+                self.assertEqual(system["content"].count("observation.reward"), 1)
+                self.assertEqual(rules in user["content"], method == "given_rules")
+                self.assertEqual(user["content"], with_next_action(plain[1]["content"], [], 12))
+                self.assertEqual(user["content"].count("Current draft: []"), 1)
+                self.assertIn("Skip IDs already in the draft.", user["content"])
+                if method == "given_rules":
+                    self.assertEqual(opening(env.inst, case["id"], method), [system, user])
+                    self.assertIn(rules + "\n\nCurrent draft: []", user["content"])
+
     def test_cli_exports_native_history_and_only_the_requested_feedback(self):
         with TemporaryDirectory() as tmp:
             for family in ('GB', 'PR', 'MR', 'OL'):
@@ -208,6 +239,18 @@ class InteractiveTests(unittest.TestCase):
                         folder = out / 'native/direct/cases' / case['id']
                         self.assertEqual(trace, json.loads((folder / 'trajectory.json').read_bytes()))
                         self.assertEqual(trace.keys(), histories(instance)[0].keys())
+                        if family == 'OL':
+                            from onboarding_letter_env.core import OBSERVED_DRAFT_PROMPT, with_next_action
+                            self.assertEqual(json.loads((out / 'metrics.json').read_bytes())['turn_prompt'], OBSERVED_DRAFT_PROMPT)
+                            for content, event in zip(model.turns[1:], model.observations, strict=True):
+                                observation = content.split('\n\nCurrent draft:', 1)[0]
+                                self.assertEqual(content, with_next_action(observation, event['draft'], event['calls_left']))
+                            self.assertIn('Current draft: []', model.turns[2])
+                            self.assertIn('Current draft: ' + json.dumps(list(target)), model.turns[-1])
+                            self.assertEqual(trace['work_order'], {'id': case['id'], 'flags': case['flags']})
+                            self.assertNotIn('write_section', prompt)
+                            self.assertIn('add_section', prompt)
+                            self.assertEqual(trace['steps'][-1]['observation']['draft'], list(target))
                         self.assertTrue(trace.get('outcome', trace)['task_success'])
                         self.assertEqual([s['action'] for s in trace['steps']], ['invalid JSON', None, *actions])
                         labels = [s['observation']['reward'] for s in trace['steps']]
@@ -274,8 +317,13 @@ class InteractiveTests(unittest.TestCase):
             for family in ('GB', 'PR', 'MR', 'OL'):
                 env = Env(family + '02')
                 env.base = Path(tmp) / env.inst
+                model = ScriptedModel(['invalid JSON'] * 12)
                 with redirect_stdout(StringIO()):
-                    result = env.play('direct', env.tests[1], '', ScriptedModel(['invalid JSON'] * 12))
+                    result = env.play('direct', env.tests[1], '', model)
+                if family == 'OL':
+                    self.assertEqual(len(model.turns), 12)
+                    self.assertIn('One call remains. Send submit now.', model.turns[-1])
+                    self.assertNotIn('One call remains.', model.turns[-2])
                 record = json.loads((env.base / 'direct/cases/Q02/trajectory.json').read_bytes())
                 self.assertEqual(len(record['steps']), 12)
                 self.assertFalse(record.get('outcome', record)['task_success'])

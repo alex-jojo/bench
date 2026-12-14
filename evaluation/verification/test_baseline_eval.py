@@ -120,6 +120,43 @@ class SharedEvaluation(unittest.TestCase):
             self.assertEqual((metrics["physical_api_requests"], metrics["automatic_retries"]), (2, 0))
             self.assertEqual(replay(suite, "direct", cases, out), metrics)
 
+    def test_ol_id_profile_legal_actions_and_replay(self):
+        from experiments.baseline_replay import replay
+        from experiments.legal_actions import PROTOCOL, constraint_for
+
+        choices = constraint_for("OL")["choice"]
+        self.assertEqual(len(set(choices)), 9)
+        for method in ("direct", "given_rules"):
+            with self.subTest(method=method), tempfile.TemporaryDirectory() as tmp:
+                actions = iter([choices[0], choices[-1]])
+
+                def respond(**kwargs):
+                    extra = kwargs["extra_body"]
+                    if "structured_outputs" in extra:
+                        self.assertEqual(extra["structured_outputs"]["choice"], choices)
+                        choice = dict(text=next(actions), finish_reason="stop")
+                    else:
+                        choice = dict(text="", token_ids=[3], finish_reason="stop")
+                    raw = dict(model=kwargs["model"], choices=[choice], usage=dict(prompt_tokens=len(kwargs["prompt"])))
+                    return SimpleNamespace(model_dump=lambda: raw)
+
+                out = Path(tmp) / "evaluation"
+                with patch.dict(sys.modules, {"transformers": self.tokenizer_fixture()}), patch("openai.OpenAI") as api:
+                    client = api.return_value.__enter__.return_value
+                    client.completions.create.side_effect = respond
+                    rc = main(["multi_select", "OL01", method, "--case", "Q01", "--out", str(out),
+                               "--model", "Qwen3-4B", "--base-url", "http://fixture.invalid/v1",
+                               "--tokenizer", tmp, "--ol-v1-id-only", "--legal-actions", "--isolate-vllm-cache"])
+                self.assertEqual(rc, 0)
+                suite = Suite("multi_select", "OL01")
+                metrics = replay(suite, method, {"Q01": ""}, out)
+                self.assertEqual(metrics["answer_protocol"], PROTOCOL)
+                self.assertEqual(metrics["physical_api_requests"], 4)
+                self.assertEqual(metrics["turn_prompt"], "ol-v1-add-section-v1")
+                episode = json.loads((out / "cases/Q01/episode.json").read_bytes())
+                self.assertEqual(suite.interactive.rules() in episode["initial_messages"][1]["content"],
+                                 method == "given_rules")
+
     def test_replay_preserves_archived_two_stage_answer(self):
         from experiments.baseline_eval import run_case
         from experiments.baseline_replay import replay

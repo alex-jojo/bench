@@ -91,7 +91,7 @@ def score_archive(instance, case, data, path):
     elif family == "GB":
         session = gift.Box()
     else:
-        session = letter.Letter()
+        session = letter.Letter(case)
     lines = path.suffix == ".jsonl"
     raw = path.read_bytes()
     rows = [json.loads(line) for line in raw.splitlines()] if lines else json.loads(raw)

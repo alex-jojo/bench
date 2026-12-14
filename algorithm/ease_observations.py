@@ -101,8 +101,8 @@ def selection_constraints(prefix, row):
         reward = outer["reward"]
         if reward not in (0, 1):
             raise ValueError("Expected a binary public step reward")
-        if tool == "pack":
-            key = args["item"]
+        if tool in ("pack", "add_section"):
+            key = args["item" if tool == "pack" else "section"]
             if key not in seen:
                 constraints.append(Constraint(source, key, bool(reward), True))
             seen.add(key)
@@ -111,13 +111,6 @@ def selection_constraints(prefix, row):
             if key not in receipts:
                 constraints.append(Constraint(source, key, bool(reward), True))
             receipts[key] = event
-        elif tool == "write_section":
-            key = args["section"]
-            reference = row["work_order"]["reference"]
-            fields = args["fields"]
-            if key not in seen and all(reference[k] == v for k, v in fields.items()):
-                constraints.append(Constraint(source, key, bool(reward), True))
-            seen.add(key)
         elif tool == "enable_device":
             key = args["device"]
             if key not in seen:
@@ -130,10 +123,7 @@ def selection_constraints(prefix, row):
         elif tool == "submit_report":
             final_set = report_selection(args["report"], receipts)
         elif tool == "submit":
-            draft = event["draft"]
-            reference = row["work_order"]["reference"]
-            if all(reference[k] == v for section in draft for k, v in section["fields"].items()):
-                final_set = [s["section"] for s in draft]
+            final_set = event["draft"]
     if final_set is not None and len(set(final_set)) == len(final_set):
         constraints.append(Constraint("outcome", None, frozenset(final_set), success))
     elif success:
@@ -160,7 +150,7 @@ def visible_ids(prefix, row, catalog):
     for step in row["steps"]:
         event = step["observation"]
         visible.update(event.get("on", []))
-        visible.update(part["section"] for part in event.get("draft", []))
+        visible.update(event.get("draft", []))
     return visible.intersection(catalog)
 
 

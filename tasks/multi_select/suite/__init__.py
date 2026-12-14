@@ -121,15 +121,16 @@ def skill_case(instance, protocol, case):
     return visible
 
 
-def system_message(instance):
+def system_message(instance, *, include_history=False):
     answer = (PACKAGE / "answer_format.txt").read_text(encoding="utf-8").strip()
-    return f"{public_rules(instance)}\n\n### Answer\n\n{answer}"
+    rules = public_task(instance) if instance.startswith("OL") and not include_history else public_rules(instance)
+    return f"{rules}\n\n### Answer\n\n{answer}"
 
 
 def messages(instance, case, condition="direct", *, skill=None):
     current = question(instance, case)
     body = selection_task(current)
-    system = system_message(instance)
+    system = system_message(instance, include_history=condition == "direct20")
     if skill is not None and condition != "skill":
         raise ValueError("Use condition=skill to supply a learned skill")
     if condition == "given_rules":

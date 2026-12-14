@@ -161,9 +161,7 @@ class Env:
         return row.get("outcome", row)["task_success"]
     def history(self, row):
         if not self.inst.startswith("OL"): return row
-        # The append-only draft is reconstructed exactly from these calls and feedback.
-        return {**row, "steps":[{**s,"observation":{k:v for k,v in s["observation"].items() if k!="draft"}}
-                                for s in row["steps"]], "final_draft":row["steps"][-1]["observation"]["draft"]}
+        return letter.public_history(row)
     @cached_property
     def skill_context(self):
         from multi_select import learning_rules
@@ -238,7 +236,7 @@ class Env:
         if self.inst.startswith("MR"):
             room.check_start(q)
             return room.Room()
-        return letter.Letter()
+        return letter.Letter(q)
 
     def step(self,session,final,usable):
         if self.inst.startswith("PR"):
@@ -256,20 +254,24 @@ class Env:
         answer=read(key)[q["id"]]
         return {"GB":gift.grade,"MR":room.grade,"OL":letter.grade}[self.inst[:2]](s,answer)
 
-    def execution_system(self, *, show_step_rewards):
-        rules = public_rules(self.inst, show_step_rewards=True) if show_step_rewards else self.system
+    def execution_system(self, *, show_step_rewards, include_history=False):
+        rules = self.system
+        if show_step_rewards or include_history:
+            rules = public_rules(self.inst, show_step_rewards=show_step_rewards, include_history=include_history)
         parts = [rules, PROTOCOL, TURN_REMINDER]
         if self.inst.startswith("GB"):
             parts.append(gd.PACKING_REMINDER)
         return "\n\n".join(parts)
 
     def turn_prompt(self, method):
+        if self.inst.startswith("OL"):
+            return letter.OBSERVED_DRAFT_PROMPT
         if self.inst.startswith("MR"):
             return room.VERSION
         return gd.OBSERVED_BOX_PROMPT if self.inst.startswith("GB") else None
 
     def opening_messages(self, user, method, context, *, show_step_rewards, observed_box=None):
-        system = self.execution_system(show_step_rewards=show_step_rewards)
+        system = self.execution_system(show_step_rewards=show_step_rewards, include_history=method == "direct20")
         if method == "direct20":
             kind, context = "experiences", self.reference_histories()
         elif method == "given_rules":
@@ -287,8 +289,12 @@ class Env:
         if turn_prompt == "default":
             turn_prompt = self.turn_prompt(method)
         observed_box = case["initial"]["box"] if turn_prompt == gd.OBSERVED_BOX_PROMPT else None
-        return self.opening_messages(self.first_user(case), method, context, show_step_rewards=show_step_rewards,
-                                     observed_box=observed_box)
+        messages = self.opening_messages(self.first_user(case), method, context, show_step_rewards=show_step_rewards,
+                                         observed_box=observed_box)
+        if turn_prompt == letter.OBSERVED_DRAFT_PROMPT:
+            state = self.initial_observation(case)
+            messages[1]["content"] = letter.with_next_action(messages[1]["content"], state["draft"], state["calls_left"])
+        return messages
 
     def play(self,method,q,context,model, *, show_step_rewards=False, action_protocol="default", turn_prompt="default"):
         folder=self.base/method/"cases"/q["id"]
@@ -335,6 +341,8 @@ class Env:
                 following = gd.live_observation(live_event) if self.inst.startswith("GB") else "Observation\n" + compact(live_event)
             if turn_prompt == gd.OBSERVED_BOX_PROMPT and not done:
                 following = gd.with_next_action(following, event["box"])
+            if turn_prompt == letter.OBSERVED_DRAFT_PROMPT and not done:
+                following = letter.with_next_action(following, event["draft"], event["calls_left"])
             log.append(row)
             save(folder/"episode.json",log)
             messages.extend([block("assistant",output.final),block("user",following)])

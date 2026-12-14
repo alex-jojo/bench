@@ -1,5 +1,6 @@
 """Evaluate a baseline artifact with the task family's shared execution protocol."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from functools import partial
 from itertools import count
@@ -104,12 +105,15 @@ def run_case(suite, case, method, skill, folder, settings, client, *, generate=N
 
         def action(messages, budget, metadata):
             turn = folder / f"turn-{next(turns):02}"
-            final, usable, finish, _ = generate(client, settings, messages, budget, metadata["paired_seed"], turn)
+            kwargs = {}
+            if getattr(suite, "legal_actions", False) and suite.prefix == "PR":
+                kwargs["application"] = suite.questions[case]["initial"]["application"]["application_id"]
+            final, usable, finish, _ = generate(client, settings, messages, budget, metadata["paired_seed"], turn, **kwargs)
             return SimpleNamespace(final=final if usable else "", closed=usable, finish=finish)
 
         runner = SimpleNamespace(settings=settings, generate=action)
         return run_interactive_case(suite, case, method, skill, folder, runner, feedback,
-                                    turn_prompt=turn_prompt, action_protocol=CHAT_PROTOCOL)
+                                    turn_prompt=turn_prompt, action_protocol=getattr(suite, "answer_protocol", CHAT_PROTOCOL))
     session = suite.session(case)
     messages = suite.opening(case, method, skill, session)
     initial = list(messages)
@@ -176,7 +180,10 @@ def evaluation_output(destination):
 
 def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=None, metadata=None,
              cases=None, feedback="hidden", isolate_vllm_cache=False, test_tokens=None,
-             context_window=Settings.context_window, refinement_dir=None, require_actual=True):
+             context_window=Settings.context_window, refinement_dir=None, require_actual=True, case_workers=1,
+             temperature=DEFAULT_SOLVER_TEMPERATURE):
+    if not 1 <= case_workers <= 12:
+        raise ValueError("Expected between one and twelve case workers")
     if method not in METHODS:
         raise ValueError(f"Unknown held-out comparison method: {method}")
     if len(suite.questions) != 12:
@@ -200,7 +207,7 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
                                        skills.values(), require_actual=require_actual)
         metadata = {**(metadata or {}), **verified}
     missing = [q for q in cases if q not in skills]
-    settings = Settings(model=model, temperature=DEFAULT_SOLVER_TEMPERATURE,
+    settings = Settings(model=model, temperature=temperature,
                         test_tokens=Settings.test_tokens if test_tokens is None else test_tokens,
                         context_window=context_window)
     from openai import OpenAI
@@ -211,27 +218,45 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
         encoder = AutoTokenizer.from_pretrained(str(tokenizer or default_tokenizer), local_files_only=True)
     elif context_window != Settings.context_window:
         raise ValueError("Supply the matching tokenizer to enforce a custom context window")
-    generate = partial(chat_turn, tokenizer=encoder, isolate_vllm_cache=isolate_vllm_cache)
+    if getattr(suite, "legal_actions", False):
+        from experiments.legal_actions import PROTOCOL as LEGAL_PROTOCOL, legal_turn
+        if (suite.family != "multi_select" or suite.protocol != "interactive" or encoder is None
+                or suite.answer_protocol != LEGAL_PROTOCOL or model != "Qwen3-4B"):
+            raise ValueError("Legal-action decoding requires interactive multi_select, Qwen3-4B and its tokenizer")
+        generate = partial(legal_turn, tokenizer=encoder, prefix=suite.prefix, isolate_vllm_cache=isolate_vllm_cache)
+    elif getattr(suite, "answer_protocol", CHAT_PROTOCOL) != CHAT_PROTOCOL:
+        from experiments.four_systems.ol_v1_id_only import TRANSPORT, completion_turn
+        if (suite.answer_protocol != TRANSPORT or encoder is None
+                or model != "Qwen3-4B" or feedback != "hidden" or method not in ("direct", "given_rules")):
+            raise ValueError("The OL v1 comparison requires Qwen3-4B, a tokenizer and the original hidden controls")
+        generate = partial(completion_turn, tokenizer=encoder, isolate_vllm_cache=isolate_vllm_cache)
+    else:
+        generate = partial(chat_turn, tokenizer=encoder, isolate_vllm_cache=isolate_vllm_cache)
     with evaluation_output(destination) as stage, OpenAI(
             base_url=base_url, api_key=os.getenv("OPENAI_COMPATIBLE_API_KEY", "dummy"),
             timeout=settings.timeout, max_retries=0) as client:
         if suite.protocol == "interactive":
             suite.interactive.base = stage / "native"
-        rows = []
-        for qid in cases:
+        def evaluate_case(qid):
             if qid not in skills:
                 save(stage / "cases" / qid / "unscored.json", {"id": qid, "reason": "missing_case_skill"})
-                continue
+                return None
             skill = skills[qid]
             folder = stage / "cases" / qid
             try:
-                row = run_case(suite, qid, method, skill, folder, settings, client, generate=generate,
-                               feedback=feedback)
+                return run_case(suite, qid, method, skill, folder, settings, client, generate=generate,
+                                feedback=feedback)
             except ContextLimit as error:
-                missing.append(qid)
                 save(folder / "unscored.json", {"id": qid, "reason": "context_limit", "detail": str(error)})
-                continue
-            rows.append(row)
+                return None
+
+        if case_workers == 1:
+            results = [evaluate_case(qid) for qid in cases]
+        else:
+            with ThreadPoolExecutor(max_workers=min(case_workers, len(cases))) as pool:
+                results = list(pool.map(evaluate_case, cases))
+        missing.extend(qid for qid, row in zip(cases, results) if row is None and qid in skills)
+        rows = [row for row in results if row is not None]
         correct = sum(r["success"] for r in rows)
         metrics = {**(metadata or {}), "evaluation_protocol": PROTOCOL, "family": suite.family,
                    "instance": suite.instance, "protocol": suite.protocol, "method": method, "model": model,
@@ -243,9 +268,11 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
                    "skill_sha256_by_case": {q: sha(skills[q]) for q in cases if skills.get(q)},
                    "cases": rows, "test_model_calls": sum(r["model_calls"] for r in rows),
                    "format_errors_version": FORMAT_ERRORS_VERSION, "format_errors": sum(r["format_errors"] for r in rows)}
+        if case_workers > 1:
+            metrics["case_workers"] = min(case_workers, len(cases))
         if isolate_vllm_cache:
             metrics["cache_isolation"] = "vllm_per_request"
-        metrics["answer_protocol"] = CHAT_PROTOCOL
+        metrics["answer_protocol"] = getattr(suite, "answer_protocol", CHAT_PROTOCOL)
         if suite.protocol == "interactive" and (turn_prompt := suite.interactive.turn_prompt(method)):
             metrics["turn_prompt"] = turn_prompt
         for field in ("report_partial_score", "process_rate", "success_and_optimal",
@@ -276,7 +303,14 @@ def main(argv=None):
     parser.add_argument("instance")
     parser.add_argument("method", choices=METHODS)
     parser.add_argument("--protocol", choices=("interactive", "selection"))
+    parser.add_argument("--legal-actions", action="store_true",
+                        help="Constrain the final action to the public catalog after free reasoning")
+    parser.add_argument("--ol-v1-id-only", action="store_true",
+                        help="Use the original OL work order and tokenized text completions with ID-only additions")
+    parser.add_argument("--temperature", type=float, default=None, help="Sampling temperature for this run")
     parser.add_argument("--case")
+    parser.add_argument("--case-workers", type=int, default=1, choices=range(1, 13),
+                        help="Maximum simultaneous cases within this instance")
     parser.add_argument("--histories", type=Path, help="Published floor-plan TRAINING20.jsonl for direct20")
     parser.add_argument("--skill-file", type=Path)
     parser.add_argument("--case-skills", type=Path)
@@ -292,6 +326,20 @@ def main(argv=None):
     if not args.base_url or args.out.exists():
         parser.error("Supply a model endpoint and a fresh output directory")
     suite = Suite(args.family, args.instance, protocol=args.protocol)
+    if args.ol_v1_id_only:
+        if (suite.family, suite.prefix, suite.protocol) != ("multi_select", "OL", "interactive"):
+            parser.error("--ol-v1-id-only requires interactive OL")
+        from experiments.four_systems.ol_v1_id_only import OriginalLetter, TRANSPORT
+        suite.interactive = OriginalLetter(args.instance)
+        suite.answer_protocol = TRANSPORT
+    if args.legal_actions:
+        if suite.family != "multi_select" or suite.protocol != "interactive":
+            parser.error("--legal-actions requires interactive multi_select")
+        from experiments.legal_actions import PROTOCOL as LEGAL_PROTOCOL
+        suite.legal_actions = True
+        suite.answer_protocol = LEGAL_PROTOCOL
+    if args.temperature is None:
+        args.temperature = 0.6 if args.ol_v1_id_only else DEFAULT_SOLVER_TEMPERATURE
     if args.histories:
         if (args.method, suite.prefix) != ("direct20", "FP"):
             parser.error("--histories applies to Floor Plan direct20")
@@ -307,7 +355,7 @@ def main(argv=None):
             refinement_dir = refinement_dir / "refinement"
     result = evaluate(suite, args.method, skills, args.out, model=args.model, base_url=args.base_url,
                       cases=cases, refinement_dir=refinement_dir, feedback=args.feedback, tokenizer=args.tokenizer,
-                      test_tokens=args.test_tokens,
+                      test_tokens=args.test_tokens, case_workers=args.case_workers, temperature=args.temperature,
                       isolate_vllm_cache=args.isolate_vllm_cache)
     print(f"{result['correct']}/{result['total']} correct; {result['total']}/{result['planned']} scored")
     return int(result["status"] != "complete")

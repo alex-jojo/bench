@@ -50,14 +50,15 @@ def training_scope(inputs, instance, data, *, selection=False):
     edition = None
     multi = inputs.family == 'multi_select' and hasattr(inputs, 'skill_schema')
     if multi and instance.startswith('OL'):
-        # OL v1 and v2 reuse the same case IDs.
-        v2 = 'section-ids-v2' in inputs.skill_schema.split('/')
+        # The OL editions share case IDs. Compare the actual training evidence too.
+        schema = inputs.skill_schema.split('/')
+        uses_ids = 'section-ids-v2' in schema or 'section-ids-v3' in schema
         has_add = any(leaf['event'].get('tool') == 'add_section'
                       for parent in section['buckets'] for leaf in parent['event_buckets'])
-        if v2 != has_add:
+        if uses_ids != has_add:
             raise ValueError(f'{instance}: OL action version differs from the installed benchmark')
-        if v2:
-            edition = 'OL v2'
+        if uses_ids:
+            edition = 'OL v3' if 'section-ids-v3' in schema else 'OL v2'
     elif multi and selection and instance.startswith(('PR', 'MR')):
         edition = instance[:-2]
     if edition:

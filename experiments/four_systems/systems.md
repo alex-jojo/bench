@@ -84,24 +84,20 @@ Reserve one call for ready. Confirm when the on-list contains exactly the requir
 
 ### Task
 
-Prepare and submit the onboarding letter for the employee in the work order. The catalog lists the available sections and their fields. Use the current observation and any supplied reference material.
+Select the section IDs required for this onboarding work order. Add one ID per turn, then submit the completed selection.
 
 {{fact_definitions}}
 
-### Historical records
-
-Each recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the final draft gives the exact set of required sections, with the correct values for that employee. When two attempts use the same work order, compare both the section IDs and their field values. A letter can fail with the right section IDs if a field value is wrong.
-
 ### Policy
 
-This company uses one fixed policy for including sections. Decide whether each catalog section belongs in the letter. The reference sheet supplies values for all sections, including those that do not apply. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
+Use the five facts in the work order and any supplied reference material. Check each catalog entry independently. Under the company's fixed policy, a section can always apply, never apply, or depend on one or two facts.
 
 ### Available tools
 
 {{tool_catalog}}
 
-The draft starts empty. For each write_section call, supply exactly the field names listed for that section and copy their string values from the current work order. Each valid write appends one copy. There is no edit or remove action. If ok is false, the draft is unchanged.
+The draft starts empty. Each accepted add_section appends one ID. You cannot remove or edit an entry. A rejected call leaves the draft unchanged.
 
 ### Completion
 
-Call submit when the draft contains exactly one copy of every required section, with all its fields correct. Section order is unrestricted. An extra or duplicate section earns zero credit. Each required section earns credit only when all its fields are correct. Reserve one call to finish. The final grade is hidden during the current episode.
+Submit when the draft contains each required ID exactly once, in any order. A missing, extra or duplicate ID fails the task.

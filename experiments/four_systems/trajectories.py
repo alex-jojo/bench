@@ -1,6 +1,7 @@
 """Export held-out tool interactions in each family's public history layout."""
 from skill_experiments.adapters import review_initial
 from skill_experiments.model import json_object
+from onboarding_letter_env.core import public_order
 
 
 def trajectory(instance, case, log, result):
@@ -25,7 +26,7 @@ def trajectory(instance, case, log, result):
         return {**record, 'booking': case['booking'], 'initial_on': case['initial_on'], 'task_success': success}
     record['source'] = 'model_interaction'
     if instance.startswith('OL'):
-        return {**record, 'work_order': case, 'task_success': success}
+        return {**record, 'work_order': public_order(case), 'task_success': success}
     outcome = {'task_success': success}
     initial = case['initial']
     if instance.startswith('PR'):

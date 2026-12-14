@@ -49,16 +49,15 @@ class TrainingRewardTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             session.step({"tool": "ready", "arguments": {}})
 
-    def test_first_append_with_matching_fields(self):
-        appointment = {"position": "Clerk", "start_date": "2027-01-04"}
-        contact = {"contact_name": "Pat", "contact_email": "pat@example.org"}
-        target = {"a": appointment, "b": contact}
+    def test_first_addition_of_a_required_section(self):
+        target = {"a", "b"}
         self.check_steps(Letter(), lambda a, e: writing_reward(a, e, target), [
             ("write_section", {"section": "a", "fields": {}}, 0),
-            ("write_section", {"section": "a", "fields": appointment}, 1),
-            ("write_section", {"section": "a", "fields": appointment}, 0),
-            ("write_section", {"section": "b", "fields": {**contact, "contact_name": "Taylor"}}, 0),
-            ("write_section", {"section": "b", "fields": contact}, 0),
-            ("write_section", {"section": "x", "fields": {"referral_code": "REF-1"}}, 0),
+            ("add_section", {"section": "a", "fields": {}}, 0),
+            ("add_section", {"section": "unknown"}, 0),
+            ("add_section", {"section": "a"}, 1),
+            ("add_section", {"section": "a"}, 0),
+            ("add_section", {"section": "b"}, 1),
+            ("add_section", {"section": "x"}, 0),
             ("submit", {}, 0),
         ])

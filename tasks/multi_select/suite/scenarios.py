@@ -63,12 +63,14 @@ def organizer_note(booking):
 
 
 def onboarding_details(flags):
-    move = "They're moving from another city" if flags["cross_city_move"] else "They're staying in the same city"
-    support = "have requested relocation support" if flags["support_requested"] else "haven't requested relocation support"
-    remote = "usually work remotely" if flags["normally_remote"] else "usually work on site"
-    equipment = "we'll issue company equipment" if flags["company_equipment"] else "we won't issue company equipment"
-    training = "They'll attend cohort training." if flags["cohort_training"] else "They won't be attending cohort training."
-    return f"{move} and {support}. They'll {remote} and {equipment}. {training}"
+    move = "I'm moving from another city." if flags["cross_city_move"] else "I'm staying in the same city."
+    support = "I've requested relocation support." if flags["support_requested"] else "I haven't requested relocation support."
+    remote = "I'll usually work remotely." if flags["normally_remote"] else "I'll usually work on site."
+    equipment = ("The company will provide me with equipment." if flags["company_equipment"]
+                 else "The company won't provide me with any equipment.")
+    training = "I'll attend cohort training." if flags["cohort_training"] else "I won't attend cohort training."
+    note = "\n".join((move, support, remote, equipment, training))
+    return f'From the new employee\n\n"{note}"'
 
 
 def table(headers, rows):
@@ -127,21 +129,13 @@ def room_task(case_id, initial):
 
 def letter_task(initial):
     order = initial["work_order"]
-    reference = order["reference"]
-    templates = []
-    for key, template in initial["catalog"].items():
-        values = " · ".join(f"{field} = {reference[field]}" for field in template["fields"])
-        templates.append((key, template["title"], values))
+    templates = [(key, template["title"]) for key, template in initial["catalog"].items()]
     return "\n\n".join((
-        f"# People Operations · Welcome letter request {order['id']}",
-        f"Please prepare the welcome letter for our new {reference['position']}, who starts on "
-        f"{reference['start_date']}. " + onboarding_details(order["flags"]),
-        f"The draft is empty. Use company {initial['company']}'s policy to decide which sections belong in "
-        "the letter. The mail-merge sheet has an entry for every available template. For each section you "
-        "use, copy its field names and values exactly as shown.",
-        table(("Section ID", "Template", "Mail-merge fields and values"), templates),
-        "Use write_section to append each required section once. When the letter is complete, file it with "
-        f"submit. You have {initial['calls_left']} calls, including submission.",
+        f"# Onboarding work order {order['id']} · Company {initial['company']}",
+        onboarding_details(order["flags"]),
+        table(("Section ID", "Section"), templates),
+        "The draft is empty. Use add_section once per required ID. "
+        f"You have {initial['calls_left']} calls, including submit.",
     ))
 
 
@@ -151,7 +145,7 @@ def selection_task(case):
         "GB": ("Gift counter", gift_order, "Which shelf items belong in this order?", "Item"),
         "PR": ("Procurement desk", supplier_profile, "Which checks apply to this supplier?", "Check"),
         "MR": ("Room setup", organizer_note, "Which devices should be on when the room is ready?", "Device"),
-        "OL": ("People Operations", onboarding_details, "Which sections belong in the welcome letter?", "Template"),
+        "OL": ("Onboarding", onboarding_details, "Which section IDs apply to this work order?", "Section"),
     }[family]
     return "\n\n".join((f"# {title} · {case['instance']}/{case['case']}", describe(case["profile"]),
                          request, catalog_table(case["catalog"], label)))

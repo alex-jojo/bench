@@ -68,9 +68,8 @@ class Env:
         return row.get("outcome", row)["task_success"]
     def history(self, row):
         if not self.inst.startswith("OL"): return row
-        # The append-only draft is reconstructed exactly from these calls and feedback.
-        return {**row, "steps":[{**s,"observation":{k:v for k,v in s["observation"].items() if k!="draft"}}
-                                for s in row["steps"]], "final_draft":row["steps"][-1]["observation"]["draft"]}
+        from onboarding_letter_env import core as letter
+        return letter.public_history(row)
     @cached_property
     def skill_context(self):
         from multi_select import learning_rules

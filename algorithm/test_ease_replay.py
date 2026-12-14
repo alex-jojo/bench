@@ -391,9 +391,9 @@ class ReplayTest(unittest.TestCase):
         inputs = FamilyInputs("multi_select", "OL01")
         row = copy.deepcopy(inputs.histories[0])
         row["steps"] = row["steps"][:1]
-        args = row["steps"][0]["action"]["arguments"]
-        args["fields"]["position"] = "Incorrect"
         row["steps"][0]["observation"]["reward"] = 0
+        row["steps"][0]["observation"]["ok"] = False
+        row["steps"][0]["observation"]["draft"] = []
         row["task_success"] = False
         self.assertFalse(selection_constraints("OL", row))
         inputs = FamilyInputs("multi_select", "MR01")

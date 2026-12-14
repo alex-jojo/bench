@@ -13,3 +13,14 @@ GUIDES = {
 
 def reward_guide(instance):
     return (ROOT / GUIDES[instance[:2]]).read_text(encoding="utf-8").strip()
+
+
+def ol_history_guide(instance):
+    """Explain OL step credit without supplying any historical work orders."""
+    return (
+        "### Historical records\n\n"
+        "Each recorded attempt starts with an empty draft. Only a successful add_section call "
+        "adds a section. Calling submit ends the attempt and grades the draft exactly as it stands. "
+        "It does not add missing sections.\n\n"
+        "### Step rewards\n\n" + reward_guide(instance)
+    )

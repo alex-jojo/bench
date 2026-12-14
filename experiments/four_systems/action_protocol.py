@@ -17,8 +17,7 @@ TOOLS = {
         "ready() — takes an empty arguments object.",
     ),
     "OL": (
-        "write_section(section, fields) — section is one catalog ID (string). "
-        "fields is an object mapping that section's field names to their string values.",
+        "add_section(section) — section is one catalog ID (string).",
         "submit() — takes an empty arguments object.",
     ),
 }
@@ -46,8 +45,8 @@ STEP_INPUT = {
           "in the report. On submission, observation.accepted acknowledges receipt. The grader evaluates the report separately.",
     "MR": FLAT_FEEDBACK + "on is the complete updated array of IDs currently on. status is open, ready, or exhausted. "
           "Only open permits another action.",
-    "OL": FLAT_FEEDBACK + "draft is the complete updated array in append order. Each entry contains a section ID under "
-          "section and a fields object with the strings written for that section. status is open, submitted, or exhausted. "
+    "OL": FLAT_FEEDBACK + "draft is the complete array of section IDs in append order, including duplicates. "
+          "status is open, submitted, or exhausted. "
           "Only open permits another action.",
 }
 
@@ -56,7 +55,7 @@ ACTION_EXAMPLE = {
     "GB": '{"tool":"pack","arguments":{"item":"<shelf ID>"}}',
     "PR": '{"tool":"inspect","arguments":{"application_id":"<current application ID>","check_id":"<check ID>"}}',
     "MR": '{"tool":"enable_device","arguments":{"device":"<device ID>"}}',
-    "OL": '{"tool":"write_section","arguments":{"section":"<section ID>","fields":{"<field name>":"<value from reference>"}}}',
+    "OL": '{"tool":"add_section","arguments":{"section":"<section ID>"}}',
 }
 
 
@@ -65,6 +64,10 @@ def observation_protocol(instance, *, show_step_rewards):
     feedback = ("Each live tool result includes a top-level reward, the integer 0 or 1 earned by the last action. "
                 "The terminal task_success is graded separately." if show_step_rewards else
                 "Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.")
+    if family == "OL":
+        return ("### Tool calls\n\nUse a single lowercase letter from the Section ID column in place of <section ID>.\n"
+                + ACTION_EXAMPLE[family] + '\nTo finish, send {"tool":"submit","arguments":{}} on its own turn.\n\n'
+                "### Observation\n\n" + STEP_INPUT[family] + " " + feedback)
     recovery = " If done is false, correct the error and resend the action on your next turn."
     return ("### First user message\n\nRead the work order and its catalog. Use the IDs in the work order "
             "when calling tools. Any reference material follows the work order.\n\n### Subsequent user messages\n\n"

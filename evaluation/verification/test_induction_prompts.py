@@ -40,7 +40,12 @@ class SharedInductionTests(unittest.TestCase):
             env = Selection(instance)
             self.assertEqual(env.system, multi_select.system_message(family + "12"))
             for method in ("direct", "given_rules", "direct20", "qwen_twenty"):
-                self.assertEqual(env.messages(env.tests[0], method, "sample skill")[0]["content"], env.system)
+                system = env.messages(env.tests[0], method, "sample skill")[0]["content"]
+                if family == "OL" and method == "direct20":
+                    self.assertIn("observation.reward", system)
+                    self.assertEqual(system, multi_select.system_message("OL12", include_history=True))
+                else:
+                    self.assertEqual(system, env.system)
             self.assertEqual(env.system.count("### Answer"), 1)
             self.assertNotIn("### Answer", env.induction()[0]["content"])
 

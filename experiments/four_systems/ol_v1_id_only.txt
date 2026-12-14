@@ -1,0 +1,55 @@
+### Task
+
+Prepare and submit the onboarding letter for the employee in the work order. The catalog lists the available sections and their fields. Use the current observation and any supplied reference material.
+
+### Fact definitions
+
+- cohort_training is true when the employee will attend cohort training and false when they will not attend.
+- company_equipment is true when the company will issue equipment to the employee and false when it will issue none.
+- cross_city_move is true when the employee is moving from another city and false when they are staying in the same city.
+- support_requested is true when the employee has requested relocation support and false when they have made no such request.
+- normally_remote is true when the employee usually works remotely and false when they usually work on site.
+
+### Historical records
+
+Each recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the final draft gives the exact set of required sections. When two attempts use the same work order, compare their section IDs.
+
+### Policy
+
+This company uses one fixed policy for including sections. Decide whether each catalog section belongs in the letter. The reference sheet supplies values for all sections, including those that do not apply. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.
+
+### Available tools
+
+- add_section(section) — section is one catalog ID (string).
+- submit() — takes an empty arguments object.
+
+The draft starts empty. For each add_section call, supply only the section ID. The system copies its fields from the current work order. Each valid call appends one copy. There is no edit or remove action. If ok is false, the draft is unchanged.
+
+### Completion
+
+Call submit when the draft contains exactly one copy of every required section. Section order is unrestricted. An extra or duplicate section earns zero credit. Reserve one call to finish. The final grade is hidden during the current episode.
+
+In each historical episode, observation.reward is 1 when the first copy of a required section is added. An unneeded section, a duplicate, a rejected call and submission earn 0. A rejected call leaves the draft unchanged, so a later valid first copy can earn 1. A section never added has no step label. A failed letter can contain rewarded steps. task_success grades the complete letter.
+
+### First user message
+
+Read the work order and its catalog. Use the IDs in the work order when calling tools. Any reference material follows the work order.
+
+### Subsequent user messages
+
+After a call, read the JSON object following the observation heading. At the top level, ok (boolean) says whether the tool call succeeded. If false, error (string) explains the rejection. calls_left (integer) counts the remaining calls. draft is the complete updated array in append order. Each entry contains a section ID under section and a fields object with the strings written for that section. status is open, submitted, or exhausted. Only open permits another action. Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.
+
+Example action shape (replace placeholders with current values and supply all fields required for the chosen action)
+{"tool":"add_section","arguments":{"section":"<section ID>"}}
+
+The budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. Send the final action on its own turn once the completion conditions are met.
+
+### Strict action protocol
+
+Read the latest observation and choose exactly one action from the tool catalog.
+Your entire final response must be one valid JSON object with exactly two keys, "tool" and "arguments". Use one listed tool name as a string and put its named parameters in the arguments object. Copy IDs exactly as supplied in the current episode. For a tool without parameters, use an empty arguments object.
+Start the response with { and stop at its matching }. Never send a second object, a JSON array of calls, a Markdown fence, comments, or explanatory text.
+
+Wait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work.
+
+For this turn, send one tool-call object. Stop at its closing brace and wait.

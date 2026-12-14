@@ -78,16 +78,22 @@ class ScenarioTests(unittest.TestCase):
                             self.assertIn(f"| {key} | {name} |", interactive)
                     else:
                         p = q["flags"]
-                        facts = ["moving from another city" if p["cross_city_move"] else "staying in the same city",
-                                 "have requested" if p["support_requested"] else "haven't requested",
-                                 "usually work remotely" if p["normally_remote"] else "usually work on site",
-                                 "we'll issue company equipment" if p["company_equipment"] else "we won't issue company equipment",
-                                 "They'll attend cohort training" if p["cohort_training"] else "won't be attending cohort training"]
+                        facts = ["I'm moving from another city." if p["cross_city_move"] else "I'm staying in the same city.",
+                                 "I've requested relocation support." if p["support_requested"] else "I haven't requested relocation support.",
+                                 "I'll usually work remotely." if p["normally_remote"] else "I'll usually work on site.",
+                                 "The company will provide me with equipment." if p["company_equipment"]
+                                 else "The company won't provide me with any equipment.",
+                                 "I'll attend cohort training." if p["cohort_training"] else "I won't attend cohort training."]
+                        note = 'From the new employee\n\n"' + "\n".join(facts) + '"'
+                        self.assertEqual(interactive.count(note), 1)
+                        self.assertEqual(selection.count(note), 1)
                         self.assertIn("draft is empty", interactive)
                         for key, template in CATALOG.items():
-                            row, = [s for s in interactive.splitlines() if s.startswith(f"| {key} | {template['title']} |")]
-                            for field in template["fields"]:
-                                self.assertIn(f"{field} = {q['reference'][field]}", row)
+                            self.assertIn(f"| {key} | {template['title']} |", interactive.splitlines())
+                        self.assertIn("add_section", interactive)
+                        self.assertNotIn("reference", env.initial_observation(q)["work_order"])
+                        for value in q["reference"].values():
+                            self.assertNotIn(value, interactive)
                     for fact in facts:
                         self.assertIn(fact, interactive)
                         self.assertIn(fact, selection)
