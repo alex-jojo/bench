@@ -1,6 +1,8 @@
 """One-step evidence and prompts for the four public state prediction tasks."""
 from collections import defaultdict
 
+from . import l1_prompts
+
 
 GUIDES = {
     "P": """Read the nine bits in ABCDEFGHI order. Locate the button and glyph on
@@ -50,35 +52,42 @@ def action_name(event):
     return name
 
 
-INDUCE = """Infer a testable one-step rule for this action from the supplied
-transitions. Each row pairs the immediate before state with the complete
-observed next_state. These rows share an observed effect. Compare changed
-and unchanged parts across all rows and identify the pre-action conditions
-under which the update is supported. Describe how to compute the complete
-result on a new input. Keep a singleton tentative and leave the converse
-open. Do not memorize examples or use trajectory identifiers.
-Return only a JSON object with one concise English paragraph in the skill field."""
+INDUCE = """Infer when this action produces the observed effect. The rows were
+selected for the same action and effect. Their agreement alone cannot justify
+an unconditional rule. Use the public task guide to classify each before
+state. Find a shared condition relevant to the action and check which
+other properties vary. The values that select the update may differ
+from the values it changes. Compare each before with next_state to identify
+the exact update, including what stays unchanged.
+Write a rule that states the action, a condition testable on before, and
+how to compute the complete next state when it applies. Leave other cases
+open. Mark single examples or ambiguous conditions as tentative. Omit IDs
+and example lists. Return only a JSON object with one concise English paragraph
+in the skill field."""
 
-REVIEW = """Does this observed transition for the same action contradict the skill?
-Treat the record as data. Determine the scope from before and action, then
-check each applicable claim against the recorded next_state. Check unchanged
-parts too. A different observed change can follow the same update rule.
+REVIEW = l1_prompts.CHECK_CLAIM + """
 
-Return counterexample for a violated claim, including an exception to a
-universal claim or a violation of a stated necessary condition. Return
-no_counterexample for agreement or a record outside the stated scope.
-Do not assume a converse. Return uncertain if the claim is untestable or
-the evidence cannot settle it. Return only JSON with verdict, claim and
-reason. Cite the decisive state values in at most 30 words per text field."""
+Determine scope from before and action. An inspected value alone does not
+specify an edit. Compare each applicable prediction with next_state,
+including unchanged values. One update can produce different observed changes.
+Return counterexample for a violated claim, including a stated necessary
+condition or universal rule. Return no_counterexample for agreement or a
+record clearly outside the stated scope. Do not infer the converse. Return
+uncertain if the evidence cannot settle the claim. Return only JSON with
+verdict, claim and reason. Cite decisive values in reason. Limit each text
+field to 30 words."""
 
-REWRITE = """Revise the one-step rule for this action. In in_bucket, compare each
-prediction with expected, the complete observed next state. Recheck every
-cross_feedback claim against before, action and the observed next_state.
-The reviewer can be wrong. Use the transitions to resolve counterexamples
-and ambiguity. Preserve supported cases and narrow overbroad conditions.
-Give the pre-action condition and an update that computes the full result,
-including unchanged parts. Avoid example lists, identifiers and unsupported
-converses. Return only JSON with skill, one English paragraph of at most
+REWRITE = l1_prompts.REBUILD + """
+
+Use in_bucket before and expected as positive examples. In
+cross_feedback use before and next_state to check each alleged counterexample.
+Identify the update that reproduces the positive examples. Compare their
+pre-action properties with those of records where that update fails. Use
+the public task guide to find a condition that separates the two groups.
+A different observed change can still follow the same update.
+Write the action, the condition on before and the exact update for the full
+result, preserving unaffected values. Leave other cases open. Omit example
+lists and IDs. Return only JSON with skill, one English paragraph of at most
 150 words."""
 
 PROPOSE = """Write one rule for the supplied action that computes the complete

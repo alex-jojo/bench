@@ -10,6 +10,32 @@ The writer uses a local vLLM server with the served model name `Qwen3-8B`, a
 The examples assume physical GPU 0, port 19210 and an available `nvidia-smi`.
 Use a fresh output directory when changing inputs or verification settings.
 
+## Predict Cross prompts
+
+Fresh L1 drafts describe a condition and its predicted result. Rows within
+a bucket share an outcome by construction. Agreement alone cannot establish
+that the same outcome holds for every input.
+
+The four families share [instructions for checking a skill](l1_prompts.py).
+Blind prediction asks for `null` when the skill leaves the answer open.
+Cross review asks for a quoted claim or `uncertain` when no claim is testable.
+For example, a card containing only `priority-determination` supplies no rule.
+Rewrites compare recorded examples with verified counterexamples and discard
+unsupported explanations. These are model instructions. The scorer still
+compares submitted predictions with observed outcomes and records abstentions
+as unknown.
+
+| Family | Fresh L1 prompt version | Blind target |
+|---|---|---|
+| Boolean | `boolean_correct_predict_v2` | Correctness of the submitted label |
+| Multi-select | `multi_select_reward_predict_v1` | Immediate reward for the concrete action |
+| Dependency | `dependency_inventory_predict_v3` | Immediate operation status |
+| State prediction | `state_transition_predict_v3` | Complete next state |
+
+The L1 manifest records the draft prompt version. Verification fingerprints
+include the prediction, review and rewrite instructions. Reusing archived
+cards skips induction for those cards.
+
 ## Boolean classification
 
 The Boolean writer uses the [public Boolean definitions](../../experiments/skill_experiments/bool_protocol.py)

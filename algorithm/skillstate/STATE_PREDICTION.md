@@ -46,15 +46,22 @@ python -m algorithm.skillstate.llm_replay.synthesize_event_l2 TK01 \
   --l1-rewrites 3 --no-replay --max-reflections 0
 ```
 
-1. L1 groups public steps by exact action and observed effect. Each card
-   sees complete before and after states. The [task prompts](transition_evidence.py)
-   distinguish a reusable update from an observed difference.
+1. L1 groups public steps by exact action and observed effect. The
+   [draft prompt](transition_evidence.py) asks for a condition that can be
+   checked before the action and an update that predicts the whole result.
+   Agreement within a group alone cannot establish an unconditional rule.
+   The L1 manifest records prompt version `state_transition_predict_v3`.
 2. Blind prediction sees only the skill, `before` and `action` alongside the
    public task context. The internal `prediction` field holds a complete
    state or null. Python compares it with the recorded state. The reviewer
    sees `next_state` for records from other buckets of the same action.
+   It must quote an explicit claim from the skill or return `uncertain`
+   if the skill contains no testable claim.
    Goals, budgets and episode outcomes stay out of the evidence.
-3. Each card can receive up to three rewrites. Drafts rank by more correct
+3. Each rewrite compares the original examples with records where the
+   proposed update fails. Observed transitions take precedence over draft
+   predictions and reviewer comments. Each card can receive up to three
+   rewrites. Drafts rank by more correct
    predictions, fewer counterexamples, then fewer uncertain reviews. The
    earliest tied draft wins. A card without siblings still receives blind
    prediction checks.

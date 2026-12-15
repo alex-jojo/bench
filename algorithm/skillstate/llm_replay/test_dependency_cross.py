@@ -158,7 +158,7 @@ class DependencyCross(unittest.TestCase):
                 self.assertEqual(calls, dict(bucket_skill=2, l1_predict=4, l1_cross_review=4,
                                              l1_predict_rewrite=2, propose=1))
                 self.assertEqual(cli.read(out / "L1/dependency" / iid / "manifest.json")["prompt_version"],
-                                 "dependency_inventory_predict_v2")
+                                 "dependency_inventory_predict_v3")
                 folder = out / "L2/dependency" / iid
                 manifest = cli.read(folder / "manifest.json")
                 self.assertEqual(manifest["algorithm"], selection_policy.DEPENDENCY_VERSION)

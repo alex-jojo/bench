@@ -6,8 +6,12 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
+from .. import l1_prompts
+from ..python_replay.bucket_skills import build_tasks
+from ..python_replay.effect_buckets import group
+from ..python_replay.python_triples import project_inputs
 from . import l1_cross, synthesize_event_l2 as cli, synthesize_skills
-from .l1_verification import verification_mode
+from .l1_verification import verification_mode, verify_instance
 from .test_replay import Model
 from .test_selection_policy import archive, gb_cases, ol_cases, pack, proposal
 
@@ -21,6 +25,65 @@ class CrossReviewTests(unittest.TestCase):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
+
+    def test_fresh_prompts_and_abstentions_across_families(self):
+        from skill_experiments.family_inputs import FamilyInputs
+
+        for family, iid, version, label in (
+            ("boolean", "MX01", "boolean_correct_predict_v2", "priority-determination"),
+            ("multi_select", "GB01", "multi_select_reward_predict_v1", "pack"),
+            ("dependency", "CU01", "dependency_inventory_predict_v3", "processing"),
+            ("state_prediction", "R03", "state_transition_predict_v3", "track_map_update"),
+        ):
+            with self.subTest(family=family):
+                inputs = FamilyInputs(family, iid)
+                rows = list(project_inputs(inputs, iid))
+                tasks = build_tasks(group(rows), iid)
+                siblings = l1_cross.siblings(tasks, family=family)
+                first = next(t for t in tasks if siblings[t["id"]])
+                pair = [first, siblings[first["id"]][0]]
+                keys = {(t["evidence"][0]["case"], t["evidence"][0]["action_id"]) for t in pair}
+                data = group(r for r in rows if (r["case"], r["action_id"]) in keys)
+                args = SimpleNamespace(l1_check="predict_cross", l1_root=None, l1_rewrites=1,
+                                       buckets=self.root / f"{iid}.json", output=self.root / iid,
+                                       workers=1, gpu=0)
+                args.buckets.write_text(json.dumps(data))
+                instructions = {}
+
+                class Capture(Model):
+                    def generate(model, prompt, budget, metadata, **kwargs):
+                        instructions[metadata["phase"]] = prompt[-1]["content"].rsplit("\n\n", 1)[0]
+                        return super().generate(prompt, budget, metadata, **kwargs)
+
+                def respond(payload, meta):
+                    phase = meta["phase"]
+                    if phase == "bucket_skill":
+                        return {"skill": label}
+                    if phase == "l1_predict":
+                        self.assertEqual(payload["skill"], label)
+                        self.assertFalse({"correct", "next_state", "reward", "operation_status"} & payload.keys())
+                        return {"prediction": None}
+                    if phase == "l1_cross_review":
+                        return dict(verdict="uncertain", claim="No testable claim", reason="Only a label.")
+                    self.assertEqual(phase, "l1_predict_rewrite")
+                    self.assertIsNone(payload["in_bucket"][0]["prediction"])
+                    self.assertEqual(payload["cross_feedback"][0]["verdict"], "uncertain")
+                    self.assertEqual(payload["cross_feedback"][0]["claim"], "No testable claim")
+                    return {"skill": label}
+
+                def factory(_):
+                    return Capture(respond)
+
+                cards = synthesize_skills.load_l1(inputs, iid, args, factory, family, data)
+                manifest = cli.read(args.output / "L1" / family / iid / "manifest.json")
+                self.assertEqual(manifest["prompt_version"], version)
+                _, receipt = verify_instance(inputs, iid, args, factory, data, cards)
+                self.assertEqual((receipt["passed"], receipt["prediction_counts"]["unknown"]), (0, 2))
+                self.assertEqual((receipt["cross_counts"]["uncertain"], receipt["rewrites"]), (2, 2))
+                self.assertIn("selected for the same", instructions["bucket_skill"])
+                self.assertIn(l1_prompts.BLIND, instructions["l1_predict"])
+                self.assertIn(l1_prompts.CHECK_CLAIM, instructions["l1_cross_review"])
+                self.assertIn(l1_prompts.REBUILD, instructions["l1_predict_rewrite"])
 
     def test_same_zero_reward_can_refute_a_universal_claim_or_lie_outside_a_condition(self):
         query = dict(state={"first_order": False}, action={"tool": "pack", "arguments": {"item": "d"}})

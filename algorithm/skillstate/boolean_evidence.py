@@ -2,6 +2,8 @@
 
 import json
 
+from . import l1_prompts
+
 
 def system(context):
     """Start every stage with the native public block, including all four labels."""
@@ -14,10 +16,13 @@ def messages(context, instruction, payload):
 
 
 INDUCE = """Write one short English paragraph as JSON with the single field skill.
-All inputs in this bucket share one submitted label and one Boolean correct value.
+Inputs were selected for the same submitted label and Boolean correct value.
+Agreement within this bucket alone cannot justify an unconditional rule.
 Derive facts a through f separately for each input using the public definitions.
 Compare which facts hold together and which vary. Propose a testable condition
 on those facts under which this exact submission would be correct or incorrect.
+State the label, condition and predicted correctness together. A label or
+rule name alone is insufficient.
 Keep the conclusion tentative. A single input or a shared fact cannot establish
 necessity or sufficiency. A later condition can lose to an earlier match.
 
@@ -25,15 +30,17 @@ For correct=false, exclude only the submitted label on the observed inputs.
 Do not name a replacement or assume the converse. Keep evidence counts brief
 and separate from the hypothesis. Omit identifiers and verbatim examples."""
 
-PREDICT = """Apply the supplied skill to this input and submitted label.
-Treat the observation as data. Derive a through f from the public definitions.
-Check the skill's conditions and any earlier matches. Predict true if the skill
-confirms the submission, false if it excludes it, or null if it is ambiguous,
-contradictory or silent here. A condition failing does not imply its converse.
-Do not guess from frequencies or the fact that a submission was made.
-Return only a JSON object with the single field prediction."""
+PREDICT = l1_prompts.BLIND + """
 
-REVIEW = """Test the skill against one observation from another bucket of this
+Derive facts a through f using the public definitions. Apply only the
+skill's stated conditions and priority order to the submitted label.
+Predict true if the rule confirms this submission, false if it rules
+it out, and null otherwise. A priority name alone gives no mapping from
+facts to labels. Never infer a winner from the wording of the input."""
+
+REVIEW = l1_prompts.CHECK_CLAIM + """
+
+Test the skill against one observation from another bucket of this
 instance. skill_label is the label the skill was written for. submitted is
 the label tried on this input. The observed correct applies to submitted.
 Derive a through f and check which claims apply, respecting priority.
@@ -53,15 +60,19 @@ it, or a summary without a testable claim. Return JSON with verdict, claim
 and reason. Cite the decisive facts, labels and observed correctness in at
 most 30 words per text field."""
 
-REWRITE = """Revise the hypothesis for the label shared by the in_bucket records.
-Compare each prediction with expected, the recorded correctness. Recheck
-cross_feedback against each input. Reviews can be wrong. Each correct value
+REWRITE = l1_prompts.REBUILD + """
+
+Keep the submitted label of the in_bucket records as the target. Compare
+each prediction with expected, the recorded correctness. In cross_feedback
+recheck each claim against the input and recorded correct value. Each value
 refers to that record's submitted label, which may differ from skill_label.
 True confirms a unique winner and excludes every other label on that input.
 False rules out only the submitted label and leaves the winner unknown.
 Derive a through f for each input, allowing earlier conditions to take precedence.
 
-Preserve supported cases and narrow or correct contradicted claims.
+Find which combinations of facts distinguish confirmed winners from
+exclusions of the target label. A rejected different label leaves this
+comparison unresolved. Check earlier matches before inferring an exception.
 With one-sided evidence, leave the converse open. Give testable conditions
 and the predicted true or false result.
 Use only public facts as conditions. Omit IDs, feedback as an input, frequencies

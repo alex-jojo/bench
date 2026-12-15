@@ -88,20 +88,24 @@ class StateCross(unittest.TestCase):
                     if phase == "bucket_skill":
                         self.assertEqual(set(data), {"action", "effect", "transitions"})
                         self.assertEqual(len(data["transitions"]), 1)
-                        return {"skill": "Draft"}
+                        return {"skill": "track_map_update" if iid == "R01" else "Draft"}
                     if phase in ("l1_predict", "l1_cross_review"):
                         self.assertEqual(data["action"], transition_evidence.action_name(first["event"]))
                         after = expected[json.dumps(data["before"])]
                         if phase == "l1_predict":
                             self.assertEqual(set(data), {"before", "action", "skill"})
-                            return {"prediction": after if meta["round"] else None}
+                            # A correct guess with a bare label still needs a rewrite on an uncertain review.
+                            return {"prediction": after if meta["round"] or iid == "R01" else None}
                         self.assertEqual(set(data), {"before", "action", "skill", "next_state"})
                         self.assertEqual(data["next_state"], after)
-                        return dict(verdict="no_counterexample" if meta["round"] else "uncertain",
-                                    claim="Update scope", reason="Checked the state.")
+                        if not meta["round"]:
+                            return dict(verdict="uncertain", claim="No testable claim",
+                                        reason="A label alone gives no condition or update.")
+                        return dict(verdict="no_counterexample", claim="Revised update", reason="Checked the state.")
                     if phase == "l1_predict_rewrite":
                         own, = data["in_bucket"]
                         other, = data["cross_feedback"]
+                        self.assertEqual((other["verdict"], other["claim"]), ("uncertain", "No testable claim"))
                         self.assertEqual(own["expected"], expected[json.dumps(own["before"])])
                         self.assertEqual(other["next_state"], expected[json.dumps(other["before"])])
                         self.assertNotEqual(own["before"], other["before"])
@@ -118,12 +122,19 @@ class StateCross(unittest.TestCase):
                         text = "\n".join(message["content"] for message in prompt)
                         self.assertIn(inputs.pyramid_context, text)
                         self.assertIn(transition_evidence.guide(iid), text)
+                        instruction = " ".join(prompt[-1]["content"].rsplit("\n\n", 1)[0].split())
                         if metadata["phase"] == "bucket_skill":
-                            instruction = prompt[-1]["content"].split("\n\n", 1)[0]
+                            self.assertIn("selected for the same action and effect", instruction)
+                            self.assertIn("a condition testable on before", instruction)
                             self.assertIn("one concise English paragraph", instruction)
                             self.assertNotRegex(instruction, r"\b\d+\s+words?\b")
+                        elif metadata["phase"] == "l1_cross_review":
+                            self.assertIn("only claims explicitly stated in the skill", instruction)
+                            self.assertIn('return uncertain with claim "No testable claim"', instruction)
                         elif metadata["phase"] == "l1_predict_rewrite":
-                            self.assertRegex(prompt[-1]["content"], r"at most\s+150 words")
+                            self.assertIn("positive examples", instruction)
+                            self.assertIn("check the revised rule against both groups", instruction)
+                            self.assertRegex(instruction, r"at most\s+150 words")
                         return super().generate(prompt, budget, metadata, **kwargs)
 
                 argv = ["writer", iid, "--family", FAMILY, "--buckets", str(source), "--output", str(out),
@@ -135,7 +146,7 @@ class StateCross(unittest.TestCase):
                 self.assertEqual(calls, dict(bucket_skill=2, l1_predict=4, l1_cross_review=4,
                                              l1_predict_rewrite=2, propose=1))
                 self.assertEqual(cli.read(out / "L1" / FAMILY / iid / "manifest.json")["prompt_version"],
-                                 "state_transition_predict_v2")
+                                 "state_transition_predict_v3")
                 folder = out / "L2" / FAMILY / iid
                 job = dict(family=FAMILY, instance=iid, cards=2, records=2, groups=1, no_replay=True,
                            algorithm=selection_policy.STATE_VERSION, verification_protocol=None,
