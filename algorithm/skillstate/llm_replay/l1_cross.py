@@ -1,4 +1,4 @@
-"""Ask the model to review observed same-action records for counterexamples."""
+"""Ask the model to review records from other buckets for counterexamples."""
 from collections import Counter, defaultdict
 
 from jsonschema import Draft7Validator
@@ -91,11 +91,12 @@ SCHEMA = baseline.object_schema({
 VALIDATOR = Draft7Validator(SCHEMA)
 
 
-def siblings(tasks):
-    """Group one instance's active leaves by the complete task-level event."""
+def siblings(tasks, *, family=None):
+    """Review all other Boolean buckets in this instance, or match the exact event elsewhere."""
     groups = defaultdict(list)
     for task in tasks:
-        groups[canonical(task["event"])].append(task)
+        key = None if family == "boolean" else canonical(task["event"])
+        groups[key].append(task)
     return {task["id"]: [other for other in group if other["id"] != task["id"]]
             for group in groups.values() for task in group}
 
@@ -132,6 +133,8 @@ def review(context, skill, items, folder, factory, metadata, *, receipts=None, s
         reply = baseline.request(factory, path, prompt, SCHEMA, validate,
                                  dict(metadata, phase="l1_cross_review", record_id=key),
                                  retry_truncated=True)
+        if boolean_cross:
+            observed["submitted"] = query["submitted"]
         return key, dict(**reply, **observed, bucket_id=source, source=path.relative_to(folder).as_posix())
 
     # Keep evidence in source order even when the requests finish out of order.

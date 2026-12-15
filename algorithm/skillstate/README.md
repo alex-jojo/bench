@@ -48,21 +48,40 @@ python -m algorithm.skillstate.llm_replay.synthesize_event_l2 CO01 \
    submitted label for that input.
 2. [Predict Cross v2](llm_replay/l1_prediction.py) gives the model a card, the
    input and submitted label. It withholds the recorded answer and accepts
-   `true`, `false` or `null`. Cross reviews see observed correctness on other
-   records with the **same submitted label**. Labels observed with only one
-   outcome still receive blind checks. The manifest lists their cards under
-   `without_cross_evidence`. The usual three-rewrite limit and draft ranking apply.
+   `true`, `false` or `null`. Each card then reviews every record in **all
+   other buckets of the same instance**, including other labels. The reviewer
+   sees the card's `skill_label` and the record's original `submitted` and
+   `correct`. A confirmed winner rules out every other label. A rejected
+   submission leaves the winner unknown. For CO01-006, each round has two
+   blind predictions and 18 cross reviews. Across an instance, `cross_members`
+   equals the number of records times the number of other cards.
+   The usual three-rewrite limit and draft ranking apply.
 3. [L2](llm_replay/boolean_policy.py) treats submission as one decision. It
    sees all selected cards, all 20 inputs with feedback and all four options,
    including any option never submitted. The first valid proposal has three
    ordered conditions and a default. Each fact and each label occurs once.
-   Format checks enforce the public grammar and citations. They do not score
-   the rule against training examples. There is no L2 replay or reflection.
+   The response schema limits each condition to the public grammar for its
+   environment. Validation removes redundant parentheses and normalizes
+   spacing while preserving operator grouping.
+
+L2 has up to three attempts in round 0. The validator reports invalid
+conditions, repeated or missing facts, and label errors together. When the
+JSON structure and citations are valid, the model repairs the affected fields.
+For condition errors it chooses a three-condition `layout` and a permutation
+of `abcdef` in `fact_order`. For example, `1 AND 2 | 3 | 4 OR 5 OR 6` with
+`afbcde` gives `a AND f`, `b` and `c OR d OR e`. For duplicate labels the
+model chooses a permutation of the four options in `label_order`. The writer
+keeps citations and unresolved notes, reconstructs the four branches and
+validates the full policy before publication. A malformed structure or an
+unknown citation requires a complete retry. L2 does not score training
+examples or run a reflection round.
 
 Check `runs/boolean-cross/CO01/L2/boolean/CO01/manifest.json` for the
-algorithm suffix `_boolean_ordered_proposal_only_v1`, L1 algorithm
+algorithm suffix `_boolean_ordered_proposal_only_v2`, L1 algorithm
 `l1_bucket_prediction_cross_v2`, `prediction_target` set to `correct`, one
 `submitted:*` group, `replay` set to `false` and `selected_round` set to 0.
+Generate a fresh plan and output directory for v2. Use the original revision
+and plan to reproduce archived v1 runs.
 The solver receives the ordered policy
 and any unresolved alternatives. The full proposal retains the evidence IDs.
 Use the shared classification evaluator with a separate solver endpoint.

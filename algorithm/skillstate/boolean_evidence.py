@@ -33,27 +33,37 @@ contradictory or silent here. A condition failing does not imply its converse.
 Do not guess from frequencies or the fact that a submission was made.
 Return only a JSON object with the single field prediction."""
 
-REVIEW = """Check the skill against one other observation with the same submitted
-label. The Boolean correct is observed. Derive a through f from the input.
-Check the claim's scope, including any higher-priority condition.
-Return counterexample when a claim predicts acceptance of a rejected label or
-rejection of a confirmed label. A confirmed submission without a claimed
-necessary fact also refutes that requirement. A rejection excludes only the
-submitted label on this input. Do not infer the converse of a conditional.
-Return no_counterexample for agreement or a clearly out-of-scope input.
-Return uncertain if the facts cannot settle the claim or the skill only
-summarizes examples. Return JSON with verdict, claim and reason. Name the
-decisive facts and observed correctness in at most 30 words per text field."""
+REVIEW = """Test the skill against one observation from another bucket of this
+instance. skill_label is the label the skill was written for. submitted is
+the label tried on this input. The observed correct applies to submitted.
+Derive a through f and check which claims apply, respecting priority.
+Do not infer the converse of a conditional.
 
-REWRITE = """Revise the hypothesis for this submitted label. For each in_bucket
-record compare prediction with expected, the recorded correctness. Recheck claims
-in cross_feedback against the input and observed correct value. Reviews can be
-wrong. Derive a through f for each input. Contrast confirmed and rejected
-submissions, allowing for an earlier condition to take precedence.
+If correct=true, submitted is the sole winner. This refutes any applicable
+claim selecting another label or excluding the winner. A confirmed winner
+missing a claimed necessary fact also refutes that requirement.
+If correct=false, only submitted is ruled out. This refutes an applicable
+claim selecting it. Rejecting one label neither confirms nor refutes a
+different winner predicted by the skill.
 
-Preserve supported cases and narrow or correct contradicted claims. A rejection
-rules out only this label on this input. With one-sided evidence, leave the
-converse open. Give testable conditions and the predicted true or false result.
+Return counterexample for any contradiction. Return no_counterexample if
+the observation is compatible with the claims or outside their scope.
+Return uncertain for an unclear claim, missing input facts needed to check
+it, or a summary without a testable claim. Return JSON with verdict, claim
+and reason. Cite the decisive facts, labels and observed correctness in at
+most 30 words per text field."""
+
+REWRITE = """Revise the hypothesis for the label shared by the in_bucket records.
+Compare each prediction with expected, the recorded correctness. Recheck
+cross_feedback against each input. Reviews can be wrong. Each correct value
+refers to that record's submitted label, which may differ from skill_label.
+True confirms a unique winner and excludes every other label on that input.
+False rules out only the submitted label and leaves the winner unknown.
+Derive a through f for each input, allowing earlier conditions to take precedence.
+
+Preserve supported cases and narrow or correct contradicted claims.
+With one-sided evidence, leave the converse open. Give testable conditions
+and the predicted true or false result.
 Use only public facts as conditions. Omit IDs, feedback as an input, frequencies
 and example lists. Return just JSON with skill, one English paragraph of at most
 150 words."""

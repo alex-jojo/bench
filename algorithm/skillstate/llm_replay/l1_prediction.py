@@ -1,4 +1,4 @@
-"""Score blind in-bucket predictions and optionally review same-action counterexamples."""
+"""Score blind in-bucket predictions and optionally review other buckets for counterexamples."""
 from collections import Counter
 from functools import partial
 
@@ -132,6 +132,8 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
         for key, (query, expected) in collect(other).items():
             if key in items or key in cross_items:
                 raise ValueError(f"Duplicate cross-bucket record ID {key}")
+            if boolean_cross:
+                query = dict(skill_label=bucket["event"]["submitted"], **query)
             cross_items[key] = (other["id"], query, expected)
     receipts = None
     if target == "operation_status":

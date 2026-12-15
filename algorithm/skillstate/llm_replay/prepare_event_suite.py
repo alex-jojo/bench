@@ -48,7 +48,7 @@ def training_plan(data, instance, training_ids, l1_file, *, cross=False, selecti
             for task in tasks:
                 l1_prediction.examples(task, target, schema, state_cross=family == 'state_prediction',
                                        boolean_cross=family == 'boolean')
-        siblings = l1_cross.siblings(tasks)
+        siblings = l1_cross.siblings(tasks, family=family)
         plan['cross_members'] = sum(len(b['evidence']) for others in siblings.values() for b in others)
     return plan
 

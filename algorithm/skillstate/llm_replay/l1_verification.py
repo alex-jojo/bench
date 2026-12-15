@@ -251,7 +251,7 @@ def verify_instance(inputs, instance, args, factory, data, rows):
         protocol = [l1_prediction.PREDICT, l1_cross.DEPENDENCY_REWRITE if dependency else l1_prediction.REWRITE,
                     target_profile]
         if method == "predict_cross":
-            siblings = l1_cross.siblings(task for task, _ in plan)
+            siblings = l1_cross.siblings((task for task, _ in plan), family=inputs.family)
             if inputs.family == "boolean":
                 protocol = [boolean_evidence.PREDICT, boolean_evidence.REVIEW, boolean_evidence.REWRITE,
                             target_profile, l1_cross.SCHEMA]

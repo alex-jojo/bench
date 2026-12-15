@@ -99,12 +99,14 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         raise ValueError("Proposal-only publication requires one action without reflections")
     boolean = proposal_only and family == "submitted:*" and inputs.family == "boolean"
     if boolean:
+        prefix = instance[:-2]
         labels = inputs.training(instance)[0]["initial_observation"]["options"]
-        schema, validate = boolean_policy.proposal(instance[:-2], cards, labels)
+        schema, validate = boolean_policy.proposal(prefix, cards, labels)
         evidence = boolean_policy.evidence(cards, records, labels)
         evidence_format = "boolean_submission_buckets_v1"
         evidence_guide = ""
-        proposal, reflection = boolean_policy.PROPOSE, None
+        proposal, reflection = boolean_policy.PROPOSE + "\n" + boolean_policy.syntax(prefix), None
+        field_repair = partial(boolean_policy.repair, inputs.pyramid_context, prefix, evidence)
         protocol, judge = selection_policy.BOOLEAN_VERSION, None
     elif family is None:
         schema = baseline.scoped_policy_schema(cards)

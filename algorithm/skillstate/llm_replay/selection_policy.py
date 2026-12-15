@@ -14,7 +14,7 @@ SELECTION_TOOLS = {"GB": "pack", "MR": "enable_device", "OL": "add_section"}
 ACTION_VERSION = EVENT_VERSION + "_action_proposal_only_v1"
 DEPENDENCY_VERSION = EVENT_VERSION + "_dependency_proposal_only_v2"
 STATE_VERSION = EVENT_VERSION + "_state_prediction_proposal_only_v1"
-BOOLEAN_VERSION = EVENT_VERSION + "_boolean_ordered_proposal_only_v1"
+BOOLEAN_VERSION = EVENT_VERSION + "_boolean_ordered_proposal_only_v2"
 
 
 def publication(family, instance, *, tool=None, skill_schema="", l1_check=None):
