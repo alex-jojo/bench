@@ -110,6 +110,13 @@ class BucketReviewTests(unittest.TestCase):
                 checked = dict(receipt, **cross["l1_verification"], without_cross_evidence=[],
                                prediction_counts=dict(consistent=3, contradicted=0, unknown=0),
                                cross_counts=dict(no_counterexample=2, counterexample=1, uncertain=0))
+                if job["family"] == "boolean":
+                    checked["cross_counts"] = dict(no_counterexample=2, counterexample=1, unknown=0)
+                    checked["cross_coverage"] = dict(predicted=2, total=3)
+                    path.write_text(json.dumps(dict(manifest, l1_verification=checked)))
+                    with self.assertRaisesRegex(ValueError, "cross-bucket prediction coverage"):
+                        prepare_event_suite.validate_library(folder, cross)
+                    checked["cross_coverage"] = dict(predicted=3, total=3)
                 path.write_text(json.dumps(dict(manifest, l1_verification=checked)))
                 prepare_event_suite.validate_library(folder, cross)
                 checked["cross_counts"]["no_counterexample"] = 1

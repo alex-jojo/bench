@@ -1,4 +1,4 @@
-"""Score blind in-bucket predictions and optionally review other buckets for counterexamples."""
+"""Score blind predictions, including other buckets for Boolean classification."""
 from collections import Counter
 from functools import partial
 
@@ -117,7 +117,8 @@ def examples(bucket, target, value_schema, *, state_cross=False, boolean_cross=F
 
 def draft_rank(draft):
     cross = draft.get("cross_counts", {})
-    return (draft["counts"]["consistent"], -cross.get("counterexample", 0), -cross.get("uncertain", 0))
+    return (draft["counts"]["consistent"], -cross.get("counterexample", 0),
+            -cross.get("unknown", cross.get("uncertain", 0)))
 
 
 def predict_card(context, instance, bucket, skill, folder, factory, rewrites, target_profile, *,
@@ -135,8 +136,6 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
         for key, (query, expected) in collect(other).items():
             if key in items or key in cross_items:
                 raise ValueError(f"Duplicate cross-bucket record ID {key}")
-            if boolean_cross:
-                query = dict(skill_label=bucket["event"]["submitted"], **query)
             cross_items[key] = (other["id"], query, expected)
     receipts = None
     if target == "operation_status":
@@ -165,12 +164,13 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
         errors = {}
         counts = Counter(consistent=0, contradicted=0, unknown=0)
 
-        def predict(entry):
+        def predict(entry, *, cross=False):
             index, (key, (query, expected)) = entry
             prompt = messages(context, prediction_prompt, dict(skill=skill, **query))
-            path = current / "predict" / f"record-{index:04d}"
+            path = current / ("cross" if cross else "predict") / f"record-{index:04d}"
+            phase = "l1_cross_predict" if cross else "l1_predict"
             reply = baseline.request(factory, path, prompt, schema, validate,
-                                     dict(metadata, phase="l1_predict", round=n, record_id=key),
+                                     dict(metadata, phase=phase, round=n, record_id=key),
                                      retry_truncated=True)
             return key, query, expected, path, reply["prediction"]
 
@@ -184,10 +184,25 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
                 errors[key] = dict(**query, prediction=prediction, expected=expected)
 
         draft = dict(skill=skill, predictions=predictions, counts=counts, passed=not errors)
-        if siblings is not None:
+        if boolean_cross:
+            cross_counts = Counter(dict.fromkeys(l1_cross.BOOLEAN_VERDICTS, 0))
+            cross_reviews = {}
+            other_items = ((key, (query, expected)) for key, (_, query, expected) in cross_items.items())
+            for key, query, expected, path, prediction in ordered_map(
+                    partial(predict, cross=True), enumerate(other_items, 1)):
+                verdict = ("unknown" if prediction is None else
+                           "no_counterexample" if matches(target, prediction, expected) else "counterexample")
+                cross_counts[verdict] += 1
+                cross_reviews[key] = dict(prediction=prediction, submitted=query["submitted"], correct=expected,
+                                          verdict=verdict, bucket_id=cross_items[key][0],
+                                          source=path.relative_to(current).as_posix())
+            draft.update(cross_counts=cross_counts, cross_reviews=cross_reviews,
+                         cross_coverage=l1_cross.boolean_coverage(cross_counts),
+                         passed=not (errors or cross_counts["counterexample"]))
+        elif siblings is not None:
             cross_counts, cross_reviews = l1_cross.review(
                 context, skill, cross_items, current, factory, dict(metadata, round=n),
-                receipts=receipts, state_cross=state_cross, boolean_cross=boolean_cross, request_pool=request_pool)
+                receipts=receipts, state_cross=state_cross, request_pool=request_pool)
             draft.update(cross_counts=cross_counts, cross_reviews=cross_reviews,
                          passed=not (errors or cross_counts["counterexample"] or cross_counts["uncertain"]))
         rounds.append(draft)

@@ -38,12 +38,46 @@ class BooleanCross(unittest.TestCase):
             self.assertFalse(job["reuse_l1"])
             self.assertEqual(job["algorithm"], selection_policy.BOOLEAN_VERSION)
             check = job["l1_verification"]
-            self.assertEqual((check["algorithm"], check["prediction_target"]), (l1_cross.VERSION, "correct"))
-            # Each record is predicted once and reviewed by every other card.
+            self.assertEqual((check["algorithm"], check["prediction_target"]), (l1_cross.BOOLEAN_VERSION, "correct"))
+            # Every card predicts every record, with the card's own records scored separately.
             steps = [row["steps"][0] for row in FamilyInputs("boolean", iid).histories]
             counts = Counter((s["action"]["label"], s["observation"]["correct"]) for s in steps)
             self.assertEqual(job["cards"], len(counts), iid)
             self.assertEqual(check["cross_members"], len(steps) * (len(counts) - 1), iid)
+
+    def test_mx01_blind_cross_scores_only_definite_predictions(self):
+        from skill_experiments.family_inputs import FamilyInputs
+
+        tasks = build_tasks(cli.read(self.root / self.jobs["MX01"]["buckets"]), "MX01")
+        card = next(t for t in tasks if t["id"] == "MX01-001")
+        others = l1_cross.siblings(tasks, family="boolean")[card["id"]]
+        # The model predicts whether the submitted label wins, never the recorded feedback.
+        predictions = {"H06/submitted": False, "H12/submitted": True,
+                       "H01/submitted": True, "H03/submitted": False}
+
+        def reply(data, meta):
+            self.assertEqual(set(data), {"skill", "input", "submitted"})
+            if meta["phase"] == "l1_predict":
+                return {"prediction": False}
+            self.assertEqual(meta["phase"], "l1_cross_predict")
+            return {"prediction": predictions.get(meta["record_id"])}
+
+        report = l1_prediction.predict_card(
+            FamilyInputs("boolean", "MX01").pyramid_context, "MX01", card,
+            "If c and d and f hold and e is false, select P3.", self.root / "mx-blind",
+            lambda _: Model(reply), 0, l1_prediction.profile("boolean", "MX01"), siblings=others)
+        draft = report["rounds"][0]
+        self.assertFalse(draft["passed"])
+        reviews = draft["cross_reviews"]
+        h06 = reviews["H06/submitted"]
+        self.assertEqual((h06["submitted"], h06["correct"], h06["prediction"], h06["verdict"]),
+                         ("P1", False, False, "no_counterexample"))
+        self.assertEqual(reviews["H01/submitted"]["verdict"], "no_counterexample")
+        self.assertEqual(reviews["H03/submitted"]["verdict"], "counterexample")
+        self.assertEqual(reviews["H12/submitted"]["verdict"], "counterexample")
+        self.assertEqual(reviews["H04/submitted"]["verdict"], "unknown")
+        self.assertEqual(draft["cross_counts"], dict(counterexample=2, no_counterexample=2, unknown=13))
+        self.assertEqual(draft["cross_coverage"], dict(predicted=4, total=17))
 
     def test_payments_rule_is_rewritten_after_two_confirmed_core_examples(self):
         from skill_experiments.family_inputs import FamilyInputs
@@ -56,19 +90,15 @@ class BooleanCross(unittest.TestCase):
 
         def reply(data, meta):
             if meta["phase"] == "l1_predict_rewrite":
-                self.assertEqual([(r["submitted"], r["correct"]) for r in data["cross_feedback"]],
-                                 [("@example/core", True)] * 2)
+                self.assertEqual([(r["submitted"], r["prediction"], r["correct"]) for r in data["cross_feedback"]],
+                                 [("@example/core", False, True)] * 2)
                 return revised
+            self.assertEqual(set(data), {"skill", "input", "submitted"})
             path = data["input"]["path"]
             applies = path.startswith(("sdk/src/payments/", "sdk/tests/payments/"))
             if data["skill"] == revised:
                 applies = applies and path.startswith("sdk/tests/")
-            if meta["phase"] == "l1_predict":
-                return {"prediction": True if applies else None}
-            self.assertEqual(data["skill_label"], "@example/payments")
-            conflict = applies and (data["submitted"] == data["skill_label"]) != data["correct"]
-            return dict(verdict="counterexample" if conflict else "no_counterexample",
-                        claim=data["skill"], reason="Checked the module and test directory.")
+            return {"prediction": data["submitted"] == "@example/payments" if applies else None}
 
         report = l1_prediction.predict_card(
             FamilyInputs("boolean", "CO01").pyramid_context, "CO01", card, original,
@@ -80,6 +110,7 @@ class BooleanCross(unittest.TestCase):
         self.assertEqual({key for key, r in first["cross_reviews"].items() if r["verdict"] == "counterexample"},
                          {"H02/submitted", "H15/submitted"})
         self.assertEqual((report["selected_round"], report["passed"]), (1, True))
+        self.assertGreater(report["rounds"][1]["cross_counts"]["unknown"], 0)
 
     def test_writer_and_frozen_reference(self):
         for iid in ("MX01", "OD01", "CO01", "HT02"):
@@ -123,23 +154,18 @@ class BooleanCross(unittest.TestCase):
                 self.assertEqual(set(data), {"submitted", "correct", "inputs"})
                 drafts[bid] = data
                 return "Initial hypothesis."
-            if phase in ("l1_predict", "l1_cross_review"):
+            if phase in ("l1_predict", "l1_cross_predict"):
                 label, correct = feedback[meta["record_id"]]
+                self.assertEqual(set(data), {"skill", "input", "submitted"})
                 self.assertEqual(data["submitted"], label)
                 target = drafts[bid]["submitted"]
                 if phase == "l1_predict":
-                    self.assertEqual(set(data), {"skill", "input", "submitted"})
                     self.assertEqual(target, label)
                     self.assertIs(drafts[bid]["correct"], correct)
                     return {"prediction": correct}
-                self.assertEqual(set(data), {"skill", "skill_label", "input", "submitted", "correct"})
-                self.assertEqual(data["skill_label"], target)
-                self.assertIs(data["correct"], correct)
                 self.assertNotEqual((label, correct), (target, drafts[bid]["correct"]))
-                # Only a confirmed different label triggers the scripted rewrite.
-                conflict = not meta["round"] and correct and label != target
-                verdict = "counterexample" if conflict else "no_counterexample"
-                return dict(verdict=verdict, claim="Candidate condition.", reason="Checked a and b.")
+                # The initial draft excludes other labels. The narrower revision abstains.
+                return {"prediction": False if not meta["round"] and label != target else None}
             if phase == "l1_predict_rewrite":
                 self.assertEqual(len(data["in_bucket"]), len(drafts[bid]["inputs"]))
                 for item in data["in_bucket"]:
@@ -168,12 +194,14 @@ class BooleanCross(unittest.TestCase):
             self.assertTrue(prompt[0]["content"].startswith(inputs.pyramid_context))
             self.assertNotRegex(prompt[-1]["content"], r"reward|operation_status|thread_id|level_delta|H[01]\d")
         self.assertEqual(counts, dict(bucket_skill=job["cards"], l1_predict=40,
-                                      l1_cross_review=2 * job["l1_verification"]["cross_members"],
+                                      l1_cross_predict=2 * job["l1_verification"]["cross_members"],
                                       l1_predict_rewrite=job["cards"], propose=1))
         folder = out / "L2/boolean" / iid
         skill = prepare_event_suite.validate_library(folder, job).decode()
         receipt = cli.read(folder / "manifest.json")["l1_verification"]
         self.assertEqual(receipt["passed"], job["cards"])
+        self.assertEqual(receipt["cross_coverage"], dict(predicted=0, total=receipt["cross_members"]))
+        self.assertEqual(receipt["cross_counts"]["unknown"], receipt["cross_members"])
         self.assertEqual(receipt["without_cross_evidence"], [])
         for bid, draft in drafts.items():
             report = cli.read(out / "L1-verified/boolean" / iid / bid / "report.json")
@@ -183,6 +211,8 @@ class BooleanCross(unittest.TestCase):
                 self.assertEqual(set(result["predictions"]), own)
                 self.assertEqual(set(result["cross_reviews"]), set(feedback) - own)
                 for key, review in result["cross_reviews"].items():
+                    self.assertIn("prediction", review)
+                    self.assertNotIn("claim", review)
                     self.assertEqual((review["submitted"], review["correct"]), feedback[key])
         self.assertEqual(skill, (folder / "SKILL.md").read_bytes().decode())
         self.assertEqual(skill, final)
