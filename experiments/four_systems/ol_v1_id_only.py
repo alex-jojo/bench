@@ -3,6 +3,7 @@ import secrets
 
 from evaluation.request_ledger import send_request
 from experiments.four_systems.experiment import Env
+from multi_select.scenarios import with_option_guidance
 from onboarding_letter_env.core import Letter
 from onboarding_letter_env.transcript import SYSTEM, first_user, observation_message
 from skill_experiments.model import ContextLimit, save
@@ -25,7 +26,8 @@ class OriginalLetter(Env):
         if show_step_rewards:
             raise ValueError("The expanded OL draft profile requires hidden live feedback")
         # The system already explains training histories. The caller supplies them only for direct20.
-        return SYSTEM
+        # Keep the archived conversation template intact for exact replay.
+        return with_option_guidance(SYSTEM)
 
     def turn_prompt(self, method):
         return PROFILE

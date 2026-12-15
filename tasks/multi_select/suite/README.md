@@ -13,6 +13,8 @@ The [message builder](__init__.py) combines each environment’s public task con
 
 Each of the 48 instances contains 20 distinct training profiles, one labeled trajectory per profile and 12 held-out cases, giving 960 trajectories and 576 held-out cases. Each case is presented as an English gift-counter order, procurement request, room booking or onboarding work order. Interactive work orders include the shelf, documents, device catalog or section catalog needed to use the tools. [OL v3](../onboarding-letter/README.md) uses `add_section` with an ID. The environment fills the template fields automatically. Single-response cases present the profile in prose and ask for the applicable catalog IDs. Reference material follows the work order. Direct20 supplies the completed training records as JSON lines. Each history records the opening work order, actions, observations and terminal outcome.
 
+Both skill creation and evaluation include the same [policy guidance](scenarios.py) on option names. It tells the model that everyday expectations can differ from the policy and directs it to the available evidence. This applies to interactive and single-response runs, including the expanded OL draft view. Archived training chats retain their original system messages.
+
 ## Run a case
 
 For new GB, PR, MR, and OL experiments, use the prompt builders from `main` and run held-out cases through the interactive protocol by default. For OL v3, use `--protocol interactive --legal-actions --ol-v1-id-only` with Qwen3-4B and its local tokenizer. The last flag selects the expanded draft view for the current company policies. Use the original revision to reproduce an archived run.

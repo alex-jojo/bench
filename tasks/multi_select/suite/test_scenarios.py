@@ -4,10 +4,32 @@ import unittest
 from experiments.four_systems.experiment import Env
 from meeting_room_env.core import DEVICES
 from multi_select import INSTANCES, messages, question
+from multi_select.scenarios import OPTION_GUIDANCE
 from onboarding_letter_env.core import CATALOG
 
 
 class ScenarioTests(unittest.TestCase):
+    def test_option_guidance_is_shared_by_learning_and_evaluation(self):
+        from evaluation.baseline_suites import Suite
+        from skill_experiments.family_inputs import FamilyInputs
+
+        for instance in ("GB01", "PR01", "MR01", "OL01"):
+            for protocol in ("interactive", "selection"):
+                inputs = FamilyInputs("multi_select", instance, protocol=protocol)
+                suite = Suite("multi_select", instance, protocol=protocol)
+                systems = {
+                    "skill_context": inputs.pyramid_context,
+                    "single": inputs.induction_messages(instance, inputs.histories[0]["id"])[0]["content"],
+                    "pooled": inputs.induction_messages(instance)[0]["content"],
+                }
+                for method in ("direct", "direct20", "given_rules", "skill"):
+                    skill = "Example skill" if method == "skill" else ""
+                    systems[method] = suite.opening("Q01", method, skill, None)[0]["content"]
+                for stage, system in systems.items():
+                    with self.subTest(instance=instance, protocol=protocol, stage=stage):
+                        self.assertEqual(system.count(OPTION_GUIDANCE), 1)
+                        self.assertIn("### Policy\n\n" + OPTION_GUIDANCE, system)
+
     def test_systems_define_every_public_fact_and_value(self):
         for family in ("GB", "PR", "MR", "OL"):
             instance = family + "01"

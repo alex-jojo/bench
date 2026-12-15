@@ -56,10 +56,11 @@ def with_next_action(content, draft, calls_left):
 
 
 def messages(case, condition, company="OL01"):
-    from multi_select.scenarios import fact_definitions, letter_task
+    from multi_select.scenarios import OPTION_GUIDANCE, fact_definitions, letter_task
     from skill_experiments.history_rewards import ol_history_guide
     data = data_for(company)
     parts = [(ROOT / "interface.txt").read_text(encoding="utf-8").strip(), fact_definitions(company)]
+    parts.append("### Policy\n\n" + OPTION_GUIDANCE)
     if condition not in ("direct", "given_rules"):
         raise ValueError(condition)
     parts.append(ol_history_guide(company))

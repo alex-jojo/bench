@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 from experiments.four_systems.ol_v1_id_only import OriginalLetter, completion_turn
+from multi_select.scenarios import OPTION_GUIDANCE, with_option_guidance
 from onboarding_letter_env.core import COMPANIES, FIELDS, data_for
 
 
@@ -21,6 +22,7 @@ class OriginalLetterTests(unittest.TestCase):
                 with self.subTest(company=company, case=case["id"]):
                     msgs = env.case_opening(case, "given_rules", env.rules(), show_step_rewards=False)
                     self.assertIn("### Historical records", msgs[0]["content"])
+                    self.assertEqual(msgs[0]["content"].count(OPTION_GUIDANCE), 1)
                     self.assertIn("observation.reward", msgs[0]["content"])
                     self.assertNotIn("write_section", msgs[0]["content"])
                     self.assertNotIn("Observed draft now:", msgs[1]["content"])
@@ -81,6 +83,10 @@ class OriginalLetterTests(unittest.TestCase):
                     bits = "".join(str(int(v)) for v in flags.values())
                     case = order(rid, bits, 20 + idx)
                     live = env.case_opening(case, "direct", "", show_step_rewards=False)
+                    # Check the sole prompt addition, then replay the original request verbatim.
+                    archived = row["messages"][0]
+                    self.assertEqual(live[0], {**archived, "content": with_option_guidance(archived["content"])})
+                    live[0] = archived
                     session, _ = env.start(case)
                     self.assertTrue(4 <= len(row["steps"]) <= 8)
                     log = []

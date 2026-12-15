@@ -1,6 +1,8 @@
 """Build the same model-facing messages as the MR v2 benchmark."""
 import json
 
+from multi_select.scenarios import with_option_guidance
+
 from .core import ROOT, data_for, initial_observation, questions
 from .scenarios import organizer_note, room_task, table, with_reference
 
@@ -19,7 +21,7 @@ def histories(instance):
 
 def learning_rules():
     """Return the shared public context for learning from interactive histories."""
-    return (ROOT / "learning.txt").read_text(encoding="utf-8").strip()
+    return with_option_guidance((ROOT / "learning.txt").read_text(encoding="utf-8").strip())
 
 
 def opening(instance, case_id, condition="direct", *, protocol="interactive", skill=None):
@@ -50,4 +52,4 @@ def opening(instance, case_id, condition="direct", *, protocol="interactive", sk
         body = with_reference(body, "skill", skill)
     elif condition != "direct":
         raise ValueError(f"Unknown condition: {condition}")
-    return [{"role": "system", "content": system}, {"role": "user", "content": body}]
+    return [{"role": "system", "content": with_option_guidance(system)}, {"role": "user", "content": body}]

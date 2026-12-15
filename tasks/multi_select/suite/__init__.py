@@ -9,7 +9,7 @@ from parallel_review_env.suite import applicability_rules
 from skill_experiments.execution_reference import with_reference
 from skill_experiments.model import json_object
 from skill_experiments.history_rewards import reward_guide
-from .scenarios import fact_definitions, selection_task
+from .scenarios import fact_definitions, selection_task, with_option_guidance
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parents[2]
@@ -87,7 +87,7 @@ def policy(instance):
 
 def public_task(instance):
     template = (PACKAGE / instance[:2] / "system.txt").read_text(encoding="utf-8").strip()
-    return template.replace("{{fact_definitions}}", fact_definitions(instance))
+    return with_option_guidance(template.replace("{{fact_definitions}}", fact_definitions(instance)))
 
 
 def public_rules(instance):

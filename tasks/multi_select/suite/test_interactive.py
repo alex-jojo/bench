@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from experiments.four_systems.experiment import Env
 from multi_select import histories, instance_dir
+from multi_select.scenarios import with_option_guidance
 from evaluation.baseline_eval import main
 
 
@@ -84,7 +85,9 @@ class InteractiveTests(unittest.TestCase):
             for record, chat in zip(env.train, chats, strict=True):
                 rid = record["id"]
                 with self.subTest(instance=instance, case=rid):
-                    history = chat["messages"]
+                    # The archived system predates the shared option-name guidance.
+                    system, *turns = chat["messages"]
+                    history = [{**system, "content": with_option_guidance(system["content"])}, *turns]
                     self.assertEqual(record, structured_record(instance, chat))
                     booking = booking_from_order(history[1]["content"])
                     case = dict(id=rid, booking=booking, initial_on=[])

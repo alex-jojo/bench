@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 
 from experiments.four_systems.action_protocol import CALL_BUDGET, STEP_INPUT, observation_protocol, tool_catalog
-from multi_select.scenarios import fact_definitions
+from multi_select.scenarios import fact_definitions, with_option_guidance
 from skill_experiments.history_rewards import ol_history_guide, reward_guide
 
 FAMILIES = {"GB": "Gift-box packing", "PR": "Supplier review",
@@ -17,7 +17,7 @@ assert set(NAMES.values()) == set(SYSTEMS)
 
 def public_rules(instance, *, show_step_rewards=False, for_skill_creation=False, include_history=False):
     task = SYSTEMS[NAMES[instance]].replace("{{tool_catalog}}", tool_catalog(instance))
-    task = task.replace("{{fact_definitions}}", fact_definitions(instance))
+    task = with_option_guidance(task.replace("{{fact_definitions}}", fact_definitions(instance)))
     if instance.startswith("OL") and not (for_skill_creation or include_history):
         guide = ol_history_guide(instance)
     else:

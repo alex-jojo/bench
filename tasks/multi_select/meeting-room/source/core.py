@@ -39,9 +39,12 @@ def initial_observation(case, instance):
 
 
 def messages(case, condition, instance="MR01", *, single_step=True):
+    from multi_select.scenarios import OPTION_GUIDANCE
+
     data = data_for(instance)
     system = (ROOT / "interface.txt").read_text(encoding="utf-8").strip()
     system += "\n\n" + fact_definitions(instance)
+    system += "\n\n### Policy\n\n" + OPTION_GUIDANCE
     if condition not in ("direct", "given_rules"):
         raise ValueError(condition)
     if single_step:

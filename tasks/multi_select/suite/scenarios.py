@@ -1,6 +1,22 @@
 """English work orders and public fact definitions for the two execution protocols."""
 
 
+OPTION_GUIDANCE = (
+    "Option names describe what each option represents, but do not necessarily indicate when it is required.\n\n"
+    "The underlying policy may differ from everyday expectations. Do not assume that an option is required "
+    "simply because its name matches an attribute of the request.\n\n"
+    "Base your decisions on the available evidence and the supplied reference material."
+)
+
+
+def with_option_guidance(task):
+    """Add the same public policy guidance to skill creation and held-out prompts."""
+    heading = "### Policy\n\n"
+    if task.count(heading) != 1:
+        raise ValueError("Expected one multi-select policy section")
+    return task.replace(heading, heading + OPTION_GUIDANCE + "\n\n")
+
+
 FACT_DEFINITIONS = {
     "GB": """- birthday is true when "Birthday occasion" is marked Yes on the order slip and false when it is marked No.
 - member is true when the customer is a store member and false when they have no store membership.

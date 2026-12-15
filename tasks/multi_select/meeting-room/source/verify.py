@@ -1,6 +1,8 @@
 """Cross-check the twelve fixtures, submissions and all reachable terminal configurations."""
 import json
 
+from multi_select.scenarios import OPTION_GUIDANCE
+
 from .scenarios import fact_definitions
 from .core import BUDGET, DEVICES, FIELDS, INSTANCES, ROOT, Room, data_for, grade, messages, questions
 from .history import verify_history
@@ -32,7 +34,8 @@ def verify(instance="MR01"):
         target = target_for(case["booking"], instance)
         assert sorted(target) == answers[case["id"]]
         direct, given = (messages(case, c, instance) for c in ("direct", "given_rules"))
-        assert direct[0]["content"] == "\n\n".join((interface, fact_definitions(instance), protocol))
+        assert direct[0]["content"] == "\n\n".join((interface, fact_definitions(instance),
+                                                   "### Policy", OPTION_GUIDANCE, protocol))
         assert given[0] == direct[0]
         observation = direct[1]["content"]
         assert given[1]["content"] == observation + "\n\n### Reference material (rules)\n\n" + policy.strip()
