@@ -10,10 +10,20 @@ Each entry in inputs forms one training triple with the bucket's submitted
 label and correct value. The allowed_labels list includes all four options,
 even those without a confirmed example. Its order does not imply priority.
 
-Write one English skill for a reader who will see a new input from this
-instance without the histories. Explain the supported conditions on the
-public facts, their first-match order and the default. Describe uncertainty
-where the evidence leaves alternatives open. Use your own words and format."""
+Write one English skill that a reader can apply to a new input from this
+instance without the histories. Give one complete decision policy.
+
+- Write exactly three conditions in first-match order, followed by a default
+  that applies only when all three conditions are false.
+- Use each public fact a, b, c, d, e and f exactly once across the three
+  conditions. Follow the public condition syntax for this instance.
+- Assign one allowed label to each condition and the default. Use each of
+  the four labels exactly once.
+
+If several policies fit the evidence, give your best-supported complete
+hypothesis and explain any remaining uncertainty separately. Before
+answering, check the three conditions, the six facts and the four labels
+against the public task structure."""
 
 
 def evidence(cards, records, labels):
