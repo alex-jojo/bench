@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from copy import copy
 from functools import partial
 from itertools import count
 from types import SimpleNamespace
@@ -21,6 +22,18 @@ PROTOCOL = "shared_baseline_evaluation_v1"
 CHAT_PROTOCOL = "single-chat-thinking-v1"
 FORMAT_ERRORS_VERSION = "native_submission_v1"
 PER_CASE = ("bge_top5", "skillpyramid")
+
+
+def solver_protocol(suite, model, *, feedback="hidden"):
+    """Resolve new runs and cache keys together. Replay uses the recorded protocol."""
+    if (suite.family, suite.protocol, model) != ("multi_select", "interactive", "Qwen3-4B"):
+        return {"answer_protocol": CHAT_PROTOCOL}
+    from experiments.legal_actions import PROTOCOL as LEGAL_PROTOCOL
+    protocol = {"answer_protocol": LEGAL_PROTOCOL}
+    if suite.prefix == "OL" and feedback == "hidden":
+        from experiments.four_systems.ol_v1_id_only import PROFILE
+        protocol["turn_prompt"] = PROFILE
+    return protocol
 
 
 def sha(text):
@@ -179,13 +192,23 @@ def evaluation_output(destination):
 
 
 def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=None, metadata=None,
-             cases=None, feedback="hidden", isolate_vllm_cache=False, test_tokens=None,
+             cases=None, feedback="hidden", isolate_vllm_cache=None, test_tokens=None,
              context_window=Settings.context_window, refinement_dir=None, require_actual=True, case_workers=1,
              temperature=DEFAULT_SOLVER_TEMPERATURE):
     if not 1 <= case_workers <= 12:
         raise ValueError("Expected between one and twelve case workers")
     if method not in METHODS:
         raise ValueError(f"Unknown held-out comparison method: {method}")
+    protocol = solver_protocol(suite, model, feedback=feedback)
+    # A caller can reuse the original suite for another model or an archived replay.
+    suite = copy(suite)
+    suite.answer_protocol = protocol["answer_protocol"]
+    suite.legal_actions = suite.answer_protocol != CHAT_PROTOCOL
+    if isolate_vllm_cache is None:
+        isolate_vllm_cache = suite.legal_actions
+    if "turn_prompt" in protocol:
+        from experiments.four_systems.ol_v1_id_only import OriginalLetter
+        suite.interactive = OriginalLetter(suite.instance)
     if len(suite.questions) != 12:
         raise ValueError(f"Expected twelve distinct held-out cases for {suite.instance}")
     cases = list(suite.questions if cases is None else cases)
@@ -216,20 +239,14 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
     if tokenizer is not None or (model == "Qwen3-4B" and (default_tokenizer / "tokenizer_config.json").is_file()):
         from transformers import AutoTokenizer
         encoder = AutoTokenizer.from_pretrained(str(tokenizer or default_tokenizer), local_files_only=True)
+    elif suite.legal_actions:
+        raise ValueError("Interactive Qwen3-4B requires a local --tokenizer or storage/models/Qwen3-4B "
+                         "for legal-action decoding")
     elif context_window != Settings.context_window:
         raise ValueError("Supply the matching tokenizer to enforce a custom context window")
-    if getattr(suite, "legal_actions", False):
-        from experiments.legal_actions import PROTOCOL as LEGAL_PROTOCOL, legal_turn
-        if (suite.family != "multi_select" or suite.protocol != "interactive" or encoder is None
-                or suite.answer_protocol != LEGAL_PROTOCOL or model != "Qwen3-4B"):
-            raise ValueError("Legal-action decoding requires interactive multi_select, Qwen3-4B and its tokenizer")
+    if suite.legal_actions:
+        from experiments.legal_actions import legal_turn
         generate = partial(legal_turn, tokenizer=encoder, prefix=suite.prefix, isolate_vllm_cache=isolate_vllm_cache)
-    elif getattr(suite, "answer_protocol", CHAT_PROTOCOL) != CHAT_PROTOCOL:
-        from experiments.four_systems.ol_v1_id_only import TRANSPORT, completion_turn
-        if (suite.answer_protocol != TRANSPORT or encoder is None
-                or model != "Qwen3-4B" or feedback != "hidden" or method not in ("direct", "given_rules")):
-            raise ValueError("The OL v1 comparison requires Qwen3-4B, a tokenizer and the original hidden controls")
-        generate = partial(completion_turn, tokenizer=encoder, isolate_vllm_cache=isolate_vllm_cache)
     else:
         generate = partial(chat_turn, tokenizer=encoder, isolate_vllm_cache=isolate_vllm_cache)
     with evaluation_output(destination) as stage, OpenAI(
@@ -272,7 +289,7 @@ def evaluate(suite, method, skills, destination, *, model, base_url, tokenizer=N
             metrics["case_workers"] = min(case_workers, len(cases))
         if isolate_vllm_cache:
             metrics["cache_isolation"] = "vllm_per_request"
-        metrics["answer_protocol"] = getattr(suite, "answer_protocol", CHAT_PROTOCOL)
+        metrics["answer_protocol"] = suite.answer_protocol
         if suite.protocol == "interactive" and (turn_prompt := suite.interactive.turn_prompt(method)):
             metrics["turn_prompt"] = turn_prompt
         for field in ("report_partial_score", "process_rate", "success_and_optimal",
@@ -304,10 +321,10 @@ def main(argv=None):
     parser.add_argument("method", choices=METHODS)
     parser.add_argument("--protocol", choices=("interactive", "selection"))
     parser.add_argument("--legal-actions", action="store_true",
-                        help="Constrain the final action to the public catalog after free reasoning")
+                        help="Require legal-action decoding (automatic for interactive Qwen3-4B multi-select)")
     parser.add_argument("--ol-v1-id-only", action="store_true",
-                        help="Use the original OL work order and tokenized text completions with ID-only additions")
-    parser.add_argument("--temperature", type=float, default=None, help="Sampling temperature for this run")
+                        help="Require the expanded OL draft (automatic for interactive Qwen3-4B with hidden feedback)")
+    parser.add_argument("--temperature", type=float, default=DEFAULT_SOLVER_TEMPERATURE, help="Sampling temperature for this run")
     parser.add_argument("--case")
     parser.add_argument("--case-workers", type=int, default=1, choices=range(1, 13),
                         help="Maximum simultaneous cases within this instance")
@@ -317,29 +334,20 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--base-url", default=os.getenv("OPENAI_COMPATIBLE_BASE_URL"), help="Model API root ending in /v1")
     parser.add_argument("--model", default=os.getenv("OPENAI_COMPATIBLE_MODEL", "Qwen3-4B"))
-    parser.add_argument("--isolate-vllm-cache", action="store_true",
-                        help="Send a unique cache_salt on each vLLM chat request")
-    parser.add_argument("--tokenizer", type=Path, help="Optional matching local tokenizer to cap output by the remaining context")
+    parser.add_argument("--isolate-vllm-cache", action="store_true", default=None,
+                        help="Send a unique cache_salt on each request (automatic for legal actions)")
+    parser.add_argument("--tokenizer", type=Path, help="Matching local tokenizer. Legal actions require this or storage/models/Qwen3-4B")
     parser.add_argument("--test-tokens", type=int, help=f"Output-token limit per test turn (default: {Settings.test_tokens})")
     parser.add_argument("--feedback", choices=("hidden", "step"), default="hidden")
     args = parser.parse_args(argv)
     if not args.base_url or args.out.exists():
         parser.error("Supply a model endpoint and a fresh output directory")
     suite = Suite(args.family, args.instance, protocol=args.protocol)
-    if args.ol_v1_id_only:
-        if (suite.family, suite.prefix, suite.protocol) != ("multi_select", "OL", "interactive"):
-            parser.error("--ol-v1-id-only requires interactive OL")
-        from experiments.four_systems.ol_v1_id_only import OriginalLetter, TRANSPORT
-        suite.interactive = OriginalLetter(args.instance)
-        suite.answer_protocol = TRANSPORT
-    if args.legal_actions:
-        if suite.family != "multi_select" or suite.protocol != "interactive":
-            parser.error("--legal-actions requires interactive multi_select")
-        from experiments.legal_actions import PROTOCOL as LEGAL_PROTOCOL
-        suite.legal_actions = True
-        suite.answer_protocol = LEGAL_PROTOCOL
-    if args.temperature is None:
-        args.temperature = 0.6 if args.ol_v1_id_only else DEFAULT_SOLVER_TEMPERATURE
+    protocol = solver_protocol(suite, args.model, feedback=args.feedback)
+    if args.legal_actions and protocol["answer_protocol"] == CHAT_PROTOCOL:
+        parser.error("--legal-actions requires interactive multi_select with Qwen3-4B")
+    if args.ol_v1_id_only and "turn_prompt" not in protocol:
+        parser.error("--ol-v1-id-only requires interactive OL with Qwen3-4B and hidden feedback")
     if args.histories:
         if (args.method, suite.prefix) != ("direct20", "FP"):
             parser.error("--histories applies to Floor Plan direct20")

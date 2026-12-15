@@ -19,7 +19,7 @@ During skill creation, all methods receive a [shared suggestion](scenarios.py) t
 
 ## Run a case
 
-For new GB, PR, MR, and OL experiments, use the prompt builders from `main` and run held-out cases through the interactive protocol by default. For OL v3, use `--protocol interactive --legal-actions --ol-v1-id-only` with Qwen3-4B and its local tokenizer. The last flag selects the expanded draft view for the current company policies. Use the original revision to reproduce an archived run.
+All GB, PR, MR and OL methods default to interactive legal-action decoding with Qwen3-4B. The evaluator loads its matching local tokenizer from `storage/models/Qwen3-4B` or `--tokenizer PATH`. OL uses the expanded draft view and current company policies with hidden feedback. The explicit flags `--protocol interactive --legal-actions` and, for OL, `--ol-v1-id-only` remain valid. Use the original revision to reproduce an archived run.
 
 In GB, MR and OL, `steps[].observation.reward` labels individual actions in the training histories. Each required item, device or letter section can earn credit once per episode. The final outcome grades the complete result separately. Held-out cases provide no step scores for the current problem.
 
@@ -52,7 +52,9 @@ Use `--case Q01` to run one case or `--protocol selection` for a single-response
 
 The executor receives the initial task, issues one tool call and sees the resulting state before choosing its next action. The original submission and 12-call budget end the episode. By default the executor sees tool results and the grader records step rewards privately. `--feedback step` also sends the current action's reward to the executor. The terminal grade is computed after the episode. `metrics.json` records which feedback the executor received.
 
-All four interactive environments use `single-chat-thinking-v1`. Each turn makes one chat request covering Qwen thinking and one final action. The executor validates the tool and arguments, then returns the observation for the next turn. A malformed or truncated action consumes the turn. Archived runs replay with their recorded decoding protocol.
+For interactive Qwen3-4B, `metrics.json` records `answer_protocol=multi-select-legal-action-v1`. Each turn sends two vLLM completion requests at temperature 0 by default, with separate cache salts and a shared 8,192-token budget. The first request allows free reasoning. The second uses `structured_outputs` to generate one action. GB, MR and OL allow every public catalog ID and the terminal action. PR accepts inspections and reports for the current application under the public grammar, including incorrect findings and evidence bindings. The native grader checks correctness. Missing tokenizer files or unsupported structured outputs stop the run.
+
+The optional OL step-feedback experiment uses the compact draft with the same legal actions. Single-response selection and other solver models retain `single-chat-thinking-v1`. Archived runs replay with their recorded decoding protocol.
 
 For every interactive GB method, the work order and each nonterminal observation end with the observed box contents and a question about the next tool call. The run records this prompt as `gb-observed-box-next-action-v1` in `turn_prompt`.
 

@@ -22,12 +22,12 @@ root ending in `/v1`, or pass `--base-url`. Use a fresh output directory for eac
 The held-out solver uses temperature 0 for all methods and families, including every
 turn of interactive evaluation. Skill generation uses its own sampling settings.
 
-All four task families use one Qwen thinking chat completion per held-out turn.
-Thinking and the final answer share the turn's output budget. The native grader
-or tool environment receives the final answer and validates its format and content.
-Metrics record `single-chat-thinking-v1` in `answer_protocol`. Each dispatched
-turn has one `request.json`. Transport retries are recorded separately in
-`automatic_retries` and included in `physical_api_requests`.
+All methods use the same [interactive Multi-Select protocol](../tasks/multi_select/suite/README.md#interactive-test-trajectories)
+with Qwen3-4B. Provide its local tokenizer via `--tokenizer` or `storage/models/Qwen3-4B`.
+Each turn uses two requests for free reasoning and one constrained tool call within
+a shared budget. Metrics record `multi-select-legal-action-v1` in `answer_protocol`.
+Other evaluations use one `single-chat-thinking-v1` request per turn. Transport
+retries are recorded separately in `automatic_retries` and included in `physical_api_requests`.
 
 ```sh
 python -m skill_experiments eval multi_select PR01 direct --out runs/pr01/direct

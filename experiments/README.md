@@ -12,7 +12,7 @@ Set `OPENAI_COMPATIBLE_BASE_URL` to the model API root ending in `/v1`. For a fr
 
 ## Multi-turn tool use
 
-GB, PR, MR and OL use interactive episodes with hidden step rewards by default. Select the single-response protocol explicitly when an experiment requires it. Both commands use the shared solver settings.
+GB, PR, MR and OL use interactive episodes with hidden step rewards by default. All Qwen3-4B methods use [legal-action decoding](../tasks/multi_select/suite/README.md#interactive-test-trajectories) for interactive runs. Pass the matching local tokenizer with `--tokenizer` or place it under `storage/models/Qwen3-4B`. Select the single-response protocol explicitly when an experiment requires it.
 
 ```sh
 python -m skill_experiments eval multi_select PR01 direct --case Q01 --out runs/pr01/interactive

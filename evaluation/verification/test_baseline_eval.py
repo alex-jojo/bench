@@ -120,13 +120,70 @@ class SharedEvaluation(unittest.TestCase):
             self.assertEqual((metrics["physical_api_requests"], metrics["automatic_retries"]), (2, 0))
             self.assertEqual(replay(suite, "direct", cases, out), metrics)
 
+    def test_all_interactive_4b_methods_use_the_same_public_actions_and_replay(self):
+        from experiments.baseline_replay import replay
+        from experiments.legal_actions import CATALOGS, PROTOCOL, compact, constraint_for
+
+        for prefix in ("GB", "MR", "OL", "PR"):
+            suite = Suite("multi_select", prefix + "01")
+            qid = next(iter(suite.questions))
+            if prefix == "PR":
+                app = suite.questions[qid]["initial"]["application"]["application_id"]
+                constraint = constraint_for(prefix, app)
+                terminal = compact(dict(tool="submit_report", arguments=dict(
+                    application_id=app, report=dict(checks=[], decision="approve"))))
+            else:
+                tool, field, catalog, end = CATALOGS[prefix]
+                terminal = compact(dict(tool=end, arguments={}))
+                # Keep all public IDs, including incorrect ones, for every method.
+                constraint = {"choice": [compact(dict(tool=tool, arguments={field: key})) for key in catalog] + [terminal]}
+
+            def respond(**kwargs):
+                extra = kwargs["extra_body"]
+                if "structured_outputs" in extra:
+                    self.assertEqual(extra["structured_outputs"], constraint)
+                    choice = dict(text=terminal, finish_reason="stop")
+                else:
+                    self.assertTrue(extra["return_token_ids"])
+                    choice = dict(text="thinking", token_ids=[7, 3], finish_reason="stop")
+                raw = dict(model=kwargs["model"], choices=[choice], usage=dict(prompt_tokens=len(kwargs["prompt"])))
+                return SimpleNamespace(model_dump=lambda: raw)
+
+            for method in METHODS:
+                with self.subTest(prefix=prefix, method=method), tempfile.TemporaryDirectory() as tmp, \
+                        patch.dict(sys.modules, {"transformers": self.tokenizer_fixture()}), \
+                        patch("skill_experiments.skillrefiner.verified_refinement", return_value={}), \
+                        patch.object(suite, "refinement_adapter", return_value=None), patch("openai.OpenAI") as api:
+                    client = api.return_value.__enter__.return_value
+                    client.completions.create.side_effect = respond
+                    out = Path(tmp) / "evaluation"
+                    skills = {qid: "" if method in CONTROLS else "Frozen skill"}
+                    metrics = evaluate(suite, method, skills, out, cases=[qid], refinement_dir=Path(tmp),
+                                       model="Qwen3-4B", tokenizer=tmp, base_url="http://fixture.invalid/v1")
+                    client.chat.completions.create.assert_not_called()
+                    self.assertEqual(metrics["answer_protocol"], PROTOCOL)
+                    self.assertEqual(metrics["settings"]["temperature"], 0)
+                    self.assertEqual(metrics["physical_api_requests"], 2 * metrics["logical_model_calls"])
+                    self.assertEqual(metrics["cache_isolation"], "vllm_per_request")
+                    if prefix == "OL":
+                        self.assertEqual(metrics["turn_prompt"], "ol-v1-add-section-v1")
+                    self.assertEqual(replay(suite, method, skills, out), metrics)
+
+    def test_missing_tokenizer_never_falls_back_to_chat(self):
+        suite = Suite("multi_select", "GB01")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(Path, "is_file", return_value=False), \
+                patch("openai.OpenAI") as api, self.assertRaisesRegex(ValueError, "--tokenizer"):
+            evaluate(suite, "direct", {"Q01": ""}, Path(tmp) / "out", cases=["Q01"],
+                     model="Qwen3-4B", base_url="http://fixture.invalid/v1")
+        api.assert_not_called()
+
     def test_ol_id_profile_legal_actions_and_replay(self):
         from experiments.baseline_replay import replay
         from experiments.legal_actions import PROTOCOL, constraint_for
 
         choices = constraint_for("OL")["choice"]
         self.assertEqual(len(set(choices)), 9)
-        for method in ("direct", "given_rules"):
+        for method, flags in (("direct", []), ("given_rules", ["--ol-v1-id-only", "--legal-actions", "--isolate-vllm-cache"])):
             with self.subTest(method=method), tempfile.TemporaryDirectory() as tmp:
                 actions = iter([choices[0], choices[-1]])
 
@@ -146,12 +203,13 @@ class SharedEvaluation(unittest.TestCase):
                     client.completions.create.side_effect = respond
                     rc = main(["multi_select", "OL01", method, "--case", "Q01", "--out", str(out),
                                "--model", "Qwen3-4B", "--base-url", "http://fixture.invalid/v1",
-                               "--tokenizer", tmp, "--ol-v1-id-only", "--legal-actions", "--isolate-vllm-cache"])
+                               "--tokenizer", tmp, *flags])
                 self.assertEqual(rc, 0)
                 suite = Suite("multi_select", "OL01")
                 metrics = replay(suite, method, {"Q01": ""}, out)
                 self.assertEqual(metrics["answer_protocol"], PROTOCOL)
                 self.assertEqual(metrics["physical_api_requests"], 4)
+                self.assertEqual(metrics["settings"]["temperature"], 0)
                 self.assertEqual(metrics["turn_prompt"], "ol-v1-add-section-v1")
                 episode = json.loads((out / "cases/Q01/episode.json").read_bytes())
                 self.assertEqual(suite.interactive.rules() in episode["initial_messages"][1]["content"],
@@ -481,12 +539,25 @@ class SharedEvaluation(unittest.TestCase):
 
     def test_pipeline_replays_shared_results(self):
         import httpx
+        from experiments.legal_actions import PROTOCOL, compact
         from skill_experiments.model import Settings
         from skill_experiments.pipeline import Pipeline
         from skillopt_bench.benchmarks import DATA, load_adapter
 
         def chat(client, request, **kwargs):
             payload = json.loads(request.content)
+            if env == "pr":
+                self.assertEqual(request.url.path, "/v1/completions")
+                if "structured_outputs" in payload:
+                    action = dict(tool="submit_report", arguments=dict(application_id=next(applications),
+                                  report=dict(checks=[], decision="approve")))
+                    choice = dict(text=compact(action))
+                else:
+                    self.assertTrue(payload["return_token_ids"])
+                    choice = dict(text="", token_ids=[3])
+                return httpx.Response(200, request=request, json={
+                    "model": payload["model"], "choices": [dict(choice, index=0, finish_reason="stop")],
+                    "usage": {"prompt_tokens": len(payload["prompt"])}})
             if not getattr(chat, "context_limit_sent", False):
                 chat.context_limit_sent = True
                 return httpx.Response(400, request=request, json={"error": {
@@ -496,13 +567,19 @@ class SharedEvaluation(unittest.TestCase):
             choice = {"index": 0, "message": message, "finish_reason": "stop"}
             return httpx.Response(200, request=request, json={"model": payload["model"], "choices": [choice]})
         for env, iid in (("mail", "MX01"), ("pr", "PR01")):
-            with self.subTest(env=env), tempfile.TemporaryDirectory() as temp, patch.object(
-                    httpx.Client, "send", chat):
+            with self.subTest(env=env), tempfile.TemporaryDirectory() as temp, \
+                    patch.object(httpx.Client, "send", chat), patch.dict(sys.modules, {"transformers": self.tokenizer_fixture()}):
                 out = Path(temp) / "run"
-                pipeline = Pipeline(load_adapter(env, DATA[env]), out, Settings(), lambda messages: 10, None,
+                adapter = load_adapter(env, DATA[env])
+                if env == "pr":
+                    applications = (q["initial"]["application"]["application_id"] for q in adapter.questions(iid))
+                pipeline = Pipeline(adapter, out, Settings(), lambda messages: 10, None,
                                     instances=[iid], conditions=["direct"], shared_test={
-                                        "base_url": "http://fixture.invalid/v1", "tokenizer": None})
+                                        "base_url": "http://fixture.invalid/v1", "tokenizer": temp if env == "pr" else None})
                 metrics = pipeline.run()[iid]["direct"]
+                if env == "pr":
+                    self.assertEqual(metrics["answer_protocol"], PROTOCOL)
+                    self.assertTrue((out / "provenance/environment_code/legal_actions.py").is_file())
                 expected = 11 if env == "mail" else 12
                 self.assertEqual(metrics["total"], expected)
                 aggregate = json.loads((out / "AGGREGATE.json").read_bytes())["direct"]

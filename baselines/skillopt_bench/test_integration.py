@@ -3,21 +3,40 @@ import json
 import hashlib
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import httpx
 
 from .benchmarks import DATA, ROOT, history, load_adapter
 
+INTERACTIVE = {"pr", "gb", "mr", "ol"}
+
 
 def response(client, request, **kwargs):
     payload = json.loads(request.content)
-    system, user = (m["content"] for m in payload["messages"][:2])
     env = sys.argv[2]
+    if sys.argv[1] == "eval" and env in INTERACTIVE:
+        assert request.url.path == "/v1/completions"
+        constraint = payload.get("structured_outputs")
+        if not constraint:
+            assert payload["return_token_ids"]
+            choice = dict(text="", token_ids=[3])
+        elif env == "pr":
+            app = re.search(r'"application_id":"([A-Za-z0-9_-]+)"', constraint["regex"])[1]
+            action = dict(tool="submit_report", arguments=dict(application_id=app, report=dict(checks=[], decision="approve")))
+            choice = dict(text=json.dumps(action, separators=(",", ":")))
+        else:
+            choice = dict(text=constraint["choice"][-1])
+        return httpx.Response(200, request=request, json={
+            "model": payload["model"], "choices": [dict(choice, index=0, finish_reason="stop")],
+            "usage": {"prompt_tokens": len(payload["prompt"])}})
+    system, user = (m["content"] for m in payload["messages"][:2])
     instance = sys.argv[sys.argv.index("--instance") + 1]
     from skill_experiments.public_rules import skill_rules
     adapter = load_adapter(env, DATA[env])
@@ -58,8 +77,7 @@ def response(client, request, **kwargs):
             reply = {"action": {"name": order.get("submission_tool", "finish_work_order"),
                                 "arguments": {"work_order_id": order["work_order_id"]}}}
         else:
-            terminal = {"pr": "submit_report", "gb": "seal", "mr": "ready", "ol": "submit"}.get(env)
-            reply = {"tool": terminal, "arguments": {}} if terminal else {}
+            reply = {}
     return httpx.Response(200, request=request, json={
         "id": "test", "object": "chat.completion", "created": 1, "model": payload["model"],
         "choices": [{"index": 0, "message": {"role": "assistant", "reasoning_content": "",
@@ -70,6 +88,14 @@ def response(client, request, **kwargs):
 def fixture_worker():
     from .benchmarks import DATA
     from .run import main
+    if sys.argv[1] == "eval" and sys.argv[2] in INTERACTIVE:
+        sys.argv.extend(["--tokenizer", str(ROOT)])
+        transformers = Mock()
+        tokenizer = transformers.AutoTokenizer.from_pretrained.return_value
+        tokenizer.apply_chat_template.return_value = [10, 11]
+        tokenizer.convert_tokens_to_ids.return_value = 3
+        tokenizer.encode.return_value = [4]
+        sys.modules["transformers"] = transformers
     if sys.argv[1] == "train":
         # Catch accidental test-data or author-data reads during induction.
         data = (Path(sys.argv[sys.argv.index("--data") + 1]) if "--data" in sys.argv else DATA[sys.argv[2]]).resolve()
@@ -252,8 +278,9 @@ class OfflineIntegration(unittest.TestCase):
                     self.assertEqual((manifest["count"], manifest["successes"]), (20, 10))
                     self.assertTrue(json.loads((out / "frozen/update.json").read_bytes())["applied"])
                     result = json.loads((out / "test/metrics.json").read_bytes())
-                    self.assertEqual(result["answer_protocol"], "single-chat-thinking-v1")
-                    self.assertEqual(result["physical_api_requests"], result["test_model_calls"])
+                    legal = env in INTERACTIVE
+                    self.assertEqual(result["answer_protocol"], "multi-select-legal-action-v1" if legal else "single-chat-thinking-v1")
+                    self.assertEqual(result["physical_api_requests"], result["test_model_calls"] * (2 if legal else 1))
                     self.assertEqual(result["total"], 12)
                     self.assertEqual(len(list((out / "test/cases").glob("*/episode.json"))), 12)
 

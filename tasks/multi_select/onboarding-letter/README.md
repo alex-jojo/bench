@@ -4,7 +4,7 @@
 
 The agent builds a welcome letter using eight section IDs and five employee facts. Each company has its own policy. The appointment is the only universal section. Every other section can be required or excluded. The work orders, catalog, scoring and training split are unchanged from the previous ID-only edition. Use the matching edition of the policy, training histories, answer keys and learned skills together.
 
-New interactive evaluations use the original work order and expanded draft with `--protocol interactive --legal-actions --ol-v1-id-only`. The v1 flag selects the presentation and action interface. The policy comes from the current instance. The [single-response protocol](../suite/README.md) accepts a set of IDs.
+With hidden feedback, Qwen3-4B defaults to the original work order and expanded draft for every method. The explicit flags `--protocol interactive --legal-actions --ol-v1-id-only` select the same defaults. The policy comes from the current instance. The [single-response protocol](../suite/README.md) accepts a set of IDs.
 
 Use one call per turn. For example, an agent may add section f on one turn and submit on a later turn.
 

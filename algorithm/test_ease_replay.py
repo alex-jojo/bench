@@ -394,7 +394,7 @@ class ReplayTest(unittest.TestCase):
         row["steps"][0]["observation"]["reward"] = 0
         row["steps"][0]["observation"]["ok"] = False
         row["steps"][0]["observation"]["draft"] = []
-        row["task_success"] = False
+        row["outcome"]["task_success"] = False
         self.assertFalse(selection_constraints("OL", row))
         inputs = FamilyInputs("multi_select", "MR01")
         row = copy.deepcopy(inputs.histories[0])
@@ -404,7 +404,7 @@ class ReplayTest(unittest.TestCase):
         first["observation"]["reward"] = 1
         row["steps"].append(copy.deepcopy(first))
         row["steps"][-1]["observation"]["reward"] = 0
-        row["task_success"] = False
+        row["outcome"]["task_success"] = False
         constraint, = selection_constraints("MR", row)
         self.assertTrue(constraint.check({key: True}))
         self.assertFalse(constraint.check({key: False}))

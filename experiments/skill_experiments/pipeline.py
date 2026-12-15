@@ -92,6 +92,9 @@ class Pipeline:
             from experiments.four_systems import experiment
             shared_sources = [Path(module.__file__) for module in
                               (baseline_eval, baseline_suites, request_ledger, constrained_actions, experiment)]
+            if self.adapter.name == "pr01_suite" and self.settings.model == "Qwen3-4B":
+                from experiments import legal_actions
+                shared_sources.append(Path(legal_actions.__file__))
             runtime_sources.extend(shared_sources)
             public_runtime.extend(shared_sources)
         # The remaining runtime sources can contain author mechanisms and stay hash-only.

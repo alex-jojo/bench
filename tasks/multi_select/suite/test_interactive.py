@@ -170,11 +170,12 @@ class InteractiveTests(unittest.TestCase):
                         session.step(call("ready"))
 
     def test_preview_defaults_to_interactive_and_keeps_explicit_selection(self):
+        from experiments.four_systems.ol_v1_id_only import OriginalLetter
         from multi_select import messages
         from multi_select.__main__ import main as preview
 
         for instance in ("GB01", "PR01", "MR01", "OL01"):
-            env = Env(instance)
+            env = OriginalLetter(instance) if instance.startswith("OL") else Env(instance)
             case = env.tests[0]
             expected = env.case_opening(case, "given_rules", env.rules(), show_step_rewards=False)
             selection = messages(instance, case["id"], "given_rules")
@@ -223,7 +224,7 @@ class InteractiveTests(unittest.TestCase):
                     return SimpleNamespace(final=next(actions), closed=True, finish="stop")
 
                 args = ["eval", "multi_select", "GB01", "given_rules", "--case", qid, "--base-url", "http://fixture/v1",
-                        "--feedback", feedback, "--out", str(out)]
+                        "--feedback", feedback, "--out", str(out), "--model", "offline_replay"]
                 with patch("sys.argv", args), patch("evaluation.baseline_eval.chat_turn", scripted_chat(generate)):
                     main()
                 self.assertEqual(len(observed), len(replies))
@@ -272,7 +273,8 @@ class InteractiveTests(unittest.TestCase):
                     with self.subTest(instance=instance, feedback=mode):
                         out = Path(tmp) / instance / mode
                         model = ScriptedModel(['invalid JSON', None, *map(json.dumps, actions)])
-                        argv = ['eval', 'multi_select', instance, 'direct', '--case', case['id'], '--base-url', 'http://fixture/v1', '--out', str(out), '--feedback', mode]
+                        argv = ['eval', 'multi_select', instance, 'direct', '--case', case['id'], '--base-url', 'http://fixture/v1',
+                                '--out', str(out), '--feedback', mode, '--model', 'offline_replay']
                         with (patch('sys.argv', argv),
                               patch('evaluation.baseline_eval.chat_turn', scripted_chat(model.generate)),
                               redirect_stdout(StringIO())):

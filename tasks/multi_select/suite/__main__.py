@@ -32,7 +32,7 @@ def main():
         try:
             if args.protocol == "interactive":
                 from .interactive import opening
-                result = opening(args.instance, args.case, args.condition, skill)
+                result = opening(args.instance, args.case, args.condition, skill, expanded_letter=True)
             else:
                 result = messages(args.instance, args.case, args.condition, skill=skill)
         except ValueError as exc:

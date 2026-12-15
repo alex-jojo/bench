@@ -12,7 +12,11 @@ def reference(env, condition, skill):
     return skill or ''
 
 
-def opening(instance, case_id, condition, skill=None):
-    env = Env(instance)
+def opening(instance, case_id, condition, skill=None, *, expanded_letter=False):
+    if expanded_letter and instance.startswith("OL"):
+        from experiments.four_systems.ol_v1_id_only import OriginalLetter
+        env = OriginalLetter(instance)
+    else:
+        env = Env(instance)
     case = env.test_case(case_id)
     return env.case_opening(case, condition, reference(env, condition, skill), show_step_rewards=False)
