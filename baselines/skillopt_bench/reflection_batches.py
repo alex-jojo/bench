@@ -175,7 +175,15 @@ def merge_for_skill(current_skill, failures, successes, *, workers=1, public_rul
     # Reject an unusable reply inside that call so its native concatenation fallback
     # can preserve the already validated input patches.
     chat = aggregate.chat_optimizer
-    instruction = "Public rules of the benchmark task:\n" + public_rules + "\n\n" + edit_instructions(current_skill)
+    instruction = (
+        "Public rules of the benchmark task:\n" + public_rules +
+        "\n\nMerge for new cases in this same instance. The reader will not have the histories. "
+        "Combine complementary evidence in the supplied patches. Preserve supported conditions, "
+        "outcomes and exceptions when consolidating similar edits. A concrete rule can generalize "
+        "within this instance. If the evidence leaves alternatives open, state what is established "
+        "and what remains uncertain. Avoid replacing usable rules with instructions to rediscover them.\n"
+        + edit_instructions(current_skill)
+    )
 
     def scoped_chat(*, system, **kwargs):
         text, usage = chat(system=system + "\n" + instruction, **kwargs)
@@ -196,7 +204,14 @@ def rank_for_skill(skill, merged, budget, rules):
     chat = clip.chat_optimizer
 
     def rank_chat(*, system, **kwargs):
-        return chat(system="Public rules of the benchmark task:\n" + rules + "\n\n" + system, **kwargs)
+        return chat(system=(
+            "Public rules of the benchmark task:\n" + rules +
+            "\n\nApply the ranking criteria to new cases in this same instance. The reader will "
+            "have the skill without the histories. A supported instance rule counts as generalizable. "
+            "Judge the value of each edit by what it adds beyond the public instructions and current "
+            "skill. Prefer edits that let the reader make a decision over reminders to infer it later.\n\n"
+            + system
+        ), **kwargs)
 
     with patch.object(clip, "chat_optimizer", rank_chat):
         return clip.rank_and_select(skill, merged, max_edits=budget)

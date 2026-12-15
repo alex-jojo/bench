@@ -16,10 +16,18 @@ from skill_experiments.published_benchmarks import FamilyBenchmark
 from .benchmarks import BOOL, DATA, ROOT, history, load_adapter
 
 
-HISTORY_NOTE = ("These are fixed, synthetic benchmark histories from this instance. "
-                "Interpret observed actions and feedback as evidence for reusable rules. "
-                "Terminal failure does not invalidate intermediate observations. "
-                "Write skill edits in English.")
+HISTORY_NOTE = (
+    "These are fixed, synthetic benchmark histories from one instance. "
+    "The skill will be used on new cases in this same instance without the histories. "
+    "Here, generalization means applying a learned rule to new cases. A supported rule "
+    "specific to this instance is reusable. Do not memorize individual cases or answers.\n"
+    "Compare the supplied observations and feedback. Terminal failure does not invalidate "
+    "intermediate observations. Check proposed rules against counterexamples. "
+    "In the skill edits, state what applies under which conditions. If the evidence is "
+    "partial, preserve the constraints it establishes and leave unresolved alternatives open. "
+    "Avoid restating public instructions or asking the reader to infer rules from missing histories. "
+    "Write skill edits in English."
+)
 
 
 def digest(data):
