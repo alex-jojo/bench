@@ -14,8 +14,7 @@ from . import action_rules
 PROPOSE = """Infer a single ordered decision list for this instance. Compare all
 twenty independent inputs across the buckets. Derive a through f for each input
 using the public definitions. Each bucket groups inputs by submitted label and
-Boolean correct. Treat the L1 skills as hypotheses. Prefer observations when a
-skill disagrees. A true result fixes the winning label. A false result excludes
+Boolean correct. A true result fixes the winning label. A false result excludes
 only the submitted label for that input. A label may have no confirmed examples.
 
 Find the simplest policy consistent with the evidence and public condition

@@ -36,6 +36,15 @@ The L1 manifest records the draft prompt version. Verification fingerprints
 include the prediction, review and rewrite instructions. Reusing archived
 cards skips induction for those cards.
 
+## L2 evidence checks
+
+With `--no-replay`, the [L2 prompt](llm_replay/l2_refinement.py) first asks
+whether L1 skills make incompatible predictions where their conditions overlap.
+The writer checks each claim against the original training triples even when
+the skills agree. Recorded observations take precedence over conflicting
+claims. The writer reports remaining uncertainty in `unresolved` within the
+same proposal.
+
 ## Boolean classification
 
 The Boolean writer uses the [public Boolean definitions](../../experiments/skill_experiments/bool_protocol.py)

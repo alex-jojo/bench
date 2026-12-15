@@ -54,15 +54,11 @@ def selection_publication(inputs, instance, section):
                        skill_schema=getattr(inputs, "skill_schema", ""))
 
 
-INSTRUCTION = """L1 skills are hypotheses. They may conflict with each other or with the
-recorded facts. Examine all (pre-action state, event, effect) triples across
-this action's buckets, including counterexamples. Use the recorded evidence
-and case outcomes to resolve conflicts yourself before writing the rule.
-Prefer the recorded facts when an L1 claim disagrees with them. Combine cases
-with the same decision into a short condition using the original flag names.
+INSTRUCTION = """Check all buckets for this action, including counterexamples and case
+outcomes. Combine cases with the same decision into a short condition using
+the original flag names.
 Put only Include or Skip on the first line of each effect. Put the option
-and observed outcome on the next line. Keep any remaining ambiguity in
-unresolved."""
+and observed outcome on the next line."""
 
 
 CONDITIONS = """Use public task attributes in when, or "always" for a

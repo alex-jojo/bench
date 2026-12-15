@@ -92,9 +92,8 @@ lists and IDs. Return only JSON with skill, one English paragraph of at most
 
 PROPOSE = """Write one rule for the supplied action that computes the complete
 next_state after one application. Each bucket contains an L1 hypothesis
-and the observed transitions for that effect. Check the hypotheses against
-all before and next_state pairs. Prefer recorded transitions over claims.
-One update can explain several observed effects.
+and the observed transitions for that effect. Compare all before and
+next_state pairs. One update can explain several observed effects.
 
 Use only the original state and public action information in when. Make
 branches mutually exclusive. In effect give an exact reusable update and

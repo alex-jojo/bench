@@ -12,6 +12,14 @@ from .event_family import rule_action
 from .replay import FILTERED_JUDGE, JUDGE, summarize, verify
 
 
+CHECK_L1 = """First check for conflicts among the L1 skills. Where their conditions
+overlap, can their predictions all be true?
+
+Treat each skill as a hypothesis. Check its claims against the original
+training triples (input or state, action, observed result), even when the
+skills agree. If a skill contradicts the training evidence, trust the
+recorded result. Describe any remaining uncertainty in unresolved."""
+
 PROTOCOL = "direct_llm_rule_record_v1"
 REFLECT = """Revise the candidate using the independent LLM verdicts for every rule
 on every public training action. Use rule_counts and verification_by_event
@@ -191,6 +199,8 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         proposal += "\n\n" + selection_policy.INSTRUCTION
         if protocol == selection_policy.SELECTION_VERSION:
             proposal += "\n" + selection_policy.CONDITIONS
+    if proposal_only:
+        proposal = CHECK_L1 + "\n\n" + proposal
     if not 0 <= max_reflections <= 3:
         raise ValueError("At most three reflection rounds are supported")
     folder.mkdir(parents=True, exist_ok=True)

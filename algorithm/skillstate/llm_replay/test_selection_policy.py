@@ -318,11 +318,13 @@ class SelectionTests(unittest.TestCase):
                     first, old_schema = old[key]
                     self.assertEqual(schema, old_schema)
                     self.assertEqual(prompt[0], first[0])
-                    self.assertIn("may conflict", prompt[1]["content"])
+                    prefix = l2_refinement.CHECK_L1 + "\n\n"
+                    self.assertTrue(prompt[1]["content"].startswith(prefix))
+                    self.assertNotIn(prefix, first[1]["content"])
                     added = "\n\n" + selection_policy.INSTRUCTION
                     if instance == "GB01":
                         added += "\n" + selection_policy.CONDITIONS
-                    self.assertEqual(prompt[1]["content"].replace(added, ""),
+                    self.assertEqual(prompt[1]["content"].removeprefix(prefix).replace(added, ""),
                                      first[1]["content"])
                 for g in manifest["groups"]:
                     current = folder / g["directory"]

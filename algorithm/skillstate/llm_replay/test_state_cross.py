@@ -14,6 +14,7 @@ from ..python_replay.prepare_suite import prepare
 from ..python_replay.python_triples import project_inputs
 from . import l1_cross, l1_prediction, prepare_event_suite, selection_policy, synthesize_skills
 from . import synthesize_event_l2 as cli
+from .l2_refinement import CHECK_L1
 from .test_event_l2 import action_rule
 from .test_replay import Model
 
@@ -135,6 +136,8 @@ class StateCross(unittest.TestCase):
                             self.assertIn("positive examples", instruction)
                             self.assertIn("check the revised rule against both groups", instruction)
                             self.assertRegex(instruction, r"at most\s+150 words")
+                        elif metadata["phase"] == "propose":
+                            self.assertTrue(prompt[-1]["content"].startswith(CHECK_L1 + "\n\n"))
                         return super().generate(prompt, budget, metadata, **kwargs)
 
                 argv = ["writer", iid, "--family", FAMILY, "--buckets", str(source), "--output", str(out),

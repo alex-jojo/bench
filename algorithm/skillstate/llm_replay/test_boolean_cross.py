@@ -164,6 +164,7 @@ class BooleanCross(unittest.TestCase):
         with patch.object(synthesize_skills, "model_factory", return_value=lambda _: Capture(reply)), \
                 patch("sys.argv", argv):
             self.assertEqual(cli.main(runner=cli.run_instance, allow_no_replay=True), 0)
+        self.assertTrue(prompts[-1][-1]["content"].startswith(l2_refinement.CHECK_L1 + "\n\n"))
         for prompt in prompts:
             self.assertTrue(prompt[0]["content"].startswith(inputs.pyramid_context))
             self.assertNotRegex(prompt[-1]["content"], r"reward|operation_status|thread_id|level_delta|H[01]\d")
