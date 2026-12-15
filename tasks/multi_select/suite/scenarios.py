@@ -9,12 +9,21 @@ OPTION_GUIDANCE = (
 )
 
 
-def with_option_guidance(task):
-    """Add the same public policy guidance to skill creation and held-out prompts."""
+SKILL_RULE_GUIDANCE = (
+    "Prefer Boolean expressions using the field names and values in the public fact definitions. "
+    "State only what the evidence supports and preserve any uncertainty."
+)
+
+
+def with_option_guidance(task, *, for_skill_creation=False):
+    """Share policy guidance, reserving rule-writing advice for skill creation."""
     heading = "### Policy\n\n"
     if task.count(heading) != 1:
         raise ValueError("Expected one multi-select policy section")
-    return task.replace(heading, heading + OPTION_GUIDANCE + "\n\n")
+    guidance = OPTION_GUIDANCE + "\n\n"
+    if for_skill_creation:
+        guidance += SKILL_RULE_GUIDANCE + "\n\n"
+    return task.replace(heading, heading + guidance)
 
 
 FACT_DEFINITIONS = {

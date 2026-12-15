@@ -85,13 +85,14 @@ def policy(instance):
     return (private / "policy.txt").read_text(encoding="utf-8").strip()
 
 
-def public_task(instance):
+def public_task(instance, *, for_skill_creation=False):
     template = (PACKAGE / instance[:2] / "system.txt").read_text(encoding="utf-8").strip()
-    return with_option_guidance(template.replace("{{fact_definitions}}", fact_definitions(instance)))
+    return with_option_guidance(template.replace("{{fact_definitions}}", fact_definitions(instance)),
+                                for_skill_creation=for_skill_creation)
 
 
-def public_rules(instance):
-    return public_task(instance) + "\n\n" + reward_guide(instance)
+def public_rules(instance, *, for_skill_creation=False):
+    return public_task(instance, for_skill_creation=for_skill_creation) + "\n\n" + reward_guide(instance)
 
 
 def learning_rules(instance, protocol, records=None):
@@ -100,7 +101,7 @@ def learning_rules(instance, protocol, records=None):
         from experiments.four_systems.public_rules import public_rules as interactive_rules
         rules = interactive_rules(instance, for_skill_creation=True)
     elif protocol == "selection":
-        rules = public_rules(instance)
+        rules = public_rules(instance, for_skill_creation=True)
     else:
         raise ValueError(f"Unknown multi-select training protocol: {protocol}")
     if instance.startswith(("MR", "OL")):

@@ -17,7 +17,8 @@ assert set(NAMES.values()) == set(SYSTEMS)
 
 def public_rules(instance, *, show_step_rewards=False, for_skill_creation=False, include_history=False):
     task = SYSTEMS[NAMES[instance]].replace("{{tool_catalog}}", tool_catalog(instance))
-    task = with_option_guidance(task.replace("{{fact_definitions}}", fact_definitions(instance)))
+    task = with_option_guidance(task.replace("{{fact_definitions}}", fact_definitions(instance)),
+                                for_skill_creation=for_skill_creation)
     if instance.startswith("OL") and not (for_skill_creation or include_history):
         guide = ol_history_guide(instance)
     else:

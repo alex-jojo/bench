@@ -21,7 +21,8 @@ def histories(instance):
 
 def learning_rules():
     """Return the shared public context for learning from interactive histories."""
-    return with_option_guidance((ROOT / "learning.txt").read_text(encoding="utf-8").strip())
+    return with_option_guidance((ROOT / "learning.txt").read_text(encoding="utf-8").strip(),
+                                for_skill_creation=True)
 
 
 def opening(instance, case_id, condition="direct", *, protocol="interactive", skill=None):
