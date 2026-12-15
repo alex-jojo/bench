@@ -65,15 +65,9 @@ def task_guidance(family, instance, *, section_ids_only=False):
         return ("Separate immediate action feedback from final task success. Check validity "
                 "and repeated calls before interpreting reward zero. " + detail.get(prefix, ""))
     if family == "state_prediction":
-        detail = {
-            "P": "Check each color bit before and after the button click. JSON Pointer indices start at zero.",
-            "TK": "Check the signed level_delta as after minus before in tank order.",
-            "Q": "A permutation lists the zero-based input slot for each output slot. Preserve card identities.",
-            "R": "Compare track sets. Check added and removed tracks independently of list order.",
-        }
         return ("Check the action and transition from the immediate pre-action state to the observed "
                 "after-state. Opening and goal states can differ from both. An unchanged field "
-                "requires evidence on both sides. " + detail.get(prefix, ""))
+                "requires evidence on both sides.\n\n" + transition_evidence.EFFECT_FORMAT)
     return ""
 
 
@@ -256,7 +250,6 @@ def verify_instance(inputs, instance, args, factory, data, rows):
                 protocol = [boolean_evidence.PREDICT, boolean_evidence.REVIEW, boolean_evidence.REWRITE,
                             target_profile, l1_cross.SCHEMA]
             elif inputs.family == "state_prediction":
-                context += "\n\n" + transition_evidence.guide(instance)
                 protocol = [l1_prediction.PREDICT, target_profile, transition_evidence.REVIEW,
                             transition_evidence.REWRITE, l1_cross.SCHEMA]
             elif dependency:

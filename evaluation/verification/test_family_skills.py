@@ -11,6 +11,7 @@ from skill_experiments import bool_downstream, bool_protocol, bool_skills, famil
 from skill_experiments.family_inputs import FAMILIES, FamilyInputs
 from skill_experiments.model import Settings
 from skill_experiments.pipeline_test_support import offline
+from state_transition_protocol import REFERENCE_GUIDE
 from verification.test_bool_downstream import FixtureEncoder, NATIVE, fixture_runtime
 
 
@@ -119,6 +120,10 @@ class FamilySkillsTest(unittest.TestCase):
                             self.assertEqual(skill[0]["content"].count(interface["common_instructions"]), 1)
                             self.assertNotIn('"tools":', skill[0]["content"])
                             self.assertEqual(body["tools"], interface["tools"])
+                        elif family == "state_prediction":
+                            self.assertEqual(creation["context"], adapter.public_rules(iid))
+                            system = skill[0]["content"].replace(REFERENCE_GUIDE + "\n\n", "", 1)
+                            self.assertTrue(system.startswith(creation["context"] + "\n\n"))
                         else:
                             self.assertIn(adapter.public_rules(iid), skill[0]["content"])
                         self.assertEqual(body.pop("reference_context"), {"kind": "skill", "content": "fixture skill"})

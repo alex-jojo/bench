@@ -30,7 +30,7 @@ as unknown.
 | Boolean | `boolean_correct_predict_text_v3` | Correctness of the submitted label |
 | Multi-select | `multi_select_reward_predict_v1` | Immediate reward for the concrete action |
 | Dependency | `dependency_inventory_predict_v3` | Immediate operation status |
-| State prediction | `state_transition_predict_v3` | Complete next state |
+| State prediction | `state_transition_predict_v4` | Complete next state |
 
 The L1 manifest records the draft prompt version. Verification fingerprints
 include the prediction, review and rewrite instructions. Reusing archived

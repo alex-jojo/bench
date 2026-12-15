@@ -11,9 +11,8 @@ INSTANCES = tuple(f"TK{i:02}" for i in range(1, 13))
 CASES = ("HIGH", "EQUAL", "LOW")
 PAIRS = {"V1": (0, 1), "V2": (1, 2), "V3": (2, 3)}
 PROTOCOL, PREDICTION_INSTRUCTION = (PROMPTS / "direct.txt").read_text(encoding="utf-8").strip().rsplit("\n\n", 1)
-PREDICTION_PROTOCOL = "\n\n".join((
-    PROTOCOL, REFERENCE_GUIDE, (PROMPTS / "given_rules.txt").read_text(encoding="utf-8").strip(),
-))
+EFFECT_GUIDE = (PROMPTS / "given_rules.txt").read_text(encoding="utf-8").strip()
+PREDICTION_PROTOCOL = "\n\n".join((PROTOCOL, REFERENCE_GUIDE, EFFECT_GUIDE))
 
 
 def instance_dir(instance):

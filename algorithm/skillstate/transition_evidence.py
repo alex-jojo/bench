@@ -4,46 +4,10 @@ from collections import defaultdict
 from . import l1_prompts
 
 
-GUIDES = {
-    "P": """Read the nine bits in ABCDEFGHI order. Locate the button and glyph on
-the public board. Compare clicks on 0 and 1 separately. Check the clicked bit
-and each neighbor against their original values, including unchanged bits.
-Describe the update relative to the button, clip at the boundary and apply
-all changes simultaneously. A /colors/0 change refers to A. A difference
-on one board need not identify every cell affected on another board.""",
-    "TK": """Compare the valve's assigned pair in before to select HIGH, EQUAL or
-LOW. Check all four tanks in A, B, C, D order. level_delta is the observed
-next level minus the original level. A zero change at level zero can mask
-a decrement. Use positive starting levels to distinguish these possibilities.
-Apply the four changes simultaneously and floor each result at zero.""",
-    "Q": """Use inspection_colors for this key. Locate both matching cards in
-before and classify BOTH_LEFT, SPLIT or BOTH_RIGHT using positions 1 through 3
-and 4 through 6. Trace all six cards. A permutation in the evidence gives
-the zero-based input index for each output position. Preserve each original
-ID exactly once.""",
-    "R": """Use inspection_pairs for this button on the undirected map in before.
-Check for a direct track first, then a path through other stations. Distinguish
-direct, indirect and disconnected. Compare sets of tracks ignoring list order
-and endpoint order. Identify the one track added or removed, which can differ
-from the inspected pair. A redundant edit leaves the set unchanged. Preserve
-all other tracks and list each resulting track once.""",
-}
-
-
-def guide(instance):
-    text = GUIDES[instance[:-2]]
-    # Match the two operation formats in queue_editor_env.public.effect_guide.
-    if instance == "Q01":
-        return text + """
-Describe a swap or move relative to the original positions of the inspected
-cards. A move to an end preserves the order of the other five cards. One
-such operation can produce different observed permutations."""
-    if instance.startswith("Q"):
-        return text + """
-Express each rearrangement as six source positions in output order, numbered
-1 through 6 from the front. The inspected cards determine the branch and
-can differ from the cards that move."""
-    return text
+# Bucket encodings describe observations. Public action semantics come from the benchmark.
+EFFECT_FORMAT = """In the observed effect, JSON Pointer indices start at zero.
+level_delta is after minus before. A permutation lists the zero-based
+input index for each output position."""
 
 
 def action_name(event):
@@ -56,8 +20,7 @@ INDUCE = """Infer when this action produces the observed effect. The rows were
 selected for the same action and effect. Their agreement alone cannot justify
 an unconditional rule. Use the public task guide to classify each before
 state. Find a shared condition relevant to the action and check which
-other properties vary. The values that select the update may differ
-from the values it changes. Compare each before with next_state to identify
+other properties vary. Compare each before with next_state to identify
 the exact update, including what stays unchanged.
 Write a rule that states the action, a condition testable on before, and
 how to compute the complete next state when it applies. Leave other cases
@@ -67,8 +30,7 @@ in the skill field."""
 
 REVIEW = l1_prompts.CHECK_CLAIM + """
 
-Determine scope from before and action. An inspected value alone does not
-specify an edit. Compare each applicable prediction with next_state,
+Determine scope from before and action. Compare each applicable prediction with next_state,
 including unchanged values. One update can produce different observed changes.
 Return counterexample for a violated claim, including a stated necessary
 condition or universal rule. Return no_counterexample for agreement or a

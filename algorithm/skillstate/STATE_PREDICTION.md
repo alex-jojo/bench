@@ -5,6 +5,12 @@ Successful and unsuccessful trajectories both provide one-step evidence.
 The solver receives a frozen skill and submits the complete `next_state`
 using the [benchmark's shared protocol](../../tasks/state_prediction/README.md).
 
+Every stage receives the same public action and effect descriptions as the
+baseline writers. Drafting and synthesis also define the encoding of bucket
+observations. For example, a recorded permutation uses zero-based indices,
+while the public Queue Editor rule for Q02–Q12 uses one-based positions.
+Keep earlier skills separate when comparing results across prompt versions.
+
 | Environment | Instance IDs | L1 target | What the rule must explain |
 | --- | --- | --- | --- |
 | Board | P01–P12 | `colors` | All nine bits in ABCDEFGHI order after a simultaneous update, accounting for glyph, clicked value and boundaries |
@@ -50,7 +56,7 @@ python -m algorithm.skillstate.llm_replay.synthesize_event_l2 TK01 \
    [draft prompt](transition_evidence.py) asks for a condition that can be
    checked before the action and an update that predicts the whole result.
    Agreement within a group alone cannot establish an unconditional rule.
-   The L1 manifest records prompt version `state_transition_predict_v3`.
+   The L1 manifest records prompt version `state_transition_predict_v4`.
 2. Blind prediction sees only the skill, `before` and `action` alongside the
    public task context. The internal `prediction` field holds a complete
    state or null. Python compares it with the recorded state. The reviewer

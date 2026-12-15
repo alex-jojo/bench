@@ -150,7 +150,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         if proposal_only and inputs.family == "state_prediction":
             event = transition_evidence.action_name(event)
             proposal = transition_evidence.PROPOSE
-            evidence_guide = transition_evidence.guide(instance)
+            evidence_guide = transition_evidence.EFFECT_FORMAT
             evidence = transition_evidence.proposal_evidence(event, cards, records)
             evidence_format = "one_step_transitions_with_l1_skills_v1"
         elif protocol == selection_policy.SELECTION_VERSION:

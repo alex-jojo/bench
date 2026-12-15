@@ -3,7 +3,6 @@ import json
 import re
 
 from ..python_replay.bucket_skills import dump
-from ..transition_evidence import GUIDES
 from . import action_rules
 from .group_refinement import VERSION as EVENT_VERSION
 
@@ -13,7 +12,7 @@ SELECTION_VERSION = EVENT_VERSION + "_gb_mr_ol_proposal_only_v2"
 SELECTION_TOOLS = {"GB": "pack", "MR": "enable_device", "OL": "add_section"}
 ACTION_VERSION = EVENT_VERSION + "_action_proposal_only_v1"
 DEPENDENCY_VERSION = EVENT_VERSION + "_dependency_proposal_only_v2"
-STATE_VERSION = EVENT_VERSION + "_state_prediction_proposal_only_v1"
+STATE_VERSION = EVENT_VERSION + "_state_prediction_proposal_only_v2"
 BOOLEAN_VERSION = EVENT_VERSION + "_boolean_free_text_v3"
 
 
@@ -34,7 +33,7 @@ def publication(family, instance, *, tool=None, skill_schema="", l1_check=None):
             return SELECTION_VERSION, title
     if family == "dependency" and prefix in ("CU", "FP", "R", "W"):
         return DEPENDENCY_VERSION, "Dependency Skill Library"
-    if family == "state_prediction" and prefix in GUIDES:
+    if family == "state_prediction" and prefix in ("P", "TK", "Q", "R"):
         return STATE_VERSION, "One-Step State Transitions"
     if family in (None, "boolean") and prefix in ("MX", "OD", "CO", "HT"):
         if l1_check == "predict_cross":

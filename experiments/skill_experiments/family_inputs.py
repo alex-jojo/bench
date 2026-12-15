@@ -203,6 +203,23 @@ class FamilyInputs:
                     "inspection_pairs": dict(PAIRS), "branch_guide": BRANCH_GUIDE}
         raise ValueError(f"No public training interface for {self.family}/{self.instance}")
 
+    @cached_property
+    def _state_sections(self):
+        """Public task description and effect semantics, independent of any question or rule table."""
+        if self.prefix == "TK":
+            from tank_env.public import EFFECT_GUIDE
+            return self.instructions["protocol"], EFFECT_GUIDE
+        if self.prefix == "Q":
+            from queue_editor_env.public import rearrangement_guide
+            interface = self.instructions
+            colors = "inspection_colors: " + json.dumps(interface["inspection_colors"], sort_keys=True)
+            public = "\n\n".join((interface["protocol"], interface["branch_guide"], colors))
+            return public, rearrangement_guide(self.instance)
+        if self.prefix == "R":
+            from rail_junction_env.prompts import EFFECT_GUIDE, map_context
+            return map_context(self.instructions["inspection_pairs"]), EFFECT_GUIDE
+        raise ValueError(f"Unsupported state interface for {self.instance}")
+
     def merge_context(self):
         if self.family == "boolean":
             return bool_protocol.training_context(self.prefix, self.histories)
@@ -212,19 +229,11 @@ class FamilyInputs:
         if self.prefix == "W":
             from workflow_dependency_env.core import workshop_rules
             return workshop_rules()
-        if self.family == "state_prediction" and self.prefix == "R":
-            from rail_junction_env.prompts import map_context
-            return map_context(self.instructions["inspection_pairs"])
-        if self.family == "state_prediction" and self.prefix in ("TK", "Q"):
-            interface = self.instructions
-            paragraphs = [interface["protocol"]]
-            if "branch_guide" in interface:
-                paragraphs.append(interface["branch_guide"])
-                paragraphs.append("inspection_colors: " + json.dumps(interface["inspection_colors"], sort_keys=True))
-            return "\n\n".join(paragraphs)
         if self.prefix == "P":
             from state_prediction_env.puzzle_prompts import merge_context
             return merge_context(self.history_path.parents[2])
+        if self.family == "state_prediction":
+            return "\n\n".join(self._state_sections)
         return json.dumps(self.instructions, ensure_ascii=False, indent=2, sort_keys=True)
 
     def public_rules(self, instance):
@@ -269,7 +278,8 @@ class FamilyInputs:
 
     def public_cases(self):
         cases = self._public_cases()
-        if self.family in ("boolean", "multi_select") or (self.family == "dependency" and self.prefix in ("W", "R", "CU")):
+        if self.family in ("boolean", "multi_select", "state_prediction") or (
+                self.family == "dependency" and self.prefix in ("W", "R", "CU")):
             # These native openings already include their public task instructions.
             return cases
         rules = self.public_rules(self.instance)
@@ -302,7 +312,8 @@ class FamilyInputs:
             data = self.history_path.parents[2]
             rules = puzzle_prompts.rule_context(data) if given_rules else ""
             return {q["id"]: puzzle_prompts.messages_for(data, q["id"], rules) for q in PuzzleDataset(data).questions()}
-        public = self.merge_context()
+        # Each native prediction renderer already inserts the effect guide after REFERENCE_GUIDE.
+        public, _ = self._state_sections
         if self.prefix == "R":
             from rail_junction_env.counterfactual import questions
             from rail_junction_env.prompts import prediction_messages

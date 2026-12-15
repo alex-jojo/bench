@@ -3,6 +3,8 @@ import json
 import unittest
 from collections import defaultdict
 
+from state_transition_protocol import REFERENCE_GUIDE
+
 from .counterfactual import OUT, ROOT, WORLD, messages, native_test_maps, read, encode
 from .test_questions import relationship
 
@@ -48,8 +50,9 @@ class CounterfactualTests(unittest.TestCase):
                 prompts.extend((adapter.history_messages(stimulus),
                                 adapter.skill_messages(stimulus, neutral, "sample skill")))
             for system, user in prompts:
-                self.assertTrue(system["content"].startswith(context))
-                self.assertEqual(system["content"].count(context), 1)
+                shared = system["content"].replace(REFERENCE_GUIDE + "\n\n", "", 1)
+                self.assertTrue(shared.startswith(context))
+                self.assertEqual(shared.count(context), 1)
                 self.assertNotIn(context, user["content"])
 
     def test_public_inputs_and_training_evidence(self):

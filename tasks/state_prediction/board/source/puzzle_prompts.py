@@ -58,7 +58,7 @@ TEST_INSTRUCTION = PUBLIC_RULES + "\n" + PREDICT
 
 
 def merge_context(data):
-    return layout_rules(PuzzleDataset(data).layout())
+    return layout_rules(PuzzleDataset(data).layout()) + "\n\n" + RULE_GUIDE
 
 
 def layout_rules(layout):

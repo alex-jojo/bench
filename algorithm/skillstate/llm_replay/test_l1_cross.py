@@ -33,7 +33,7 @@ class CrossReviewTests(unittest.TestCase):
             ("boolean", "MX01", "boolean_correct_predict_text_v3", "priority-determination"),
             ("multi_select", "GB01", "multi_select_reward_predict_v1", "pack"),
             ("dependency", "CU01", "dependency_inventory_predict_v3", "processing"),
-            ("state_prediction", "R03", "state_transition_predict_v3", "track_map_update"),
+            ("state_prediction", "R03", "state_transition_predict_v4", "track_map_update"),
         ):
             with self.subTest(family=family):
                 inputs = FamilyInputs(family, iid)

@@ -60,9 +60,12 @@ class StateCross(unittest.TestCase):
     def test_cli_blind_review_rewrite_and_first_proposal(self):
         from skill_experiments.family_inputs import FamilyInputs
 
-        for iid, target in TARGETS.items():
+        shared_instructions = {}
+        for iid, target in {**TARGETS, "Q02": "queue"}.items():
             with self.subTest(instance=iid):
                 inputs = FamilyInputs(FAMILY, iid)
+                public = inputs.public_rules(iid)
+                self.assertTrue(inputs.induction_messages(iid)[0]["content"].startswith(public + "\n\n"))
                 rows = list(project_inputs(inputs, iid))
                 # Take one record from each of two leaves of the same concrete action.
                 tasks = build_tasks(group(rows), iid)
@@ -120,9 +123,15 @@ class StateCross(unittest.TestCase):
 
                 class Writer(Model):
                     def generate(model, prompt, budget, metadata, **kwargs):
-                        text = "\n".join(message["content"] for message in prompt)
-                        self.assertIn(inputs.pyramid_context, text)
-                        self.assertIn(transition_evidence.guide(iid), text)
+                        system, user = prompt
+                        self.assertEqual(system["role"], "system")
+                        self.assertEqual(system["content"].count(public), 1)
+                        self.assertTrue(system["content"].endswith(public))
+                        self.assertNotIn(public, user["content"])
+                        phase = metadata["phase"]
+                        if phase != "l1_predict":  # Prediction has a target-specific output type.
+                            template = (system["content"][:-len(public)], user["content"].rsplit("\n\n", 1)[0])
+                            self.assertEqual(template, shared_instructions.setdefault(phase, template))
                         instruction = " ".join(prompt[-1]["content"].rsplit("\n\n", 1)[0].split())
                         if metadata["phase"] == "bucket_skill":
                             self.assertIn("selected for the same action and effect", instruction)
@@ -149,7 +158,7 @@ class StateCross(unittest.TestCase):
                 self.assertEqual(calls, dict(bucket_skill=2, l1_predict=4, l1_cross_review=4,
                                              l1_predict_rewrite=2, propose=1))
                 self.assertEqual(cli.read(out / "L1" / FAMILY / iid / "manifest.json")["prompt_version"],
-                                 "state_transition_predict_v3")
+                                 "state_transition_predict_v4")
                 folder = out / "L2" / FAMILY / iid
                 job = dict(family=FAMILY, instance=iid, cards=2, records=2, groups=1, no_replay=True,
                            algorithm=selection_policy.STATE_VERSION, verification_protocol=None,
@@ -159,11 +168,6 @@ class StateCross(unittest.TestCase):
                 check = cli.read(folder / "manifest.json")["l1_verification"]
                 self.assertEqual((check["passed_initially"], check["passed"], check["rewrites"]), (0, 2, 2))
                 self.assertFalse(list(folder.rglob("verification.json")))
-
-    def test_queue_guide_distinguishes_relative_moves_from_slot_orders(self):
-        self.assertIn("swap or move", transition_evidence.guide("Q01"))
-        self.assertIn("six source positions", transition_evidence.guide("Q02"))
-        self.assertNotIn("swap or move", transition_evidence.guide("Q12"))
 
     def test_track_order_and_direction_only_are_immaterial(self):
         self.assertTrue(l1_prediction.matches("tracks", ["CB", "BA"], ["AB", "BC"]))

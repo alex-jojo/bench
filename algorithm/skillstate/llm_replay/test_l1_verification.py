@@ -26,7 +26,10 @@ class BucketReviewTests(unittest.TestCase):
         args = SimpleNamespace()
         self.assertEqual(verification_mode(args, "state_prediction"), "before_l2")
         self.assertIsNone(verification_mode(args, "dependency"))
-        self.assertIn("track sets", task_guidance("state_prediction", "R01"))
+        review = task_guidance("state_prediction", "R01")
+        self.assertIn("pre-action state", review)
+        for iid in ("P01", "Q01", "Q02", "TK01"):
+            self.assertEqual(task_guidance("state_prediction", iid), review)
         self.assertEqual(task_guidance("dependency", "R01"), "")
 
     def test_suite_requires_full_review_coverage_only_for_the_planned_families(self):

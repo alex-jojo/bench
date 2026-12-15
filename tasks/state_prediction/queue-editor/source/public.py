@@ -59,7 +59,7 @@ def public_context(instance):
     return {"protocol": PROTOCOL, "inspection_colors": dict(inspection_colors(instance)), "branch_guide": BRANCH_GUIDE}
 
 
-def effect_guide(instance):
+def rearrangement_guide(instance):
     lookup = "Identify the rearrangement for the chosen key and branch. If a rule table is provided, read rules[action][branch]."
     if instance == "Q01":
         operation = (
@@ -71,7 +71,11 @@ def effect_guide(instance):
             "An order lists six source positions in the original queue, numbered 1 through 6 from front to back. "
             "Form next_state by copying the cards from before in that order."
         )
-    return REFERENCE_GUIDE + "\n\n" + lookup + " " + operation
+    return lookup + " " + operation
+
+
+def effect_guide(instance):
+    return REFERENCE_GUIDE + "\n\n" + rearrangement_guide(instance)
 
 
 def get_record(rows, ident):

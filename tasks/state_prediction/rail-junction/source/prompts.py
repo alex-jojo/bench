@@ -11,6 +11,12 @@ BRANCH_GUIDE = """Classify the assigned pair on the map before the press.
 - disconnected: no route connects the stations.
 Within this instance, the same button and relationship always select the same edit."""
 
+EFFECT_GUIDE = (
+    "Identify the edit for this button and the pre-press relationship of its inspection pair. "
+    "If a rule table is provided, read rules[action][relationship] for the operation and its exact target track. "
+    "The inspection pair selects the relationship. The edit can target any track on the map. Apply that edit once."
+)
+
 
 def map_rules():
     return (ROOT / "public_rules.txt").read_text(encoding="utf-8").strip()
@@ -28,5 +34,7 @@ def prediction_messages(question, *, environment=None):
     question = prediction_question(question, "key")
     context = environment or (public_rules() + "\n\n" + STATE_DEPENDENCE_HINT)
     template = (ROOT / "system_prompt.txt").read_text(encoding="utf-8").strip()
-    return [{"role": "system", "content": template.replace("{public_rules}", context).replace("{reference_guide}", REFERENCE_GUIDE)},
+    system = (template.replace("{public_rules}", context).replace("{reference_guide}", REFERENCE_GUIDE)
+              .replace("{effect_guide}", EFFECT_GUIDE))
+    return [{"role": "system", "content": system},
             {"role": "user", "content": json.dumps(question)}]

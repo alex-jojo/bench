@@ -55,8 +55,7 @@ skill leaves the immediate reward open.""",
     "Q": ("queue", "Predict the full ordered list of card IDs after the action.",
           {"type": "array", "items": {"type": "string"}}),
     "R": ("tracks", """List every track present after the press exactly once.
-The inspected pair alone supplies no edit. If the skill does not determine
-the operation and target, return null. Use [] only for a known empty map.""",
+Use [] only for a known empty map.""",
           {"type": "array", "items": {"type": "string"}}),
 }
 
