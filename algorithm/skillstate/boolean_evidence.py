@@ -41,29 +41,28 @@ Write the skill in your own words without record IDs or example lists."""
 
 PREDICT = l1_prompts.BLIND + """
 
-The target is the correctness of submitted for this input. Under the public
-first-match order, return true if the skill confirms this label, false if
-it rules this label out, and null otherwise."""
+Execute the supplied skill to predict whether it accepts the label in
+submitted. Do not judge the skill's accuracy or solve the task independently.
 
-REVIEW = l1_prompts.CHECK_CLAIM + """
+1. Determine the facts for this input using the public definitions.
+2. Evaluate the skill's explicit conditions in first-match order. Stop at
+   the first match. Use an explicit default only if all prior conditions fail.
+3. Decide what the applicable rule implies for submitted. Ignore contradictions
+   in unrelated or unreachable branches. Never invent a default or infer a converse.
 
-The original bucket's label is skill_label. This record's correct field
-applies to submitted, which can differ from skill_label. A true result
-confirms the sole winner. A false result only excludes submitted and leaves
-every other label undecided by this record.
-
-Return counterexample for a contradiction under the public priority order,
-no_counterexample for agreement or a record outside the claim's scope, and
-uncertain when the evidence cannot settle the claim. Return JSON with verdict,
-claim and reason. Limit each text field to 30 words."""
+Return true if the skill selects submitted.
+Return false if it selects a different label or explicitly excludes submitted.
+Return null if no rule applies, the skill only excludes a different label,
+or missing facts or conflicting applicable claims leave submitted undecided."""
 
 REWRITE = l1_prompts.REBUILD + """
 
 The target is the submitted label shared by the in_bucket records. For each
 of these records, expected is its observed correctness and prediction is the
-earlier estimate. In cross_feedback, correct belongs to that record's
-submitted label, which may differ from skill_label. Rejecting another label
-does not confirm or exclude the target.
+earlier estimate. Each cross_feedback record is a mismatch between the
+skill's prediction and the observed correct value for that record's
+submitted label. True confirms that label as the sole winner. False excludes
+only that label. An unknown prediction supplies no counterexample.
 
 Write the revised skill in your own words. State the target label, the
 condition on the public facts and the predicted correctness. Omit record IDs

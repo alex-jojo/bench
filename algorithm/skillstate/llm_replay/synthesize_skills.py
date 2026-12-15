@@ -58,9 +58,9 @@ def main(*, runner=run_instance, description=__doc__, allow_no_replay=False):
         check.add_argument("--verify-l1-only", dest="verify_l1", action="store_const", const="only",
                            help="Check L1 cards and stop before grouping actions for L2")
         parser.add_argument("--l1-check", choices=CHECKS,
-                            help="Use review (default), predict, or predict_cross for blind in-bucket "
-                                 "prediction and counterexample review across all other buckets in "
-                                 "boolean or the same action in multi_select, state_prediction and dependency")
+                            help="Use review (default) or predict for in-bucket checks. predict_cross adds "
+                                 "blind prediction across all other Boolean buckets or same-action "
+                                 "counterexample review in multi_select, state_prediction and dependency")
         parser.add_argument("--l1-rewrites", type=int, choices=range(MAX_L1_REWRITES + 1),
                             help="Maximum rewrites per L1 card after the initial review "
                                  f"(default 0 for audit only, {MAX_L1_REWRITES} before L2)")

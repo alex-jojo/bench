@@ -59,7 +59,7 @@ class CrossReviewTests(unittest.TestCase):
                     phase = meta["phase"]
                     if phase == "bucket_skill":
                         return label if family == "boolean" else {"skill": label}
-                    if phase == "l1_predict":
+                    if phase in ("l1_predict", "l1_cross_predict"):
                         self.assertEqual(payload["skill"], label)
                         self.assertFalse({"correct", "next_state", "reward", "operation_status"} & payload.keys())
                         return {"prediction": None}
@@ -67,8 +67,11 @@ class CrossReviewTests(unittest.TestCase):
                         return dict(verdict="uncertain", claim="No testable claim", reason="Only a label.")
                     self.assertEqual(phase, "l1_predict_rewrite")
                     self.assertIsNone(payload["in_bucket"][0]["prediction"])
-                    self.assertEqual(payload["cross_feedback"][0]["verdict"], "uncertain")
-                    self.assertEqual(payload["cross_feedback"][0]["claim"], "No testable claim")
+                    if family == "boolean":
+                        self.assertEqual(payload["cross_feedback"], [])
+                    else:
+                        self.assertEqual(payload["cross_feedback"][0]["verdict"], "uncertain")
+                        self.assertEqual(payload["cross_feedback"][0]["claim"], "No testable claim")
                     return label if family == "boolean" else {"skill": label}
 
                 def factory(_):
@@ -79,10 +82,15 @@ class CrossReviewTests(unittest.TestCase):
                 self.assertEqual(manifest["prompt_version"], version)
                 _, receipt = verify_instance(inputs, iid, args, factory, data, cards)
                 self.assertEqual((receipt["passed"], receipt["prediction_counts"]["unknown"]), (0, 2))
-                self.assertEqual((receipt["cross_counts"]["uncertain"], receipt["rewrites"]), (2, 2))
+                abstained = "unknown" if family == "boolean" else "uncertain"
+                self.assertEqual((receipt["cross_counts"][abstained], receipt["rewrites"]), (2, 2))
                 self.assertIn("selected for the same", instructions["bucket_skill"])
                 self.assertIn(l1_prompts.BLIND, instructions["l1_predict"])
-                self.assertIn(l1_prompts.CHECK_CLAIM, instructions["l1_cross_review"])
+                if family == "boolean":
+                    self.assertNotIn("l1_cross_review", instructions)
+                    self.assertEqual(instructions["l1_predict"], instructions["l1_cross_predict"])
+                else:
+                    self.assertIn(l1_prompts.CHECK_CLAIM, instructions["l1_cross_review"])
                 self.assertIn(l1_prompts.REBUILD, instructions["l1_predict_rewrite"])
 
     def test_same_zero_reward_can_refute_a_universal_claim_or_lie_outside_a_condition(self):

@@ -20,6 +20,12 @@ DEFAULT_FAMILIES = frozenset({"multi_select", "boolean", "state_prediction"})
 CROSS_FAMILIES = frozenset({"multi_select", "dependency", "state_prediction", "boolean"})
 
 
+def check_version(family, method):
+    if method == "predict_cross" and family == "boolean":
+        return l1_cross.BOOLEAN_VERSION
+    return CHECKS[method]
+
+
 def verification_mode(args, family):
     mode = getattr(args, "verify_l1", None)
     check = getattr(args, "l1_check", None)
@@ -247,8 +253,8 @@ def verify_instance(inputs, instance, args, factory, data, rows):
         if method == "predict_cross":
             siblings = l1_cross.siblings((task for task, _ in plan), family=inputs.family)
             if inputs.family == "boolean":
-                protocol = [boolean_evidence.PREDICT, boolean_evidence.REVIEW, boolean_evidence.REWRITE,
-                            target_profile, l1_cross.SCHEMA]
+                protocol = [boolean_evidence.system(context), boolean_evidence.PREDICT,
+                            boolean_evidence.REWRITE, target_profile]
             elif inputs.family == "state_prediction":
                 protocol = [l1_prediction.PREDICT, target_profile, transition_evidence.REVIEW,
                             transition_evidence.REWRITE, l1_cross.SCHEMA]
@@ -262,11 +268,12 @@ def verify_instance(inputs, instance, args, factory, data, rows):
         context = inputs.pyramid_context + "\n\n" + task_guidance(
             inputs.family, instance, section_ids_only=ids_only)
         protocol = [REVIEW, REWRITE]
-    signature = digest([CHECKS[method], *protocol, context, plan, rewrites,
+    algorithm = check_version(inputs.family, method)
+    signature = digest([algorithm, *protocol, context, plan, rewrites,
                         vars(factory(root / "count").settings)])
     if manifest.exists() and json.loads(manifest.read_bytes())["input_sha256"] != signature:
         raise ValueError("Changed L1 verification inputs require a fresh output directory")
-    header = dict(algorithm=CHECKS[method], mode=method, input_sha256=signature, max_rewrites=rewrites,
+    header = dict(algorithm=algorithm, mode=method, input_sha256=signature, max_rewrites=rewrites,
                   cards=len(plan), members=sum(len(task["evidence"]) for task, _ in plan))
     if target_profile:
         header["prediction_target"] = target_profile[0]
@@ -300,9 +307,12 @@ def verify_instance(inputs, instance, args, factory, data, rows):
         if method == "predict_cross":
             receipt["cross_members"] = sum(r["cross_members"] for r in reports)
             receipt["without_cross_evidence"] = [r["bucket_id"] for r in reports if not r["cross_members"]]
+            verdicts = l1_cross.BOOLEAN_VERDICTS if inputs.family == "boolean" else l1_cross.VERDICTS
             receipt["cross_counts"] = {
                 label: sum(d["cross_counts"][label] for d in selected.values())
-                for label in l1_cross.VERDICTS}
+                for label in verdicts}
+            if inputs.family == "boolean":
+                receipt["cross_coverage"] = l1_cross.boolean_coverage(receipt["cross_counts"])
     else:
         receipt["scope_supported"] = sum(d["review"]["scope"] == "supported" for d in selected.values())
 

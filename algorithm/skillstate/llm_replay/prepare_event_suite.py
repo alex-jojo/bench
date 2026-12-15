@@ -102,7 +102,7 @@ def build_plan(root, l1_check='review', *, dependency_no_replay=False, state_no_
                 plans[key].update(no_replay=True, algorithm=version, verification_protocol=None)
             predictive_dependency = family == 'dependency' and method in ('predict', 'predict_cross')
             if family in l1_verification.DEFAULT_FAMILIES or predictive_dependency:
-                plans[key]['l1_verification'] = dict(algorithm=l1_verification.CHECKS[method],
+                plans[key]['l1_verification'] = dict(algorithm=l1_verification.check_version(family, method),
                                                      max_rewrites=l1_verification.MAX_L1_REWRITES)
                 if predictive_dependency or (family in ('state_prediction', 'boolean') and method == 'predict_cross'):
                     plans[key]['reuse_l1'] = False
@@ -146,7 +146,8 @@ def validate_library(folder, job):
             errors = values[1] + values[2]
             if expected_l1['mode'] == 'predict_cross':
                 counts = receipt.get('cross_counts', {})
-                verdicts = {'counterexample', 'no_counterexample', 'uncertain'}
+                blind = job['family'] == 'boolean' and expected_l1['algorithm'] == l1_cross.BOOLEAN_VERSION
+                verdicts = set(l1_cross.BOOLEAN_VERDICTS if blind else l1_cross.VERDICTS)
                 if not isinstance(counts, dict) or set(counts) != verdicts:
                     raise ValueError('Invalid L1 cross-bucket verdicts')
                 missing = receipt.get('without_cross_evidence')
@@ -157,7 +158,9 @@ def validate_library(folder, job):
                         or len(set(missing)) != len(missing)
                         or bool(expected_l1['cross_members']) != bool(required - set(missing))):
                     raise ValueError('Incomplete L1 cross-bucket coverage')
-                errors += counts['counterexample'] + counts['uncertain']
+                if blind and receipt.get('cross_coverage') != l1_cross.boolean_coverage(counts):
+                    raise ValueError('Invalid Boolean cross-bucket prediction coverage')
+                errors += counts['counterexample'] + counts.get('uncertain', 0)
             if bool(errors) != bool(unresolved):
                 raise ValueError('Incomplete L1 prediction coverage')
     if 'algorithm' in job:

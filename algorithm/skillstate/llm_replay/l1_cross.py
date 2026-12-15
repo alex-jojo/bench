@@ -1,14 +1,16 @@
-"""Ask the model to review records from other buckets for counterexamples."""
+"""Cross-bucket evidence for blind Boolean prediction and model-reviewed families."""
 from collections import Counter, defaultdict
 
 from jsonschema import Draft7Validator
 
-from .. import boolean_evidence, l1_prompts, transition_evidence
+from .. import l1_prompts, transition_evidence
 from ..python_replay import l2_refinement as baseline
 from .event_family import canonical
 
 VERSION = "l1_bucket_prediction_cross_v2"
 VERDICTS = ("counterexample", "no_counterexample", "uncertain")
+BOOLEAN_VERSION = "l1_boolean_blind_cross_v1"
+BOOLEAN_VERDICTS = ("counterexample", "no_counterexample", "unknown")
 
 REVIEW = l1_prompts.CHECK_CLAIM + """
 
@@ -107,16 +109,19 @@ def validate(value):
     return value
 
 
-def outcome(key, expected, receipts, state_cross, boolean_cross=False):
+def boolean_coverage(counts):
+    total = sum(counts.values())
+    return dict(predicted=total - counts["unknown"], total=total)
+
+
+def outcome(key, expected, receipts, state_cross):
     if receipts is not None:
         return receipts[key]
-    if boolean_cross:
-        return {"correct": expected}
     return {"next_state" if state_cross else "reward": expected}
 
 
 def review(context, skill, items, folder, factory, metadata, *, receipts=None, state_cross=False,
-           boolean_cross=False, request_pool=None):
+           request_pool=None):
     """Expose the observed outcome only to the reviewer, without sibling skills or IDs."""
     counts = Counter(dict.fromkeys(VERDICTS, 0))
     reviews = {}
@@ -125,16 +130,13 @@ def review(context, skill, items, folder, factory, metadata, *, receipts=None, s
 
     def check(entry):
         index, (key, (source, query, expected)) = entry
-        observed = outcome(key, expected, receipts, state_cross, boolean_cross)
+        observed = outcome(key, expected, receipts, state_cross)
         payload = dict(skill=skill, **query, **observed)
-        prompt = (boolean_evidence.messages(context, boolean_evidence.REVIEW, payload) if boolean_cross
-                  else baseline.messages(context, instruction, payload, compact=True))
+        prompt = baseline.messages(context, instruction, payload, compact=True)
         path = folder / "cross" / f"record-{index:04d}"
         reply = baseline.request(factory, path, prompt, SCHEMA, validate,
                                  dict(metadata, phase="l1_cross_review", record_id=key),
                                  retry_truncated=True)
-        if boolean_cross:
-            observed["submitted"] = query["submitted"]
         return key, dict(**reply, **observed, bucket_id=source, source=path.relative_to(folder).as_posix())
 
     # Keep evidence in source order even when the requests finish out of order.
@@ -155,7 +157,11 @@ def rewrite_payload(draft, items, cross_items, *, receipts=None, state_cross=Fal
     for key, result in draft.get("cross_reviews", {}).items():
         if result["verdict"] in ("counterexample", "uncertain"):
             _, query, expected = cross_items[key]
-            observed = outcome(key, expected, receipts, state_cross, boolean_cross)
+            if boolean_cross:
+                feedback.append(dict(**query, prediction=result["prediction"], correct=expected,
+                                     verdict=result["verdict"]))
+                continue
+            observed = outcome(key, expected, receipts, state_cross)
             feedback.append(dict(**query, **observed, verdict=result["verdict"],
                                  claim=result["claim"], reason=result["reason"]))
     return dict(skill=draft["skill"], counts=draft["counts"], in_bucket=own,

@@ -18,7 +18,8 @@ that the same outcome holds for every input.
 
 The four families share [instructions for checking a skill](l1_prompts.py).
 Blind prediction asks for `null` when the skill leaves the answer open.
-Cross review asks for a quoted claim or `uncertain` when no claim is testable.
+Boolean cards also use blind prediction across buckets. The other families
+ask the cross reviewer for a quoted claim or `uncertain` when no claim is testable.
 For example, a card containing only `priority-determination` supplies no rule.
 Rewrites compare recorded examples with verified counterexamples and discard
 unsupported explanations. These are model instructions. The scorer still
@@ -81,29 +82,37 @@ python -m algorithm.skillstate.llm_replay.synthesize_event_l2 CO01 \
    correctness. Each card proposes a testable hypothesis using facts a through f.
    A correct submission confirms a winner. A rejection excludes only the
    submitted label for that input.
-2. [Predict Cross v2](llm_replay/l1_prediction.py) gives the model a card, the
-   input and submitted label. It withholds the recorded answer and accepts
-   `true`, `false` or `null`. Each card then reviews every record in **all
-   other buckets of the same instance**, including other labels. The reviewer
-   sees the card's `skill_label` and the record's original `submitted` and
-   `correct`. A confirmed winner rules out every other label. A rejected
-   submission leaves the winner unknown. For CO01-006, each round has two
-   blind predictions and 18 cross reviews. Across an instance, `cross_members`
-   equals the number of records times the number of other cards.
-   The usual three-rewrite limit and draft ranking apply.
+2. [Predict Cross](llm_replay/l1_prediction.py) uses the same blind prediction
+   for every record in the instance. The model receives only `skill`, `input`
+   and `submitted` after the public instructions. It predicts whether the
+   submitted label wins. A definite winner excludes all other labels. A rule
+   that only excludes one label leaves the others open. For CO01-006, each
+   round has two in-bucket and 18 cross-bucket predictions.
 3. [L2](llm_replay/boolean_policy.py) considers all selected cards, all 20
    observations and all four options, including any option never submitted.
    The first complete response is the solver reference. The writer adds no
    headings, branch templates or example layouts.
 
+The scorer compares each Boolean prediction with the recorded `correct`.
+For example, if the skill selects P3 and the record rejected P1, the predicted
+correctness of P1 is `false`. This agrees with the feedback. Only definite
+mismatches enter `cross_feedback` for a rewrite.
+
+All in-bucket predictions must be definite and correct. Cross-bucket `null`
+counts as `unknown` and does not block a pass. A passing draft can therefore
+have no definite cross predictions. Check `cross_coverage.predicted` against
+`cross_coverage.total` in the round scores and selected L1 receipt.
+Drafts rank by most in-bucket matches, fewest cross conflicts, then fewest
+cross abstentions. The writer allows up to three rewrites.
+
 L1 drafts, L1 rewrites and L2 synthesis use free text. The public condition
 syntax describes the task. The model chooses how to express its skill.
-Only blind predictions and cross reviews have a response schema for scoring.
+Only blind predictions have a response schema for scoring.
 The writer preserves the skill text inside its JSON records and publishes
 it unchanged in both `SKILL.md` and `SKILL_LIBRARY.md`.
 
 Use a fresh plan and output directory. The algorithm suffix is
-`_boolean_free_text_v3`. The L1 check remains `l1_bucket_prediction_cross_v2`,
+`_boolean_free_text_v3`. The Boolean L1 check is `l1_boolean_blind_cross_v1`,
 with `correct` as the target. The single `submitted:*` group selects round 0
 with replay disabled. Reproduce older runs with their original revision.
 Use the shared classification evaluator with a separate solver endpoint.
