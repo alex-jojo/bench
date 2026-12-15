@@ -15,7 +15,14 @@ def messages(context, instruction, payload):
     return [system(context), {"role": "user", "content": content}]
 
 
-INDUCE = """Write one short English paragraph as JSON with the single field skill.
+def skill_text(raw):
+    """Keep the author's entire answer, including any layout the author chose."""
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("Empty Boolean skill")
+    return raw
+
+
+INDUCE = """Write a reusable English skill for this bucket in your own words.
 Inputs were selected for the same submitted label and Boolean correct value.
 Agreement within this bucket alone cannot justify an unconditional rule.
 Derive facts a through f separately for each input using the public definitions.
@@ -76,8 +83,7 @@ comparison unresolved. Check earlier matches before inferring an exception.
 With one-sided evidence, leave the converse open. Give testable conditions
 and the predicted true or false result.
 Use only public facts as conditions. Omit IDs, feedback as an input, frequencies
-and example lists. Return just JSON with skill, one English paragraph of at most
-150 words."""
+and example lists. Write the revised skill in English in your own words."""
 
 
 def observation(member):

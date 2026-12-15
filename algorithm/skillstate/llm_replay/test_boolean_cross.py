@@ -1,27 +1,18 @@
 """Offline Boolean Predict Cross and first-proposal tests on public histories."""
 from collections import Counter
-from copy import deepcopy
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from jsonschema import Draft7Validator
-
 from ..python_replay import l2_refinement as baseline
 from ..python_replay import prepare_suite
-from ..python_replay.bucket_skills import build_tasks
+from ..python_replay.bucket_skills import build_tasks, generate_instance
 from ..python_replay.python_triples import catalog
-from . import boolean_policy, l1_cross, l1_prediction, l2_refinement, prepare_event_suite, selection_policy
+from . import l1_cross, l1_prediction, l2_refinement, prepare_event_suite, selection_policy
 from . import synthesize_event_l2 as cli, synthesize_skills
 from .test_replay import Model
-
-
-def proposal(labels, bucket_id, conditions=("a AND b", "c OR d", "e AND f", "default")):
-    branches = [dict(when=when, effect=label, supporting_buckets=[bucket_id])
-                for when, label in zip(conditions, labels, strict=True)]
-    return dict(rules=[dict(id="R1", event={"submitted": "*"}, branches=branches)], unresolved=[])
 
 
 class BooleanCross(unittest.TestCase):
@@ -67,7 +58,7 @@ class BooleanCross(unittest.TestCase):
             if meta["phase"] == "l1_predict_rewrite":
                 self.assertEqual([(r["submitted"], r["correct"]) for r in data["cross_feedback"]],
                                  [("@example/core", True)] * 2)
-                return {"skill": revised}
+                return revised
             path = data["input"]["path"]
             applies = path.startswith(("sdk/src/payments/", "sdk/tests/payments/"))
             if data["skill"] == revised:
@@ -111,9 +102,17 @@ class BooleanCross(unittest.TestCase):
         drafts = {}
         prompts = []
 
+        final = "## Notes for a new input\n\n- Check earlier matches first.\n- " + labels[0] + " remains possible.\n"
+
         class Capture(Model):
-            def generate(self, prompt, budget, metadata, **kwargs):
+            def generate(model, prompt, budget, metadata, **kwargs):
                 prompts.append(prompt)
+                if metadata["phase"] in ("bucket_skill", "l1_predict_rewrite", "propose"):
+                    self.assertIsNone(kwargs.get("response_format"))
+                    self.assertNotRegex(prompt[1]["content"].rsplit("\n\n", 1)[0],
+                                        r"(?i)JSON|fact_order|layout|one (short )?paragraph|150 words|in unresolved")
+                else:
+                    self.assertEqual(kwargs["response_format"]["type"], "json_schema")
                 return super().generate(prompt, budget, metadata, **kwargs)
 
         def reply(data, meta):
@@ -123,7 +122,7 @@ class BooleanCross(unittest.TestCase):
             if phase == "bucket_skill":
                 self.assertEqual(set(data), {"submitted", "correct", "inputs"})
                 drafts[bid] = data
-                return {"skill": "Initial hypothesis."}
+                return "Initial hypothesis."
             if phase in ("l1_predict", "l1_cross_review"):
                 label, correct = feedback[meta["record_id"]]
                 self.assertEqual(data["submitted"], label)
@@ -148,14 +147,14 @@ class BooleanCross(unittest.TestCase):
                 target = drafts[bid]["submitted"]
                 self.assertCountEqual([(item["submitted"], item["correct"]) for item in data["cross_feedback"]],
                                       [(label, ok) for label, ok in feedback.values() if ok and label != target])
-                return {"skill": "Revised hypothesis."}
+                return "Revised hypothesis."
             self.assertEqual((phase, meta["round"]), ("propose", 0))
             self.assertEqual(data["allowed_labels"], labels)
             self.assertEqual(sum(len(b["inputs"]) for b in data["buckets"]), 20)
             for bucket in data["buckets"]:
                 self.assertEqual(bucket["skill"], "Revised hypothesis.")
                 self.assertEqual(bucket["inputs"], drafts[bucket["bucket_id"]]["inputs"])
-            return proposal(labels, data["buckets"][0]["bucket_id"])
+            return final
 
         out = self.root / iid
         argv = ["writer", iid, "--family", "boolean", "--l1-check", "predict_cross", "--no-replay",
@@ -164,7 +163,7 @@ class BooleanCross(unittest.TestCase):
         with patch.object(synthesize_skills, "model_factory", return_value=lambda _: Capture(reply)), \
                 patch("sys.argv", argv):
             self.assertEqual(cli.main(runner=cli.run_instance, allow_no_replay=True), 0)
-        self.assertTrue(prompts[-1][-1]["content"].startswith(l2_refinement.CHECK_L1 + "\n\n"))
+        self.assertTrue(prompts[-1][-1]["content"].startswith(l2_refinement.CHECK_EVIDENCE + "\n\n"))
         for prompt in prompts:
             self.assertTrue(prompt[0]["content"].startswith(inputs.pyramid_context))
             self.assertNotRegex(prompt[-1]["content"], r"reward|operation_status|thread_id|level_delta|H[01]\d")
@@ -186,7 +185,8 @@ class BooleanCross(unittest.TestCase):
                 for key, review in result["cross_reviews"].items():
                     self.assertEqual((review["submitted"], review["correct"]), feedback[key])
         self.assertEqual(skill, (folder / "SKILL.md").read_bytes().decode())
-        self.assertIn("4. default -> " + labels[-1], skill)
+        self.assertEqual(skill, final)
+        self.assertEqual(cli.read(folder / "manifest.json")["selections"][0]["output_format"], "free_text")
         self.assertFalse(list(folder.rglob("verification.json")))
         self.assertFalse(list(folder.rglob("round-1")))
         suite = Suite("boolean", iid)
@@ -194,171 +194,70 @@ class BooleanCross(unittest.TestCase):
         messages = suite.opening(case, "skill_state", skill, suite.session(case))
         self.assertEqual(json.loads(messages[-1]["content"])["reference_context"], dict(kind="skill", content=skill))
 
-    def test_co01_retry_uses_constrained_slots_and_keeps_evidence(self):
+    def test_free_text_transport_resume_and_handoff(self):
+        from skill_experiments.model import RecordedModel, Settings
         from skill_experiments.family_inputs import FamilyInputs
 
         inputs = FamilyInputs("boolean", "CO01")
-        data = cli.read(self.root / self.jobs["CO01"]["buckets"])
+        job = self.jobs["CO01"]
+        data = cli.read(self.root / job["buckets"])
         rows = [dict(bucket=b, skill="Hypothesis.") for b in build_tasks(data, "CO01")]
         cards, evidence, records = baseline.prepare(rows, data, "CO01")
-        labels = inputs.training("CO01")[0]["initial_observation"]["options"]
-        draft = proposal(labels, "CO01-006", ("a", "b", "c OR d OR e", "default"))
-        draft["unresolved"] = ["Check overlap."]
-        for branch, card in zip(draft["rules"][0]["branches"], cards):
-            branch["supporting_buckets"] = [card["bucket_id"]]
-        expected = deepcopy(draft)
-        expected["rules"][0]["branches"][0]["when"] = "a AND f"
-        requests = []
+        folder = self.root / "free-text"
+        # A model may choose JSON-looking text. It is still the entire skill.
+        text = '  {"skill":"a guard, not a field to extract"}\n'
+        calls = []
 
-        class Writer(Model):
-            def generate(self, prompt, budget, metadata, *, response_format):
-                response = super().generate(prompt, budget, metadata)
-                schema = response_format["json_schema"]["schema"]
-                Draft7Validator(schema).validate(json.loads(response.skill()))
-                requests.append((prompt, schema))
-                return response
+        def transport(payload, metadata):
+            calls.append(metadata["phase"])
+            self.assertNotIn("response_format", payload)
+            self.assertEqual(metadata["round"], 0)
+            message = dict(reasoning_content="", content=text)
+            return dict(model=payload["model"], choices=[dict(message=message, finish_reason="stop")],
+                        usage=dict(prompt_tokens=1, completion_tokens=10, total_tokens=11))
 
-        def reply(payload, meta):
-            self.assertEqual((meta["phase"], meta["round"]), ("propose", 0))
-            self.assertEqual(sum(len(b["inputs"]) for b in payload["buckets"]), 20)
-            if not requests:
-                return draft
-            self.assertIn("Missing facts include f", payload["validation_error"])
-            self.assertIn("X AND (Y OR Z)", payload["validation_error"])
-            self.assertEqual(payload["rejected_candidate"], draft)
-            return dict(layout="1 AND 2 | 3 | 4 OR 5 OR 6", fact_order="afbcde")
+        def factory(path):
+            return RecordedModel(path, Settings(), lambda _: 1, transport)
 
-        folder = self.root / "co-repair"
-
-        def run(callback):
-            return l2_refinement.refine_group(
-                inputs, "CO01", cards, evidence, records, data["schema"], folder, lambda _: Writer(callback),
+        for _ in range(2):
+            result = l2_refinement.refine_group(
+                inputs, "CO01", cards, evidence, records, data["schema"], folder, factory,
                 1, 0, family="submitted:*", proposal_only=True)
+            self.assertEqual(result["policy"], text)
+            self.assertEqual((folder / "SKILL.md").read_bytes(), text.encode())
+        self.assertEqual(calls, ["propose"])
+        self.assertFalse((folder / "round-0/candidate/attempt-2").exists())
 
-        self.assertEqual(run(reply)["policy"], expected)
-        self.assertEqual(len(requests), 2)
-        self.assertIn("Allowed CO condition templates", requests[0][0][-1]["content"])
-        self.assertEqual(requests[1][1]["required"], ["layout", "fact_order"])
-        self.assertEqual(cli.read(folder / "round-0/candidate.json"), expected)
-        self.assertIn("1. a AND f -> ", (folder / "SKILL.md").read_text(encoding="utf-8"))
-        self.assertEqual(run(self.fail)["policy"], expected)
-        self.assertFalse((folder / "round-1").exists())
+    def test_draft_round_trip_and_old_cache_guard(self):
+        from skill_experiments.family_inputs import FamilyInputs
+        from skill_experiments.model import RecordedModel, Settings
 
+        iid = "MX01"
+        inputs = FamilyInputs("boolean", iid)
+        buckets = self.root / self.jobs[iid]["buckets"]
+        tasks = build_tasks(cli.read(buckets), iid)[:1]
+        out = self.root / "draft-cache"
+        answer = "First observation.\r\n\r\n* A possible exception.\n"
+        calls = []
 
-class BooleanPolicyTests(unittest.TestCase):
-    labels = ["A", "B", "C", "D"]
-    cards = [{"bucket_id": "B1"}]
+        def transport(payload, metadata):
+            self.assertNotIn("response_format", payload)
+            calls.append(metadata["phase"])
+            message = dict(reasoning_content="", content=answer)
+            return dict(model=payload["model"], choices=[dict(message=message, finish_reason="stop")],
+                        usage=dict(prompt_tokens=1, completion_tokens=10, total_tokens=11))
 
-    def test_equivalent_grouping_normalizes_without_mutating_raw_candidate(self):
-        for prefix, raw, expected in [
-            ("MX", ["(a OR b)", "(c OR d)", "(e OR f)"], ["a OR b", "c OR d", "e OR f"]),
-            ("MX", [" ( a AND b OR c ) ", "((d))", "e AND f"], ["(a AND b) OR c", "d", "e AND f"]),
-            ("CO", ["((a) AND ((b OR c)))", "d OR e", "f"], ["a AND (b OR c)", "d OR e", "f"]),
-            ("HT", ["a OR ( b AND c )", "(d OR e)", "f"], ["a OR (b AND c)", "d OR e", "f"]),
-            ("OD", ["(a OR b) OR c", "d", "e\tAND   f"], ["a OR b OR c", "d", "e AND f"]),
-        ]:
-            with self.subTest(prefix=prefix, raw=raw):
-                schema, validate = boolean_policy.proposal(prefix, self.cards, self.labels)
-                original = proposal(self.labels, "B1", [*raw, " DEFAULT "])
-                snapshot = deepcopy(original)
-                result = validate(original)
-                self.assertEqual(original, snapshot)
-                self.assertEqual(result, proposal(self.labels, "B1", [*expected, "default"]))
-                self.assertEqual(validate(result), result)
-                Draft7Validator(schema).validate(result)
+        def factory(path):
+            return RecordedModel(path, Settings(), lambda _: 1, transport)
 
-    def test_normalization_never_drops_unsupported_syntax(self):
-        for prefix, condition in [("CO", "(a AND b) OR c"), ("OD", "a AND (b OR c)"),
-                                  ("MX", "a AND (b OR c)"), ("HT", "(a OR b) AND c"),
-                                  ("MX", "(a OR b OR c"), ("CO", "a OR b OR c)"),
-                                  ("OD", "a OR () b OR c"), ("HT", "NOT a AND b AND c"),
-                                  ("OD", "a OR b OR c OR d"), ("MX", "a OR b OR c H01")]:
-            with self.subTest(prefix=prefix, condition=condition), self.assertRaises(ValueError):
-                _, validate = boolean_policy.proposal(prefix, self.cards, self.labels)
-                validate(proposal(self.labels, "B1", [condition, "d", "e OR f", "default"]))
-
-    def test_all_problems_reported_together_and_only_valid_repairs_allowed(self):
-        bad = ["b AND f", "(d is false AND e is false) OR (f AND d is false)", "a AND f", "otherwise"]
-        draft = proposal(["A", "B", "A", "D"], "B1", bad)
-        _, validate = boolean_policy.proposal("HT", self.cards, self.labels)
-        with self.assertRaises(baseline.RuleFieldError) as caught:
-            validate(draft)
-        for detail in ("Branch 2", "negation", "Branch 4", "Missing facts include c",
-                       "Repeated facts include d, f", "Missing ['C']", "repeated ['A']", "X OR (Y AND Z)"):
-            self.assertIn(detail, str(caught.exception))
-        _, wire, assemble = boolean_policy.repair("Public", "HT", dict(allowed_labels=self.labels),
-                                                  draft, caught.exception)
-        valid = dict(layout="1 AND 2 | 3 OR (4 AND 5) | 6", fact_order="bfdeca", label_order=self.labels)
-        for invalid in [dict(fact_order="bfdefa"), dict(layout="1 | 2 | 3 OR 4 OR 5 OR 6"),
-                        dict(label_order=["A"] * 4), dict(unresolved=[])]:
-            self.assertFalse(Draft7Validator(wire).is_valid(dict(valid, **invalid)))
-        Draft7Validator(wire).validate(valid)
-        self.assertEqual(validate(assemble(valid)), proposal(self.labels, "B1", [
-            "b AND f", "d OR (e AND c)", "a", "default"]))
-        draft["rules"][0]["branches"][0]["supporting_buckets"] = ["unknown"]
-        with self.assertRaises(ValueError) as caught:
-            validate(draft)
-        self.assertIn("unknown", str(caught.exception))
-        self.assertIn("Repeated facts", str(caught.exception))
-        self.assertNotIsInstance(caught.exception, baseline.RuleFieldError)
-
-    def test_decoder_choices_and_repair_layouts_follow_each_public_grammar(self):
-        for prefix in ("MX", "CO", "HT", "OD"):
-            schema, validate = boolean_policy.proposal(prefix, self.cards, self.labels)
-            branches = schema["properties"]["rules"]["items"]["properties"]["branches"]
-            choices = branches["items"]["properties"]["when"]["enum"]
-            self.assertIn("default", choices)
-            self.assertNotIn("a AND a", choices)
-            self.assertNotIn("NOT a", choices)
-            self.assertEqual("(a AND b) OR c" in choices, prefix == "MX")
-            self.assertEqual("a AND (b OR c)" in choices, prefix in ("CO", "HT"))
-            self.assertEqual("a OR (b AND c)" in choices, prefix in ("CO", "HT"))
-            for text in choices:
-                if text != "default":
-                    self.assertEqual(boolean_policy.normalize(f" (( {text} )) ", prefix), text)
-            for layout in boolean_policy.layouts(prefix):
-                terms = layout.translate(str.maketrans("123456", "fdecab")).split(" | ")
-                policy = proposal(self.labels, "B1", [*terms, "default"])
-                self.assertEqual(validate(policy), policy)
-
-    def test_label_retry_locks_conditions_and_exhaustion_never_saves_a_candidate(self):
-        schema, validate = boolean_policy.proposal("MX", self.cards, self.labels)
-        draft = proposal(["A", "B", "A", "D"], "B1")
-        evidence = dict(allowed_labels=self.labels)
-
-        def repair(policy, error):
-            prompt, wire, assemble = boolean_policy.repair("Public", "MX", evidence, policy, error)
-            self.assertEqual(wire["required"], ["label_order"])
-            self.assertEqual(len(wire["properties"]["label_order"]["enum"]), 24)
-            self.assertEqual(validate(assemble(dict(label_order=self.labels))), proposal(self.labels, "B1"))
-            return prompt, wire, assemble
-
-        def invalid_reply(payload, meta):
-            if "rejected_candidate" in payload:
-                return dict(label_order=self.labels, fact_order="abcdef")
-            return draft
-
-        with TemporaryDirectory() as tmp:
-            folder = Path(tmp)
-            with self.assertRaises(baseline.InvalidCandidate):
-                baseline.request(lambda _: Model(invalid_reply), folder, baseline.messages("Public", "Propose", evidence),
-                                 schema, validate, {"phase": "propose"}, candidate_cards=self.cards,
-                                 field_repair=repair)
-            self.assertEqual(len(list(folder.glob("attempt-*/error.json"))), 3)
-            self.assertFalse((folder / "result.json").exists())
-
-    def test_public_grammar_and_distinct_winners(self):
-        labels = ["A", "B", "C", "D"]
-        for prefix, mixed in [("MX", "(a AND b) OR c"), ("CO", "a OR (b AND c)"), ("HT", "a AND (b OR c)")]:
-            _, validate = boolean_policy.proposal(prefix, [{"bucket_id": "B1"}], labels)
-            value = proposal(labels, "B1", [mixed, "d OR e", "f", "default"])
-            self.assertEqual(validate(value), value)
-            _, checkout = boolean_policy.proposal("OD", [{"bucket_id": "B1"}], labels)
-            with self.assertRaises(ValueError):
-                checkout(value)
-        for invalid in [proposal(["A", "B", "A", "D"], "B1"), proposal(labels, "unknown"),
-                        proposal(labels, "B1", ["H01", "b AND c", "d OR e OR f", "default"]),
-                        proposal(labels, "B1", ["a", "a AND c", "d OR e OR f", "default"]),
-                        proposal(labels, "B1", ["default", "a OR b", "c AND d", "e OR f"])]:
-            with self.assertRaises(ValueError):
-                validate(invalid)
+        def run():
+            generate_instance(inputs, iid, buckets, out, 1, factory, 0, Settings.model,
+                              tasks=tasks, predictive=True)
+        run()
+        run()
+        self.assertEqual(calls, ["bucket_skill"])
+        self.assertEqual(cli.read(out / iid / "skills.json")[0]["skill"], answer)
+        manifest = out / iid / "manifest.json"
+        manifest.write_text(json.dumps(dict(cli.read(manifest), prompt_version="boolean_correct_predict_v2")))
+        with self.assertRaisesRegex(ValueError, "different prompt version"):
+            run()

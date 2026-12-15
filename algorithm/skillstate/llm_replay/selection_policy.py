@@ -14,7 +14,7 @@ SELECTION_TOOLS = {"GB": "pack", "MR": "enable_device", "OL": "add_section"}
 ACTION_VERSION = EVENT_VERSION + "_action_proposal_only_v1"
 DEPENDENCY_VERSION = EVENT_VERSION + "_dependency_proposal_only_v2"
 STATE_VERSION = EVENT_VERSION + "_state_prediction_proposal_only_v1"
-BOOLEAN_VERSION = EVENT_VERSION + "_boolean_ordered_proposal_only_v2"
+BOOLEAN_VERSION = EVENT_VERSION + "_boolean_free_text_v3"
 
 
 def publication(family, instance, *, tool=None, skill_schema="", l1_check=None):
@@ -38,7 +38,7 @@ def publication(family, instance, *, tool=None, skill_schema="", l1_check=None):
         return STATE_VERSION, "One-Step State Transitions"
     if family in (None, "boolean") and prefix in ("MX", "OD", "CO", "HT"):
         if l1_check == "predict_cross":
-            return BOOLEAN_VERSION, "Boolean Decision Policy"
+            return BOOLEAN_VERSION, "Boolean Skill"
         return ACTION_VERSION, "L2 Skill Library"
     if family is None and prefix in ("P", "Q"):
         return ACTION_VERSION, "L2 Skill Library"
@@ -159,6 +159,9 @@ def publish(folder, policy, records, text):
     dump(folder / "selection.json", dict(selected_round=0, replay=False, records=len(records)))
     target = folder / "SKILL.md"
     tmp = target.with_suffix(".tmp")
-    tmp.write_text(text, encoding="utf-8")
+    if isinstance(policy, str):
+        tmp.write_bytes(text.encode("utf-8"))
+    else:
+        tmp.write_text(text, encoding="utf-8")
     tmp.replace(target)
     return dict(round=0, policy=policy)

@@ -30,7 +30,7 @@ class CrossReviewTests(unittest.TestCase):
         from skill_experiments.family_inputs import FamilyInputs
 
         for family, iid, version, label in (
-            ("boolean", "MX01", "boolean_correct_predict_v2", "priority-determination"),
+            ("boolean", "MX01", "boolean_correct_predict_text_v3", "priority-determination"),
             ("multi_select", "GB01", "multi_select_reward_predict_v1", "pack"),
             ("dependency", "CU01", "dependency_inventory_predict_v3", "processing"),
             ("state_prediction", "R03", "state_transition_predict_v3", "track_map_update"),
@@ -58,7 +58,7 @@ class CrossReviewTests(unittest.TestCase):
                 def respond(payload, meta):
                     phase = meta["phase"]
                     if phase == "bucket_skill":
-                        return {"skill": label}
+                        return label if family == "boolean" else {"skill": label}
                     if phase == "l1_predict":
                         self.assertEqual(payload["skill"], label)
                         self.assertFalse({"correct", "next_state", "reward", "operation_status"} & payload.keys())
@@ -69,7 +69,7 @@ class CrossReviewTests(unittest.TestCase):
                     self.assertIsNone(payload["in_bucket"][0]["prediction"])
                     self.assertEqual(payload["cross_feedback"][0]["verdict"], "uncertain")
                     self.assertEqual(payload["cross_feedback"][0]["claim"], "No testable claim")
-                    return {"skill": label}
+                    return label if family == "boolean" else {"skill": label}
 
                 def factory(_):
                     return Capture(respond)

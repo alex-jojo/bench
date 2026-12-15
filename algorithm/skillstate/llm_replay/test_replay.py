@@ -51,7 +51,7 @@ class Model:
     def generate(self, prompt, budget, metadata, **kwargs):
         payload = json.loads(prompt[-1]["content"].split("\n\nCorrect the previous validation error")[0].rsplit("\n\n", 1)[1])
         result = self.callback(payload, metadata)
-        return SimpleNamespace(skill=lambda: json.dumps(result))
+        return SimpleNamespace(skill=lambda: result if isinstance(result, str) else json.dumps(result))
 
 
 class ReplayTests(unittest.TestCase):

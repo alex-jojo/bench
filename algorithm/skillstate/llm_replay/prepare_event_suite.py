@@ -173,9 +173,20 @@ def validate_library(folder, job):
                 raise ValueError('Action group replay protocol differs from the plan')
             if no_replay and (refinement.get('max_reflections') != 0 or refinement.get('selection') != ['first proposal']):
                 raise ValueError('Expected an unrefined first proposal')
-        if any(entry.get('rules') != 1 or (entry.get('selected_round') != 0 if no_replay
-                                          else entry.get('operational_rules') != 1)
-               for entry in manifest['selections']):
+        if job['algorithm'] == selection_policy.BOOLEAN_VERSION:
+            if not no_replay or job['family'] != 'boolean' or len(manifest['selections']) != 1:
+                raise ValueError('Expected a single free-text Boolean skill')
+            entry = manifest['selections'][0]
+            if entry.get('selected_round') != 0 or entry.get('output_format') != 'free_text':
+                raise ValueError('Expected the first Boolean skill as free text')
+            source = folder / entry['directory']
+            raw = read(source / 'round-0/candidate/result.json')['value']
+            if not isinstance(raw, str) or any(p.read_bytes() != raw.encode('utf-8') for p in (
+                    source / 'SKILL.md', folder / 'SKILL.md', folder / 'SKILL_LIBRARY.md')):
+                raise ValueError('Boolean skill differs from the model response')
+        elif any(entry.get('rules') != 1 or (entry.get('selected_round') != 0 if no_replay
+                                             else entry.get('operational_rules') != 1)
+                 for entry in manifest['selections']):
             raise ValueError('Expected one v8 rule per concrete action')
     expected = {g['event_family'] for g in manifest['groups']}
     if job.get('algorithm') == selection_policy.BOOLEAN_VERSION and expected != {'submitted:*'}:

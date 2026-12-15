@@ -27,7 +27,7 @@ as unknown.
 
 | Family | Fresh L1 prompt version | Blind target |
 |---|---|---|
-| Boolean | `boolean_correct_predict_v2` | Correctness of the submitted label |
+| Boolean | `boolean_correct_predict_text_v3` | Correctness of the submitted label |
 | Multi-select | `multi_select_reward_predict_v1` | Immediate reward for the concrete action |
 | Dependency | `dependency_inventory_predict_v3` | Immediate operation status |
 | State prediction | `state_transition_predict_v3` | Complete next state |
@@ -42,8 +42,8 @@ With `--no-replay`, the [L2 prompt](llm_replay/l2_refinement.py) first asks
 whether L1 skills make incompatible predictions where their conditions overlap.
 The writer checks each claim against the original training triples even when
 the skills agree. Recorded observations take precedence over conflicting
-claims. The writer reports remaining uncertainty in `unresolved` within the
-same proposal.
+claims. Boolean writers express uncertainty in their own words. The other families
+use the `unresolved` field.
 
 ## Boolean classification
 
@@ -91,34 +91,21 @@ python -m algorithm.skillstate.llm_replay.synthesize_event_l2 CO01 \
    blind predictions and 18 cross reviews. Across an instance, `cross_members`
    equals the number of records times the number of other cards.
    The usual three-rewrite limit and draft ranking apply.
-3. [L2](llm_replay/boolean_policy.py) treats submission as one decision. It
-   sees all selected cards, all 20 inputs with feedback and all four options,
-   including any option never submitted. The first valid proposal has three
-   ordered conditions and a default. Each fact and each label occurs once.
-   The response schema limits each condition to the public grammar for its
-   environment. Validation removes redundant parentheses and normalizes
-   spacing while preserving operator grouping.
+3. [L2](llm_replay/boolean_policy.py) considers all selected cards, all 20
+   observations and all four options, including any option never submitted.
+   The first complete response is the solver reference. The writer adds no
+   headings, branch templates or example layouts.
 
-L2 has up to three attempts in round 0. The validator reports invalid
-conditions, repeated or missing facts, and label errors together. When the
-JSON structure and citations are valid, the model repairs the affected fields.
-For condition errors it chooses a three-condition `layout` and a permutation
-of `abcdef` in `fact_order`. For example, `1 AND 2 | 3 | 4 OR 5 OR 6` with
-`afbcde` gives `a AND f`, `b` and `c OR d OR e`. For duplicate labels the
-model chooses a permutation of the four options in `label_order`. The writer
-keeps citations and unresolved notes, reconstructs the four branches and
-validates the full policy before publication. A malformed structure or an
-unknown citation requires a complete retry. L2 does not score training
-examples or run a reflection round.
+L1 drafts, L1 rewrites and L2 synthesis use free text. The public condition
+syntax describes the task. The model chooses how to express its skill.
+Only blind predictions and cross reviews have a response schema for scoring.
+The writer preserves the skill text inside its JSON records and publishes
+it unchanged in both `SKILL.md` and `SKILL_LIBRARY.md`.
 
-Check `runs/boolean-cross/CO01/L2/boolean/CO01/manifest.json` for the
-algorithm suffix `_boolean_ordered_proposal_only_v2`, L1 algorithm
-`l1_bucket_prediction_cross_v2`, `prediction_target` set to `correct`, one
-`submitted:*` group, `replay` set to `false` and `selected_round` set to 0.
-Generate a fresh plan and output directory for v2. Use the original revision
-and plan to reproduce archived v1 runs.
-The solver receives the ordered policy
-and any unresolved alternatives. The full proposal retains the evidence IDs.
+Use a fresh plan and output directory. The algorithm suffix is
+`_boolean_free_text_v3`. The L1 check remains `l1_bucket_prediction_cross_v2`,
+with `correct` as the target. The single `submitted:*` group selects round 0
+with replay disabled. Reproduce older runs with their original revision.
 Use the shared classification evaluator with a separate solver endpoint.
 
 ```sh

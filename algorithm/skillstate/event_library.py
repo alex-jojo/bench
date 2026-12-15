@@ -9,6 +9,7 @@ from .python_replay.bucket_skills import dump
 from .python_replay.effect_buckets import action_section, for_family
 from .llm_replay.event_family import digest, group_evidence, partition
 from .llm_replay.group_refinement import CountedFactory
+from .llm_replay.selection_policy import BOOLEAN_VERSION, selection_publication
 from .python_replay.synthesize_skills import load_l1
 
 
@@ -79,8 +80,8 @@ def run_library(inputs, instance, args, factory, version, refiner, *, partitione
     """Build the same event library with the selected record verification protocol."""
     data = for_family(read(args.buckets), inputs.family)
     allowed, section, cases = training_scope(inputs, instance, data, selection=proposal_only)
+    free_text = version == BOOLEAN_VERSION
     if proposal_only and inputs.family == 'multi_select':
-        from .llm_replay.selection_policy import selection_publication
         version, title = selection_publication(inputs, instance, section)
     folder = args.output / 'L2' / inputs.family / instance
     manifest = folder / 'manifest.json'
@@ -113,7 +114,6 @@ def run_library(inputs, instance, args, factory, version, refiner, *, partitione
         header['replay'] = False
         refiner = partial(refiner, proposal_only=True)
     dump(manifest, {**header, 'status': 'running'})
-    parts = [f'# {title}\n']
     # A plain L1 library uses precisely the same model-authored cards as the L2 run.
     l1 = ['# L1 Skill Library\n', *(f"## {c['bucket_id']}\n\n{c['skill']}\n" for c in cards)]
 
@@ -140,7 +140,11 @@ def run_library(inputs, instance, args, factory, version, refiner, *, partitione
         if read(current / policy_source)['value'] != best['policy']:
             raise ValueError('Selected policy differs from the complete model candidate')
         entry = dict(event_family=group.key, directory=group.directory, selected_round=report['selected_round'],
-                     policy_source=policy_source, rules=len(best['policy']['rules']))
+                     policy_source=policy_source)
+        if free_text:
+            entry['output_format'] = 'free_text'
+        else:
+            entry['rules'] = len(best['policy']['rules'])
         if not proposal_only:
             entry.update(best['report']['counts'])
         if 'operational_policy' in best:
@@ -154,13 +158,23 @@ def run_library(inputs, instance, args, factory, version, refiner, *, partitione
             selected = list(actions.map(partial(build, request_pool=requests), groups))
     else:
         selected = [build(group) for group in groups]
-    parts.extend((folder / entry['directory'] / 'SKILL.md').read_text(encoding='utf-8') for entry in selected)
-    libraries = [('L1_LIBRARY.md', l1), ('SKILL_LIBRARY.md', parts)]
+    if free_text:
+        # One Boolean submission group already contains the complete solver reference.
+        only, = selected
+        library = (folder / only['directory'] / 'SKILL.md').read_bytes()
+    else:
+        parts = [f'# {title}\n']
+        parts.extend((folder / entry['directory'] / 'SKILL.md').read_text(encoding='utf-8') for entry in selected)
+        library = '\n'.join(parts)
+    libraries = [('L1_LIBRARY.md', '\n'.join(l1)), ('SKILL_LIBRARY.md', library)]
     if proposal_only:
-        libraries.append(('SKILL.md', parts))
+        libraries.append(('SKILL.md', library))
     for name, text in libraries:
         target = folder / name
         tmp = target.with_suffix('.tmp')
-        tmp.write_text('\n'.join(text), encoding='utf-8')
+        if isinstance(text, bytes):
+            tmp.write_bytes(text)
+        else:
+            tmp.write_text(text, encoding='utf-8')
         tmp.replace(target)
     dump(manifest, {**header, 'status': 'completed', 'selections': selected})

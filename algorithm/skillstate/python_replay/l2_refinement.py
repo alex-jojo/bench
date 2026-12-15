@@ -363,11 +363,16 @@ class TruncatedResponse(ValueError):
 
 def request(factory, folder, prompt, schema, validate, metadata, *, candidate_cards=None, replay_wire_schema=None,
             candidate_edit=None, field_repair=None, recover_validation=None, retry_truncated=False):
+    """A None schema requests the original completion text without JSON decoding or repair."""
     folder.mkdir(parents=True, exist_ok=True)
     replay = metadata.get("phase") == "verification"
     wire, assemble = candidate_edit or (schema, None)
     response_format = {"type": "json_schema", "json_schema": {"name": "result", "schema": wire}}
-    if replay:
+    if schema is None:
+        if replay or candidate_cards is not None or candidate_edit or field_repair or recover_validation:
+            raise ValueError("Structured edits and replay require a response schema")
+        response_format = None
+    elif replay:
         if replay_wire_schema is None:
             response_format = {"type": "json_object"}
         else:
@@ -419,6 +424,8 @@ def request(factory, folder, prompt, schema, validate, metadata, *, candidate_ca
             generation = model.generate(attempt_prompt, model.settings.extraction_tokens, metadata,
                                         response_format=response_format)
             if retry_truncated and getattr(generation, "finish", None) == "length":
+                if schema is None:
+                    raise TruncatedResponse("The skill reached its token limit.")
                 feedback = "The output reached its token limit. Shorten the answer and close the JSON immediately."
                 raise TruncatedResponse(feedback)
             if replay and getattr(generation, "finish", None) == "length":
@@ -429,7 +436,8 @@ def request(factory, folder, prompt, schema, validate, metadata, *, candidate_ca
                             "keep each reason brief, and close the object immediately.")
             raw = generation.skill()
             try:
-                value = json.loads(raw, object_pairs_hook=unique_keys, parse_constant=invalid_constant)
+                value = raw if schema is None else json.loads(
+                    raw, object_pairs_hook=unique_keys, parse_constant=invalid_constant)
                 if assemble is not None:
                     error = next(Draft7Validator(wire).iter_errors(value), None)
                     if error:

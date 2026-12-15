@@ -249,8 +249,10 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
         raise ValueError("Use a fresh output directory for a different system prompt.")
     manifest = root / "manifest.json"
     version = prompt_version(inputs.family, tasks)
-    if predictive and inputs.family == "boolean":
-        version = "boolean_correct_predict_v2"
+    free_text = predictive and inputs.family == "boolean"
+    decode = boolean_evidence.skill_text if free_text else model_skill
+    if free_text:
+        version = "boolean_correct_predict_text_v3"
     if predictive and inputs.family == "multi_select":
         version = "multi_select_reward_predict_v1"
     if predictive and inputs.family == "dependency":
@@ -277,8 +279,9 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
             old = json.loads((folder / "skill.json").read_bytes())
             if old["bucket"] != bucket or json.loads((folder / old["attempt"] / "calls/000001/request.json").read_bytes())["messages"] != messages:
                 raise ValueError("Bucket or prompt changed in existing output")
-            raw = (folder / old["attempt"] / "calls/000001/final.txt").read_text(encoding="utf-8")
-            if old["skill"] != model_skill(raw):
+            final = folder / old["attempt"] / "calls/000001/final.txt"
+            raw = final.read_bytes().decode("utf-8") if free_text else final.read_text(encoding="utf-8")
+            if old["skill"] != decode(raw):
                 raise ValueError("Saved skill differs from its verified model response")
             return old
         try:
@@ -286,8 +289,8 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
             model = model_factory(folder / attempt)
             raw = model.generate(messages, model.settings.extraction_tokens,
                 dict(endpoint="extraction", phase="bucket_skill", instance=instance, bucket=bucket["id"]),
-                response_format=SKILL_FORMAT).skill()
-            record = dict(bucket=bucket, attempt=attempt, skill=model_skill(raw))
+                response_format=None if free_text else SKILL_FORMAT).skill()
+            record = dict(bucket=bucket, attempt=attempt, skill=decode(raw))
             dump(folder / "skill.json", record)
             print(bucket["id"], "saved", flush=True)
             return record

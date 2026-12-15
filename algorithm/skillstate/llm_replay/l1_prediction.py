@@ -211,7 +211,8 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
         try:
             prompt = messages(context, rewrite, payload)
             revise = partial(baseline.request, factory, update, prompt,
-                             SKILL_FORMAT["json_schema"]["schema"], revision,
+                             None if boolean_cross else SKILL_FORMAT["json_schema"]["schema"],
+                             boolean_evidence.skill_text if boolean_cross else revision,
                              dict(metadata, phase="l1_predict_rewrite", round=n), retry_truncated=True)
             result = request_pool.submit(revise).result() if request_pool is not None else revise()
         except baseline.TruncatedResponse:
@@ -219,7 +220,7 @@ def predict_card(context, instance, bucket, skill, folder, factory, rewrites, ta
             draft["rewrite_error"] = "output_limit"
             dump(update / "truncated.json", {"reason": "output_limit"})
             break
-        skill = result["skill"]
+        skill = result if boolean_cross else result["skill"]
 
     # A strict pass always ranks first. Equal ranks retain the earliest draft.
     selected = max(range(len(rounds)), key=lambda i: draft_rank(rounds[i]))

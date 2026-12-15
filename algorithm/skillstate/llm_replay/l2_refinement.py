@@ -12,13 +12,15 @@ from .event_family import rule_action
 from .replay import FILTERED_JUDGE, JUDGE, summarize, verify
 
 
-CHECK_L1 = """First check for conflicts among the L1 skills. Where their conditions
+CHECK_EVIDENCE = """First check for conflicts among the L1 skills. Where their conditions
 overlap, can their predictions all be true?
 
 Treat each skill as a hypothesis. Check its claims against the original
 training triples (input or state, action, observed result), even when the
 skills agree. If a skill contradicts the training evidence, trust the
-recorded result. Describe any remaining uncertainty in unresolved."""
+recorded result."""
+
+CHECK_L1 = CHECK_EVIDENCE + " Describe any remaining uncertainty in unresolved."
 
 PROTOCOL = "direct_llm_rule_record_v1"
 REFLECT = """Revise the candidate using the independent LLM verdicts for every rule
@@ -107,14 +109,12 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         raise ValueError("Proposal-only publication requires one action without reflections")
     boolean = proposal_only and family == "submitted:*" and inputs.family == "boolean"
     if boolean:
-        prefix = instance[:-2]
         labels = inputs.training(instance)[0]["initial_observation"]["options"]
-        schema, validate = boolean_policy.proposal(prefix, cards, labels)
+        schema, validate = None, boolean_evidence.skill_text
         evidence = boolean_policy.evidence(cards, records, labels)
         evidence_format = "boolean_submission_buckets_v1"
         evidence_guide = ""
-        proposal, reflection = boolean_policy.PROPOSE + "\n" + boolean_policy.syntax(prefix), None
-        field_repair = partial(boolean_policy.repair, inputs.pyramid_context, prefix, evidence)
+        proposal, reflection = boolean_policy.PROPOSE, None
         protocol, judge = selection_policy.BOOLEAN_VERSION, None
     elif family is None:
         schema = baseline.scoped_policy_schema(cards)
@@ -200,7 +200,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         if protocol == selection_policy.SELECTION_VERSION:
             proposal += "\n" + selection_policy.CONDITIONS
     if proposal_only:
-        proposal = CHECK_L1 + "\n\n" + proposal
+        proposal = (CHECK_EVIDENCE if boolean else CHECK_L1) + "\n\n" + proposal
     if not 0 <= max_reflections <= 3:
         raise ValueError("At most three reflection rounds are supported")
     folder.mkdir(parents=True, exist_ok=True)
@@ -235,7 +235,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         try:
             propose = partial(baseline.request, factory, current / "candidate", prompt, schema, validate,
                               {"endpoint": "extraction", "phase": "propose" if round_id == 0 else "reflection",
-                               "instance": instance, "round": round_id}, candidate_cards=cards,
+                               "instance": instance, "round": round_id}, candidate_cards=None if boolean else cards,
                               field_repair=field_repair)
             policy = propose() if request_pool is None else request_pool.submit(propose).result()
         except baseline.InvalidCandidate as exc:
@@ -247,7 +247,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         dump(current / "candidate.json", policy)
         if proposal_only:
             if boolean:
-                text = boolean_policy.render(policy)
+                text = policy
             else:
                 text = selection_policy.render(policy) if compact else action_rules.render(policy, cards)
             return selection_policy.publish(folder, policy, records, text)
