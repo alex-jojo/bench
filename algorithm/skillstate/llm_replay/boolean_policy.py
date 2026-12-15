@@ -4,17 +4,16 @@ from collections import defaultdict
 from .. import boolean_evidence
 
 
-PROPOSE = """Write a reusable English skill that helps solve new inputs in this
-instance. Compare all twenty observations with the selected L1 hypotheses.
-Use the public fact definitions to check how conditions and their priority
-explain the observed submissions. A correct submission identifies the winner
-for that input. An incorrect one excludes only the submitted label.
-An option can have no confirmed examples.
+# The shared CHECK_EVIDENCE instruction precedes this field mapping.
+PROPOSE = """Each bucket contains an L1 skill and its original observations.
+Each entry in inputs forms one training triple with the bucket's submitted
+label and correct value. The allowed_labels list includes all four options,
+even those without a confirmed example. Its order does not imply priority.
 
-Explain how to apply the best supported conclusions to a new observation.
-Distinguish uncertain alternatives when the training evidence cannot decide
-between them. Labels, frequencies and record IDs are not input features.
-Choose whatever presentation makes the skill useful to a reader."""
+Write one English skill for a reader who will see a new input from this
+instance without the histories. Explain the supported conditions on the
+public facts, their first-match order and the default. Describe uncertainty
+where the evidence leaves alternatives open. Use your own words and format."""
 
 
 def evidence(cards, records, labels):
