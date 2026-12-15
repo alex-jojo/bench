@@ -1,5 +1,5 @@
 """OL v3 company policies. Only the appointment is universal."""
-from .core import CATALOG
+from multi_select.given_rules import boolean_predicate, format_policy
 
 
 # Each row is in section order b, c, d, e, f, x, y. Adjacent companies
@@ -20,13 +20,12 @@ POLICIES = {
     "OL12": ("M&R", "M&!T", "!E&!R", "!S", "!S&!R", "S|!M", "M|!T"),
 }
 
-# Positive and negative phrases complete "the employee ...".
 FACTS = {
-    "T": ("cohort_training", "attends cohort training", "does not attend cohort training"),
-    "E": ("company_equipment", "receives company equipment", "receives no company equipment"),
-    "M": ("cross_city_move", "moves from another city", "stays in the same city"),
-    "S": ("support_requested", "has requested relocation support", "has not requested relocation support"),
-    "R": ("normally_remote", "usually works remotely", "usually works on site"),
+    "T": "cohort_training",
+    "E": "company_equipment",
+    "M": "cross_city_move",
+    "S": "support_requested",
+    "R": "normally_remote",
 }
 
 
@@ -39,20 +38,11 @@ def terms(rule):
 def applies(rule, flags):
     operator, literals = terms(rule)
     combine = any if operator == "|" else all
-    return combine(flags[FACTS[token[-1]][0]] != token.startswith("!") for token in literals)
-
-
-def describe(rule):
-    operator, literals = terms(rule)
-    phrases = [FACTS[token[-1]][2 if token.startswith("!") else 1] for token in literals]
-    if operator == "|":
-        return " or ".join(phrases) + ", or both"
-    return " and ".join(phrases)
+    return combine(flags[FACTS[token[-1]]] != token.startswith("!") for token in literals)
 
 
 def policy_text(company):
-    lines = [f"Section policy for {company}", "Always include a (Appointment)."]
+    policy = {"a": {}}
     for key, rule in zip(CONDITIONAL, POLICIES[company], strict=True):
-        title = CATALOG[key]["title"]
-        lines.append(f"Include {key} ({title}) exactly when the employee {describe(rule)}.")
-    return "\n".join(lines) + "\n"
+        policy[key] = boolean_predicate(rule, FACTS)
+    return format_policy(f"Complete section policy for {company}", policy) + "\n"

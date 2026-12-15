@@ -238,11 +238,10 @@ class InteractiveTests(unittest.TestCase):
         env = Env("OL04")
         case = env.tests[0]
         rules = env.rules()
-        self.assertIn("Always include a (Appointment).", rules)
-        self.assertIn("exactly when the employee usually works remotely or receives no company equipment, or both.", rules)
-        self.assertEqual(rules.count("exactly when"), 7)
-        self.assertNotIn("Never include", rules)
-        self.assertNotIn("=true", rules)
+        self.assertIn("- a: always", rules)
+        self.assertIn("- d: when normally_remote=true or company_equipment=false", rules)
+        self.assertEqual(rules.count(": when "), 7)
+        self.assertNotIn(": never", rules)
         for method, context in (("direct", ""), ("given_rules", rules), ("direct20", ""), ("skill", "Frozen skill")):
             with self.subTest(method=method):
                 plain = env.case_opening(case, method, context, show_step_rewards=False, turn_prompt=None)

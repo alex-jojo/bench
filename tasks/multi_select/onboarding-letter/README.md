@@ -59,7 +59,7 @@ The `direct` and `given_rules` conditions use the same work orders, interface, s
 
 Interactive prompts explain historical step rewards and final grading. This explanation includes no training examples or live scores. Only `direct20` supplies historical attempts during execution. Single-response prompts include the history guide only with those attempts. Skill creation retains the original training guide.
 
-The [policy generator](source/policies.py) pairs each predicate with its English condition. The [verifier](source/verify.py) checks the English rules against the company predicates on all 32 possible profiles.
+The [policy generator](source/policies.py) renders one rule per section in the [shared format](../suite/given_rules.py). For example, working on site corresponds to `normally_remote=false`. The [verifier](source/verify.py) checks the rendered rules against the company predicates on all 32 possible profiles.
 
 Exact success requires a valid submission with exactly one copy of every applicable section, in any order. Partial credit is the fraction of required sections present. An extra section, a duplicate or a missing submission gives zero partial credit.
 

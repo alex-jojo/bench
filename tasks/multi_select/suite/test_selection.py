@@ -4,9 +4,25 @@ import unittest
 from unittest.mock import patch
 
 from . import INSTANCES, histories, messages, policy, profile_for_record, question, required_ids, score
+from .verify_rules import selected_ids
 
 
 class SelectionTests(unittest.TestCase):
+    def test_given_rules_match_both_protocols_and_all_answer_keys(self):
+        from experiments.four_systems.experiment import Env
+
+        for instance in INSTANCES:
+            rules = policy(instance)
+            env = Env(instance)
+            self.assertEqual(env.rules(), rules, instance)
+            for case in env.tests:
+                with self.subTest(instance=instance, case=case["id"]):
+                    public = question(instance, case["id"])
+                    actual = selected_ids(rules, public["catalog"], public["profile"])
+                    self.assertEqual(actual, required_ids(instance, case["id"]))
+                    _, user = env.case_opening(case, "given_rules", rules, show_step_rewards=False)
+                    self.assertEqual(user["content"].count("### Reference material (rules)\n\n" + rules), 1)
+
     def test_suite(self):
         self.assertEqual(len(INSTANCES), 48)
         for instance in INSTANCES:

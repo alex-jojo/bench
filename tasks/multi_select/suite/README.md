@@ -36,6 +36,8 @@ python -m unittest multi_select.test_selection
 
 The direct condition supplies the public case alone. The given-rules condition appends the instance policy to the input. Both use the same system prompt and profile. The direct20 condition supplies the 20 public histories, and the skill condition accepts a learned reference. Author rules and answer keys are stored separately from public inputs.
 
+All four environments use the [same rule format](given_rules.py) for `given_rules` in both protocols. Each catalog ID has one line with `always`, `never` or `when` followed by field comparisons. Field names and values match the public fact definitions. Conditions use `and` and inclusive `or`. For example, `- y: when support_requested=true or normally_remote=false` includes `y` when either comparison holds or both do. The work order stays in English. Only the Given Rules baseline receives the instance policy. PR's inspection and reporting instructions remain in the interactive work order.
+
 ## Interactive test trajectories
 
 Run held-out cases with the shared evaluator. Set `OPENAI_COMPATIBLE_BASE_URL` to the model API root ending in `/v1`.

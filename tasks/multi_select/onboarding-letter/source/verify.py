@@ -2,6 +2,7 @@
 from itertools import combinations, product
 import json
 
+from multi_select.verify_rules import selected_ids
 from multi_select.training_design import record_label, verify_exploration
 from multi_select.structured_history import CHAT_FILE, structured_record
 
@@ -13,38 +14,14 @@ from .fixtures import FLAGS, SUBMIT, TEST_PROFILES, add_section, build_chats, ex
 
 
 def verify_policy_text(policy, profiles, targets):
-    """Interpret the English clauses independently of the fixture predicates."""
-    clauses = {
-        "attends cohort training": ("cohort_training", True),
-        "does not attend cohort training": ("cohort_training", False),
-        "receives company equipment": ("company_equipment", True),
-        "receives no company equipment": ("company_equipment", False),
-        "moves from another city": ("cross_city_move", True),
-        "stays in the same city": ("cross_city_move", False),
-        "has requested relocation support": ("support_requested", True),
-        "has not requested relocation support": ("support_requested", False),
-        "usually works remotely": ("normally_remote", True),
-        "usually works on site": ("normally_remote", False),
-    }
-    _, always, *conditional = policy.splitlines()
-    assert always == "Always include a (Appointment)."
-    rules = {}
-    for key, line in zip("bcdefxy", conditional, strict=True):
-        prefix = f"Include {key} ({CATALOG[key]['title']}) exactly when the employee "
-        assert line.startswith(prefix) and line.endswith(".")
-        condition = line[len(prefix):-1]
-        assert condition.endswith(", or both") == (" or " in condition)
-        groups = condition.removesuffix(", or both").split(" or ")
-        rules[key] = [[clauses[term] for term in group.split(" and ")] for group in groups]
+    """Compare the rendered rules with the original predicates on all profiles."""
     for profile, target in zip(profiles, targets, strict=True):
-        facts = set(zip(FLAGS, profile, strict=True))
-        selected = {"a"}
-        selected.update(key for key, groups in rules.items() if any(facts.issuperset(group) for group in groups))
+        selected = selected_ids(policy, CATALOG, dict(zip(FLAGS, profile, strict=True)))
         assert selected == set(target), (profile, selected, set(target))
 
 
 def verify_contrasts(profiles, targets, test_profiles):
-    """Check actual decisions, independently of the encoded policy and English text."""
+    """Check actual decisions, independently of the encoded policy and rendered rules."""
     by_profile = dict(zip(profiles, targets, strict=True))
     assert set.intersection(*(set(target) for target in targets)) == {"a"}
     assert set.union(*(set(target) for target in targets)) == set(CATALOG)

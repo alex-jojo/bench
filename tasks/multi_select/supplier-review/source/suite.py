@@ -54,16 +54,24 @@ class PolicySession(Session):
 
 
 def applicability_rules(policy):
+    from multi_select.given_rules import format_policy
+
     validate_policy(policy)
-    settlement = {"S1": "Only overseas applications require a settlement check. Overseas/direct requires C; overseas/platform requires D. Domestic applications require neither C nor D.",
-        "S2": "Every application requires one settlement check. Direct requires C; platform requires D, in both regions.",
-        "S3": "Only domestic applications require a settlement check. Domestic/direct requires C; domestic/platform requires D. Overseas applications require neither C nor D."}[policy["settlement"]]
-    data = "E is required exactly when data_access=personal." if policy["data"] == "E1" else "E is required exactly when data_access is anonymous or personal."
-    onsite = "F is required exactly when onsite_service=true." if policy["onsite"] == "F1" else "F is required exactly when onsite_service=true AND supplier_tier=premium."
-    return "\n".join(["The complete applicability policy for this organization follows.", "A and B are always required.",
-        settlement, data, onsite])
+    region = {"S1": {"settlement_region": "overseas"}, "S2": {},
+              "S3": {"settlement_region": "domestic"}}[policy["settlement"]]
+    access = ("personal",) if policy["data"] == "E1" else ("anonymous", "personal")
+    onsite = {"onsite_service": True}
+    if policy["onsite"] == "F2":
+        onsite["supplier_tier"] = "premium"
+    return format_policy("Complete applicability policy for this organization", {
+        "A": {}, "B": {},
+        "C": {**region, "settlement_channel": "direct"},
+        "D": {**region, "settlement_channel": "platform"},
+        "E": [{"data_access": value} for value in access],
+        "F": onsite,
+    })
 
 
 def complete_rules(policy):
-    return "\n".join([applicability_rules(policy), "Inspect every applicable check, in any order. Report exactly the applicable set with this episode's observed finding and evidence_id for each check.",
-        "Use request_changes if any applicable finding is not consistent; otherwise approve. Inapplicable material defects do not change the decision."])
+    # The interactive work order already specifies inspection, reporting and the decision.
+    return applicability_rules(policy)

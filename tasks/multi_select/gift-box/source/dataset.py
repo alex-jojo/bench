@@ -4,7 +4,6 @@ from pathlib import Path
 
 from skill_experiments.execution_reference import with_reference
 from skill_experiments.induction_prompts import induction_system
-from .core import clauses
 
 
 PACKAGE = Path(__file__).resolve().parent
@@ -71,18 +70,8 @@ def format_records(records):
 
 
 def format_rules(policy):
-    rules = []
-    for item, predicate in policy.items():
-        if predicate is None:
-            condition = "never"
-        elif not predicate:
-            condition = "always"
-        else:
-            alternatives = [" and ".join(f"{key}={str(value).lower()}" for key, value in group.items())
-                            for group in clauses(predicate)]
-            condition = "when " + " or ".join(alternatives)
-        rules.append(f"- {item}: {condition}")
-    return "Complete packing policy for this store:\n" + "\n".join(rules)
+    from multi_select.given_rules import format_policy
+    return format_policy("Complete packing policy for this store", policy)
 
 
 def execution_messages(root, ident, condition="direct", skill=None):
