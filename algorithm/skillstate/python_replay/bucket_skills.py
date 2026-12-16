@@ -16,19 +16,6 @@ All members share the recorded event and outcome. Use condition_statistics to co
 
 Preserve the action arguments, outcome values and feedback timing. Cite supporting case and action IDs as evidence. An observed reward alone does not identify which earlier choice earned it. A rejected answer rules out only the submitted answer for that case. Keep generalizations scoped to the observed records; one outcome bucket cannot establish causality, necessity or sufficiency."""
 
-SELECTION_PREDICTION = """Infer when this concrete action earns its recorded
-immediate reward. The examples were selected for the same action and outcome.
-Agreement within the bucket alone cannot justify an unconditional rule.
-Compare pre-action facts that co-occur or vary using condition_statistics
-and the original records. Check arguments, validity and prior attempts.
-A zero on a repeated or invalid call cannot establish that the option was
-unwanted. Keep later task success separate from the immediate reward.
-
-State a testable condition, the action with its arguments, and the predicted
-reward of 0 or 1. Keep single examples tentative. Treat missing facts as
-unknown and leave the converse open. Never use IDs or later feedback as
-conditions. Return only JSON with skill, one concise English paragraph."""
-
 DEPENDENCY_USER = """Write one concise English Markdown paragraph in a JSON object with a single string field named "skill". Preserve the evidence for this action's possible prerequisites and immediate effect.
 
 Name the action and argument bindings. Report the immediate result, including exact output names added, removed or replaced, or the recorded failure or no-effect status. Separate processing from later acceptance of the deliverable. Keep resource costs brief.
@@ -95,8 +82,6 @@ def bucket_messages(system, bucket, *, family=None, compact=False, predictive=Fa
             from .dependency_evidence import induction_member
             prompt += DEPENDENCY_PREDICTION
             bucket = dict(bucket, evidence=[induction_member(m, bucket["event"]) for m in bucket["evidence"]])
-    elif predictive and family == "multi_select":
-        prompt = SELECTION_PREDICTION
     elif "effect" in bucket:
         prompt = USER.replace("event and outcome", "event and effect")
         prompt += """
@@ -253,8 +238,6 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
     decode = boolean_evidence.skill_text if free_text else model_skill
     if free_text:
         version = "boolean_correct_predict_text_v3"
-    if predictive and inputs.family == "multi_select":
-        version = "multi_select_reward_predict_v1"
     if predictive and inputs.family == "dependency":
         version = "dependency_inventory_predict_v3"
     if predictive and inputs.family == "state_prediction":
@@ -273,7 +256,8 @@ def generate_instance(inputs, instance, buckets, output, workers, model_factory,
     def generate(bucket):
         folder = root / bucket["id"]
         folder.mkdir(exist_ok=True)
-        messages = bucket_messages(system, bucket, family=inputs.family, predictive=predictive, compact=predictive)
+        messages = bucket_messages(system, bucket, family=inputs.family, predictive=predictive,
+                                   compact=predictive and inputs.family == "dependency")
         if (folder / "skill.json").is_file():
             old = json.loads((folder / "skill.json").read_bytes())
             if old["bucket"] != bucket or json.loads((folder / old["attempt"] / "calls/000001/request.json").read_bytes())["messages"] != messages:

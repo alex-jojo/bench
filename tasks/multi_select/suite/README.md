@@ -15,8 +15,6 @@ Each of the 48 instances contains 20 distinct training profiles, one labeled tra
 
 Both skill creation and evaluation include the same [policy guidance](scenarios.py) on option names. It tells the model that everyday expectations can differ from the policy and directs it to the available evidence. This applies to interactive and single-response runs, including the expanded OL draft view. Archived training chats retain their original system messages.
 
-During skill creation, all methods receive a [shared suggestion](scenarios.py) to express inferred rules using the public fields and values in Boolean expressions and to preserve uncertainty. The suggestion gives no examples or rule templates. Held-out prompts omit this writing advice.
-
 ## Run a case
 
 All GB, PR, MR and OL methods default to interactive legal-action decoding with Qwen3-4B. The evaluator loads its matching local tokenizer from `storage/models/Qwen3-4B` or `--tokenizer PATH`. OL uses the expanded draft view and current company policies with hidden feedback. The explicit flags `--protocol interactive --legal-actions` and, for OL, `--ol-v1-id-only` remain valid. Use the original revision to reproduce an archived run.

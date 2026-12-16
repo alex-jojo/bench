@@ -12,9 +12,13 @@ Use a fresh output directory when changing inputs or verification settings.
 
 ## Predict Cross prompts
 
-Fresh L1 drafts describe a condition and its predicted result. Rows within
-a bucket share an outcome by construction. Agreement alone cannot establish
-that the same outcome holds for every input.
+For GB, PR, MR and OL, the L1 writer summarizes the evidence in one English
+Markdown paragraph per bucket. It reports condition counts, action arguments,
+observed effects and supporting case and action IDs. The writer receives
+standard JSON with spaces after commas and colons. Predict Cross then checks
+the draft against immediate rewards. The other families ask for a condition
+and its predicted result during drafting. Rows within a bucket share an
+outcome by construction, so agreement alone cannot establish a universal rule.
 
 The four families share [instructions for checking a skill](l1_prompts.py).
 Blind prediction asks for `null` when the skill leaves the answer open.
@@ -29,11 +33,12 @@ as unknown.
 | Family | Fresh L1 prompt version | Blind target |
 |---|---|---|
 | Boolean | `boolean_correct_predict_text_v3` | Correctness of the submitted label |
-| Multi-select | `multi_select_reward_predict_v1` | Immediate reward for the concrete action |
+| Multi-select | `condition_counts_with_case_outcomes_v2` | Immediate reward for the concrete action |
 | Dependency | `dependency_inventory_predict_v3` | Immediate operation status |
 | State prediction | `state_transition_predict_v4` | Complete next state |
 
-The L1 manifest records the draft prompt version. Verification fingerprints
+The L1 manifest records the draft prompt version. Multi-select inputs without
+case outcomes use `condition_counts_model_skill_v1`. Verification fingerprints
 include the prediction, review and rewrite instructions. Reusing archived
 cards skips induction for those cards.
 

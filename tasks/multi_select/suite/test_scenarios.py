@@ -4,11 +4,18 @@ import unittest
 from experiments.four_systems.experiment import Env
 from meeting_room_env.core import DEVICES
 from multi_select import INSTANCES, messages, question
-from multi_select.scenarios import OPTION_GUIDANCE, SKILL_RULE_GUIDANCE
+from multi_select.scenarios import OPTION_GUIDANCE
 from onboarding_letter_env.core import CATALOG
 
 
 class ScenarioTests(unittest.TestCase):
+    def assert_shared_guidance(self, system, user=""):
+        self.assertEqual(system.count(OPTION_GUIDANCE), 1)
+        self.assertIn("### Policy\n\n" + OPTION_GUIDANCE, system)
+        for text in (system, user):
+            self.assertNotIn("Prefer Boolean expressions", text)
+            self.assertNotIn("State only what the evidence supports and preserve any uncertainty", text)
+
     def test_option_guidance_is_shared_by_learning_and_evaluation(self):
         from evaluation.baseline_suites import CONTROLS, METHODS, Suite
         from skill_experiments.family_inputs import FamilyInputs
@@ -27,18 +34,14 @@ class ScenarioTests(unittest.TestCase):
                 }
                 for stage, system in learning.items():
                     with self.subTest(instance=instance, protocol=protocol, stage=stage):
-                        self.assertEqual(system.count(OPTION_GUIDANCE), 1)
-                        self.assertEqual(system.count(SKILL_RULE_GUIDANCE), 1)
-                        self.assertIn("### Policy\n\n" + OPTION_GUIDANCE + "\n\n" + SKILL_RULE_GUIDANCE, system)
+                        self.assert_shared_guidance(system)
                 for method in METHODS:
                     with self.subTest(instance=instance, protocol=protocol, method=method):
                         skill = "" if method in CONTROLS else "Example skill"
                         system, user = suite.opening("Q01", method, skill, None)
-                        self.assertEqual(system["content"].count(OPTION_GUIDANCE), 1)
-                        self.assertIn("### Policy\n\n" + OPTION_GUIDANCE, system["content"])
-                        self.assertNotIn(SKILL_RULE_GUIDANCE, system["content"] + user["content"])
+                        self.assert_shared_guidance(system["content"], user["content"])
 
-    def test_native_skill_prompts_include_rule_guidance(self):
+    def test_native_skill_prompts_use_shared_option_guidance(self):
         from experiments.four_systems.experiment import PR
         from gift_box_env.dataset import induction_messages
         from meeting_room_env.prompts import learning_rules
@@ -46,7 +49,7 @@ class ScenarioTests(unittest.TestCase):
 
         for text in (learning_rules(), PR.induction_messages("PR01")[0]["content"],
                      induction_messages(instance_dir("GB01"))[0]["content"]):
-            self.assertEqual(text.count(SKILL_RULE_GUIDANCE), 1)
+            self.assert_shared_guidance(text)
 
     def test_systems_define_every_public_fact_and_value(self):
         for family in ("GB", "PR", "MR", "OL"):

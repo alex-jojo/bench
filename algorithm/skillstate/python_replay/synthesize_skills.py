@@ -131,7 +131,7 @@ def load_l1(inputs, instance, args, factory, scope, data, *, generate=generate_i
     root = args.output / "L1" / scope
     check = getattr(args, "l1_check", None)
     if ((inputs.family == "dependency" and check in ("predict", "predict_cross"))
-            or (inputs.family in ("state_prediction", "boolean", "multi_select") and check == "predict_cross")):
+            or (inputs.family in ("state_prediction", "boolean") and check == "predict_cross")):
         generate = partial(generate, predictive=True)
     tasks = None
     if args.l1_root is not None:

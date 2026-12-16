@@ -31,7 +31,8 @@ class CrossReviewTests(unittest.TestCase):
 
         for family, iid, version, label in (
             ("boolean", "MX01", "boolean_correct_predict_text_v3", "priority-determination"),
-            ("multi_select", "GB01", "multi_select_reward_predict_v1", "pack"),
+            # The two action records below exclude episode completion steps.
+            ("multi_select", "GB01", "condition_counts_model_skill_v1", "pack"),
             ("dependency", "CU01", "dependency_inventory_predict_v3", "processing"),
             ("state_prediction", "R03", "state_transition_predict_v4", "track_map_update"),
         ):
@@ -84,7 +85,10 @@ class CrossReviewTests(unittest.TestCase):
                 self.assertEqual((receipt["passed"], receipt["prediction_counts"]["unknown"]), (0, 2))
                 abstained = "unknown" if family == "boolean" else "uncertain"
                 self.assertEqual((receipt["cross_counts"][abstained], receipt["rewrites"]), (2, 2))
-                self.assertIn("selected for the same", instructions["bucket_skill"])
+                if family == "multi_select":
+                    self.assertIn("Cite supporting case and action IDs", instructions["bucket_skill"])
+                else:
+                    self.assertIn("selected for the same", instructions["bucket_skill"])
                 self.assertIn(l1_prompts.BLIND, instructions["l1_predict"])
                 if family == "boolean":
                     self.assertNotIn("l1_cross_review", instructions)
@@ -92,6 +96,40 @@ class CrossReviewTests(unittest.TestCase):
                 else:
                     self.assertIn(l1_prompts.CHECK_CLAIM, instructions["l1_cross_review"])
                 self.assertIn(l1_prompts.REBUILD, instructions["l1_predict_rewrite"])
+
+    def test_multi_select_cross_uses_evidence_paragraphs_and_standard_json(self):
+        from skill_experiments.family_inputs import FamilyInputs
+
+        for iid in ("GB04", "PR05", "MR06", "OL07"):
+            with self.subTest(instance=iid):
+                inputs = FamilyInputs("multi_select", iid)
+                data = group(project_inputs(inputs, iid))
+                args = SimpleNamespace(l1_check="predict_cross", l1_root=None,
+                                       buckets=self.root / f"{iid}.json", output=self.root,
+                                       workers=1, gpu=0)
+                args.buckets.write_text(json.dumps(data), encoding="utf-8")
+                prompts = []
+
+                class Capture(Model):
+                    def generate(model, prompt, budget, metadata, **kwargs):
+                        prompts.append(prompt[-1]["content"])
+                        return super().generate(prompt, budget, metadata, **kwargs)
+
+                def factory(_):
+                    return Capture(lambda *_: {"skill": "A recorded action and its observed effect."})
+
+                cards = synthesize_skills.load_l1(inputs, iid, args, factory, inputs.family, data)
+                manifest = cli.read(self.root / "L1" / inputs.family / iid / "manifest.json")
+                self.assertEqual(manifest["prompt_version"], "condition_counts_with_case_outcomes_v2")
+                self.assertEqual(len(prompts), len(cards))
+                self.assertTrue(prompts)
+                for text in prompts:
+                    instruction, payload = text.rsplit("\n\n", 1)
+                    self.assertIn("skill field contains the finished paragraph", instruction)
+                    self.assertIn("Give counts out of the full bucket", instruction)
+                    self.assertIn("Cite supporting case and action IDs", instruction)
+                    self.assertNotIn("Keep the response brief", instruction)
+                    self.assertEqual(payload, json.dumps(json.loads(payload), ensure_ascii=False))
 
     def test_same_zero_reward_can_refute_a_universal_claim_or_lie_outside_a_condition(self):
         query = dict(state={"first_order": False}, action={"tool": "pack", "arguments": {"item": "d"}})
