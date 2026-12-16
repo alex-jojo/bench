@@ -14,7 +14,7 @@ from ..python_replay.prepare_suite import prepare
 from ..python_replay.python_triples import project_inputs
 from . import l1_cross, l1_prediction, prepare_event_suite, selection_policy, synthesize_skills
 from . import synthesize_event_l2 as cli
-from .l2_refinement import CHECK_L1
+from . import l2_prompts
 from .test_event_l2 import action_rule
 from .test_replay import Model
 
@@ -125,12 +125,18 @@ class StateCross(unittest.TestCase):
                     def generate(model, prompt, budget, metadata, **kwargs):
                         system, user = prompt
                         self.assertEqual(system["role"], "system")
-                        self.assertEqual(system["content"].count(public), 1)
-                        self.assertTrue(system["content"].endswith(public))
-                        self.assertNotIn(public, user["content"])
                         phase = metadata["phase"]
-                        if phase != "l1_predict":  # Prediction has a target-specific output type.
+                        if phase == "propose":
+                            self.assertEqual(system["content"], l2_prompts.SYSTEM)
+                            ref = l2_prompts.reference(FAMILY, public)
+                            self.assertEqual(user["content"].count(ref), 1)
+                            template = (system["content"], user["content"].rsplit("\n\n", 1)[0].removeprefix(ref))
+                        else:
+                            self.assertEqual(system["content"].count(public), 1)
+                            self.assertTrue(system["content"].endswith(public))
+                            self.assertNotIn(public, user["content"])
                             template = (system["content"][:-len(public)], user["content"].rsplit("\n\n", 1)[0])
+                        if phase != "l1_predict":  # Prediction has a target-specific output type.
                             self.assertEqual(template, shared_instructions.setdefault(phase, template))
                         instruction = " ".join(prompt[-1]["content"].rsplit("\n\n", 1)[0].split())
                         if metadata["phase"] == "bucket_skill":
@@ -146,7 +152,7 @@ class StateCross(unittest.TestCase):
                             self.assertIn("check the revised rule against both groups", instruction)
                             self.assertRegex(instruction, r"at most\s+150 words")
                         elif metadata["phase"] == "propose":
-                            self.assertTrue(prompt[-1]["content"].startswith(CHECK_L1 + "\n\n"))
+                            self.assertIn("Write one rule for the supplied action", instruction)
                         return super().generate(prompt, budget, metadata, **kwargs)
 
                 argv = ["writer", iid, "--family", FAMILY, "--buckets", str(source), "--output", str(out),

@@ -44,12 +44,16 @@ cards skips induction for those cards.
 
 ## L2 evidence checks
 
-With `--no-replay`, the [L2 prompt](llm_replay/l2_refinement.py) first asks
-whether L1 skills make incompatible predictions where their conditions overlap.
-The writer checks each claim against the original training triples even when
-the skills agree. Recorded observations take precedence over conflicting
-claims. Boolean writers express uncertainty in their own words. The other families
-use the `unresolved` field.
+With `--no-replay`, all four families share one [L2 system prompt](llm_replay/l2_prompts.py).
+The user message supplies public environment definitions, the family-specific
+output instructions and training evidence. The writer first checks whether
+overlapping L1 skills predict incompatible outcomes. It sets conflicting claims
+aside and derives the rule from the original input, action and observed result.
+It checks the triples even when the L1 skills agree. Boolean writers express
+uncertainty in their own words. The other families use the `unresolved` field.
+These checks are instructions to the writer. They add no replay or model calls.
+The library manifest records the system message and reference fingerprint
+in `l2_context_sha256`. Use a fresh output directory for a changed prompt.
 
 ## Boolean classification
 

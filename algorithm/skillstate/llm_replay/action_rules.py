@@ -6,6 +6,7 @@ from jsonschema import Draft7Validator
 from ..python_replay import l2_refinement as baseline
 from ..python_replay.l1_support import encode
 from ..python_replay.l2_refinement import object_schema
+from . import l2_prompts
 
 
 PROPOSE = """Write one rule for the supplied concrete action, including its arguments.
@@ -139,7 +140,7 @@ def repair_conditions(context, instruction, facts, policy, error):
     field = object_schema({"when": {"type": "string", "minLength": 1}})
     wire = object_schema({name: field for name in error.fields})
     payload = dict(facts, branches=branches, validation_error=str(error), editable_fields=error.fields)
-    prompt = baseline.messages(context, instruction, payload, compact=True)
+    prompt = l2_prompts.messages(context, instruction, payload)
 
     def assemble(edits):
         updated = [dict(branch, when=edits[name]["when"]) if name in error.fields else branch

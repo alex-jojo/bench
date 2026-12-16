@@ -16,8 +16,7 @@ from ..python_replay.effect_buckets import for_family, group
 from ..python_replay.public_steps import extract_steps
 from . import dependency_conditions, l1_cross, l1_prediction, selection_policy, synthesize_event_l2 as cli, synthesize_skills
 from .prepare_event_suite import training_plan, validate_library
-from . import action_rules
-from .l2_refinement import CHECK_L1
+from . import action_rules, l2_prompts
 from .test_event_l2 import action_rule
 from .test_replay import Model
 
@@ -158,7 +157,8 @@ class DependencyCross(unittest.TestCase):
                 with patch.object(baseline, "request", wraps=baseline.request) as requests:
                     out = self.writer(iid, histories, reply)
                 prompt, = [c.args[2] for c in requests.call_args_list if c.args[5]["phase"] == "propose"]
-                self.assertTrue(prompt[-1]["content"].startswith(CHECK_L1 + "\n\n"))
+                self.assertEqual(prompt[0]["content"], l2_prompts.SYSTEM)
+                self.assertIn("Public interface", prompt[-1]["content"])
                 self.assertEqual(calls, dict(bucket_skill=2, l1_predict=4, l1_cross_review=4,
                                              l1_predict_rewrite=2, propose=1))
                 self.assertEqual(cli.read(out / "L1/dependency" / iid / "manifest.json")["prompt_version"],

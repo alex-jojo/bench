@@ -53,7 +53,12 @@ def selection_publication(inputs, instance, section):
                        skill_schema=getattr(inputs, "skill_schema", ""))
 
 
-INSTRUCTION = """Check all buckets for this action, including counterexamples and case
+INSTRUCTION = """Infer membership for the supplied option alone across all cases.
+Every record in an action bucket contains that action by construction.
+Use valid first-use rewards and successful final sets to decide membership.
+For a conditional rule, the opposite branch must cover only the remaining
+cases. An unconditional "always" branch also matches every conditional case.
+Check all buckets for this action, including counterexamples and case
 outcomes. Combine cases with the same decision into a short condition using
 the original flag names.
 Put only Include or Skip on the first line of each effect. Put the option

@@ -4,7 +4,7 @@ from collections import defaultdict
 from .. import boolean_evidence
 
 
-# The shared CHECK_EVIDENCE instruction precedes this field mapping.
+# The shared L2 system message defines how to resolve conflicting hypotheses.
 PROPOSE = """Each bucket contains an L1 skill and its original observations.
 Each entry in inputs forms one training triple with the bucket's submitted
 label and correct value. The allowed_labels list includes all four options,

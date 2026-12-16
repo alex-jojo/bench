@@ -10,7 +10,7 @@ from ..python_replay import l2_refinement as baseline
 from ..python_replay import prepare_suite
 from ..python_replay.bucket_skills import build_tasks, generate_instance
 from ..python_replay.python_triples import catalog
-from . import l1_cross, l1_prediction, l2_refinement, prepare_event_suite, selection_policy
+from . import l1_cross, l1_prediction, l2_prompts, l2_refinement, prepare_event_suite, selection_policy
 from . import synthesize_event_l2 as cli, synthesize_skills
 from .test_replay import Model
 
@@ -189,9 +189,11 @@ class BooleanCross(unittest.TestCase):
         with patch.object(synthesize_skills, "model_factory", return_value=lambda _: Capture(reply)), \
                 patch("sys.argv", argv):
             self.assertEqual(cli.main(runner=cli.run_instance, allow_no_replay=True), 0)
-        self.assertTrue(prompts[-1][-1]["content"].startswith(l2_refinement.CHECK_EVIDENCE + "\n\n"))
-        for prompt in prompts:
+        self.assertEqual(prompts[-1][0]["content"], l2_prompts.SYSTEM)
+        self.assertIn(l2_prompts.reference("boolean", inputs.pyramid_context), prompts[-1][-1]["content"])
+        for prompt in prompts[:-1]:
             self.assertTrue(prompt[0]["content"].startswith(inputs.pyramid_context))
+        for prompt in prompts:
             self.assertNotRegex(prompt[-1]["content"], r"reward|operation_status|thread_id|level_delta|H[01]\d")
         self.assertEqual(counts, dict(bucket_skill=job["cards"], l1_predict=40,
                                       l1_cross_predict=2 * job["l1_verification"]["cross_members"],

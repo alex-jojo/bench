@@ -8,6 +8,7 @@ from .python_replay import l2_refinement as baseline
 from .python_replay.bucket_skills import dump
 from .python_replay.effect_buckets import action_section, for_family
 from .llm_replay.event_family import digest, group_evidence, partition
+from .llm_replay import l2_prompts
 from .llm_replay.group_refinement import CountedFactory
 from .llm_replay.selection_policy import BOOLEAN_VERSION, selection_publication
 from .python_replay.synthesize_skills import load_l1
@@ -100,7 +101,9 @@ def run_library(inputs, instance, args, factory, version, refiner, *, partitione
     groups = [] if outcomes and not cards else partitioner(cards, records)
     index = [dict(event_family=g.key, directory=g.directory, bucket_ids=[c['bucket_id'] for c in g.cards],
                   record_ids=[r['record_id'] for r in g.records]) for g in groups]
-    signature = digest([version, inputs.family, instance, data.get('schema'), cards, records, inputs.pyramid_context,
+    context = ([l2_prompts.SYSTEM, l2_prompts.reference(inputs.family, inputs.pyramid_context)]
+               if proposal_only else inputs.pyramid_context)
+    signature = digest([version, inputs.family, instance, data.get('schema'), cards, records, context,
                         args.max_reflections, sorted(allowed), index] + ([outcomes] if outcomes else [])
                        + ([receipt['input_sha256']] if l1_mode else []))
     if manifest.exists() and read(manifest)['input_sha256'] != signature:
@@ -112,6 +115,7 @@ def run_library(inputs, instance, args, factory, version, refiner, *, partitione
         header['l1_verification'] = receipt
     if proposal_only:
         header['replay'] = False
+        header['l2_context_sha256'] = digest(context)
         refiner = partial(refiner, proposal_only=True)
     dump(manifest, {**header, 'status': 'running'})
     # A plain L1 library uses precisely the same model-authored cards as the L2 run.

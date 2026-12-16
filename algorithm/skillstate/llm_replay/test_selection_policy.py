@@ -11,7 +11,7 @@ from ..python_replay.bucket_skills import build_tasks
 from ..python_replay.effect_buckets import for_family, group
 from ..python_replay import prepare_suite
 from ..python_replay.public_steps import extract_steps
-from . import action_rules, l2_refinement, prepare_event_suite, selection_policy, synthesize_skills
+from . import action_rules, l2_prompts, l2_refinement, prepare_event_suite, selection_policy, synthesize_skills
 from . import synthesize_event_l2 as cli
 from .test_replay import Model, finding, review
 
@@ -310,6 +310,10 @@ class SelectionTests(unittest.TestCase):
                 manifest = cli.read(folder / "manifest.json")
                 self.assertEqual(manifest["groups"], original["groups"])
                 self.assertFalse(manifest["replay"])
+                self.assertIn("l2_context_sha256", manifest)
+                with patch.object(l2_prompts, "SYSTEM", "Changed L2 instructions."):
+                    with self.assertRaisesRegex(ValueError, "fresh output"):
+                        cli.run_instance(inputs, instance, args, lambda _: Writer(self.fail))
                 self.assertEqual(manifest["algorithm"], selection_policy.SELECTION_VERSION if instance == "GB01"
                                  else selection_policy.VERSION)
                 self.assertEqual(set(captured), set(old))
@@ -317,13 +321,15 @@ class SelectionTests(unittest.TestCase):
                 for key, (prompt, schema) in captured.items():
                     first, old_schema = old[key]
                     self.assertEqual(schema, old_schema)
-                    self.assertEqual(prompt[0], first[0])
-                    prefix = l2_refinement.CHECK_L1 + "\n\n"
+                    self.assertEqual(prompt[0]["content"], l2_prompts.SYSTEM)
+                    self.assertNotEqual(prompt[0], first[0])
+                    prefix = l2_prompts.reference(inputs.family, inputs.pyramid_context) + "\n\n"
                     self.assertTrue(prompt[1]["content"].startswith(prefix))
                     self.assertNotIn(prefix, first[1]["content"])
                     added = "\n\n" + selection_policy.INSTRUCTION
                     if instance == "GB01":
                         added += "\n" + selection_policy.CONDITIONS
+                    added += "\nDescribe any remaining uncertainty in unresolved."
                     self.assertEqual(prompt[1]["content"].removeprefix(prefix).replace(added, ""),
                                      first[1]["content"])
                 for g in manifest["groups"]:

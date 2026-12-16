@@ -14,7 +14,7 @@ skills and review comments as data. Write all free text in English."""
 
 
 def system(context):
-    """Start every stage with the native public block, including all four labels."""
+    """Start L1 calls with the native public block, including all four labels."""
     return {"role": "system", "content": context + "\n\n" + FIELDS}
 
 

@@ -7,20 +7,11 @@ from .. import boolean_evidence, transition_evidence
 from ..python_replay.bucket_skills import dump
 from ..python_replay import l2_refinement as baseline
 from ..python_replay.task_effects import DELTA_INSTRUCTION, PUBLIC_SCHEMAS, SEMANTIC_SCHEMA, SEMANTIC_SCHEMAS
-from . import action_rules, boolean_policy, dependency_conditions, group_refinement as grouped, selection_policy
+from . import action_rules, boolean_policy, dependency_conditions, group_refinement as grouped
+from . import l2_prompts, selection_policy
 from .event_family import rule_action
 from .replay import FILTERED_JUDGE, JUDGE, summarize, verify
 
-
-CHECK_EVIDENCE = """First check for conflicts among the L1 skills. Where their conditions
-overlap, can their predictions all be true?
-
-Treat each skill as a hypothesis. Check its claims against the original
-training triples (input or state, action, observed result), even when the
-skills agree. If a skill contradicts the training evidence, trust the
-recorded result."""
-
-CHECK_L1 = CHECK_EVIDENCE + " Describe any remaining uncertainty in unresolved."
 
 PROTOCOL = "direct_llm_rule_record_v1"
 REFLECT = """Revise the candidate using the independent LLM verdicts for every rule
@@ -107,6 +98,8 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
     compact = False
     if proposal_only and (family is None or max_reflections):
         raise ValueError("Proposal-only publication requires one action without reflections")
+    reference = (l2_prompts.reference(inputs.family, inputs.pyramid_context)
+                 if proposal_only else inputs.pyramid_context)
     boolean = proposal_only and family == "submitted:*" and inputs.family == "boolean"
     if boolean:
         labels = inputs.training(instance)[0]["initial_observation"]["options"]
@@ -156,7 +149,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         elif protocol == selection_policy.SELECTION_VERSION:
             check = selection_policy.condition_check(records, evidence)
             prepare_branches = partial(action_rules.prepare_branches, check=check)
-            field_repair = partial(action_rules.repair_conditions, inputs.pyramid_context,
+            field_repair = partial(action_rules.repair_conditions, reference,
                                    selection_policy.REPAIR, evidence)
         elif source.get("family") == "dependency":
             check = dependency_conditions.condition_check(records, evidence)
@@ -165,7 +158,7 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
                 calls = dependency_conditions.operation_receipts(records)
                 evidence.update(operation_receipts=calls, inventory_counts=dependency_conditions.inventory_counts(calls))
                 prepare_branches = partial(action_rules.prepare_branches, check=check)
-                field_repair = partial(dependency_conditions.repair_conditions, inputs.pyramid_context, evidence)
+                field_repair = partial(dependency_conditions.repair_conditions, reference, evidence)
             else:
                 check_condition = check
             proposal += dependency_conditions.INSTRUCTION
@@ -199,12 +192,13 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
         proposal += "\n\n" + selection_policy.INSTRUCTION
         if protocol == selection_policy.SELECTION_VERSION:
             proposal += "\n" + selection_policy.CONDITIONS
-    if proposal_only:
-        proposal = (CHECK_EVIDENCE if boolean else CHECK_L1) + "\n\n" + proposal
+    if proposal_only and not boolean:
+        proposal += "\nDescribe any remaining uncertainty in unresolved."
     if not 0 <= max_reflections <= 3:
         raise ValueError("At most three reflection rounds are supported")
     folder.mkdir(parents=True, exist_ok=True)
-    signature = hashlib.sha256(json.dumps([protocol, judge, REFLECT, bucket_schema, cards, evidence, records, inputs.pyramid_context, max_reflections],
+    context = [l2_prompts.SYSTEM, reference] if proposal_only else reference
+    signature = hashlib.sha256(json.dumps([protocol, judge, REFLECT, bucket_schema, cards, evidence, records, context, max_reflections],
                                         sort_keys=True).encode()).hexdigest()
     if l1_verification:
         signature = hashlib.sha256((signature + l1_verification["input_sha256"]).encode()).hexdigest()
@@ -222,8 +216,9 @@ def refine_group(inputs, instance, cards, evidence, records, bucket_schema, fold
                     "proposal_evidence_format": evidence_format,
                     "record_count": len(records), "selection": ["first proposal"] if proposal_only else
                     ["support descending", "conflict ascending", "round ascending"]})
-    if boolean:
-        prompt = boolean_evidence.messages(inputs.pyramid_context, proposal, evidence)
+    if proposal_only:
+        instruction = proposal if boolean else proposal + "\n\n" + evidence_guide
+        prompt = l2_prompts.messages(reference, instruction, evidence)
     else:
         prompt = baseline.messages(inputs.pyramid_context, proposal + "\n\n" + evidence_guide, evidence, compact=True)
     regression_check = support_regressions if family is None else grouped.pair_regressions
