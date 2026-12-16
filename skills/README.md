@@ -8,6 +8,10 @@ The Qwen collections cover 192 planned instances across 16 environments. The Sol
 | --- | --- | --- | --- | --- |
 | [4b skill](4b%20skill/) | [8b skill](8b%20skill/) | [14b skill](14b%20skill/) | [sol high](sol%20high/) | [Astra xhigh](Astra%20xhigh/) |
 
+## SkillState L1 cards
+
+Browse the [Qwen3-8B SkillState index](8b%20skill/skillstate/README.md) for original drafts, selections after cross-verification and unresolved counts by instance. These intermediate cards have their own [coverage record](8b%20skill/skillstate/coverage.json) and [checksums](8b%20skill/skillstate/SHA256SUMS), separate from the frozen model collections.
+
 ## English seed collections
 
 The English edition documents four collections of Qwen skills used as leaves for SkillPyramid. Each collection has 12 instances with 20 skills per instance. The original skill texts live in experiment storage. The repository ships a [SHA-256 index](snapshots/english_seed_hashes.json) for the 720 supplier, board and workshop leaves. The 240 mail leaves use the `PREPARED.json` receipt delivered with the mail collection.

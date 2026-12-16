@@ -1,0 +1,61 @@
+# L1 Skill Library
+
+## OL05-001
+
+The revised rule confirms that section 'b' (Onboarding contact) can earn a reward (1) under specific conditions, invalidating prior claims of no reward. Section 'e' (Relocation support) is required when cross_city_move and support_requested are both true. Sections 'c' (Training schedule), 'd' (Equipment handover), and 'f' (Remote access) depend on cohort_training, company_equipment, and normally_remote, respectively. 'b' may be required in contexts not fully explained by other facts, but its exact dependencies remain uncertain. The policy mandates evaluating fact combinations to determine required sections, with no universal conditions. The exact dependencies for 'b' and other sections require further analysis but are not universally applicable.
+
+## OL05-002
+
+The required sections for onboarding are determined by specific employee attributes. Section 'a' (Appointment) is always included. Section 'c' (Training schedule) is always required regardless of cohort training status. Section 'f' (Remote access) is mandatory if the employee usually works remotely. Section 'e' (Relocation support) is needed when the employee has requested relocation assistance. Section 'd' (Equipment handover) is required if the company will issue equipment. Section 'b' (Onboarding contact) is added when the employee is moving from another city. These selections align with observed patterns, where 'c' and 'a' were consistently added, 'e' and 'd' varied based on facts, and 'b' was included for cross-city moves, despite initial incorrect assumptions about 'c' being tied to cohort training.
+
+## OL05-003
+
+The required sections are 'a' (Appointment) and 'b' (Onboarding contact), which are always included. 'c' (Training schedule) is added when cohort_training is true. 'e' (Relocation support) is added when both cross_city_move and support_requested are true. 'd' (Equipment handover) is inconsistently added, as counterexamples show it may be added even when company_equipment is false, contradicting the initial rule. Thus, 'd' is not reliably required based on the evidence. The final required sections are 'a', 'b', and 'c' (if applicable), with 'e' added when its conditions are met.
+
+## OL05-004
+
+The required section for onboarding work orders is 'e' (Relocation support) when the employee is moving from another city (cross_city_move: true) and has not requested relocation support (support_requested: false). Additionally, 'd' (Equipment handover) is required if the company issues equipment (company_equipment: true), and 'f' (Remote access) is needed if the employee usually works remotely (normally_remote: true). These selections are based on the observed patterns in the cases, where 'e' was consistently added for cross-city moves without support requests, while other sections depend on specific attributes like equipment provision and remote work status. The task success was false in submissions, indicating potential misalignment with the required sections, but the core requirement for 'e' remains consistent across all cases.
+
+## OL05-005
+
+The L1 skill involves selecting sections based on employee attributes. When an employee is normally remote (normally_remote: true), the 'Remote access' (f) section is added regardless of company_equipment. 'Relocation support' (e) is required if cross_city_move and support_requested are both true. 'Equipment handover' (d) is added when company_equipment is true. 'Appointment' (a) and 'Onboarding contact' (b) are always required. Task success depends on these conditions, with no clear dependency on cohort_training or other factors. Counterexamples show 'f' is added even when company_equipment is false, and 'e' is sometimes omitted despite cross_city_move and support_requested, indicating policy inconsistencies or unobserved conditions.
+
+## OL05-006
+
+The required sections for the onboarding work order depend on the employee's attributes. 'a' (Appointment) and 'c' (Training schedule) are always required. 'd' (Equipment handover) is required if company_equipment is true. 'e' (Relocation support) is required if support_requested is true. 'x' (Referral award) is always included. 'f' (Remote access) is required when normally_remote is true. 'y' (Anniversary benefit) is added upon submission, but its necessity is not explicitly tied to any fact. The examples show 'y' is included in both cases, suggesting it may be a standard addition, though its policy basis is unclear.
+
+## OL05-007
+
+Section 'y' (Anniversary benefit) is not conditionally required, as its inclusion in R09 and R20 did not align with task success (reward 0). The policy indicates 'y' is not required under cross_city_move: true and support_requested: false. Valid sections depend on: (1) 'a' (Appointment) and 'b' (Onboarding contact) are always required. (2) 'c' (Training schedule) is required if cohort_training: true. (3) 'e' (Relocation support) is required if cross_city_move: true and support_requested: false. 'd' (Equipment handover) and 'f' (Remote access) depend on company_equipment and normally_remote, respectively. The cross_feedback examples show inconsistent rewards for 'y', reinforcing its non-conditional requirement.
+
+## OL05-008
+
+The required sections for the onboarding work order are always 'Appointment' (a). Additionally, 'Training schedule' (c) is required when the employee attends cohort training (cohort_training is true). 'Relocation support' (e) is required if the employee has requested relocation support (support_requested is true). 'Remote access' (f) is required if the employee usually works remotely (normally_remote is true). The sections 'Equipment handover' (d), 'Referral award' (x), and 'Anniversary benefit' (y) are not consistently required based on the provided data and may depend on additional factors not specified in the task.
+
+## OL05-009
+
+The required sections for the onboarding work order are determined by the following conditions: 'b' (Onboarding contact) and 'a' (Appointment) are always added. 'e' (Relocation support) is required when support_requested is true. 'd' (Equipment handover) is added if company_equipment is true. 'f' (Remote access) is included when normally_remote is true. 'c' (Training schedule) is added if cohort_training is false. Sections 'x' (Referral award) and 'y' (Anniversary benefit) are inconsistently added across cases but appear in successful submissions, possibly based on additional criteria not explicitly tied to the five facts. The exact set of required sections depends on the combination of these conditions, with 'b' and 'a' serving as mandatory starting points.
+
+## OL05-010
+
+The required sections for the onboarding work order are determined by the employee's specific circumstances. Section 'a' (Appointment) is always required. Section 'b' (Onboarding contact) is needed if the employee is moving from another city (cross_city_move is true). Section 'c' (Training schedule) is required if the employee will attend cohort training (cohort_training is true). Section 'd' (Equipment handover) is necessary when the company issues equipment (company_equipment is true). Section 'e' (Relocation support) applies if the employee has requested relocation support (support_requested is true). Section 'f' (Remote access) is required when the employee usually works remotely (normally_remote is true). These selections ensure compliance with the company's policy based on the provided facts.
+
+## OL05-011
+
+The required sections for onboarding are determined by the employee's circumstances. **Appointment (a)** is always included. **Training schedule (c)** is added when cohort training is required. **Equipment handover (d)** is necessary if the company issues equipment or if relocation support is requested. **Relocation support (e)** is included when support is requested. **Remote access (f)** is added if the employee works remotely. **Onboarding contact (b)** is required for cross-city moves or when relocation support is requested. These selections align with observed patterns where 'd' and 'e' are frequently added alongside 'a' and 'c', and 'b' is included for relocation or cross-city scenarios.
+
+## OL05-012
+
+The required sections for the onboarding work order include 'e' (Relocation support) when the employee has requested relocation support (support_requested = true). Additionally, 'a' (Appointment) is always added, 'c' (Training schedule) is required if the employee attends cohort training (cohort_training = true), and 'd' (Equipment handover) is needed if the company issues equipment (company_equipment = true). These selections align with observed patterns in the cases, where 'e' was consistently added for requested support, while other sections depend on specific conditions. The final draft must include these sections to ensure task success, as evidenced by the reward and submission outcomes in the case studies.
+
+## OL05-013
+
+The required section 'f' (Remote access) is added when the employee is moving from another city (cross_city_move=true) and has requested relocation support (support_requested=true), or when they usually work remotely (normally_remote=true) and the company provides equipment (company_equipment=true). Across 14 cases, 'f' was consistently added in scenarios where these conditions overlapped. Notably, in 9 instances where cross_city_move and support_requested were both true, 'f' was included, while in 5 cases where normally_remote and company_equipment were both true, 'f' was also added. This pattern aligns with the policy of requiring remote access for relocation scenarios or when remote work and equipment provision co-occur, ensuring alignment with operational needs.
+
+## OL05-014
+
+The L1 skill for this bucket involves selecting the required section IDs for onboarding work orders based on the provided facts. The required sections are determined by the following patterns: 'a' (Appointment) is always included. 'c' (Training schedule) is added when cohort_training is true. 'd' (Equipment handover) is included if company_equipment is true. 'e' (Relocation support) is required when support_requested or cross_city_move is true. 'f' (Remote access) is added if normally_remote is true. 'x' (Referral award) is included when support_requested is true. These selections are consistently rewarded in the case outcomes, indicating their necessity based on the underlying policy and observed patterns in the data.
+
+## OL05-015
+
+The 'Relocation support' section (ID 'y') is required whenever the employee has requested relocation support (support_requested is true). This is evidenced by multiple cases where adding 'y' was rewarded and led to task success when support_requested was true. While other factors like cross_city_move or company_equipment may vary, the presence of support_requested being true consistently triggers the need for 'y'. Cases where support_requested was false (e.g., R08) still added 'y' but resulted in task success, indicating that 'y' may be required regardless of support_requested status. However, the majority of successful outcomes align with 'y' being required when support_requested is true.
