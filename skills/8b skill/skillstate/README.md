@@ -1,4 +1,8 @@
-# SkillState L1 cards from Qwen3-8B
+# SkillState skills from Qwen3-8B
+
+Browse the [189 frozen L2 skills](L2/README.md) by family and instance. The [L2 coverage record](L2/coverage.json) identifies the L1 inputs used for each skill, including 14 selections completed after the L1 snapshot below.
+
+## L1 cards
 
 This snapshot covers the public training histories of 16 environments. Each instance has 20 histories. The [draft prompt versions](../../../algorithm/skillstate/README.md#predict-cross-prompts) match revision `e592fb9b`. The source runs used several writer revisions. The last sample was taken at 2026-12-17T00:48:18+08:00.
 
@@ -13,7 +17,7 @@ This snapshot covers the public training histories of 16 environments. Each inst
 ## Reading the snapshot
 
 - [L1](L1/) contains every complete set of initial drafts. [L1-verified](L1-verified/) contains the selections from completed Predict Cross checks. A selected card can still be unresolved. See the selected manifest for its round and outcome.
-- Each instance directory includes the original `skills.json` and `manifest.json` plus a readable `L1_LIBRARY.md`. The Markdown previews normalize spacing and use backslashes for hard line breaks. Use the JSON for exact text. Attempt and review paths refer to the original run. This snapshot omits request logs, individual reports, L2 outputs and held-out evaluations.
+- Each instance directory includes the original `skills.json` and `manifest.json` plus a readable `L1_LIBRARY.md`. The Markdown previews normalize spacing and use backslashes for hard line breaks. Use the JSON for exact text. Attempt and review paths refer to the original run. The L1 snapshot omits request logs, individual reports and held-out evaluations.
 - [Coverage](coverage.json) records the source revision, sample time and writer status for every planned instance. For retries, both stages come from the same attempt. An unfinished or failed writer can still have a complete set of initial drafts. Older prompts and partial sets are excluded.
 - [SHA256SUMS](SHA256SUMS) covers all other files in this directory. Run `sha256sum -c SHA256SUMS` here to verify the snapshot.
 
