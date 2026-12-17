@@ -5,7 +5,7 @@ Files are grouped by method, family and instance.
 
 The original snapshot dates to December 3, 2026. On December 17, 2026 (UTC+8), Qwen3-8B regenerated all 192 [qwen_one](qwen_one/) skills at benchmark revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each skill comes from a single prompt containing 20 public training trajectories for that instance.
 
-As of 19:16 on December 17, 2026 (UTC+8), all 192 [qwen_twenty](qwen_twenty/) instances have 20 individual trajectory skills and their ordered concatenation. Qwen3-8B generated 191 of these sets at revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). For W02, the model regenerated R15 and reused the other 19 skills. State Prediction R08 retains its December 3 set.
+On December 17, 2026 (UTC+8), Qwen3-8B completed all 192 [qwen_twenty](qwen_twenty/) instance sets at revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each set contains 20 individual trajectory skills and their ordered concatenation, for a total of 3,840 individual skills. For W02, the model regenerated R15 and reused the other 19 skills.
 
 The [qwen_merge20](qwen_merge20/) summaries cover 186 instances at the December 17 revision. State Prediction Q02, Q08, R02, R08 and R11 retain their December 3 summaries. R05 has no published summary.
 
