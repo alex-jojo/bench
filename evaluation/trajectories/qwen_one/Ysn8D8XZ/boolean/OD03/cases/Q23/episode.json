@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"Website\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\nBased on the analysis of the historical submissions and their feedback, the promotion rules can be inferred as follows:\\n\\n**Skill:**  \\nIf the customer is a first-time order (a), a member (b), and placed through the app (c), apply **Double points**.  \\nIf the order includes a store-brand item (e), subtotal ≥ CNY 200 (d), or placed on a weekend (f), apply **Free shipping**.  \\nIf the customer is a member (b) and placed through the app (c), apply **CNY 20 off**.  \\nOtherwise, apply **No promotion**.\\n\\n**Instance-Specific Guidance:**  \\n- **Double points** is triggered by a combination of being a first-time member and placing the order via the app.  \\n- **Free shipping** applies when any of the three conditions (store-brand item, subtotal ≥ CNY 200, or weekend order) are met.  \\n- **CNY 20 off** is applied when the customer is a member and the order is placed via the app, even if other conditions are not met.  \\n- **No promotion** is the default when none of the above conditions are satisfied.  \\n\\n**Unresolved Alternatives:**  \\n- There is ambiguity in cases where multiple conditions overlap (e.g., a member placing an order via the app and meeting the subtotal threshold).  \\n- The exact prioritization of conditions (e.g., whether \\\"CNY 20 off\\\" overrides \\\"Free shipping\\\") is not fully clarified by the feedback.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 580,
+        "prompt_tokens": 743,
+        "total_tokens": 1323,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q23",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

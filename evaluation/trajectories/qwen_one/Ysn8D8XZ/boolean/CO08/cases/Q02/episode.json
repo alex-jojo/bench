@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/payments/v1/generated/models/test_refund.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\nThe skill involves determining the team based on the path's structure, prioritizing conditions that indicate specific ownership. The key patterns observed are:\\n\\n1. **Payments Team**: \\n   - Paths in `sdk/tests/payments/...` (condition a) are assigned to `@example/payments`. \\n   - Paths in `sdk/src/payments/...` (condition a) are assigned to `@example/quality` if they contain `custom` or `models` in the path, but this is not explicitly stated in the rules. \\n\\n2. **Quality Team**: \\n   - Paths in `sdk/tests/...` (condition b) are assigned to `@example/quality`, regardless of other conditions. \\n   - Paths in `sdk/src/payments/...` (condition a) are also assigned to `@example/quality` if they lack `generated`, `v2`, or `models`.\\n\\n3. **SDK-Tooling Team**: \\n   - Paths containing `generated`, `v2`, or `models` (condition 3) are assigned to `@example/sdk-tooling`.\\n\\n4. **Default (Core Team)**: \\n   - Paths that do not meet any of the above conditions default to `@example/core`.\\n\\n**Unresolved Alternatives**: \\n- The distinction between `@example/payments` and `@example/quality` for paths in `sdk/src/payments/...` is unclear and may depend on additional context not captured by the given rules. \\n- The role of `custom` directories in determining ownership requires further clarification. \\n\\n**Skill**: \\nEvaluate the path in the following order: \\n1. Check if the path starts with `sdk/tests/payments/...` → `@example/payments`. \\n2. Check if the path starts with `sdk/tests/...` → `@example/quality`. \\n3. Check if the path contains `generated`, `v2`, or `models` → `@example/sdk-tooling`. \\n4. Default to `@example/core`. \\n\\nThis approach aligns with the observed examples, though some edge cases remain ambiguous.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1552,
+        "prompt_tokens": 946,
+        "total_tokens": 2498,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q02",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

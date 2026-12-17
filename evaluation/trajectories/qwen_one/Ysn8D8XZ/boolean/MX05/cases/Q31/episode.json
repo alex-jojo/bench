@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q31\", \"thread_id\": \"mail-balanced-Q31\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Project Specialist\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service is running normally.\\nThe customer has confirmed that their work is blocked and cannot proceed for now.\\nWe have verified that a workaround is available for this request.\\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\\n\\nPlease follow up on the usual schedule and acknowledge receipt.\\n\\nYue Lin\\nProject Specialist | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Skill for Email Priority Classification**\\n\\n**Guidance:**  \\nPrioritize emails based on the presence of critical issues, urgency, and impact. The priority is determined by evaluating the following conditions in order:  \\n1. **Service Failure or Business Impact or No Workaround (a OR b OR c)** → **P0**  \\n2. **Deadline or Executive Sender (d OR e)** → **P1**  \\n3. **Urgent Request (f)** → **P2**  \\n4. **Default (No critical factors)** → **P3**\\n\\n**Unresolved Alternatives:**  \\n- Conflicts arise when multiple conditions are true (e.g., service failure + deadline). The first true condition takes precedence.  \\n- Ambiguity in cases where a deadline and an executive sender coexist (e.g., H04).  \\n\\n**Examples:**  \\n- **P0 (Urgent):** Service failure (a), customer impact (b), or deadline (d) with no workaround (c).  \\n- **P1 (High):** Deadline (d) or executive sender (e) without critical service issues.  \\n- **P2 (Medium):** Urgent request (f) without higher-priority factors.  \\n- **P3 (Low):** No critical issues, no deadlines, and no urgency.  \\n\\n**Instance-Specific Notes:**  \\n- Executive senders (e) and deadlines (d) often drive higher priorities, but service failures (a) override all.  \\n- Urgent requests (f) are prioritized over deadlines (d) if they appear in the email body.  \\n- Workarounds (c) and business impact (b) are key differentiators in resolving conflicts.  \\n\\n**Skill:**  \\nEvaluate emails by checking for service failure, business impact, or no workaround first. If none, check for deadlines or executive involvement. Urgent requests are secondary, and defaults apply when no critical factors are present. Always prioritize the first true condition in the ordered list.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 520,
+        "prompt_tokens": 1030,
+        "total_tokens": 1550,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q31",
+        "terminal": true,
+        "label_correct": true,
+        "task_success": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q31",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "prediction": {
+        "email_id": "Q31",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

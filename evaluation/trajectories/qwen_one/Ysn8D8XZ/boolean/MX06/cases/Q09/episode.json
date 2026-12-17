@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q09\", \"thread_id\": \"mail-balanced-Q09\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Chief Operating Officer\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\\nThe customer has confirmed that their work is blocked and cannot proceed for now.\\nWe have verified that a workaround is available for this request.\\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\\n\\nPlease follow up on the usual schedule and acknowledge receipt.\\n\\nYue Lin\\nChief Operating Officer | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Skill for Prioritization:**\\n\\n**Priority Determination Rules:**\\n1. **P0 (Urgent):**  \\n   - If the email reports a **service failure (a)** OR the **sender is an executive (e)**.  \\n   - *Example:* H09 (service failure), H13 (executive sender), H05 (executive sender).  \\n\\n2. **P2 (High Priority):**  \\n   - If the **sender explicitly asks for urgent or immediate action (f)**.  \\n   - *Example:* H01 (urgent request), H07 (urgent request), H20 (urgent request).  \\n\\n3. **P1 (Medium Priority):**  \\n   - If there is a **deadline (d)** and the **sender is not an executive (¬e)**.  \\n   - *Example:* H04 (deadline, non-executive sender), H11 (blocked work, no deadline).  \\n\\n4. **P3 (Low Priority):**  \\n   - Default if none of the above conditions are met.  \\n   - *Example:* H03 (no deadline, no urgent request, non-executive sender).  \\n\\n**Unresolved Alternatives:**  \\n- **Conflicting Cases:** H01 and H17 have both `e` (executive) and `f` (urgent request), but H01 is labeled P2 while H17 is P2. This suggests that `f` (urgent request) overrides `e` (executive) in some cases, but the rules above prioritize `e` for P0. Further analysis is needed to resolve this inconsistency.  \\n- **Ambiguity in Deadline Impact:** H04 (deadline, non-executive) is labeled P1, but H06 (service failure, deadline, executive) is labeled P1 despite `a` (service failure). This implies that `a` may not always trigger P0, requiring clarification.  \\n\\n**Instance-Specific Guidance:**  \\n- Prioritize emails with `a` (service failure) or `e` (executive) as P0.  \\n- Use `f` (urgent request) to assign P2, even if `e` is present.  \\n- Assign P1 to emails with `d` (deadline) when `e` is false.  \\n- Default to P3 for all other cases.  \\n\\n**Note:** The rules above are derived from the provided examples and may require adjustment based on additional data.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1055,
+        "prompt_tokens": 1147,
+        "total_tokens": 2202,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q09",
+        "terminal": true,
+        "label_correct": true,
+        "task_success": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q09",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "prediction": {
+        "email_id": "Q09",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

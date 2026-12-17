@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Wednesday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\nThe promotion applied depends on the following conditions evaluated in order:  \\n1. **First order (a)** → \\\"CNY 20 off\\\"  \\n2. **Store-brand item (e)** → \\\"CNY 20 off\\\"  \\n3. **Saturday order (f)** → \\\"CNY 20 off\\\"  \\n**Default**: \\\"No promotion\\\"  \\n\\n**Double points** applies if the customer is a member (b) and the subtotal ≥ CNY 200 (d).  \\n**Free shipping** applies if the order is via app (c) and subtotal ≥ CNY 200 (d).  \\n\\n**Unresolved alternatives**:  \\n- Conflicts arise when conditions overlap (e.g., H03: store-brand and Saturday trigger \\\"CNY 20 off\\\" but feedback says incorrect).  \\n- H05 and H17 show \\\"CNY 20 off\\\" with subtotal ≥200 (d) without store-brand or Saturday, suggesting d might be a standalone condition.  \\n\\n**Instance-specific guidance**:  \\n- Prioritize a, e, f for \\\"CNY 20 off\\\".  \\n- Use b AND d for \\\"Double points\\\", c AND d for \\\"Free shipping\\\".  \\n- Default to \\\"No promotion\\\" if none of the above apply.  \\n\\n**Skill**:  \\nEvaluate conditions in order: first order (a), store-brand (e), Saturday (f). Apply \\\"CNY 20 off\\\" if any are true. Otherwise, check b AND d (Double points), c AND d (Free shipping), or default to \\\"No promotion\\\". Unresolved cases may require additional constraints (e.g., excluding members with d ≥200).\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 593,
+        "prompt_tokens": 787,
+        "total_tokens": 1380,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q18",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

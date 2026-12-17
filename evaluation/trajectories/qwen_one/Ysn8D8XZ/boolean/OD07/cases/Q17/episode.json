@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Skill:**  \\nWhen evaluating promotions, prioritize the following conditions in order:  \\n1. **If the customer is a first-time buyer (prior_completed_orders = 0)** → Apply **\\\"CNY 20 off\\\"**.  \\n2. **If the order includes a store-brand item** → Apply **\\\"Double points\\\"**.  \\n3. **If the order was placed on Saturday or Sunday** → Apply **\\\"Free shipping\\\"**.  \\n4. **Default**: **\\\"No promotion\\\"**.  \\n\\n**Instance-Specific Guidance:**  \\n- The \\\"CNY 20 off\\\" promotion is consistently applied to first-time buyers (a = true) regardless of other factors.  \\n- \\\"Double points\\\" is triggered by store-brand items (e = true) when other conditions are not met.  \\n- \\\"Free shipping\\\" is applied for orders placed on weekends (f = true), but exceptions exist (e.g., H18).  \\n- Unresolved alternative: Some cases (e.g., H18) contradict the expected behavior, suggesting additional conditions or overlapping rules may exist.  \\n\\n**Unresolved Alternatives:**  \\n- The role of \\\"membership status\\\" (b) and \\\"order channel\\\" (c) in promotions remains unclear.  \\n- Conflicts arise when multiple conditions (e.g., e = true and f = true) overlap, requiring further data to refine rules.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Double points\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 421,
+        "prompt_tokens": 714,
+        "total_tokens": 1135,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Double points"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q17",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

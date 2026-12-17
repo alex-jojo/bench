@@ -1,0 +1,81 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "### Task\n\nSelect the devices required for this booking. Enable each required device once, then confirm the room is ready. Use the device catalog and any supplied reference material.\n\n### Fact definitions\n\n- presentation is true when a presentation is planned and false when none is planned.\n- remote_attendees is true when anyone will join remotely and false when everyone will attend in person.\n- training is true for a training session and false for a regular meeting with no training session.\n- large_meeting is true when the organizer describes the group as large and false when they describe it as small.\n- breakout_groups is true when attendees will split into smaller groups and false when they will stay together as one group.\n\n### Historical records\n\nEach training booking starts with all devices off. A successful final on-list gives the complete set of required device IDs. A device left off in a failed episode has no individual label.\n\n### Policy\n\nThis venue uses one fixed setup policy. Decide whether each device should be on when the room is ready. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.\n\n### Available tools\n\n- enable_device(device) — device is one catalog ID (string).\n- ready() — takes an empty arguments object.\n\nAll devices start off. Enable one device at a time. Each addition is permanent. The on-list shows every enabled ID. Repeating an ID or sending an invalid call consumes a turn and leaves the list unchanged.\n\n### Completion\n\nReserve one call for ready. Confirm when the on-list contains exactly the required devices. Missing or extra devices cause failure. The final grade is hidden during the current episode.\n\nIn each historical episode, observation.reward is 1 on the first valid enable_device call for a required device. The first valid call for an unnecessary device earns 0. Repeated enables, invalid calls and ready also earn 0 and give no new label. A successful final on-list identifies every required device. A failed final list alone does not identify the mistake.\n\n### First user message\n\nRead the work order and its catalog. Use the IDs in the work order when calling tools. Any reference material follows the work order.\n\n### Subsequent user messages\n\nAfter a call, read the JSON object following the observation heading. At the top level, ok (boolean) says whether the tool call succeeded. If false, error (string) explains the rejection. calls_left (integer) counts the remaining calls. on is the complete updated array of IDs currently on. status is open, ready, or exhausted. Only open permits another action. Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.\n\nExample action shape (replace placeholders with current values and supply all fields required for the chosen action)\n{\"tool\":\"enable_device\",\"arguments\":{\"device\":\"<device ID>\"}}\n\nThe budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. Send the final action on its own turn once the completion conditions are met.\n\n### Strict action protocol\n\nRead the latest observation and choose exactly one action from the tool catalog.\nYour entire final response must be one valid JSON object with exactly two keys, \"tool\" and \"arguments\". Use one listed tool name as a string and put its named parameters in the arguments object. Copy IDs exactly as supplied in the current episode. For a tool without parameters, use an empty arguments object.\nStart the response with { and stop at its matching }. Never send a second object, a JSON array of calls, a Markdown fence, comments, or explanatory text.\n\nWait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work.\n\nFor this turn, send one tool-call object. Stop at its closing brace and wait."
+    },
+    {
+      "role": "user",
+      "content": "# Room setup · Booking Q01 at venue MR10\n\nFrom the organizer\n\n\"We're a small group. Everyone will attend in person. This is a regular meeting with no training session. We haven't planned a presentation, and we'll stay together as one group.\"\n\nAll devices are off. Select the devices required by this venue's policy.\n\n| Device ID | Device |\n| --- | --- |\n| a | Main lighting |\n| b | Door occupancy sign |\n| c | Projector |\n| d | Video conferencing terminal |\n| e | Lectern amplification |\n| f | Shared whiteboard link |\n| x | Background music |\n| y | Decorative lights |\n\nUse enable_device for one device at a time. Each addition is permanent. Call ready to confirm the final on-list. You have 12 calls, including confirmation.\n\n### Reference material (skill)\n\n\n\n```markdown\n# Device Enablement Skill for Meeting Rooms\n\n## Supported Rules\n1. **Always Required**: \n   - `a` (Main lighting) and `b` (Door occupancy sign) are always enabled.\n\n2. **Conditional on Attributes**:\n   - **Remote Attendees (`remote_attendees = true`)**: Enable `d` (Video conferencing terminal).\n   - **Training (`training = true`) or Breakout Groups (`breakout_groups = true`)**: Enable `f` (Shared whiteboard link).\n   - **Presentation (`presentation = true`)**: Enable `c` (Projector).\n   - **Presentation + Remote Attendees**: Enable `e` (Lectern amplification).\n\n## Applicability\n- **`a` and `b`**: Mandatory in all scenarios.\n- **`d`**: Required when `remote_attendees = true`.\n- **`f`**: Required when `training = true` or `breakout_groups = true`.\n- **`c`**: Required when `presentation = true`.\n- **`e`**: Required when `presentation = true` and `remote_attendees = true`.\n\n## Unresolved Alternatives\n- **`e` (Lectern Amplification)**: \n  - Conflicting evidence in R04 and R11 suggests it may be required only in specific contexts (e.g., large groups with presentations and remote attendees). Further analysis is needed to resolve ambiguity.\n\n## Evidence\n- **R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R12, R15, R17, R18, R19, R20** confirm the necessity of `a` and `b`.\n- **R02, R03, R05, R15, R16, R18** show `f` is required for `training` or `breakout_groups`.\n- **R03, R04, R11, R12, R13, R16** demonstrate `c` is needed for `presentation`.\n- **R04, R11, R12, R15** highlight `e` as optional or context-dependent.\n```"
+    }
+  ],
+  "steps": [
+    {
+      "action": "{\"tool\":\"enable_device\",\"arguments\":{\"device\":\"a\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "on": [
+          "a"
+        ],
+        "calls_left": 11,
+        "status": "open"
+      },
+      "reward": 1,
+      "points": 1
+    },
+    {
+      "action": "{\"tool\":\"enable_device\",\"arguments\":{\"device\":\"b\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "on": [
+          "a",
+          "b"
+        ],
+        "calls_left": 10,
+        "status": "open"
+      },
+      "reward": 1,
+      "points": 2
+    },
+    {
+      "action": "{\"tool\":\"ready\",\"arguments\":{}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "on": [
+          "a",
+          "b"
+        ],
+        "calls_left": 9,
+        "status": "ready"
+      },
+      "reward": 0,
+      "points": 2
+    }
+  ],
+  "result": {
+    "id": "Q01",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "task_success": true,
+      "partial_score": 1.0,
+      "process_points": 2,
+      "max_process_points": 2,
+      "process_rate": 1.0,
+      "action_protocol": "multi-select-legal-action-v1",
+      "show_step_rewards": false,
+      "case": "Q01",
+      "instance": "MR10",
+      "method": "qwen_one",
+      "calls": 3,
+      "exact": true,
+      "system_sha256": "385e66ac1aa46b42812e5e0bf54968401ffa81022fc13f7d2a4c8df66eb3934a",
+      "prompt_sha256": "8fbfc0f797879c39fa5c188c756a6e0f7aa6a615a31dafebcb52848727fcf669"
+    },
+    "model_calls": 3,
+    "format_errors": 0
+  }
+}

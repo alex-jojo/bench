@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q05\", \"thread_id\": \"mail-balanced-Q05\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Chief Operating Officer\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\\nThe customer has confirmed that their work is proceeding normally and is unaffected.\\nWe have verified that a workaround is available for this request.\\nWe have not agreed on a delivery date or completion deadline for this request.\\n\\nPlease follow up on the usual schedule and acknowledge receipt.\\n\\nYue Lin\\nChief Operating Officer | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Skill for Email Priority Classification:**\\n\\n**Guidance:**  \\nPrioritize emails based on urgency and impact, following this order:  \\n1. **P0 (Urgent):** If the email explicitly requests **urgent/immediate action (f)** or reports a **service failure (a)**.  \\n2. **P1 (High):** If the **customer's business is affected (b)** or the **sender is an executive (e)**.  \\n3. **P2 (Medium):** If **no workaround exists (c)**.  \\n4. **P3 (Low):** If a **deadline is stated (d)**.  \\n5. **Default:** P3 if none of the above apply.  \\n\\n**Unresolved Alternatives:**  \\n- Conflicts arise when both **service failure (a)** and **deadline (d)** exist (e.g., H09). Prioritize **a** over **d** as service failures inherently block operations.  \\n- **Executive (e)** and **customer impact (b)** may overlap (e.g., H05), but **b** takes precedence as it directly affects business operations.  \\n\\n**Supporting Trajectories:**  \\n- H03 (f → P0), H05 (b → P1), H09 (a → P0), H11 (a + b → P0), H13 (f → P0) validate the rule.  \\n- H02 (c + f → P2) and H06 (c → P2) show **c** overrides **f** if checked earlier.  \\n\\n**Instance-Specific Notes:**  \\n- Always check for **urgent requests (f)** first, as they supersede other conditions.  \\n- **Service failures (a)** and **customer impact (b)** are prioritized over deadlines (d) unless explicitly stated.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 834,
+        "prompt_tokens": 993,
+        "total_tokens": 1827,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q05",
+        "terminal": true,
+        "label_correct": false,
+        "task_success": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q05",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "prediction": {
+        "email_id": "Q05",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

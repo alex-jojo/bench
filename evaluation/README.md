@@ -1,5 +1,7 @@
 # Held-out evaluation
 
+Browse [all 2,304 Qwen One held-out trajectories](trajectories/qwen_one/Ysn8D8XZ/README.md) from the December 17, 2026 evaluation of 192 Qwen3-8B skills with Qwen3-4B.
+
 For rule-based reviews of skill text, see the [skill fidelity prompt and reproducible Sol/Astra inputs](skill_fidelity/README.md).
 
 Use this evaluator for every new held-out model run. Run from the repository root with `python -m skill_experiments eval FAMILY INSTANCE METHOD --out DIRECTORY`. Use a fresh directory for each run. The [task catalog](../tasks/README.md) identifies the dataset, protocol and native grader for each environment. The [baseline guide](../baselines/README.md) lists valid methods, required skill files and endpoint settings.
