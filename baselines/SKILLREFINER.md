@@ -34,6 +34,25 @@ python -m skill_experiments eval boolean OD01 skillrefiner --skill-file results/
 
 Use distinct output directories for each independent shard. For mail, `--instances MX01` selects a shard. Without a selector the default mail suite covers MX01 through MX12. For the installed-worker and scorer regression tests, run `BENCH_TEST_SKILLREFINER=1 python -B -m unittest skill_experiments.test_skillrefiner`.
 
+## Refinement prompts
+
+New extractions in this checkout use [instance_rules_v1](../experiments/skill_experiments/skillrefiner_prompts.py).
+The single-history summary stays on `qwen_twenty_evidence_v1`. Embeddings, positive and negative
+partitions, clustering, negative-only verification, JSON fields and the v5 format protocol stay unchanged.
+
+* Cluster proposals distinguish observed constraints from explanations of an episode's outcome.
+  Negative proposals can preserve valid observations. Their audit checks the claimed constraint
+  against the cluster summaries even when the cause of failure is unknown.
+* The final merge checks proposed rules against the observations in every available summary, including
+  histories outside the retained clusters. A summary with no observations is marked as summary-only.
+  The model must give explicit decisions, resolve conflicts and identify unresolved branches.
+  Information lost during summarization may still be missing. No extra model call or raw history is added.
+
+Both `run.json` and `FROZEN.json` record `refinement_prompt` and, for the new prompts, `refinement_family`.
+Use `"refinement_prompt": "upstream"` in the runtime JSON to reproduce the original cluster and merge
+prompts. Existing receipts without that field retain their original meaning. Keep the profiles in separate
+result directories. Stage the whole checkout including the prompt module and use its v5 installer.
+
 ## Interpretation
 
 New runs use `upstream_skillrefiner_cluster_format_v5` with the pinned upstream stages and the public learning context of the single-trajectory Qwen baseline. The benchmark checks the completed answer for each summary, cluster proposal, negative proposal audit and final merge. It can recover literal layout characters inside JSON strings and one surplus closing delimiter after a complete object. For proposals and audits it can also recover an invalid escape before an apostrophe or a complete object repeated twice with identical field values. Conflicting objects are rejected. These checks use the original model call.

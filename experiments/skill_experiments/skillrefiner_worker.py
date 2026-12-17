@@ -18,6 +18,7 @@ from skill_refiner.summarize import llm as summary_llm
 import skillrefiner_state as legacy_state
 import skillrefiner_summary as single_summary
 from skillrefiner_format import CLUSTER_FORMAT_PROTOCOL
+from skillrefiner_prompts import refinement_prompts
 
 lock = Lock()
 format_target = ContextVar("skillrefiner_format_target", default={})
@@ -139,7 +140,9 @@ def main(folder):
         output_dir=folder / "official", model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
     profile = config.get("summary_prompt")
-    with track_format_stages(read_prompts(folder, profile), profile, clusters=config.get("protocol") == CLUSTER_FORMAT_PROTOCOL):
+    with (refinement_prompts(config, args.output_dir),
+          track_format_stages(read_prompts(folder, profile), profile,
+                              clusters=config.get("protocol") == CLUSTER_FORMAT_PROTOCOL)):
         result = asyncio.run(pipeline.refine(args))
     if result is not None:
         return 0

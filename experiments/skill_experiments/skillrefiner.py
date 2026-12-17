@@ -12,6 +12,7 @@ from .history_rewards import reward_guide
 from .skillrefiner_format import CLUSTER_FORMAT_PROTOCOL, REJECTION_EFFECT, format_response
 from . import skillrefiner_state as legacy_state
 from . import skillrefiner_summary as single_summary
+from . import skillrefiner_prompts as refinement
 
 REVISION = "5d595de4eca6451cece5251327cf23fb8c1de5be"
 LOCAL_EMBEDDING = "Qwen/Qwen3-Embedding-0.6B"
@@ -147,6 +148,14 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
     profile = run.get("summary_prompt")
     if profile != receipt.get("summary_prompt"):
         raise ValueError(f"Inconsistent SkillRefiner summary prompt for {instance}")
+    for key in ("refinement_prompt", "refinement_family"):
+        if run.get(key) != receipt.get(key):
+            raise ValueError(f"Inconsistent SkillRefiner {key} for {instance}")
+    if run.get("refinement_prompt", refinement.UPSTREAM) not in (refinement.PROFILE, refinement.UPSTREAM):
+        raise ValueError(f"Unknown SkillRefiner prompt profile for {instance}")
+    if (run.get("refinement_prompt") == refinement.PROFILE
+            and run.get("refinement_family") != refinement.family_for(adapter, instance)):
+        raise ValueError(f"Unexpected SkillRefiner family for {instance}")
     data = inputs(adapter, instance, summary_profile=profile, aligned=protocol in (QWEN_CONTEXT_V4, PROTOCOL))
     evidence = {name: digest(value) for name, value in data.items()}
     if protocol not in (PUBLIC_RULES_V2, JSON_FORMAT_V3, QWEN_CONTEXT_V4, PROTOCOL):
@@ -187,6 +196,9 @@ class SkillRefiner:
         if not config:
             raise ValueError("Set BENCH_SKILLREFINER_RUNTIME to the runtime configuration JSON")
         self.runtime = json.loads(Path(config).read_bytes())
+        self.refinement_prompt = self.runtime.get("refinement_prompt", refinement.PROFILE)
+        if self.refinement_prompt not in (refinement.PROFILE, refinement.UPSTREAM):
+            raise ValueError(f"Unknown SkillRefiner prompt profile: {self.refinement_prompt}")
         self.upstream = Path(self.runtime["upstream"]).resolve()
         self.encoder = None
 
@@ -209,8 +221,10 @@ class SkillRefiner:
             config["packages"] = self.runtime["packages"]
         config.update(instance=instance, model=model.settings.model, revision=REVISION, input_sha256=evidence,
                       protocol=PROTOCOL)
-        summary_profile = {"summary_prompt": single_summary.PROFILE}
-        config.update(summary_profile)
+        profiles = {"summary_prompt": single_summary.PROFILE, "refinement_prompt": self.refinement_prompt}
+        if self.refinement_prompt == refinement.PROFILE:
+            profiles["refinement_family"] = refinement.family_for(adapter, instance)
+        config.update(profiles)
         save(folder / "run.json", config)
         format_audit = {"counts": {stage: {"valid": 0, "repaired": 0, "rejected": 0}
                                    for stage in REJECTION_EFFECT}, "records": []}
@@ -289,5 +303,5 @@ class SkillRefiner:
         save(folder / "FROZEN.json", {"instance": instance, "revision": REVISION, "protocol": PROTOCOL, "sha256": digest(raw),
                                       "format_status": format_status, "format_counts": counts,
                                       "source": "actual_model_api" if model.actual else "offline_mock",
-                                      "input_sha256": evidence, "embedding_model": config["embedding_model"], **summary_profile})
+                                      "input_sha256": evidence, "embedding_model": config["embedding_model"], **profiles})
         return raw.decode()

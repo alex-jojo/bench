@@ -18,9 +18,57 @@ from .skillrefiner import PROTOCOL, QWEN_CONTEXT_V4, SkillRefiner, inputs, load_
 from .skillrefiner_format import REJECTION_EFFECT, format_response, refinement_rollup, refinement_summary
 from . import skillrefiner_state as legacy_state
 from . import skillrefiner_summary as single_summary
+from . import skillrefiner_prompts as refinement
 
 
 class RefinerTest(unittest.TestCase):
+    def test_cluster_and_merge_evidence(self):
+        cases = [
+            ("MX11", {}, "boolean", "excludes only that label"),
+            ("MR01", {}, "multi_select", "initial state"),
+            ("R01", {"skill_schema": "state_prediction/R/v1"}, "state_prediction", "before/action/after"),
+            ("R01", {"family": "dependency"}, "dependency", "starting stock"),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for iid, attrs, family, guidance in cases:
+                with self.subTest(family=family):
+                    self.assertEqual(refinement.family_for(SimpleNamespace(**attrs), iid), family)
+                    prompts = refinement.InstancePrompts(family, root)
+                    candidate = SimpleNamespace(theme="candidate", suggested_edit="edit", soften=["claim"],
+                                                reinforce=[], polarity="negative", n_traces=2, cluster_size=2,
+                                                cluster_id=102)
+                    for make, field in ((prompts.positive, "reinforce"), (prompts.negative, "soften")):
+                        self.assertIn(guidance, make("seed", 2, 0, ""))
+                        request = make("seed", 2, 2, "cluster evidence")
+                        self.assertIn('"' + field + '"', request)
+                        self.assertIn("cluster evidence", request)
+                        self.assertIn("suggested_edit", request)
+                    self.assertIn("Preserve valid steps", prompts.negative("seed", 2, 2, "example"))
+                    audit = prompts.audit(2, candidate, "cluster evidence")
+                    self.assertIn(guidance, audit)
+                    self.assertIn("cluster evidence", audit)
+                    self.assertIn('"supported"', audit)
+                    save(root / "positive/a/summary.json", {"trace_id": "H01", "summary": "guess",
+                                                            "observations": ["witnessed effect"]})
+                    save(root / "negative/b/summary.json", {"trace_id": "H02", "summary": "counterexample",
+                                                            "observations": []})
+                    save(root / "negative/c/raw_content.txt", "raw text outside summaries")
+                    merged = prompts.merge([candidate], SimpleNamespace(content="seed"), total_traces=2)
+                    for part in (guidance, "H01 (positive)", "H02 (negative)", "witnessed effect",
+                                 "counterexample", "Cluster 102", "precedence", '"proposed_content"'):
+                        self.assertIn(part, merged)
+                    self.assertNotIn("raw text outside summaries", merged)
+                    self.assertNotIn("guess", merged)
+
+    def test_archived_prompts_do_not_install_new_builders(self):
+        for config in ({}, {"refinement_prompt": refinement.UPSTREAM}):
+            with refinement.refinement_prompts(config, None):
+                pass
+        with self.assertRaisesRegex(ValueError, "Unknown SkillRefiner"):
+            with refinement.refinement_prompts({"refinement_prompt": "unknown"}, None):
+                pass
+
     def test_scoring_and_refinement_coverage_are_independent(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -183,11 +231,11 @@ class RefinerTest(unittest.TestCase):
                 answer = {"summary": theme, "observations": [theme]}
                 if outcome == "incorrect" and counts[outcome] == 1:
                     return response(json.dumps(answer) + ")", payload["max_tokens"])
-            elif "auditing a proposed skill edit" in prompt:
-                self.assertIn("the failing traces this was inferred from", prompt)
+            elif meta.get("format_stage") == "audit":
                 self.assertNotIn("answer_key", prompt)
                 answer = {"supported": "false" if truncate_proposal else False, "reason": "Fixture verdict."}
-            elif '"proposed_content"' in prompt:
+            elif meta.get("format_stage") == "merge":
+                self.assertIn('"proposed_content"', prompt)
                 self.assertEqual([m["role"] for m in payload["messages"]], ["system", "user"])
                 answer = {"proposed_content": "# Frozen offline fixture\n", "confidence": 1}
                 return response(json.dumps(answer).replace(r"\n", "\n"), payload["max_tokens"])
@@ -258,6 +306,19 @@ class RefinerTest(unittest.TestCase):
                              ["proposal_skipped", None, "proposal_kept_unverified", None])
             aggregate = json.loads((run.out / "AGGREGATE.json").read_bytes())
             self.assertEqual(aggregate["skillrefiner"]["partial_format_instances"], ["MX01"])
+            frozen = json.loads((folder / "FROZEN.json").read_bytes())
+            self.assertEqual(frozen["summary_prompt"], single_summary.PROFILE)
+            self.assertEqual(frozen["refinement_prompt"], refinement.PROFILE)
+            self.assertEqual(frozen["refinement_family"], "boolean")
+            save(folder / "FROZEN.json", {**frozen, "refinement_prompt": refinement.UPSTREAM})
+            with self.assertRaisesRegex(ValueError, "Inconsistent SkillRefiner refinement_prompt"):
+                load_skill(folder, adapter, "MX01")
+            for name in ("run.json", "FROZEN.json"):
+                path = folder / name
+                archived = json.loads(path.read_bytes())
+                del archived["refinement_prompt"], archived["refinement_family"]
+                save(path, archived)
+            self.assertEqual(load_skill(folder, adapter, "MX01"), "# Frozen offline fixture\n")
             for name in ("run.json", "FROZEN.json"):
                 path = folder / name
                 archived = json.loads(path.read_bytes())
@@ -310,6 +371,23 @@ class RefinerTest(unittest.TestCase):
             for path in summaries:
                 item = json.loads(path.read_bytes())
                 self.assertEqual(item["observations"], [item["summary"]])
+            if frozen["refinement_prompt"] == refinement.PROFILE:
+                for record in audit["records"]:
+                    path = run.out / record["call"] / "request.json"
+                    messages = json.loads(path.read_bytes())["messages"]
+                    stage = record["format_stage"]
+                    if stage == "summary":
+                        continue
+                    text = messages[-1]["content"]
+                    self.assertIn("excludes only that label", text)
+                    if stage == "proposal":
+                        field = "reinforce" if record["polarity"] == "positive" else "soften"
+                        self.assertIn(f'"{field}"', text)
+                    elif stage == "audit":
+                        self.assertIn("without identifying a cause", text)
+                    elif stage == "merge":
+                        for summary in summaries:
+                            self.assertIn(json.loads(summary.read_bytes())["trace_id"], text)
             runtime = SkillRefiner().runtime
             env = dict(os.environ, PYTHONPATH=os.pathsep.join(
                 str(p) for p in (runtime["upstream"], runtime.get("packages")) if p),

@@ -10,6 +10,7 @@ from skill_refiner import pipeline
 from skill_refiner.propose import clustered
 from skillrefiner_format import CLUSTER_FORMAT_PROTOCOL, format_response
 from skillrefiner_worker import format_target, read_prompts, track_format_stages
+from skillrefiner_prompts import refinement_prompts
 
 
 def main(run, folder, out):
@@ -62,7 +63,8 @@ def main(run, folder, out):
         raw_jsonl=folder / "inputs/traces.jsonl", binary_rewards=folder / "inputs/binary_rewards.json",
         output_dir=out, model=config["model"], embedding_model=config["embedding_model"],
         embedding_base_url=config["embedding_base_url"])
-    with track_format_stages(prompts, profile, clusters=config.get("protocol") == CLUSTER_FORMAT_PROTOCOL):
+    with (refinement_prompts(config, args.output_dir),
+          track_format_stages(prompts, profile, clusters=config.get("protocol") == CLUSTER_FORMAT_PROTOCOL)):
         asyncio.run(pipeline.refine(args))
     assert next(calls, None) is None
     for pattern in ("summaries/*/*/summary.json", "*/cluster_proposals.json",
