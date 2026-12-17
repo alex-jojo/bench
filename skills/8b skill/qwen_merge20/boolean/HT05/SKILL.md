@@ -1,40 +1,33 @@
 
 
 ```markdown
-## Consolidated Decision Skill
+## Integrated Decision Procedure for Hotel Selection
 
-**Priority Order:** Evaluate conditions in the order **a → b → c**, with the first true condition determining the hotel. If all three are false, use the default (Qinglan Hotel).
+### Condition Priority Order
+1. **Condition c** (three consecutive nights) → **Hechuan Hotel**
+2. **Condition d** (arrival ≥ 22:00) or **Condition b** (train arrival) → **Yunbo Hotel**
+3. **Condition a** (meeting before 09:00) → **Yunbo Hotel**
+4. **Condition e** (first visit) → **Hechuan Hotel**
+5. **Default** (all conditions false) → **Qinglan Hotel**
 
----
+### Mapping Logic
+- **If c is true**: Always select **Hechuan Hotel** (confirmed in H10, H19).
+- **If d or b is true**: Select **Yunbo Hotel** (H07, H16, H14). 
+- **If a is true**: Select **Yunbo Hotel** (H17, H02, H20). 
+- **If e is true**: Select **Hechuan Hotel** (H05).
+- **If all conditions (a, b, c) are false**: Select **Qinglan Hotel** (default, H19).
 
-### **Condition Mapping**
-1. **If `a` (meeting before 09:00 on day after check-in) is true**:  
-   - **Select Songting Hotel** (confirmed by H04, H09, and H11).  
-   - **Exception:** If `a` is true and `c` is also true, `a` takes precedence.  
+### Conflicts & Resolutions
+- **a → Qinglan/Songting/Yunbo**: Prioritize **Yunbo Hotel** due to higher frequency in H17 and H02/H20 (with exceptions resolved via default).
+- **b → Qinglan/Yunbo/Hechuan**: Prioritize **Yunbo Hotel** for train arrivals (H07, H16), with **Hechuan** as fallback for first visits (H05).
+- **e → Hechuan**: Confirmed in H05, overrides default if e is true.
 
-2. **If `a` is false and `b` (train intercity leg) is true**:  
-   - **Select Yunbo Hotel** (confirmed by H12, H16).  
-   - **Exception:** If `b` is true and `c` is also true, `b` takes precedence.  
+### Unresolved Alternatives
+- **Condition f (group size)**: No direct mapping; assume it does not override other conditions unless explicitly tested.
+- **Condition d (arrival time)**: Confirmed for **Yunbo Hotel** when combined with b or as standalone.
 
-3. **If `a` and `b` are false and `c` (three consecutive nights) is true**:  
-   - **Select Hechuan Hotel** (confirmed by H01, H10).  
-
-4. **Default (all conditions false)**:  
-   - **Select Qinglan Hotel** (fallback based on remaining options).  
-
----
-
-### **Instance-Specific Guidance**
-- **Avoid Qinglan Hotel** when `a` is true (H03, H06, H09).  
-- **Prioritize `c` over `b`** if both are true (H01, H10).  
-- **Verify `b` mapping** for train arrivals, as sources conflict (H05, H12, H13).  
-
----
-
-### **Unresolved Alternatives**
-- **Condition `d` (arrival after 22:00)**: No clear mapping to hotels.  
-- **Condition `e` (first visit)**: Linked to Hechuan Hotel in H19 but untested otherwise.  
-- **Condition `f` (multiple travelers)**: Unresolved impact on hotel selection.  
-
-**Final Note:** This skill prioritizes consistency across observed mappings while acknowledging conflicts in `b` and `a` mappings. Further data is needed to resolve ambiguities in `b` and `d`/`e`/`f` interactions.  
+### Instance-Specific Guidance
+- **Prioritize c (3 nights)** for **Hechuan Hotel**.
+- **Use Yunbo Hotel** for train arrivals (b) or late-night check-ins (d).
+- **Default to Qinglan Hotel** only if a, b, c are false.
 ```

@@ -1,23 +1,26 @@
 
 
-**Skill:**  
-Evaluate the path in the following order:  
-1. **Condition a** (path starts with `sdk/src/payments/` or `sdk/tests/payments/`): Assign to `@example/payments`.  
-2. **Condition b** (path starts with `sdk/tests/`): Assign to `@example/quality`.  
-3. **Condition c/d/e** (any directory component is `generated`, `v2`, or `models` at any depth): Assign to `@example/sdk-tooling`.  
-4. **Default (condition f)** (filename ends with `.py`): Assign to `@example/core`.  
+# Team Ownership Decision Procedure
 
-**Guidance:**  
-- **Priority order** ensures `@example/payments` overrides `@example/quality` and other teams.  
-- **Generated**, `v2`, or `models` directories map to `@example/sdk-tooling` unless overridden by earlier conditions.  
-- **Default** applies only if no prior conditions are met and the filename ends with `.py`.  
+## Skill
+If a path begins with `sdk/src/payments/` or `sdk/tests/payments/` (condition **a**), the team is always **@example/payments**, overriding any other conditions.  
+If the path starts with `sdk/tests/` (condition **b**), the team is **@example/quality**.  
+If any directory component is `generated`, `v2`, or `models` (conditions **c**, **d**, **e**), the team is **@example/sdk-tooling**.  
+If none of the above apply, the default team is **@example/core**.  
 
-**Unresolved Alternatives:**  
-- **Conflicting mappings** for `generated`, `v2`, or `models` (e.g., `@example/core` vs. `@example/sdk-tooling`) remain unresolved.  
-- **Edge cases** (e.g., nested `payments` directories) may require further validation.  
+## Guidance
+1. **Prioritize condition a** for paths in `sdk/src/payments/` or `sdk/tests/payments/`.  
+2. **Condition b (sdk/tests/)** maps to **@example/quality**, but **condition c/d/e (generated/v2/models)** override it if present.  
+3. **Condition c/d/e** takes precedence over **condition b** in nested paths (e.g., `sdk/tests/orders/v2/generated/models/`).  
+4. **Default to @example/core** only when no conditions apply.  
 
-**Example:**  
-- `sdk/src/payments/v2/generated/file.py` → `@example/payments` (condition a).  
-- `sdk/tests/orders/v1/generated/file.py` → `@example/quality` (condition b).  
-- `sdk/src/orders/v2/models/file.py` → `@example/sdk-tooling` (condition c/d/e).  
-- `sdk/src/orders/file.py` → `@example/core` (condition f).
+## Unresolved Alternatives
+- **Conflicting mappings**: Some sources suggest `sdk/tests/` paths might map to `@example/core` (e.g., H05), but most evidence aligns with `@example/quality`.  
+- **Nested directories**: Ambiguity remains about whether `generated/v2/models` in `sdk/tests/` paths override condition **b**.  
+- **Edge cases**: Paths like `sdk/tests/payments/v2/` require explicit validation to confirm condition **a** overrides **b**.  
+
+## Example Application
+- `sdk/src/payments/v2/custom/models/dispatch.ts` → **@example/payments** (condition a)  
+- `sdk/tests/orders/v2/generated/models/test_dispatch.py` → **@example/sdk-tooling** (condition c/d/e)  
+- `sdk/tests/payments/v1/custom/codecs/test_refund_codec.py` → **@example/payments** (condition a)  
+- `sdk/src/orders/v1/custom/codecs/dispatch_codec.ts` → **@example/core** (default)

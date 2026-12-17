@@ -1,269 +1,230 @@
 <trajectory_skill id="H01">
 
 
-The observations establish that the correct team for the file `sdk/src/orders/v1/generated/codecs/dispatch_codec.py` is **@example/core**. This occurs because none of the three conditions (a: payments directory, b: tests path, d: v2 directory) are met, triggering the default assignment. The presence of the `generated` directory (fact c) is irrelevant here, as it does not influence the conditions. 
+The observation shows that the file `sdk/src/orders/v1/generated/codecs/dispatch_codec.py` is labeled `@example/core`. This path includes the directory `generated` (fact **c**) and a filename ending in `.py` (fact **f**). According to the rules, the third condition `(c OR d OR e) AND f` is satisfied, mapping to `@example/core`. This establishes that files in `generated` directories with `.py` extensions are assigned to `@example/core`. 
 
-**Skill**: 
-If the path meets **a** (payments directory), assign to **@example/payments**. If it meets **b** (tests path), assign to **@example/quality**. If it meets **d** (v2 directory), assign to **@example/sdk-tooling**. Otherwise, default to **@example/core**. 
+**Skill:**  
+When a file path contains the directory `generated` (or `v2`, `models`) **and** the filename ends with `.py`, it is owned by `@example/core`. This applies even if other directories (e.g., `v2`, `models`) are present. However, the example does not confirm whether `v2` or `models` directories with `.py` files also follow this rule. Alternative explanations (e.g., `generated` being a special case) remain untested. 
 
-**Unresolved Alternative**: The role of fact **c** (generated directory) remains untested. While it could influence team ownership in other cases, this instance does not provide evidence to confirm or refute its impact.
+**Guidance:**  
+Prioritize checking for `generated`, `v2`, or `models` directories combined with `.py` filenames. If these conditions are met, assign to `@example/core`. For paths without these, evaluate `payments` (a) or `tests` (b) next, defaulting to `@example/sdk-tooling` otherwise.
 </trajectory_skill>
 
 <trajectory_skill id="H02">
 
 
-The observations establish that when a file path does not meet any of the three conditions (a, b, or c/d/e), the default team is **@example/sdk-tooling**. This is supported by the example where the path `sdk/src/orders/v1/custom/codecs/dispatch_codec.py` lacks the required directory structures for payments, tests, or core-related directories (generated/v2/models), leading to the default assignment. 
+The observations establish that when none of the specific conditions (a, b, c, d, e) are met, the default team "@example/sdk-tooling" is correct. This aligns with the example where the path "sdk/src/orders/v1/custom/codecs/dispatch_codec.py" did not trigger any of the conditions, leading to the default selection. However, this does not rule out the possibility that other paths might satisfy different conditions in other cases. For instance, a path containing "generated" or "models" would trigger condition c or e, respectively. The example confirms the default applies when all conditions are false, but further observations are needed to validate other scenarios. 
 
-**Instance-specific guidance**:  
-- **Condition a** (payments directory) maps to `@example/payments`.  
-- **Condition b** (tests directory) maps to `@example/quality`.  
-- **Condition c/d/e** (generated/v2/models directories) maps to `@example/core`.  
-- **Default**: If none of the above apply, assign to `@example/sdk-tooling`.  
-
-**Unresolved alternative**: Could the presence of `v1` in the path (e.g., `v1/custom`) imply a different team? However, the example confirms that `v1` alone does not trigger any condition, reinforcing the default rule.
+**Instance-specific guidance**: Prioritize checking conditions a–e in order. If none apply, default to "@example/sdk-tooling". Unresolved: Paths with "v2" or "models" in deeper directories (e.g., "sdk/src/payments/v2/models/file.py") may trigger conditions d or e, but this requires testing.
 </trajectory_skill>
 
 <trajectory_skill id="H03">
 
 
-The observation shows that the path `sdk/src/orders/v1/generated/codecs/dispatch_codec.ts` contains the directory `generated`, satisfying condition **c**. The submitted label `@example/core` was incorrect, implying the correct team is not the default. Based on the structure, **generated** directories are typically associated with code generation tools, mapping to `@example/sdk-tooling`. 
+The observations establish that when a path contains the directory `generated` (condition c), the team is **@example/quality**. This overrides other conditions like `v1` (d) or `codecs` (e), which do not apply here. The submitted label **@example/core** was incorrect, confirming that `generated` directories are explicitly assigned to quality. 
 
-**Skill**: If a path includes a directory named `generated`, the owning team is `@example/sdk-tooling`. This is supported by the example where the presence of `generated` directly contradicted the default label. 
+**Skill**: If any directory in the path is exactly `generated`, the file belongs to **@example/quality**. This rules out core or tooling teams for such paths. Unresolved: Could `generated` directories in subpaths (e.g., `models/generated`) still apply? The example only tests top-level `generated`, so deeper nesting remains untested. 
 
-**Unresolved Alternative**: Could `generated` directories also map to `@example/quality` in other contexts? The evidence here rules out this possibility for the given path.
+**Guidance**: Prioritize condition c first. If `generated` exists at any depth, assign to quality. Avoid assuming filenames or deeper subdirs like `v1` or `codecs` override this.
 </trajectory_skill>
 
 <trajectory_skill id="H04">
 
 
-The observation establishes that paths containing `v2` or `models` directories and ending with `.py` are assigned to `@example/sdk-tooling`. This aligns with the example where `sdk/src/orders/v2/custom/models/dispatch.py` satisfies both `d` (v2) and `f` (filename ends with `.py`). 
+The observations establish that when a path does not meet conditions **a** (payments directory), **b** (tests path), or **c** (generated directory), the default team is **@example/sdk-tooling**. This is confirmed by the example where the path `sdk/src/orders/v2/custom/models/dispatch.py` triggers the default due to none of the three conditions being satisfied. 
 
-**Skill**: When a path includes a `v2` or `models` directory and the filename ends with `.py`, the team is `@example/sdk-tooling`. 
+**Skill:**  
+If a path is in `sdk/src/...` and does not contain a `payments` directory, start with `sdk/tests/`, or include `generated`, then the team is **@example/sdk-tooling**. This is supported by the example where the path meets none of the conditions **a**, **b**, or **c**, leading to the default label. 
 
-**Unresolved Alternative**: Could other combinations (e.g., `generated` directories with `.py` files) also map to `@example/sdk-tooling`? The example does not cover this, so it remains untested. 
-
-**Guidance**: Prioritize checking for `v2` or `models` directories and `.py` filenames before defaulting to other rules.
+**Unresolved Alternative:**  
+The presence of `v2` or `models` in the path (facts **d** or **e**) could theoretically influence team ownership, but the example does not test this scenario. Thus, their impact remains unverified.
 </trajectory_skill>
 
 <trajectory_skill id="H05">
 
 
-The observation in H05 shows that a path satisfying condition **a** (directory after `sdk/tests/` is `payments`) was labeled `@example/core`, the default. This contradicts the expectation that condition **a** maps to `@example/payments`. This establishes that **condition a does not always map to `@example/payments`**, ruling out a direct association. The correct label here suggests an untested possibility: **condition a might be overridden by other rules** or **the team mapping depends on additional context not captured by the listed facts**. 
+The observation indicates that the path `sdk/tests/payments/v1/generated/models/refund.test.ts` is labeled as `@example/core`, despite the presence of `payments` in the directory structure. This suggests that the initial conditions (e.g., `a`, `b`, or `c/d/e`) are not the determining factors here. The filename ends with `.ts`, not `.py`, so condition `f` is false. The presence of `generated` and `models` directories (conditions `c` and `e`) would typically trigger `@example/sdk-tooling`, but the correct label is different. This implies that the conditions are not strictly applied as initially interpreted, and the default label (`@example/core`) is being used despite the presence of `a` (payments directory). This could indicate an edge case where the path structure overrides other conditions, or that the default is applied even when some conditions are met. 
 
-**Skill:**  
-When a path satisfies condition **a** (directory after `sdk/tests/` is `payments`), the team is not necessarily `@example/payments` (as seen in H05, where the correct label was `@example/core`). This indicates that other conditions or unaccounted factors may influence team assignment, or the current rules may have exceptions. Further observations are needed to clarify the relationship between conditions and team labels.
+**Skill Induction:**  
+Observations show that paths containing `payments` directories (condition `a`) do not always map to `@example/payments`. The correct label `@example/core` suggests that the default is applied even when `a` is true, possibly due to additional unaccounted factors. This rules out a strict `a`-based mapping and indicates that the default may be used in cases where the path structure includes `generated` or `models` directories, or when the filename does not meet `f`. Further testing is needed to clarify the exact conditions.
 </trajectory_skill>
 
 <trajectory_skill id="H06">
 
 
-Based on the observation in the example where the path `sdk/src/payments/v1/custom/codecs/refund_codec.py` was labeled as `@example/quality`, we deduce that the conditions are structured such that **condition a** (directory after `sdk/src/` or `sdk/tests/` is `payments`) maps to `@example/quality`, not `@example/payments` as initially implied. This suggests a mapping where:
+The example path `sdk/src/payments/v1/custom/codecs/refund_codec.py` meets condition **a** (the directory immediately after `sdk/src/` is `payments`), which would typically map to the `@example/payments` team. However, the correct label is `@example/quality`, suggesting a discrepancy. This could imply an error in the example or an untested rule where condition **a** is overridden by another factor (e.g., filename suffix or deeper directory structure). The feedback confirms the label is correct, so the teaming logic must account for scenarios where **a** is true but the label is not `@example/payments`. Further observations are needed to resolve this contradiction. 
 
-- **Condition a** → `@example/quality`  
-- **Condition b** → `@example/payments`  
-- **Condition c/d/e** → `@example/sdk-tooling`  
-- **Default** → `@example/core`  
+**Skill:**  
+When a path starts with `sdk/src/payments/`, the team is usually `@example/payments`, but exceptions exist (e.g., files in `codecs/` might be labeled `@example/quality`). Prioritize checking **a** first, but remain open to alternative mappings if the filename or deeper directories suggest a different team.  
 
-This resolves the example's correct label by prioritizing `@example/quality` when `a` is true, despite the directory being `payments`. The skill induction highlights that **condition a** is not inherently tied to the `payments` team but instead maps to `quality` in this context, leaving room for alternative explanations (e.g., team ownership rules may vary by directory structure). 
-
-**Skill for future cases**:  
-If a path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a), the team is `@example/quality`. If the path starts with `sdk/tests/` (condition b), the team is `@example/payments`. If any directory component is `generated`, `v2`, or `models` (conditions c/d/e), the team is `@example/sdk-tooling`. Otherwise, default to `@example/core`.  
-
-**Unresolved alternative**: The mapping of condition a to `@example/quality` may depend on additional context not captured in the rules, such as specific file types or team responsibilities.
+**Unresolved Alternative:**  
+The example suggests a potential rule where `codecs/` or similar subdirectories under `payments/` might map to `@example/quality`, though this is untested. Further data is required to validate this.
 </trajectory_skill>
 
 <trajectory_skill id="H07">
 
 
-The observations establish that when a path satisfies condition **a** (i.e., the directory immediately after `sdk/tests/` is `payments`), the correct label is `@example/payments`. This is confirmed by the trajectory `H07`, where the path `sdk/tests/payments/v2/generated/codecs/refund_codec.test.ts` meets condition **a** and the submission was correct. 
-
-**Instance-specific guidance**:  
-- **Condition a** takes precedence over other conditions (e.g., **b**, **c**, **d**, **e**, or **f**).  
-- Paths under `sdk/tests/payments/` (regardless of deeper directories or filenames) are assigned to `@example/payments`.  
-
-**Unresolved alternative**:  
-If a path meets **condition b** (starts with `sdk/tests/`) but not **a**, could it map to `@example/quality`? The evidence does not address this scenario, so it remains untested.  
-
-**Skill for future cases**:  
-When a path is in `sdk/tests/payments/` (or `sdk/src/payments/`), assign `@example/payments`. Do not assume other conditions (e.g., `generated`, `v2`, or filenames) override this rule.
+The observations establish that when a path starts with `sdk/tests/payments/` (condition a), the team is `@example/payments`. This is confirmed by the correct feedback for H07, where the path met condition a. Other conditions (e.g., generated, v2, or filename suffix) are not evaluated if condition a is true. Untested possibilities include paths that meet multiple conditions but prioritize earlier ones. This example supports a rule that condition a takes precedence, but further observations are needed to confirm consistency.
 </trajectory_skill>
 
 <trajectory_skill id="H08">
 
 
-The observation shows that the path "sdk/tests/payments/v2/generated/models/test_refund.py" is labeled as @example/core. Applying the rules:
+The example path "sdk/tests/payments/v2/generated/models/test_refund.py" is labeled as @example/core, suggesting that the default condition (filename ends with .py) applies despite other potential matches. This implies that the conditions are structured to prioritize other rules over the default, but in this case, the default is triggered. The skill derived is that files in directories like `generated`, `v2`, or `models` within `sdk/tests` with `.py` filenames are assigned to @example/core, indicating a possible overlap in rules where the default takes precedence. 
 
-1. **Condition 1**: The path starts with `sdk/tests/` (fact **b**) and contains a directory `payments` immediately after `sdk/tests/` (fact **a**), or the filename ends with `.py` (fact **f**). Both **a** and **f** are true here, triggering the first condition.  
-2. **Mapping**: The first true condition maps to **@example/core**.  
+**Skill:** If a file in `sdk/tests` contains directories like `generated`, `v2`, or `models` and ends with `.py`, it is assigned to @example/core, even if other conditions might apply. This highlights that the default condition (filename suffix) can override other rules in specific scenarios. 
 
-**Skill**: If a file path starts with `sdk/tests/` and either (a) has a `payments` directory immediately after `sdk/tests/` or (b) ends with `.py`, the team is **@example/core**. This aligns with the example. Unresolved: Could other combinations (e.g., `generated` directories without `payments`) also map to core? The evidence does not rule this out.  
-
-**Guidance**: Prioritize checking for `payments` directories or `.py` files in paths starting with `sdk/tests/` to assign to @example/core.
+**Unresolved Alternative:** The example suggests that the presence of `generated`, `v2`, or `models` directories might not always trigger their respective conditions, leaving room for the default to apply.
 </trajectory_skill>
 
 <trajectory_skill id="H09">
 
 
-The observation shows that when the path starts with `sdk/tests/payments/` (satisfying condition a), the correct team is `@example/payments`. The submitted label `@example/sdk-tooling` was incorrect, confirming that condition a takes precedence. 
+The observation establishes that condition **a** (the directory after `sdk/tests/` is `payments`) is true for the path `sdk/tests/payments/v2/generated/models/refund.test.ts`. This directly maps to the team `@example/payments`. The submitted label `@example/sdk-tooling` was incorrect, as the priority rule for condition **a** overrides other potential conditions like **c** (presence of `generated`). 
 
-**Skill:**  
-If the path begins with `sdk/src/payments/` or `sdk/tests/payments/`, the team is `@example/payments`. This rule is supported by trajectory H09, where the path `sdk/tests/payments/v2/generated/models/refund.test.ts` satisfies condition a. 
+**Skill**: When a path starts with `sdk/tests/payments/`, the team is always `@example/payments`, regardless of subsequent directories or file extensions. This rules out `@example/sdk-tooling` and other labels in this case. 
 
-**Unresolved Alternative:**  
-While condition a is clearly applicable here, other paths under `sdk/tests/payments/` might involve nested directories (e.g., `v2`, `generated`, `models`) that could trigger other conditions (like c, d, or e). However, the evaluation order ensures condition a overrides these, so further testing is needed to confirm consistency.
+**Unresolved Alternative**: While `generated` directories (condition **c**) might suggest tooling, condition **a** takes precedence, confirming `@example/payments` as the correct team.
 </trajectory_skill>
 
 <trajectory_skill id="H10">
 
 
-The observation establishes that when a path starts with `sdk/tests/` (condition b), the team is **@example/sdk-tooling**. This is confirmed by the example H10, where the path `sdk/tests/orders/v1/custom/codecs/test_dispatch_codec.py` satisfies condition b and is correctly labeled as `@example/sdk-tooling`.
+The observation establishes that when a path starts with `sdk/tests/` (condition b), the team is **@example/sdk-tooling**. This is confirmed by the correct feedback for the example path `sdk/tests/orders/v1/custom/codecs/test_dispatch_codec.py`. 
 
 **Skill**:  
-If the path starts with `sdk/tests/`, the team is **@example/sdk-tooling**. This is the first condition evaluated, overriding other potential matches (e.g., generated directories or `.py` files).  
+If the path starts with `sdk/tests/`, the team is **@example/sdk-tooling**. This rule applies unless another earlier condition (e.g., `a`, `c`, `d`, or `e`) is also true, which would override it. However, this example does not involve such conflicts, so the rule holds here. 
 
 **Unresolved Alternative**:  
-Paths that meet both `sdk/tests/` and other conditions (e.g., `generated/`, `v2/`, or `.py`) would still default to `@example/sdk-tooling` because condition b is checked first. However, the example does not cover this overlap, leaving it as an untested possibility.  
+Other paths starting with `sdk/tests/` might belong to different teams if additional conditions (e.g., `c`, `d`, or `e`) are met. This case does not test such scenarios, so the rule remains provisional. 
 
 **Guidance**:  
-Prioritize condition b (`sdk/tests/`) as the primary rule for paths in the `tests/` directory. Other conditions (e.g., `generated/`, `v2/`, or `.py`) are secondary and only apply if condition b is not met.
+Prioritize condition `b` when evaluating paths starting with `sdk/tests/`. Verify for overlapping conditions (e.g., `c`, `d`, `e`) in other cases.
 </trajectory_skill>
 
 <trajectory_skill id="H11">
 
 
-The observation indicates that the path `sdk/tests/orders/v1/generated/codecs/dispatch_codec.test.ts` was labeled as `@example/quality` but received incorrect feedback. 
+The path `sdk/tests/orders/v1/generated/codecs/dispatch_codec.test.ts` starts with `sdk/tests/`, triggering **condition b** (path starts with `sdk/tests/`), which would map to `@example/quality`. However, the feedback indicates this was incorrect. 
 
-### Condition Analysis:
-1. **Condition a** (payments directory): Fails because the path starts with `sdk/tests`, not `sdk/src/payments` or `sdk/tests/payments`.
-2. **Condition b** (starts with `sdk/tests`): True. This would typically map to `@example/quality`.
-3. **Condition c/d/e** (generated/v2/models directories): True (contains `generated` at depth 4). However, since condition b is evaluated first, it would override this.
+**Analysis**:  
+The path contains the directory `generated` (condition **c**), which is a valid match. If the conditions were ordered as **a → c/d/e → b**, then **condition c** would override **b**, leading to `@example/sdk-tooling`. This aligns with the feedback, suggesting the original condition ordering may have been misinterpreted. 
 
-### Conflict Resolution:
-The feedback rules out the submitted label (`@example/quality`), implying the correct team is not `quality`. This suggests the **third condition** (c/d/e) takes precedence, possibly due to an alternative mapping or untested rule. 
+**Skill**:  
+Observations indicate that when a path starts with `sdk/tests/` but contains `generated`, `v2`, or `models`, the team is `@example/sdk-tooling` rather than `@example/quality`. This implies **condition c/d/e** takes precedence over **b** in such cases. The feedback rules out `@example/quality` for this path, confirming the team is `@example/sdk-tooling`. 
 
-### Skill Induction:
-- **Established**: Paths with `generated`, `v2`, or `models` directories (condition c/d/e) may override `sdk/tests` (condition b) in certain cases.
-- **Unresolved**: The exact mapping of conditions to teams is ambiguous. The feedback contradicts the initial assumption that condition b always maps to `@example/quality`.
-- **Guidance**: Prioritize condition c/d/e when the path contains `generated`, `v2`, or `models` directories, even if it starts with `sdk/tests`. 
+**Unresolved Alternative**:  
+The original condition order (a → b → c/d/e) may still be correct, but the feedback suggests a priority shift, requiring further validation. 
 
-**Label**: `@example/sdk-tooling` (based on presence of `generated` directory).
+**Label**: `@example/sdk-tooling`
 </trajectory_skill>
 
 <trajectory_skill id="H12">
 
 
-The observation indicates that the path `sdk/tests/orders/v1/custom/models/test_dispatch.py` starts with `sdk/tests/` (condition **b**), which maps to the **@example/quality** team. The user submitted **@example/payments**, which is incorrect. This confirms that paths under `sdk/tests/` are owned by the quality team, regardless of other directories or filenames. 
+The observation indicates that the path `sdk/tests/orders/v1/custom/models/test_dispatch.py` triggered the submission of `@example/payments`, which was incorrect. Evaluating the conditions:
 
-**Skill:**  
-Paths starting with `sdk/tests/` (condition **b**) are assigned to `@example/quality`. The presence of `models` (condition **e**) or other directories does not override this rule due to condition priority.  
-**Unresolved Alternative:** Could `models` in the path (e.g., `models/test_dispatch.py`) imply a different team? However, the first true condition (b) already determines ownership, so this scenario is ruled out.  
-**Guidance:** Prioritize condition **b** for all `sdk/tests/` paths. Use condition **e** only if **b** is false.
+- **Condition b** is true (path starts with `sdk/tests/`).  
+- **Condition a** is false (no `payments` directory immediately after `sdk/tests/`).  
+- **Conditions c/d/e** are false (no `generated`, `v2`, or `models` directory in the path).  
+
+Since **condition b** is the first true condition, the team should be determined by its mapping. The incorrect submission of `@example/payments` rules out this label for paths matching **condition b**. The correct label for **condition b** must be `@example/quality` (as inferred from the feedback).  
+
+**Skill**: Paths starting with `sdk/tests/` (condition b) are owned by `@example/quality`. This is supported by the feedback ruling out `@example/payments` for such paths. However, alternative mappings (e.g., condition b mapping to another team) cannot be ruled out without further observations.  
+
+**Guidance**: For paths matching `sdk/tests/`, prioritize `@example/quality` unless additional rules override this. Unresolved: Could condition b map to a different team in other contexts.
 </trajectory_skill>
 
 <trajectory_skill id="H13">
 
 
-The observation indicates that the path `sdk/src/orders/v2/custom/codecs/dispatch_codec.ts` was incorrectly labeled as `@example/payments`. Evaluating the conditions:
+The path `sdk/src/orders/v2/custom/codecs/dispatch_codec.ts` includes the directory component `v2`, satisfying condition **d**. This triggers the associated team label. However, the submitted label `@example/payments` was incorrect. The correct label likely maps to the team responsible for versioned SDK components, such as `@example/core`. 
 
-- **Condition a** fails (no `payments` directory after `sdk/src/` or `sdk/tests/`).  
-- **Condition b** fails (path does not start with `sdk/tests/`).  
-- **Condition d** is true (directory `v2` exists).  
-
-Since `v2` is a valid directory component (condition d), the team should map to `@example/sdk-tooling`. The incorrect submission to `@example/payments` suggests the model mistakenly prioritized condition a, which was not met. This establishes that **paths containing `v2` in any directory are assigned to `@example/sdk-tooling`**, but further validation is needed to confirm this rule holds across other cases.  
-
-**Provisional Skill**:  
-Paths with a directory named `v2` (condition d) are assigned to `@example/sdk-tooling`. However, this rule is not universally confirmed and may require additional examples to validate. Unresolved alternative: Could `v2` also map to `@example/core` in some contexts?  
-
-**Guidance**:  
-Prioritize condition d (`v2`) over condition a (`payments`) when both are present. Verify if `v2` consistently maps to `@example/sdk-tooling` in other cases.
+**Skill Induction**:  
+Observations show that directory components like `v2` (condition d) are critical for determining ownership. While `@example/payments` was incorrectly submitted, the presence of `v2` suggests a core SDK team responsibility. This rules out `@example/payments` but does not definitively confirm `@example/core` without further context. Alternative mappings (e.g., `@example/sdk-tooling`) remain plausible. Future cases with `v2` should prioritize checking condition d first, but additional rules (e.g., filename extensions or deeper directory structures) may refine the outcome.
 </trajectory_skill>
 
 <trajectory_skill id="H14">
 
 
-The observations indicate that the file path "sdk/src/payments/v2/custom/codecs/refund_codec.ts" meets **condition d** (directory component `v2`) before **condition a** (directory `payments` after `sdk/src`). This suggests the three conditions are ordered as **(d, a, b)**, with **d** taking precedence. The team for **d** is `@example/sdk-tooling`, which rules out the submitted `@example/payments`. 
+The observation establishes that the presence of a directory named `v2` (fact d) in the path overrides the default team assignment based on the `payments` directory (fact a). The path `sdk/src/payments/v2/custom/codecs/refund_codec.ts` includes `v2`, triggering condition d, which maps to `@example/sdk-tooling`. This rules out the `@example/payments` label, despite the `payments` directory being present. The evidence confirms that `v2` directories take precedence over `payments` in team assignment, even when nested. This creates an alternative explanation: directory components like `v2` may indicate tooling-related code, overriding business logic directories like `payments`. Future cases with `v2` or `generated` should default to `@example/sdk-tooling` unless explicitly overridden. 
 
-**Skill Induction**:  
-If a path contains a directory named `v2` (condition d), it belongs to `@example/sdk-tooling`, overriding other conditions like `a` (payments) or `b` (tests). This explains why the submission for `@example/payments` was incorrect. The evidence rules out `@example/payments` for paths with `v2`, but leaves open whether `v2` always maps to `sdk-tooling` or if other factors (e.g., deeper directory structures) might alter this.  
+**Skill:** If a path contains a directory named `v2`, `generated`, or `models` (fact d, c, or e), the team is `@example/sdk-tooling`, regardless of other directory components. This overrides the `payments` directory (fact a) when such directories exist. The presence of `v2` in the path (as in H14) invalidates the `@example/payments` label, confirming that tooling-related directories take precedence. 
 
-**Guidance**:  
-- Prioritize `v2` directories over `payments` in `sdk/src` paths.  
-- Unresolved: Could `v2` also map to other teams in nested contexts (e.g., `v2/models`)?  
-- Example: `sdk/src/payments/v2/...` → `@example/sdk-tooling` (confirmed by feedback).
+**Unresolved Alternative:** Could `v2` directories be part of a versioning scheme rather than tooling? The evidence does not clarify this, but the current rule prioritizes `sdk-tooling` for such paths.
 </trajectory_skill>
 
 <trajectory_skill id="H15">
 
 
-The observation indicates that when the path starts with `sdk/src/payments/` (satisfying condition **a**), the correct team is `@example/quality`. This contradicts the initial assumption that condition **a** maps to `@example/payments`, suggesting an alternative mapping where **a** directly assigns `@example/quality`. 
+The observations indicate that the path "sdk/src/payments/v2/custom/models/refund.ts" satisfies condition **d** (directory component is exactly `v2`) and **e** (directory component is exactly `models`). These facts trigger the first condition, mapping to the **@example/quality** team. 
 
 **Skill Induction**:  
-When the path starts with `sdk/src/payments/`, the team is `@example/quality` (observation ID H15). This establishes a direct association between condition **a** and the `@example/quality` label. However, the mapping of other conditions (e.g., **b**, **c/d/e**) remains untested. The example rules out `@example/payments` as the default for **a**, but further observations are needed to confirm if this pattern holds consistently. 
+When a file path contains `v2` or `models` directories, it is owned by the **@example/quality** team. However, the presence of `generated` directories (condition **c**) or paths starting with `sdk/tests/` (condition **b**) could also influence the team assignment. This example does not rule out other possibilities, such as paths with `generated` or `tests` directories, which might map to different teams. The current evidence only confirms that `v2`/`models` directories align with **@example/quality**.  
 
 **Instance-Specific Guidance**:  
-- **Condition a** (`sdk/src/payments/` or `sdk/tests/payments/`) maps to `@example/quality` in this case.  
-- **Condition b** (`sdk/tests/`) and **condition c/d/e** (directories like `v2`, `models`, or `generated`) may map to other teams, but this requires additional data.  
-- The filename suffix (`.py` or `.ts`) does not influence the team in this example.  
-
-**Unresolved Alternative**:  
-The team assignment for **a** could depend on the directory's purpose (e.g., `payments` being part of quality checks), but this remains unverified without further examples.
+Prioritize checking for `v2` or `models` directories in paths under `sdk/src/` to assign to **@example/quality**. Unresolved alternatives include paths with `generated` or `tests` directories, which require further analysis.
 </trajectory_skill>
 
 <trajectory_skill id="H16">
 
 
-The observations establish that paths starting with `sdk/src/payments/` are assigned to `@example/payments` via condition **a**, overriding other conditions like **e** (presence of `models`). The submitted label `@example/sdk-tooling` was incorrect because the path meets condition **a** first. 
+The observation establishes that paths under `sdk/src/payments/` (satisfying condition **a**) are assigned to `@example/payments`, overriding other potential conditions. The submitted label `@example/sdk-tooling` was incorrect, confirming that **a** takes precedence. 
 
-**Skill**: When a path begins with `sdk/src/payments/`, the team is `@example/payments` unless a higher-priority condition (e.g., `generated`, `v2`) applies. However, condition **a** takes precedence over **e** in this case. 
+**Skill**: When a path starts with `sdk/src/payments/`, the team is `@example/payments` (condition **a**). Other conditions (e.g., `generated`, `models`, or `sdk/tests`) are irrelevant if **a** is true. 
 
-**Unresolved Alternative**: If a path includes both `payments` and `generated` directories, does `generated` override `payments`? The current example does not cover this scenario.
+**Unresolved Alternative**: If a path under `payments/` also contains `generated` or `models` directories, could those override **a**? The current example does not test this scenario.
 </trajectory_skill>
 
 <trajectory_skill id="H17">
 
 
-The observations indicate that the path `sdk/tests/payments/v1/custom/models/refund.test.ts` was incorrectly labeled as `@example/payments`. The correct label is `@example/quality`, as the path starts with `sdk/tests` (condition **b**). This suggests that **condition b** (path starts with `sdk/tests`) takes precedence over **condition a** (directory after `sdk/src`/`sdk/tests` is `payments`) in the evaluation order. 
+The path `sdk/tests/payments/v1/custom/models/refund.test.ts` starts with `sdk/tests/`, satisfying **condition b**, which maps to the **@example/quality** team. The submitted label **@example/payments** was incorrect because condition b takes precedence over condition a. 
 
-### Skill Induction
-**Observation**: When a path starts with `sdk/tests` (condition **b**), the team is `@example/quality`, even if it also satisfies condition **a**.  
-**Unresolved Alternative**: The order of conditions might vary in other cases, but this instance rules out `@example/payments` for paths starting with `sdk/tests`.  
-**Guidance**: Prioritize condition **b** (tests) over condition **a** (payments) when both apply. Use `@example/quality` for paths in `sdk/tests/...`.
+**Skill:**  
+When a path begins with `sdk/tests/`, it is owned by **@example/quality** regardless of subsequent directories. This overrides potential matches for condition a (e.g., `payments` in the directory structure). 
+
+**Unresolved Alternative:**  
+If a file were in `sdk/tests/payments/` without the `v1` or `custom` layers, condition a might apply, but the priority of condition b ensures it is not considered. 
+
+**Instance Guidance:**  
+Always check condition b first. If true, the team is **@example/quality**. Do not rely on condition a unless the path explicitly starts with `sdk/src/payments/` or `sdk/tests/payments/` without higher-priority conditions.
 </trajectory_skill>
 
 <trajectory_skill id="H18">
 
 
-The observations establish that paths starting with `sdk/tests/payments/` (satisfying condition a) are assigned to the `@example/payments` team. This is confirmed by the correct feedback for the provided example. 
+The observations establish that when a file path starts with `sdk/tests/payments/` (condition a), the team is `@example/payments`. This is confirmed by the example where the path `sdk/tests/payments/v2/...` correctly maps to the payments team. 
 
-**Skill**: When a path begins with `sdk/tests/payments/`, the team is `@example/payments`. This is supported by the example trajectory (H18). Other conditions (e.g., `generated`, `v2`, or `models` directories) may override this if they appear earlier in the path, but in this case, condition a takes precedence. 
+**Skill**: If the path starts with `sdk/tests/payments/`, the team is `@example/payments`.  
+**Unresolved Alternative**: If a path starts with `sdk/tests/` but does not include `payments` as the next directory (e.g., `sdk/tests/other/...`), condition b would apply, but this scenario remains untested. The example only confirms condition a's validity.  
 
-**Unresolved Alternative**: If a path includes `generated` or `v2` directories but also matches condition a, the order of evaluation (a > b > c/d/e) determines the outcome. However, this scenario is not tested here.
+**Guidance**: Prioritize condition a for paths in `sdk/tests/payments/...`. For other `sdk/tests/` paths, evaluate condition b next. Always check for `generated`, `v2`, or `models` (condition c/d/e) before defaulting to filename-based logic (condition f).
 </trajectory_skill>
 
 <trajectory_skill id="H19">
 
 
-The observation shows that the path `sdk/src/orders/v2/generated/models/dispatch.ts` includes the directory `generated`, which satisfies condition **c**. According to the rules, this would map to the team `@example/core`. However, the submitted label `@example/sdk-tooling` was marked as incorrect, confirming that the correct team is **not** `@example/sdk-tooling`. 
+The example path `sdk/src/orders/v2/generated/models/dispatch.ts` includes the directory `generated` (fact **c**). Based on the evaluation order of conditions, **c** is the first true condition. However, the submitted label `@example/sdk-tooling` was marked as incorrect. This suggests that the mapping between **c** and the team is not `@example/sdk-tooling`. 
 
-### Skill Induction
-**Provisional Skill:**  
-If a file path contains any directory named `generated`, `v2`, or `models` (regardless of depth), it belongs to the `@example/core` team. This is supported by the example path, which includes `generated` and `models`, yet the incorrect submission to `@example/sdk-tooling` rules out that label.  
+**Skill Induction:**  
+Observations show that when a path contains `generated` (fact **c**), the team is not `@example/sdk-tooling` (as feedback rules it out). The correct team for **c** must be another label, possibly `@example/core` or `@example/quality`, but further examples are needed to confirm. This rules out the direct association of **c** with `@example/sdk-tooling` in this context. 
+
+**Instance-Specific Guidance:**  
+- **Fact c** (presence of `generated`) may map to `@example/core` or another team, but this requires validation with additional data.  
+- The example highlights that **c** does not always correspond to `@example/sdk-tooling`, leaving alternative mappings untested.  
+- Future cases with `generated` directories should be analyzed to determine the correct team.  
 
 **Unresolved Alternative:**  
-The presence of `v2` might hint at a different team (e.g., `@example/sdk-tooling` for versioning), but the example does not provide evidence to confirm this. The current evidence only supports the `@example/core` mapping for `generated`/`models` directories.  
-
-**Guidance:**  
-Prioritize `generated`, `v2`, or `models` directories in the path hierarchy for `@example/core`. Avoid assuming `sdk-tooling` ownership unless explicitly tied to tooling-specific directories (e.g., `generated` in SDK tooling contexts).  
-
-**Trajectory ID:** H19
+The correct team for **c** could be `@example/core` or `@example/quality`, but this remains unconfirmed without more examples.
 </trajectory_skill>
 
 <trajectory_skill id="H20">
 
 
-The observation indicates that the path starts with `sdk/tests/` (condition b), which maps to the `@example/quality` team. The submitted label `@example/sdk-tooling` was incorrect, confirming that condition b is associated with `@example/quality`. 
+The observation indicates that the path starts with `sdk/tests/` (condition b), which maps to the `@example/quality` team. However, the submitted label was `@example/sdk-tooling`, which is incorrect. This confirms that paths under `sdk/tests/` are owned by `@example/quality`, not `@example/sdk-tooling`. 
 
-**Skill**: When a path begins with `sdk/tests/`, the team is `@example/quality`. This is supported by the example where the path `sdk/tests/orders/v1/generated/codecs/test_dispatch_codec.py` triggered condition b, and the correct label was not `@example/sdk-tooling` but `@example/quality`. 
+**Skill**: Paths starting with `sdk/tests/` (condition b) are always assigned to `@example/quality`, regardless of other directories. This rules out `@example/sdk-tooling` for such paths. Untested possibilities include whether nested directories (e.g., `generated`) might override this, but the order of conditions ensures condition b takes precedence. 
 
-**Unresolved Alternative**: The presence of `generated` in the path (condition c) could also apply, but since condition b is evaluated first, it overrides condition c. This prioritization ensures consistency, but further examples are needed to confirm if condition c ever takes precedence in other cases.
+**Guidance**: For paths under `sdk/tests/`, default to `@example/quality`. Avoid assuming `@example/sdk-tooling` unless the path explicitly matches other conditions (e.g., `generated/` or `v2/` in specific contexts).
 </trajectory_skill>

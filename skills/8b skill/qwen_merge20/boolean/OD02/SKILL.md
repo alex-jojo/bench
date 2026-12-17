@@ -1,32 +1,28 @@
 
 
 **Skill:**  
-Evaluate promotions in this order:  
-1. **Check if the subtotal ≥ CNY 200 (d)** → Apply **"CNY 20 off"**.  
-2. **Else, check if app (c) AND weekend (f)** → Apply **"Free shipping"**.  
-3. **Else, check if membership (b) AND weekend (f)** → Apply **"Double points"**.  
-4. **Else, check if first order (a)** → Apply **"Double points"**.  
-5. **Else, check if store-brand item (e)** → Apply **"Free shipping"**.  
-6. **Default to "No promotion"** if none of the above.  
+Evaluate the following conditions in order. Use the first true condition to determine the promotion:  
+1. **If the order is the first order (a) or placed through the app (c)** → **"Double points"**  
+2. **If the customer is a member (b) or the subtotal meets the threshold (d ≥ CNY 200)** → **"CNY 20 off"**  
+3. **If the order includes a store-brand item (e) or placed on a weekend (f)** → **"Free shipping"**  
+Default: **"No promotion"**  
 
-**Instance-Specific Guidance:**  
-- **Priority of d (subtotal ≥200)** ensures "CNY 20 off" is triggered first, overriding other conditions.  
-- **App (c) + weekend (f)** and **membership (b) + weekend (f)** are prioritized to align with observed outcomes (e.g., H02, H06).  
-- **First order (a)** and **store-brand item (e)** are secondary but still valid for "Double points" or "Free shipping" if earlier conditions fail.  
-- **Unresolved Conflicts:**  
-  - If **c AND d** (app + subtotal ≥200) are both true, "Double points" applies (H09), overriding "CNY 20 off" due to condition order.  
-  - **Weekend (f)** can trigger multiple promotions (e.g., "Free shipping" via c + f, "Double points" via b + f), but the first true condition determines the outcome.  
+**Guidance:**  
+- **Prioritize conditions 1–3** in that order. For example, a first-order (a) or app placement (c) overrides other conditions.  
+- **Membership (b) and subtotal (d)** are key for "CNY 20 off", while **store-brand (e) and weekend (f)** trigger "Free shipping".  
+- **Unresolved conflicts**:  
+  - If **a AND b** (first order + member) are true, "Double points" takes precedence over "CNY 20 off".  
+  - If **d** (subtotal ≥200) is true but **a/c** are false, "CNY 20 off" applies.  
+  - If **e/f** are true but earlier conditions are false, "Free shipping" applies.  
+- **Default**: Only applies if all three conditions are false.  
 
-**Label Mapping:**  
-- **"CNY 20 off"** → d (subtotal ≥200).  
-- **"Free shipping"** → c + f (app + weekend) or e (store-brand item).  
-- **"Double points"** → b + f (membership + weekend) or a (first order).  
-- **"No promotion"** → All conditions false.  
+**Instance-Specific Notes:**  
+- **Condition 1** (a/c) is critical for "Double points" in first-time orders or app placements.  
+- **Condition 2** (b/d) is tied to membership or subtotal thresholds, often leading to "CNY 20 off".  
+- **Condition 3** (e/f) maps to "Free shipping" for store-brand items or weekend orders.  
+- **Conflicts**: Ensure condition order aligns with feedback (e.g., app placement (c) overrides store-brand (e) in some cases).  
 
-**Example Application:**  
-- Order with **d = true** → "CNY 20 off" (H01).  
-- Order with **c = true, f = true** → "Free shipping" (H02).  
-- Order with **b = true, f = true** → "Double points" (H06).  
-- Order with **a = true** → "Double points" (H016).  
-- Order with **e = true** → "Free shipping" (H011).  
-- Order with none of the above → "No promotion" (H04).
+**Example**:  
+- If **a = true** (first order), **"Double points"** applies immediately.  
+- If **d = true** (subtotal ≥200) and **a/c = false**, **"CNY 20 off"** is selected.  
+- If **e = true** (store-brand) and earlier conditions are false, **"Free shipping"** is chosen.

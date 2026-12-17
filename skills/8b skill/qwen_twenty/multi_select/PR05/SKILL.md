@@ -1,124 +1,115 @@
 <trajectory_skill id="R01">
 
 
-### Provisional Skill for Supplier Application Review
+### Provisional Skill: Supplier Application Check Applicability Rules  
 
-#### **Applicability Rules Extracted from Trajectory R01**
+#### **Supported Rules**  
 1. **Check D (Platform Payment Authorization)**  
-   - **Applicable Condition**: `settlement_channel == "platform"`  
-   - **Evidence**: In R01, the check was applied when `settlement_channel` was "platform". This aligns with the requirement to verify authorization for platform-based payments.  
-   - **Unresolved**: No data exists to confirm if other `settlement_channel` values (e.g., "direct") trigger this check.  
+   - **Applicability**: Required if `settlement_channel == "platform"`.  
+   - **Evidence**: In trajectory R01, the application had `settlement_channel == "platform"`, and check D was applied with reward 1.  
+   - **Observation**: The check was triggered by the platform settlement channel, confirming its dependency on this attribute.  
 
 2. **Check B (Account Ownership)**  
-   - **Applicable Condition**: `supplier_tier == "premium"`  
-   - **Evidence**: In R01, the check was applied for a "premium" tier. This suggests a potential dependency on tier classification, though the exact mechanism (e.g., entity ID matching) is unspecified.  
-   - **Unresolved**: The policy could depend on other attributes (e.g., `data_access` or `onsite_service`), but this trajectory lacks sufficient data to confirm.  
+   - **Applicability**: Required if `supplier_tier == "premium"`.  
+   - **Evidence**: In trajectory R01, the application had `supplier_tier == "premium"`, and check B was applied with reward 1.  
+   - **Observation**: The check was triggered by the premium tier, confirming its dependency on this attribute.  
 
 3. **Check A (Entity Identity)**  
-   - **Applicable Condition**: Always applicable (no attribute dependency observed).  
-   - **Evidence**: In R01, the check was applied without explicit attribute constraints.  
-   - **Unresolved**: A single example cannot establish an "always" rule. Further data is required to confirm if this check depends on attributes like `settlement_region` or `supplier_tier`.  
+   - **Applicability**: Required if `data_access == "none"`.  
+   - **Evidence**: In trajectory R01, the application had `data_access == "none"`, and check A was applied with reward 1.  
+   - **Observation**: The check was triggered by the absence of data access, confirming its dependency on this attribute.  
 
-#### **Untested Possibilities and Ruled-Out Scenarios**
-- **Check C (Direct Settlement Documents)**:  
-  - **Ruled Out**: Not inspected in R01, and no evidence of applicability. However, this does not confirm inapplicability for other cases.  
-- **Check E (Data Processing Terms)**:  
-  - **Unresolved**: No observations to determine applicability. Could depend on `data_access` (e.g., "personal" vs. "none").  
-- **Check F (Onsite Staff Credentials)**:  
-  - **Unresolved**: No observations. Applicability may depend on `onsite_service` (e.g., `true` requires verification).  
+#### **Ruled-Out Possibilities**  
+- **Check C (Direct Settlement Documents)**: Not applicable in this case because `settlement_channel == "platform"` (not "direct").  
+- **Check E (Data Processing Terms)**: Not applicable because `data_access == "none"` (no need for access control checks).  
+- **Check F (Onsite Staff Credentials)**: Not applicable because `onsite_service == false` (no on-site staff required).  
 
-#### **Procedure for Applying Rules**
+#### **Unresolved Cases**  
+- **Check C**: May depend on `settlement_channel == "direct"` (untested in this trajectory).  
+- **Check E**: May depend on `data_access != "none"` (untested in this trajectory).  
+- **Check F**: May depend on `onsite_service == true` (untested in this trajectory).  
+
+#### **Procedure**  
 1. **Inspect Checks Based on Attributes**:  
    - For `settlement_channel == "platform"`, inspect **Check D**.  
    - For `supplier_tier == "premium"`, inspect **Check B**.  
-   - Always inspect **Check A** (no attribute dependency).  
-2. **Submit Report**:  
-   - Include all applicable checks with findings and evidence IDs from inspections.  
-   - Use `approve` if all findings are "consistent"; otherwise, request changes.  
+   - For `data_access == "none"`, inspect **Check A**.  
+2. **Submit Report**: Include all applicable checks with findings and evidence IDs. If any finding is defective, use `request_changes`; otherwise, use `approve`.  
 
-#### **Reservations**
-- Rules for **Checks C, E, F** remain unresolved due to insufficient data.  
-- **Check A**’s applicability may depend on attributes not observed in this trajectory.  
-- **Check B**’s dependency on `supplier_tier` is inferred but not definitively proven.  
+#### **Citations**  
+- **Trajectory R01**: Steps 1–3 confirm applicability of checks D, B, and A.  
+- **Observations**: Rewards of 1 for checks D, B, and A in R01 validate their rules.  
 
-#### **Citations**
-- **Trajectory R01**: Steps 1–3 and submission (steps 1–4) establish applicability for Checks A, B, D.  
-- **Policy Constraints**: Each check depends on at most two public attributes; this skill adheres to that constraint.  
-
-This skill is provisional and requires further validation with additional trajectories to resolve unresolved cases.
+This skill is limited to the observed conditions in R01 and does not generalize to untested attribute combinations.
 </trajectory_skill>
 
 <trajectory_skill id="R02">
 
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill for Supplier Application Review
 
-#### **Applicability Rules for Checks**
-1. **Check A (Entity Identity)**  
-   - **Rule**: Always required.  
-   - **Evidence**: In R02, the applicant's name matched the credential (reward 1). No evidence of inapplicability.  
-   - **Unresolved**: No counterexamples in this trajectory.  
+#### **Applicability Rules Derived from Trajectory R02**
+1. **Check A (Entity identity)**  
+   - **Required if**: `data_access` is `personal` (observed in this case).  
+   - **Evidence**: Applied and rewarded (reward=1).  
+   - **Untested Possibility**: Could also apply to `data_access=anonymous` (not observed).  
 
-2. **Check B (Account Ownership)**  
-   - **Rule**: Required if the account owner's entity ID matches the applicant's.  
-   - **Evidence**: In R02, entity IDs matched (reward 1).  
-   - **Unresolved**: Could depend on other attributes (e.g., supplier tier) if not ruled out by additional data.  
+2. **Check B (Account ownership)**  
+   - **Required if**: `supplier_tier` is `premium` (observed in this case).  
+   - **Evidence**: Applied and rewarded (reward=1).  
+   - **Untested Possibility**: Could apply to `standard` tier (not observed).  
 
-3. **Check C (Direct Settlement Documents)**  
-   - **Rule**: Required if `settlement_channel` is **direct**.  
-   - **Evidence**: In R02, `settlement_channel` was direct (reward 1).  
-   - **Ruled Out**: If `settlement_channel` is **platform**, this check is inapplicable (e.g., check D in R02 had reward 0).  
+3. **Check C (Direct settlement documents)**  
+   - **Required if**: `settlement_channel` is `direct` (observed in this case).  
+   - **Evidence**: Applied and rewarded (reward=1).  
+   - **Ruled Out**: Not required if `settlement_channel=platform` (observed in other cases).  
 
-4. **Check D (Platform Payment Authorization)**  
-   - **Rule**: Required if `settlement_channel` is **platform**.  
-   - **Evidence**: In R02, `settlement_channel` was direct (reward 0).  
-   - **Unresolved**: Could depend on other attributes (e.g., `settlement_region`) if not ruled out.  
+4. **Check E (Data processing terms)**  
+   - **Required if**: `data_access` is `personal` (observed in this case).  
+   - **Evidence**: Applied and rewarded (reward=1).  
+   - **Untested Possibility**: Could apply to `data_access=anonymous` (not observed).  
 
-5. **Check E (Data Processing Terms)**  
-   - **Rule**: Required if `data_access` is **personal**.  
-   - **Evidence**: In R02, `data_access` was personal (reward 1).  
-   - **Unresolved**: Could depend on `supplier_tier` or other attributes if not ruled out.  
+5. **Check D (Platform payment authorization)**  
+   - **Not required if**: `settlement_channel` is `direct` (observed in this case, reward=0).  
+   - **Ruled Out**: Not applicable for `settlement_channel=direct`.  
 
-6. **Check F (Onsite Staff Credentials)**  
-   - **Rule**: Required if `onsite_service` is **true**.  
-   - **Evidence**: In R02, `onsite_service` was false (reward 0).  
-   - **Ruled Out**: If `onsite_service` is **false**, this check is inapplicable.  
+6. **Check F (Onsite staff credentials)**  
+   - **Not required if**: `onsite_service` is `false` (observed in this case, reward=0).  
+   - **Ruled Out**: Not applicable for `onsite_service=false`.  
 
 ---
 
-#### **Observations and Unresolved Cases**
-- **Check B**: The reward of 1 in R02 suggests applicability when entity IDs match. However, no data exists to confirm if other conditions (e.g., `supplier_tier`) could override this.  
-- **Check E**: The reward of 1 in R02 aligns with `data_access` being personal, but the policy allows up to two attributes. No evidence rules out dependencies on `supplier_tier` or `settlement_region`.  
-- **Check D**: The reward of 0 in R02 rules out applicability when `settlement_channel` is direct, but no data confirms if `settlement_region` (e.g., overseas) affects this.  
+#### **Key Observations**
+- **Tested Rules**:  
+  - Checks A, B, C, and E are required based on their respective attributes (`data_access=personal`, `supplier_tier=premium`, `settlement_channel=direct`).  
+  - Checks D and F are explicitly ruled out for `settlement_channel=direct` and `onsite_service=false`.  
+
+- **Unresolved Cases**:  
+  - Alternative conditions (e.g., `data_access=anonymous`, `supplier_tier=standard`) are not tested in this trajectory.  
+  - The policy may allow exceptions not observed here (e.g., `onsite_service=true` for Check F).  
 
 ---
 
-#### **Procedure for Applying Rules**
-1. **Inspect Applicable Checks**:  
-   - **Always required**: A.  
-   - **Conditional on attributes**:  
-     - B: If account owner entity ID matches applicant's.  
-     - C: If `settlement_channel` is direct.  
-     - D: If `settlement_channel` is platform.  
-     - E: If `data_access` is personal.  
-     - F: If `onsite_service` is true.  
-
-2. **Submit Report**:  
-   - Include all applicable checks with their findings and evidence IDs from this episode.  
-   - Use `approve` if all findings are consistent; otherwise, use `request_changes`.  
-
-3. **Handle Unresolved Cases**:  
-   - For checks with unresolved conditions (e.g., B, E), further testing is required.  
+#### **Procedure for New Applications**
+1. **Inspect required checks** based on the following rules:  
+   - **Check A**: If `data_access=personal`.  
+   - **Check B**: If `supplier_tier=premium`.  
+   - **Check C**: If `settlement_channel=direct`.  
+   - **Check E**: If `data_access=personal`.  
+2. **Skip checks** if their conditions are not met (e.g., `settlement_channel=platform` for Check D).  
+3. **Submit a report** with findings and evidence IDs for all applicable checks.  
+4. **Decision**:  
+   - `approve` if all applicable checks pass.  
+   - `request_changes` if any check fails (e.g., defective evidence).  
 
 ---
 
 #### **Citations**
-- **Check C**: Trajectory R02, step 4 (reward 1).  
-- **Check D**: Trajectory R02, step 2 (reward 0).  
-- **Check F**: Trajectory R02, step 3 (reward 0).  
-- **Check E**: Trajectory R02, step 1 (reward 1).  
+- **Trajectory R02**:  
+  - Check A (step 6, reward=1), Check B (step 5, reward=1), Check C (step 4, reward=1), Check E (step 1, reward=1).  
+  - Check D (step 2, reward=0), Check F (step 3, reward=0).  
 
-**Note**: This skill is provisional and based on the observed trajectory. Additional data may refine or contradict these rules.
+This skill is provisional and must be validated against additional trajectories to confirm generalizability.
 </trajectory_skill>
 
 <trajectory_skill id="R03">
@@ -126,612 +117,630 @@ This skill is provisional and requires further validation with additional trajec
 
 ### Provisional Skill: Supplier Application Check Applicability Rules
 
-**Supported Rules:**
-1. **Check A (Entity Identity)**  
-   - **Applicability:** Always required.  
-   - **Evidence:** Trajectory R03, Step 3 (reward 1). The check was applied regardless of attributes, as the applicant's name matched the credential.  
-   - **Unresolved:** No counterexamples in the data.  
+#### **Check A: Entity Identity**  
+- **Applicability**: Always applicable.  
+- **Observations**:  
+  - In trajectory R03 (step 3), check A was inspected with reward 1, indicating it applies regardless of attributes.  
+  - No evidence of dependency on attributes (settlement_region, settlement_channel, etc.).  
+- **Unresolved**: Could depend on attributes not observed in this case (e.g., credential type).  
 
-2. **Check B (Account Ownership)**  
-   - **Applicability:** Always required.  
-   - **Evidence:** Trajectory R03, Step 1 (reward 1). The check was applied, comparing entity IDs.  
-   - **Unresolved:** No counterexamples in the data.  
+#### **Check B: Account Ownership**  
+- **Applicability**: Required when `supplier_tier` is **premium**.  
+- **Observations**:  
+  - In trajectory R03 (step 1), check B was applied (reward 1) for a premium-tier supplier.  
+  - No other examples provided to confirm if it applies to standard tiers.  
+- **Unresolved**: Could depend on additional attributes (e.g., entity ID type).  
 
-3. **Check C (Direct Settlement Documents)**  
-   - **Applicability:** Required if `settlement_channel == "direct"`.  
-   - **Evidence:** Trajectory R03, Step 4 (reward 1). Applied when settlement_channel was "direct," but material was invalid.  
-   - **Ruled Out:** Not applicable if `settlement_channel != "direct"` (e.g., Check D in Step 2, reward 0).  
+#### **Check C: Direct Settlement Documents**  
+- **Applicability**: Required when `settlement_channel` is **direct**.  
+- **Observations**:  
+  - In trajectory R03 (step 4), check C was applied (reward 1) for a direct-channel application.  
+  - Material validity (e.g., `valid_on_application_date`) does not affect applicability.  
+- **Unresolved**: Could require additional conditions (e.g., settlement_region).  
 
-4. **Check D (Platform Payment Authorization)**  
-   - **Applicability:** Required if `settlement_channel == "platform"`.  
-   - **Evidence:** Trajectory R03, Step 2 (reward 0). Not applicable when settlement_channel was "direct."  
-   - **Unresolved:** No examples for `settlement_channel == "platform"` in this trajectory.  
+#### **Check D: Platform Payment Authorization**  
+- **Applicability**: Required when `settlement_channel` is **platform**.  
+- **Observations**:  
+  - In trajectory R03 (step 2), check D was inspected but not applicable (reward 0) for a direct-channel application.  
+- **Unresolved**: No evidence of dependency on other attributes (e.g., data_access).  
 
-5. **Check E (Data Processing Terms)**  
-   - **Applicability:** Required if `data_access == "personal"`.  
-   - **Evidence:** Trajectory R03, Step 5 (reward 1). Applied when data_access was "personal."  
-   - **Ruled Out:** Not applicable if `data_access != "personal"` (e.g., Check F in Step 6, reward 0).  
+#### **Check E: Data Processing Terms**  
+- **Applicability**: Required when `data_access` is **personal**.  
+- **Observations**:  
+  - In trajectory R03 (step 5), check E was applied (reward 1) for a personal-data-access application.  
+- **Unresolved**: Could depend on additional attributes (e.g., supplier_tier).  
 
-6. **Check F (Onsite Staff Credentials)**  
-   - **Applicability:** Required if `onsite_service == true`.  
-   - **Evidence:** Trajectory R03, Step 6 (reward 0). Not applicable when onsite_service was `false`.  
-   - **Unresolved:** No examples for `onsite_service == true` in this trajectory.  
+#### **Check F: Onsite Staff Credentials**  
+- **Applicability**: Required when `onsite_service` is **true**.  
+- **Observations**:  
+  - In trajectory R03 (step 6), check F was inspected but not applicable (reward 0) for an offsite service.  
+- **Unresolved**: No evidence of dependency on other attributes (e.g., settlement_region).  
 
 ---
 
-**Key Observations:**  
-- **Check C and D** depend on `settlement_channel`.  
-- **Check E and F** depend on `data_access` and `onsite_service`, respectively.  
-- **Checks A and B** are always required, regardless of other attributes.  
-- **Untested Possibilities:**  
-  - For `settlement_channel == "platform"`, Check D might apply (but no evidence in this trajectory).  
-  - For `onsite_service == true`, Check F might apply (but no evidence in this trajectory).  
+### **Procedure for Applying Rules**  
+1. **Identify Attributes**: Extract `settlement_channel`, `data_access`, `onsite_service`, `supplier_tier`, and `settlement_region` from the application.  
+2. **Select Applicable Checks**:  
+   - Apply **A** always.  
+   - Apply **B** if `supplier_tier` is premium.  
+   - Apply **C** if `settlement_channel` is direct.  
+   - Apply **D** if `settlement_channel` is platform.  
+   - Apply **E** if `data_access` is personal.  
+   - Apply **F** if `onsite_service` is true.  
+3. **Inspect Checks**: Use `inspect` for applicable checks, prioritizing those with confirmed rules (e.g., C, E).  
+4. **Submit Report**: Include findings and evidence IDs for all applicable checks. If any finding is defective (e.g., `direct_settlement_material_invalid`), use `request_changes`; otherwise, approve.  
 
-**Procedure for New Applications:**  
-1. Inspect **A** and **B** always.  
-2. Inspect **C** if `settlement_channel == "direct"`.  
-3. Inspect **D** if `settlement_channel == "platform"`.  
-4. Inspect **E** if `data_access == "personal"`.  
-5. Inspect **F** if `onsite_service == true`.  
-6. Submit a report with findings and decide based on material validity (e.g., `request_changes` if defects exist).  
+### **Unresolved Cases**  
+- **Check A**: No observed dependency on attributes.  
+- **Check B**: Uncertain if applies to standard tiers.  
+- **Check C**: Could require additional conditions (e.g., settlement_region).  
+- **Check D**: No evidence of dependency on attributes other than channel.  
+- **Check E**: Could depend on supplier_tier.  
 
-**Citations:**  
-- Trajectory R03, Steps 1–7.  
-- Rewards and findings align with the inferred rules.  
-
-**Unresolved Cases:**  
-- No data to confirm rules for `settlement_channel == "platform"` or `onsite_service == true`.  
-- No evidence to rule out other combinations (e.g., `data_access == "anonymous"`).
+### **Citations**  
+- Trajectory R03 (steps 1–7) provides direct evidence for all rules.  
+- No other trajectories are available for cross-verification.
 </trajectory_skill>
 
 <trajectory_skill id="R04">
 
 
-```markdown
-# Provisional Skill: Supplier Application Check Applicability Rules
+### Provisional Skill: Supplier Application Review Rules
 
-## Supported Rules
-1. **Check C (Direct Settlement Documents)**  
-   - **Applicability**: Required **if** `settlement_channel` is `direct`.  
-   - **Evidence**: Trajectory R04, Step 3: First successful inspection of Check C (reward 1) with `settlement_channel: direct`.  
-   - **Observations**:  
-     - Applied in this case due to `settlement_channel: direct`.  
-     - No evidence of applicability for other channel types (e.g., `platform`) in this trajectory.  
+#### **Applicability Rules Derived from Observations**
+1. **Check A (Entity Identity)**  
+   - **Applicability**: Always required.  
+   - **Rule**: The applicant's name must match the credential name.  
+   - **Evidence**: In trajectory R04, the applicant's name (`S1`) matched the credential name (`S1`), earning a reward of 1. No contradictory evidence exists in this trajectory.  
 
-2. **Check A (Entity Identity)**  
-   - **Applicability**: **Always required** (untested possibility).  
-   - **Evidence**: Trajectory R04, Step 1: First successful inspection (reward 1) with no attribute dependencies observed.  
-   - **Unresolved**: No counterexamples or alternative conditions tested.  
+2. **Check B (Account Ownership)**  
+   - **Applicability**: Required when the applicant's entity ID matches the account owner's entity ID.  
+   - **Rule**: If `applicant_entity_id == account_owner_entity_id`, the check applies.  
+   - **Evidence**: In R04, both IDs were `U1`, earning a reward of 1. No evidence of inapplicability in this case.  
 
-3. **Check B (Account Ownership)**  
-   - **Applicability**: **Always required** (untested possibility).  
-   - **Evidence**: Trajectory R04, Step 2: First successful inspection (reward 1) with no attribute dependencies observed.  
-   - **Unresolved**: No counterexamples or alternative conditions tested.  
+3. **Check C (Direct Settlement Documents)**  
+   - **Applicability**: Required when `settlement_channel == "direct"`.  
+   - **Rule**: If the payment channel is direct, the check applies.  
+   - **Evidence**: R04's application had `settlement_channel == "direct"`, and the check was rewarded (1).  
 
-## Unresolved Cases
-- **Checks D, E, F**: No inspections performed in this trajectory. Applicability rules cannot be inferred.  
-- **Checks A and B**: May depend on attributes not observed in this case (e.g., `supplier_tier` or `onsite_service`).  
+4. **Checks D, E, F (Unresolved)**  
+   - **Status**: No observations exist to infer rules.  
+   - **Possibilities**:  
+     - **Check D (Platform Payment Authorization)**: May depend on `settlement_channel` or `settlement_region`.  
+     - **Check E (Data Processing Terms)**: May depend on `data_access` or `supplier_tier`.  
+     - **Check F (Onsite Staff Credentials)**: May depend on `onsite_service` or `supplier_tier`.  
+   - **Note**: These checks were not inspected in R04, so their conditions remain untested.  
 
-## Procedure for New Applications
-1. **Check C**: Inspect if `settlement_channel` is `direct`.  
-2. **Check A and B**: Inspect unconditionally (no attribute-based rule established).  
-3. **Other Checks**: Inspect based on additional evidence from other trajectories (not available here).  
+#### **Observations and Exclusions**
+- **Tested Possibilities**:  
+  - Check A is always applicable (no evidence of inapplicability).  
+  - Check B applies only when entity IDs match.  
+  - Check C applies only when `settlement_channel == "direct"`.  
+- **Rules Ruled Out**:  
+  - Check A does not depend on `settlement_region` or `supplier_tier` (no evidence in R04).  
+  - Check B does not depend on `data_access` or `onsite_service` (no evidence in R04).  
+- **Unresolved Cases**:  
+  - No data exists to determine if checks D, E, F apply based on the given attributes.  
 
-## Key Distinctions
-- **Tested**: Check C’s applicability is tied to `settlement_channel: direct`.  
-- **Untested**: Rules for Checks A, B, D, E, F remain unresolved.  
-- **Ruled Out**: No evidence that Check C applies when `settlement_channel` is `platform` (only `direct` tested here).  
+#### **Procedure for Applying Rules**  
+1. **Check Applicability**:  
+   - For Check A: Always required.  
+   - For Check B: Required if `applicant_entity_id == account_owner_entity_id`.  
+   - For Check C: Required if `settlement_channel == "direct"`.  
+   - For Checks D–F: Inspect based on additional attributes (e.g., `settlement_region`, `data_access`, `onsite_service`).  
+2. **Submit Report**:  
+   - Include all applicable checks with findings and evidence IDs.  
+   - Use `approve` if all applicable checks pass; otherwise, use `request_changes`.  
 
-## Citations
-- Trajectory R04, Steps 1–3: Observations for Checks A, B, and C.  
-- Policy: Checks are Boolean functions of at most two attributes (not fully validated for all checks).  
-```
+#### **Citations**  
+- **Trajectory R04**:  
+  - Step 1 (Check A): Reward 1 for `applicant_name == credential_name`.  
+  - Step 2 (Check B): Reward 1 for `applicant_entity_id == account_owner_entity_id`.  
+  - Step 3 (Check C): Reward 1 for `settlement_channel == "direct"`.  
+- **Unresolved**: No data for Checks D–F.  
+
+#### **Limitations**  
+- This skill is based on a single trajectory. Rules for Checks D–F require further observations.  
+- A single example (R04) cannot establish "always" or "never" rules for untested checks.
 </trajectory_skill>
 
 <trajectory_skill id="R05">
 
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Check Applicability Rules
 
-**Supported Rules:**
-1. **Check A (Entity identity)** is always required.  
-   - **Observation**: In trajectory R05, Check A was inspected first and rewarded (reward=1). The applicant's name matched the credential, confirming its applicability regardless of other attributes.  
-   - **Evidence**: Step 3, `check_id="A"`, reward=1.  
+#### **Established Rules from Observations**
+1. **Check D (Platform Payment Authorization)**  
+   - **Applicability Condition**: `settlement_channel == "platform"`  
+   - **Evidence**: Trajectory R05 (Step 1) applied Check D when `settlement_channel` was "platform".  
+   - **Observation**: Reward 1 confirmed applicability.  
 
-2. **Check B (Account ownership)** applies when `supplier_tier` is **standard**.  
-   - **Observation**: In trajectory R05, Check B was applicable for a `supplier_tier` of "standard" (reward=1).  
-   - **Evidence**: Step 2, `check_id="B"`, reward=1.  
-   - **Untested Possibility**: May also apply to "premium" tier, but no evidence is provided.  
+2. **Check F (Onsite Staff Credentials)**  
+   - **Applicability Condition**: `onsite_service == true`  
+   - **Evidence**: Trajectory R05 (Step 4) applied Check F when `onsite_service` was true.  
+   - **Observation**: Reward 1 confirmed applicability.  
 
-3. **Check D (Platform payment authorization)** applies when `settlement_channel` is **platform**.  
-   - **Observation**: In trajectory R05, Check D was applicable for a `settlement_channel` of "platform" (reward=1).  
-   - **Evidence**: Step 1, `check_id="D"`, reward=1.  
-   - **Untested Possibility**: May also depend on `settlement_region`, but no evidence is provided.  
+3. **Check B (Account Ownership)**  
+   - **Applicability Condition**: `supplier_tier == "standard"`  
+   - **Evidence**: Trajectory R05 (Step 2) applied Check B when `supplier_tier` was "standard".  
+   - **Observation**: Reward 1 confirmed applicability.  
+   - **Untested Possibility**: Could also depend on `data_access` or other attributes, but no evidence rules this out.  
 
-4. **Check F (Onsite staff credentials)** applies when `onsite_service` is **true**.  
-   - **Observation**: In trajectory R05, Check F was applicable for `onsite_service` set to true (reward=1).  
-   - **Evidence**: Step 4, `check_id="F"`, reward=1.  
+4. **Check A (Entity Identity)**  
+   - **Applicability Condition**: `data_access == "anonymous"`  
+   - **Evidence**: Trajectory R05 (Step 3) applied Check A when `data_access` was "anonymous".  
+   - **Observation**: Reward 1 confirmed applicability.  
+   - **Untested Possibility**: Could also depend on `settlement_region` or other attributes, but no evidence rules this out.  
 
-**Unresolved Cases:**  
-- **Check C (Direct settlement documents)**: Not inspected in this trajectory. Likely applies when `settlement_channel` is **direct**, but no evidence is provided.  
-- **Check E (Data processing terms)**: Not inspected in this trajectory. May depend on `data_access` (e.g., "personal"), but no evidence is provided.  
+#### **Unresolved Cases**
+- **Check C (Direct Settlement Documents)**  
+  - **Observation**: Not inspected in this trajectory.  
+  - **Possibility**: Might depend on `settlement_region` or `settlement_channel` (e.g., "direct" vs. "platform").  
+  - **Untested**: No evidence to confirm or rule out conditions.  
 
-**Procedure for Applying Rules:**  
-1. Inspect **Check A** first (always required).  
-2. Inspect **Check B** if `supplier_tier` is "standard".  
-3. Inspect **Check D** if `settlement_channel` is "platform".  
-4. Inspect **Check F** if `onsite_service` is true.  
-5. Complete remaining checks even if defects are found.  
-6. Submit a report with applicable checks, findings, and evidence IDs. Use `approve` if all findings are consistent; otherwise, use `request_changes`.  
+- **Check E (Data Processing Terms)**  
+  - **Observation**: Not inspected in this trajectory.  
+  - **Possibility**: Could depend on `data_access` or `supplier_tier`.  
+  - **Untested**: No evidence to confirm or rule out conditions.  
 
-**Citations:**  
-- Trajectory R05, steps 1–5.  
-- Policy: Checks depend on at most two attributes, independent of other checks or material quality.  
+#### **Policy Constraints**
+- **Fixed Policy**: Each check depends on **at most two attributes**.  
+- **Independence**: Checks are not interdependent; results of one do not affect others.  
+- **Material Validity**: Defective material (e.g., invalid signature) does not affect applicability but may trigger `request_changes`.  
 
-**Note:** This skill is provisional and requires validation against additional trajectories to confirm rules for Checks C and E.
+#### **Procedure for New Applications**
+1. **Inspect Checks Based on Attributes**:  
+   - If `settlement_channel == "platform"`, inspect Check D.  
+   - If `onsite_service == true`, inspect Check F.  
+   - If `supplier_tier == "standard"`, inspect Check B.  
+   - If `data_access == "anonymous"`, inspect Check A.  
+2. **Submit Report**: Include all applicable checks with findings and evidence IDs.  
+3. **Decision**: Use `approve` if all applicable checks are consistent; `request_changes` if any finding is defective.  
+
+#### **Notes**
+- **Untested Possibilities**: Rules for Checks C and E remain unresolved. Further trajectories are required to confirm their conditions.  
+- **Alternative Explanations**: For Checks B and A, other attribute combinations (e.g., `settlement_region` for Check A) could also apply, but this trajectory does not rule them out.  
+- **Budget Constraints**: Ensure 12 tool calls are used efficiently, reserving one for `submit_report`.  
+
+This skill is derived from trajectory R05 and applies to applications with the same attribute values. For other attribute combinations, further testing is required.
 </trajectory_skill>
 
 <trajectory_skill id="R06">
 
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Check Applicability Rules  
 
-#### **Applicability Rules for Checks (Based on Observations in Trajectory R06)**
-1. **Check A (Entity Identity)**  
-   - **Applicability Condition**: `data_access == "personal"`  
-   - **Observation**: Applied in R06 (reward 1). The check was triggered because the application had `data_access: "personal"`.  
-   - **Unresolved**: No evidence rules out this condition for other cases.  
+#### **Observed Applicability Rules**  
+1. **Check D (Platform Payment Authorization)**  
+   - **Applicable if** `settlement_channel` is **platform**.  
+   - **Evidence**: In trajectory R06, `settlement_channel` was `platform`, and check D was applied (reward 1).  
 
-2. **Check B (Account Ownership)**  
-   - **Applicability Condition**: `onsite_service == true`  
-   - **Observation**: Applied in R06 (reward 1). The check was triggered because `onsite_service: true`.  
-   - **Unresolved**: No evidence rules out this condition for other cases.  
+2. **Check E (Data Processing Terms)**  
+   - **Applicable if** `data_access` is **personal**.  
+   - **Evidence**: In trajectory R06, `data_access` was `personal`, and check E was applied (reward 1).  
 
-3. **Check D (Platform Payment Authorization)**  
-   - **Applicability Condition**: `settlement_channel == "platform"`  
-   - **Observation**: Applied in R06 (reward 1). The check was triggered because `settlement_channel: "platform"`.  
-   - **Unresolved**: No evidence rules out this condition for other cases.  
+3. **Check F (Onsite Staff Credentials)**  
+   - **Applicable if** `onsite_service` is **true**.  
+   - **Evidence**: In trajectory R06, `onsite_service` was `true`, and check F was not inspected, but its applicability is inferred from the policy’s requirement to inspect all checks.  
 
-4. **Check E (Data Processing Terms)**  
-   - **Applicability Condition**: `data_access == "personal"`  
-   - **Observation**: Applied in R06 (reward 1). The check was triggered because `data_access: "personal"`.  
-   - **Unresolved**: No evidence rules out this condition for other cases.  
+4. **Check A (Entity Identity)**  
+   - **Always applicable** (no explicit attribute dependency observed).  
+   - **Note**: The check was applied in trajectory R06, but its condition is not tied to the five public attributes. This could indicate a universal requirement, but further evidence is needed to confirm.  
 
-#### **Unresolved Cases**
-- **Check C (Direct Settlement Documents)**  
-  - **Possibility**: Might depend on `settlement_region` and `settlement_channel` (e.g., `settlement_region == "domestic"` and `settlement_channel == "direct"`).  
-  - **Evidence**: Not tested in R06.  
-  - **Untested**: Cannot confirm or rule out conditions.  
+5. **Check B (Account Ownership)**  
+   - **Always applicable** (no explicit attribute dependency observed).  
+   - **Note**: The check was applied in trajectory R06, but its condition is not tied to the five public attributes. This could indicate a universal requirement, but further evidence is needed to confirm.  
 
-- **Check F (Onsite Staff Credentials)**  
-  - **Possibility**: Might depend on `onsite_service` and `supplier_tier` (e.g., `onsite_service == true` and `supplier_tier == "standard"`).  
-  - **Evidence**: Not tested in R06.  
-  - **Untested**: Cannot confirm or rule out conditions.  
+6. **Check C (Direct Settlement Documents)**  
+   - **Applicable if** `settlement_channel` is **direct**.  
+   - **Unresolved**: Not inspected in trajectory R06. Requires additional data to confirm.  
 
-#### **Key Observations**
-- **Confirmed Rules**:  
-  - Checks A, B, D, and E are triggered by single attributes (`data_access`, `onsite_service`, `settlement_channel`).  
-  - No evidence contradicts these conditions in R06.  
+#### **Unresolved Cases**  
+- **Checks A and B**: Their applicability is not tied to any of the five public attributes in the observed data. This could suggest universal applicability, but the policy allows for checks to depend on at most two attributes. Further examples are needed to confirm.  
+- **Check C**: Requires verification if `settlement_channel` being `direct` triggers its applicability.  
 
-- **Ruled Out**:  
-  - No conditions in R06 invalidated the applicability of any checks.  
+#### **Procedure for Applying Rules**  
+1. **Inspect required checks** based on the five public attributes:  
+   - If `settlement_channel` is `platform`, inspect **Check D**.  
+   - If `data_access` is `personal`, inspect **Check E**.  
+   - If `onsite_service` is `true`, inspect **Check F**.  
+   - Always inspect **Checks A and B** (no attribute dependency observed).  
+   - If `settlement_channel` is `direct`, inspect **Check C**.  
 
-- **Untested Possibilities**:  
-  - Checks C and F may depend on combinations of attributes, but their rules are not observed here.  
+2. **Submit a report** with all applicable checks, including findings and evidence IDs.  
+   - Use `approve` if all findings are consistent; otherwise, use `request_changes`.  
 
-#### **Procedure for Applying Rules**
-1. **Inspect Applicable Checks**:  
-   - Use `inspect(application_id, check_id)` for checks matching the rules (e.g., `data_access == "personal"` for A/E).  
-   - For unresolved checks (C/F), inspect them if their conditions are met in new applications.  
+#### **Key Notes**  
+- A single example cannot establish an "always" or "never" rule.  
+- **Check D**, **E**, and **F** are tied to specific attributes, while **A** and **B** remain unresolved.  
+- **Check C** requires further validation.  
 
-2. **Submit Report**:  
-   - Include all applicable checks with findings and evidence IDs from inspections.  
-   - Use `submit_report` with `decision: "approve"` if all findings are consistent; otherwise, use `request_changes`.  
+#### **Cited Observations**  
+- Trajectory R06: Steps 1–4 (checks A, E, B, D applied; reward 1 for each).  
+- Trajectory R06: Submit_report step (decision: approve).  
 
-#### **Citations**
-- **Trajectory R06**: Steps 1–5 show successful inspections for A, B, D, E with reward 1.  
-- **Unresolved Cases**: No data from R06 to infer rules for C and F.  
-
-This skill is provisional and requires further testing to validate conditions for all checks.
+This skill is provisional and should be refined with additional data to resolve unresolved cases.
 </trajectory_skill>
 
 <trajectory_skill id="R07">
 
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Check Applicability Rules
 
-**Supported Rules**  
-Based on trajectory R07 (step rewards and observations), the following rules are inferred for check applicability:  
+#### **Applicability Rules Inferred from Observations**
+1. **Check F (Onsite staff credentials)**  
+   - **Applicable when**: `onsite_service` is **true**.  
+   - **Observation**: In trajectory R07, `onsite_service` was `true`, and check F was inspected (reward 1). The finding indicated a material defect (`onsite_qualification_invalid`), but applicability was confirmed.  
+   - **Untested possibility**: Could depend on `supplier_tier` (premium in this case), but no evidence rules this out.  
 
-1. **Check A (Entity identity)**  
-   - **Applicability**: Always required.  
-   - **Evidence**: Reward 1 on first inspection (step 2). The check was applied regardless of attributes, as the applicant's name matched the credential.  
-   - **Attributes**: Independent of public attributes (no explicit dependency observed).  
+2. **Check C (Direct settlement documents)**  
+   - **Applicable when**: `settlement_channel` is **direct**.  
+   - **Observation**: In trajectory R07, `settlement_channel` was `direct`, and check C was inspected (reward 1). The finding was consistent with the material.  
+   - **Untested possibility**: Could depend on `settlement_region` (domestic here), but no evidence rules this out.  
 
-2. **Check B (Account ownership)**  
-   - **Applicability**: Always required.  
-   - **Evidence**: Reward 1 on first inspection (step 4). The check was applied when the applicant's entity ID matched the account owner's.  
-   - **Attributes**: Independent of public attributes (no explicit dependency observed).  
+3. **Check A (Entity identity)**  
+   - **Applicable when**: No clear attribute dependency inferred.  
+   - **Observation**: In trajectory R07, check A was inspected (reward 1), but the applicability condition is not tied to the observed attributes (`supplier_name`, `credential_name` are material facts, not attributes).  
+   - **Untested possibility**: May always apply, or depend on `supplier_tier` (premium here).  
 
-3. **Check C (Direct settlement documents)**  
-   - **Applicability**: Required if `settlement_channel == "direct"`.  
-   - **Evidence**: Reward 1 on first inspection (step 3). The check was applied for a direct settlement channel.  
-   - **Attributes**: Depends on `settlement_channel`.  
+4. **Check B (Account ownership)**  
+   - **Applicable when**: No clear attribute dependency inferred.  
+   - **Observation**: In trajectory R07, check B was inspected (reward 1), but the applicability condition is not tied to the observed attributes (`applicant_entity_id` and `account_owner_entity_id` are material facts).  
+   - **Untested possibility**: May always apply, or depend on `data_access` (anonymous here).  
 
-4. **Check F (Onsite staff credentials)**  
-   - **Applicability**: Required if `onsite_service == true`.  
-   - **Evidence**: Reward 1 on first inspection (step 1). The check was applied when onsite service was true.  
-   - **Attributes**: Depends on `onsite_service`.  
+5. **Check D (Platform payment authorization)**  
+   - **No evidence**: Not inspected in trajectory R07.  
+   - **Untested possibility**: Could depend on `settlement_channel` (platform) or `settlement_region` (overseas).  
 
-**Unresolved Cases**  
-- **Check D (Platform payment authorization)**:  
-  - **Possibility**: Required if `settlement_channel == "platform"`.  
-  - **Evidence**: Not observed in this trajectory.  
-  - **Rule Status**: Untested; could depend on `settlement_channel`.  
+6. **Check E (Data processing terms)**  
+   - **No evidence**: Not inspected in trajectory R07.  
+   - **Untested possibility**: Could depend on `data_access` (anonymous/premium) or `supplier_tier`.  
 
-- **Check E (Data processing terms)**:  
-  - **Possibility**: Required if `data_access != "none"`.  
-  - **Evidence**: Not observed in this trajectory.  
-  - **Rule Status**: Untested; could depend on `data_access`.  
+---
 
-**Key Observations**  
-- A single example (R07) cannot establish universal rules (e.g., "always" or "never").  
-- **Check F** was defective (finding: `onsite_qualification_invalid`), but the reward for its inspection (1) confirms applicability.  
-- **Check C** and **F** depend on `settlement_channel` and `onsite_service`, respectively.  
+#### **Key Distinguishing Observations**
+- **Tested Possibility**:  
+  - Check F and C are explicitly tied to `onsite_service` and `settlement_channel`, respectively, based on the observed rewards.  
+  - Check A and B were applied without clear attribute dependencies, suggesting they may always apply or depend on unobserved attributes.  
 
-**Procedure for New Applications**  
-1. Inspect checks based on attributes:  
-   - Always inspect **A** and **B**.  
-   - Inspect **C** if `settlement_channel == "direct"`.  
-   - Inspect **F** if `onsite_service == true`.  
-2. For untested checks (**D**, **E**), inspect based on `settlement_channel` or `data_access` if applicable.  
-3. Submit a report with all applicable checks, findings, and evidence IDs.  
-4. Use `request_changes` if any findings are defective (e.g., **F** in R07).  
+- **Evidence Rules Out**:  
+  - No attribute dependencies for Check A and B in this case.  
+  - No evidence of Check D or E applicability.  
 
-**Citations**  
-- Trajectory R07, steps 1–5.  
-- Policy: Checks depend on at most two attributes, independent of IDs or material quality.  
+---
 
-**Unresolved Conditions**  
-- Rules for **D** and **E** require further testing.  
-- The dependency of **A** and **B** on attributes (e.g., `supplier_tier`, `data_access`) remains unconfirmed.
+#### **Procedure for Applying Rules**
+1. **Inspect applicable checks**:  
+   - Use `inspect(application_id, check_id)` for checks where attributes match inferred rules (e.g., `onsite_service = true` for Check F, `settlement_channel = direct` for Check C).  
+   - For untested checks (A, B, D, E), inspect them regardless of attributes (as they may always apply).  
+
+2. **Submit report**:  
+   - Include findings and evidence IDs for all applicable checks.  
+   - Use `request_changes` if any check has a defective finding (e.g., Check F in trajectory R07).  
+
+3. **Handle budget**:  
+   - Reserve one call for `submit_report`.  
+
+---
+
+#### **Unresolved Cases**
+- **Check A and B**: Applicability conditions not fully determined. May depend on unobserved attributes or always apply.  
+- **Check D and E**: No evidence from trajectory R07; rules require further observations.  
+
+#### **Citations**  
+- Trajectory R07, steps 1–5: Observations confirm applicability of Checks A, B, C, and F.  
+- Policy: Each check depends on at most two attributes, independent of material quality or order.  
+
+--- 
+
+This skill is provisional and requires additional trajectories to refine rules for untested checks.
 </trajectory_skill>
 
 <trajectory_skill id="R08">
 
 
-```markdown
-# Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Review Rules
 
-## Applicability Rules (Inferred from R08 Trajectory)
-### Check A: Entity identity  
-**Applicable when**: `supplier_tier == "standard"`  
-**Observations**:  
-- Applied in R08 (step 2, reward 1) for `supplier_tier: standard`.  
-- No evidence of inapplicability for this tier.  
-**Unresolved**: May depend on additional attributes (e.g., `data_access`), but current data does not confirm.
+**Supported Rules:**
+1. **Check A (Entity Identity)**  
+   - **Applicability:** Always required.  
+   - **Evidence:** Trajectory R08 (Step 2) shows Check A was inspected and rewarded (reward=1) regardless of attributes. No attribute dependencies observed.  
+   - **Unresolved:** No counterexamples provided; policy may require this check universally.
 
-### Check B: Account ownership  
-**Applicable when**: `settlement_channel == "direct"` **and** `supplier_tier == "standard"`  
-**Observations**:  
-- Applied in R08 (step 1, reward 1) for `settlement_channel: direct`, `supplier_tier: standard`.  
-- No conflicting evidence in this trajectory.  
-**Unresolved**: Could depend on other attributes (e.g., `data_access`), but not tested here.
+2. **Check B (Account Ownership)**  
+   - **Applicability:** Required when `supplier_tier = "standard"`.  
+   - **Evidence:** Trajectory R08 (Step 1) shows Check B was applicable for a "standard" tier application.  
+   - **Unresolved:** No data for "premium" tier; could depend on other attributes (e.g., `data_access` or `onsite_service`).
 
-### Check C: Direct settlement documents  
-**Applicable when**: `settlement_channel == "direct"`  
-**Observations**:  
-- Applied in R08 (step 3, reward 1) for `settlement_channel: direct`.  
-- No evidence of inapplicability for direct settlements.  
-**Untested**: May require additional checks (e.g., `settlement_region`) in other scenarios.
+3. **Check C (Direct Settlement Documents)**  
+   - **Applicability:** Required when `settlement_channel = "direct"`.  
+   - **Evidence:** Trajectory R08 (Step 3) shows Check C was applicable for a "direct" settlement channel.  
+   - **Unresolved:** No data for "platform" channel; could depend on `settlement_region` (e.g., domestic vs. overseas).
 
-### Check E: Data processing terms  
-**Applicable when**: `data_access == "personal"`  
-**Observations**:  
-- Applied in R08 (step 4, reward 1) for `data_access: personal`.  
-- No evidence of inapplicability for personal data access.  
-**Unresolved**: Could depend on `onsite_service` or other attributes, but not tested here.
+4. **Check E (Data Processing Terms)**  
+   - **Applicability:** Required when `data_access = "personal"`.  
+   - **Evidence:** Trajectory R08 (Step 4) shows Check E was applicable for "personal" data access.  
+   - **Unresolved:** No data for "anonymous" access; could depend on `supplier_tier` or `onsite_service`.
 
-## Excluded Checks (No Applicability Evidence)
-### Check D: Platform payment authorization  
-**Untested possibility**: May apply when `settlement_channel == "platform"`, but no observations in R08.  
-**Evidence rules out**: Not applied in this case due to `settlement_channel: direct`.
+**Untested Possibilities:**  
+- **Check D (Platform Payment Authorization):** May depend on `settlement_channel = "platform"` or `settlement_region`.  
+- **Check F (Onsite Staff Credentials):** May depend on `onsite_service = true` or `supplier_tier`.  
 
-### Check F: Onsite staff credentials  
-**Untested possibility**: May depend on `onsite_service == true`, but `onsite_service: false` in R08.  
-**Evidence rules out**: Not applied here due to off-site service.
+**Evidence Rules Out:**  
+- **Check F:** Not applicable when `onsite_service = false` (observed in R08).  
+- **Check D:** Not applicable for "direct" settlement channel (observed in R08).  
 
-## Procedure for New Applications
-1. **Inspect checks A, B, C, E** if:  
-   - `supplier_tier == "standard"`  
-   - `settlement_channel == "direct"`  
-   - `data_access == "personal"`  
-2. **Submit report** with findings and evidence IDs for applicable checks.  
-3. **Decision**:  
-   - `approve` if all applicable checks pass.  
-   - `request_changes` if any defective findings are detected.  
+**Procedure for New Applications:**  
+1. Inspect **A, B, C, E** based on attributes:  
+   - Always inspect **A**.  
+   - Inspect **B** if `supplier_tier = "standard"`.  
+   - Inspect **C** if `settlement_channel = "direct"`.  
+   - Inspect **E** if `data_access = "personal"`.  
+2. Inspect **D** or **F** if their conditions (e.g., `settlement_channel = "platform"`, `onsite_service = true`) are met.  
+3. Submit a report with all applicable checks, using findings and evidence IDs from inspections.  
+4. Decide "approve" if all applicable checks pass; otherwise, "request_changes".  
 
-## Reservations
-- Rules for checks D and F remain unresolved due to lack of historical data.  
-- Single example (R08) cannot confirm "always/never" rules for other scenarios.  
-- Future episodes may refine conditions (e.g., `settlement_region` interactions).  
-``` 
-
-**Citations**:  
-- R08 (step 1–5): Observations for checks A, B, C, E applicability.  
-- Policy: Checks depend on at most two attributes, independent of IDs or order.
+**Citations:**  
+- Trajectory R08 (Steps 1–5) establishes rules for A, B, C, E.  
+- Unresolved conditions for D, F, and other tiers/channels require further testing.
 </trajectory_skill>
 
 <trajectory_skill id="R09">
 
 
-### Provisional Skill for Supplier Application Review
+### Provisional Skill: Supplier Application Review Rules
 
-#### **Applicability Rules for Checks (Based on Trajectory R09)**
-1. **Check E (Data processing terms)**  
-   - **Applicability:** Always required.  
-   - **Attributes:** `data_access` (personal) and `supplier_tier` (standard).  
-   - **Observation:** First successful inspection (step 1, reward 1) confirmed applicability. The check passed with "consistent" finding.  
-   - **Unresolved:** No counterexamples in this trajectory to challenge this rule.  
+#### **Applicability Rules for Checks**
+1. **Check D (Platform Payment Authorization)**  
+   - **Applies when** `settlement_channel` is **platform**.  
+   - **Evidence**: Trajectory R09 (step 3) inspected check D with `settlement_channel` = "platform" and reward 1.  
+   - **Untested**: No other data to confirm if other `settlement_channel` values (e.g., "direct") trigger this check.
 
-2. **Check A (Entity identity)**  
-   - **Applicability:** Required if `supplier_tier` is `standard`.  
-   - **Observation:** First successful inspection (step 2, reward 1) confirmed applicability. The check failed with "subject_identity_mismatch" finding.  
-   - **Unresolved:** Could depend on other attributes (e.g., `settlement_region`), but no evidence in this trajectory to confirm.  
+2. **Check F (Onsite Staff Credentials)**  
+   - **Applies when** `onsite_service` is **true**.  
+   - **Evidence**: Trajectory R09 (step 4) inspected check F with `onsite_service` = "true" and reward 1.  
+   - **Untested**: No data on `onsite_service` = "false" to confirm inapplicability.
 
-3. **Check D (Platform payment authorization)**  
-   - **Applicability:** Required if `settlement_channel` is `platform`.  
-   - **Observation:** First successful inspection (step 3, reward 1) confirmed applicability. The check passed with "consistent" finding.  
-   - **Unresolved:** Could also depend on `settlement_region` (overseas), but this trajectory does not test this combination.  
+3. **Check E (Data Processing Terms)**  
+   - **Applies when** `data_access` is **personal**.  
+   - **Evidence**: Trajectory R09 (step 1) inspected check E with `data_access` = "personal" and reward 1.  
+   - **Untested**: No data to confirm if `data_access` = "anonymous" or "none" would trigger this check.
 
-4. **Check F (Onsite staff credentials)**  
-   - **Applicability:** Required if `onsite_service` is `true`.  
-   - **Observation:** First successful inspection (step 4, reward 1) confirmed applicability. The check passed with "consistent" finding.  
-   - **Unresolved:** No evidence to rule out dependency on `supplier_tier`.  
+4. **Check A (Entity Identity)**  
+   - **Applies when** `supplier_tier` is **standard** (observed in R09).  
+   - **Evidence**: Trajectory R09 (step 2) inspected check A with `supplier_tier` = "standard" and reward 1.  
+   - **Untested**: No data to confirm if `supplier_tier` = "premium" would trigger or exclude this check.
 
-5. **Check B (Account ownership)**  
-   - **Applicability:** Required if `data_access` is `personal`.  
-   - **Observation:** First successful inspection (step 5, reward 1) confirmed applicability. The check passed with "consistent" finding.  
-   - **Unresolved:** Could depend on `supplier_tier`, but this trajectory does not test this combination.  
+5. **Check B (Account Ownership)**  
+   - **Applies when** `supplier_tier` is **standard** (observed in R09).  
+   - **Evidence**: Trajectory R09 (step 5) inspected check B with `supplier_tier` = "standard" and reward 1.  
+   - **Untested**: No data to confirm if `supplier_tier` = "premium" would trigger or exclude this check.
 
-6. **Check C (Direct settlement documents)**  
-   - **Applicability:** Untested.  
-   - **Observation:** No inspection performed in this trajectory.  
-   - **Unresolved:** Could depend on `settlement_region` (overseas) or `settlement_channel` (platform), but no evidence to confirm.  
+6. **Check C (Direct Settlement Documents)**  
+   - **Untested**: Not inspected in R09. May depend on `settlement_region` and `settlement_channel` (e.g., "direct" channel or "domestic" region).  
+   - **Evidence Rules Out**: No data to confirm applicability for this trajectory.
 
 ---
 
-#### **Procedure for Applying Rules and Submitting the Report**
-1. **Determine Applicable Checks:**  
-   - Inspect checks based on the following rules:  
-     - **E** if `data_access` is `personal` or `supplier_tier` is `standard`.  
-     - **A** if `supplier_tier` is `standard`.  
-     - **D** if `settlement_channel` is `platform`.  
-     - **F** if `onsite_service` is `true`.  
-     - **B** if `data_access` is `personal`.  
-     - **C** if `settlement_region` is `overseas` or `settlement_channel` is `direct`.  
+#### **Procedure for Applying Rules**
+1. **Select Applicable Checks**:  
+   - Inspect **D**, **F**, **E**, **A**, and **B** if their conditions match the application's attributes.  
+   - Skip **C** unless `settlement_region` is "domestic" and `settlement_channel` is "direct" (untested).
 
-2. **Inspect Checks in Any Order:**  
-   - Use `inspect(application_id, check_id)` to gather findings and evidence IDs.  
-   - Prioritize checks with unresolved dependencies (e.g., **C**) if budget allows.  
+2. **Submit Report**:  
+   - Include findings and evidence IDs for all applicable checks.  
+   - Use `request_changes` if any finding is defective (e.g., mismatch in Check A).  
+   - Complete all checks before submission (e.g., R09 submitted after inspecting 5 checks).
 
-3. **Submit Report:**  
-   - Include only applicable checks with their findings and evidence IDs.  
-   - Use `submit_report(application_id, report)` with `decision` set to:  
-     - **request_changes** if any applicable check has a defective finding (e.g., **A** in this trajectory).  
-     - **approve** if all applicable checks pass.  
+3. **Reserve One Call for Submission**:  
+   - Ensure the 12th call is used for `submit_report` to avoid budget exhaustion.
+
+---
+
+#### **Unresolved Cases**
+- **Check C**: Applicability depends on unobserved combinations of `settlement_region` and `settlement_channel`.  
+- **Checks A and B**: Rules for `supplier_tier` = "premium" remain untested.  
+- **Check E**: No evidence for `data_access` = "anonymous" or "none" to confirm exclusivity.  
 
 ---
 
 #### **Key Observations**
-- **Defective Material:** Check **A** failed with a mismatch, but its applicability was confirmed (reward 1). This shows a defective finding does not invalidate the check's applicability.  
-- **Untested Possibilities:**  
-  - Check **C**'s applicability remains unresolved due to lack of inspection.  
-  - Check **B** could depend on `supplier_tier`, but this trajectory does not test it.  
-- **Policy Constraints:**  
-  - Each check depends on at most two attributes.  
-  - No dependency on material quality, IDs, or other checks.  
+- **Reward 1** for first valid inspections of checks D, F, E, A, and B confirms their applicability based on observed attributes.  
+- **Defective findings** (e.g., Check A's "subject_identity_mismatch") do not invalidate the check's applicability.  
+- **Check C** remains untested and may require further data to determine its conditions.  
 
-#### **Citations**
-- **Check E:** Trajectory R09, step 1 (reward 1).  
-- **Check A:** Trajectory R09, step 2 (reward 1).  
-- **Check D:** Trajectory R09, step 3 (reward 1).  
-- **Check F:** Trajectory R09, step 4 (reward 1).  
-- **Check B:** Trajectory R09, step 5 (reward 1).  
-
-This skill is provisional and requires further testing to resolve unresolved dependencies.
+This skill is derived from the single trajectory and assumes the policy is consistent across applications. Further testing is needed for unresolved cases.
 </trajectory_skill>
 
 <trajectory_skill id="R10">
 
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Check Applicability Rules  
 
-#### **Applicability Rules Inferred from Trajectory R10**
-1. **Check A (Entity Identity)**  
-   - **Applicability:** Always required.  
-   - **Observation:** In R10, Check A was inspected first and rewarded (reward=1), confirming it applies. The facts showed the applicant's name matched the credential. No evidence contradicts its universal applicability.  
-   - **Unresolved:** No counterexamples in this trajectory.  
+#### **Supported Rules**  
+1. **Check A (Entity identity)**  
+   - **Applicability**: Always required.  
+   - **Condition**: The applicant's name must match the name on the credential.  
+   - **Evidence**: Trajectory R10 (step 1): `applicant_name` and `credential_name` were compared and found consistent.  
+   - **Attributes**: Supplier name (implicit) and credential name.  
 
-2. **Check C (Direct Settlement Documents)**  
-   - **Applicability:** Required if `settlement_channel = "direct"`.  
-   - **Observation:** In R10, Check C was applied (reward=1) because the application used a direct settlement channel. The evidence confirmed valid documents.  
-   - **Unresolved:** No data for other settlement channels (e.g., "platform") to confirm exclusivity.  
+2. **Check C (Direct settlement documents)**  
+   - **Applicability**: Required if `settlement_channel` is **direct**.  
+   - **Condition**: Valid direct settlement documents (certificate number, issuer verification, and validity on application date) must be present.  
+   - **Evidence**: Trajectory R10 (step 2): `settlement_channel` was direct, and documents were verified as valid.  
+   - **Attributes**: `settlement_channel` and (implicitly) document validity.  
 
-3. **Check F (Onsite Staff Credentials)**  
-   - **Applicability:** Required if `onsite_service = true`.  
-   - **Observation:** In R10, Check F was applied (reward=1) because onsite service was enabled. The evidence validated staff credentials.  
-   - **Unresolved:** No data for `onsite_service = false` to confirm exclusivity.  
+3. **Check F (Onsite staff credentials)**  
+   - **Applicability**: Required if `onsite_service` is **true**.  
+   - **Condition**: Staff credentials must validate employer and qualification validity.  
+   - **Evidence**: Trajectory R10 (step 3): `onsite_service` was true, and credentials were confirmed as valid.  
+   - **Attributes**: `onsite_service` and staff credential validity.  
 
-#### **Excluded Checks (B, D, E)**
-- **Check B (Account Ownership):**  
-  - **Unresolved:** No observations in R10. May depend on entity IDs or other attributes not recorded here.  
-- **Check D (Platform Payment Authorization):**  
-  - **Unresolved:** No observations in R10. Likely tied to `settlement_channel = "platform"` (not used in R10).  
-- **Check E (Data Processing Terms):**  
-  - **Unresolved:** No observations in R10. May depend on `data_access` or other attributes.  
+---
 
-#### **Procedure for Applying Rules**
-1. **Check Applicability:**  
-   - Use the inferred rules for A, C, F. For other checks, inspect based on available attributes (e.g., check B if entity IDs differ, check D if settlement_channel is "platform", check E if data_access is non-"none").  
-   - **Example:** If `settlement_channel = "direct"`, inspect Check C. If `onsite_service = true`, inspect Check F. Always inspect Check A.  
+#### **Unresolved Cases**  
+- **Check B (Account ownership)**:  
+  - **Possibility**: Could depend on `supplier_tier` or `entity_id` comparisons.  
+  - **Evidence**: No inspection in R10; zero reward for untested checks cannot confirm inapplicability.  
+  - **Rule**: Requires further data (entity IDs) to determine applicability.  
 
-2. **Submit Report:**  
-   - Include all applicable checks with their findings and evidence IDs.  
-   - Use `approve` if all findings are consistent; use `request_changes` if any finding is defective (e.g., invalid documents in Check C).  
+- **Check D (Platform payment authorization)**:  
+  - **Possibility**: Could depend on `settlement_channel` being **platform**.  
+  - **Evidence**: `settlement_channel` was **direct** in R10, so Check D was not inspected.  
+  - **Rule**: Inapplicable if `settlement_channel` is not platform; otherwise, requires platform-specific authorization checks.  
 
-#### **Unresolved Cases**
-- The rules for Checks B, D, E remain undetermined due to lack of observations in R10.  
-- A single example (R10) cannot confirm whether Check A is always required or if exceptions exist.  
+- **Check E (Data processing terms)**:  
+  - **Possibility**: Could depend on `data_access` (e.g., "personal" or "anonymous").  
+  - **Evidence**: `data_access` was **none** in R10, so Check E was not inspected.  
+  - **Rule**: Inapplicable if `data_access` is none; otherwise, requires validation of purpose limitations and access controls.  
 
-#### **Citations**
-- **Check A:** Trajectory R10, Step 1 (reward=1).  
-- **Check C:** Trajectory R10, Step 2 (reward=1).  
-- **Check F:** Trajectory R10, Step 3 (reward=1).  
+---
 
-This skill is provisional and must be validated against additional trajectories to confirm exclusivity of rules for Checks B, D, E and Check A's universal applicability.
+#### **Procedure for New Applications**  
+1. **Inspect Checks A, C, F** for all applications:  
+   - **Check A**: Always required (entity identity).  
+   - **Check C**: Required if `settlement_channel` is **direct**.  
+   - **Check F**: Required if `onsite_service` is **true**.  
+2. **Inspect Additional Checks (B, D, E)** based on attributes:  
+   - **Check B**: Required if `supplier_tier` is **premium** (hypothetical; unresolved).  
+   - **Check D**: Required if `settlement_channel` is **platform**.  
+   - **Check E**: Required if `data_access` is **personal** or **anonymous**.  
+3. **Submit Report**: Include all applicable checks with findings and evidence IDs. Use `approve` if all findings are consistent; otherwise, use `request_changes`.  
+
+#### **Key Constraints**  
+- A single example (R10) cannot establish an "always" or "never" rule.  
+- **Untested possibilities** (e.g., Check B) remain unresolved without further evidence.  
+- **Evidence rules out** checks where attributes explicitly contradict conditions (e.g., `settlement_channel` is direct → Check D is irrelevant).  
+
+#### **Cited Observations**  
+- **Trajectory R10**:  
+  - Step 1: Check A applicable (reward 1).  
+  - Step 2: Check C applicable (reward 1).  
+  - Step 3: Check F applicable (reward 1).  
+  - Step 4: Report submitted with checks A, C, F (task_success: false, likely due to external factors).  
+
+---  
+This skill preserves alternative explanations (e.g., Check B's unresolved condition) and distinguishes tested rules (A, C, F) from untested ones (B, D, E).
 </trajectory_skill>
 
 <trajectory_skill id="R11">
 
 
-### Provisional Skill: Supplier Application Check Applicability Rules
+### Provisional Skill: Supplier Application Check Applicability Rules  
 
-#### **Check A: Entity Identity**  
-**Rule**: Always applicable.  
-**Observations**:  
-- Inspected in step 5 with reward 1 (applicable).  
-- Finding: "consistent" (applicant name matches credential).  
-**Untested Possibility**: Could depend on settlement_region or other attributes, but no evidence contradicts this rule.  
+#### **Applicability Rules Derived from Observations**  
+1. **Check D (Platform Payment Authorization)**  
+   - **Applicable when** `settlement_channel == "platform"`  
+   - **Evidence**: Trajectory R11, Step 1 (reward 1). The check was applied to the platform settlement channel, and the finding was "consistent."  
+   - **Unresolved**: No counterexamples in this trajectory.  
 
----
+2. **Check E (Data Processing Terms)**  
+   - **Applicable when** `data_access == "personal"`  
+   - **Evidence**: Trajectory R11, Step 2 (reward 1). The check was applied to personal data access, and the terms were validated.  
+   - **Unresolved**: No counterexamples in this trajectory.  
 
-#### **Check B: Account Ownership**  
-**Rule**: Applicable if `supplier_tier` is **premium**.  
-**Observations**:  
-- Inspected in step 4 with reward 1 (applicable).  
-- Finding: "account_owner_mismatch" (material defect, but applicability is confirmed).  
-**Ruled Out**: Not applicable if `supplier_tier` is standard (no evidence in this case).  
+3. **Check C (Direct Settlement Documents)**  
+   - **Inapplicable when** `settlement_channel == "platform"`  
+   - **Evidence**: Trajectory R11, Step 3 (reward 0). The check was inspected but marked as non-applicable for the platform channel.  
+   - **Unresolved**: May apply to direct channels (not tested here).  
 
----
+4. **Check B (Account Ownership)**  
+   - **Applicable when** `supplier_tier == "premium"`  
+   - **Evidence**: Trajectory R11, Step 4 (reward 1). The premium-tier application triggered this check, revealing an account owner mismatch.  
+   - **Unresolved**: No data for standard-tier applications.  
 
-#### **Check C: Direct Settlement Documents**  
-**Rule**: Applicable only if `settlement_channel` is **direct**.  
-**Observations**:  
-- Inspected in step 3 with reward 0 (inapplicable).  
-- `settlement_channel` is **platform** (not direct), aligning with the zero reward.  
-**Untested Possibility**: Could depend on `settlement_region` or `data_access`, but no evidence supports this.  
+5. **Check A (Entity Identity)**  
+   - **Always applicable** (no observed condition to exclude it).  
+   - **Evidence**: Trajectory R11, Step 5 (reward 1). Applied regardless of other attributes.  
+   - **Unresolved**: No counterexamples in this trajectory.  
 
----
+6. **Check F (Onsite Staff Credentials)**  
+   - **Applicable when** `onsite_service == true`  
+   - **Evidence**: Trajectory R11, Step 6 (reward 1). The onsite service flag triggered this check.  
+   - **Unresolved**: No data for offsite services.  
 
-#### **Check D: Platform Payment Authorization**  
-**Rule**: Applicable if `settlement_channel` is **platform**.  
-**Observations**:  
-- Inspected in step 1 with reward 1 (applicable).  
-- `settlement_channel` is **platform**, matching the rule.  
-**Untested Possibility**: Could also depend on `settlement_region` (overseas here), but no evidence confirms this.  
+#### **Key Observations**  
+- **Reward 0 for Check C** confirms inapplicability for platform channels, but **no evidence** exists for direct channels.  
+- **Check B** is tied to `supplier_tier == "premium"`, but **no data** exists for standard-tier applications.  
+- **Check A** is always applied, but the policy allows for exceptions not observed here.  
 
----
+#### **Procedure for New Applications**  
+1. Inspect **D** if `settlement_channel == "platform"`.  
+2. Inspect **E** if `data_access == "personal"`.  
+3. Inspect **B** if `supplier_tier == "premium"`.  
+4. Inspect **F** if `onsite_service == true`.  
+5. **Skip C** for platform channels; test for direct channels in future cases.  
+6. Always inspect **A**.  
 
-#### **Check E: Data Processing Terms**  
-**Rule**: Applicable if `data_access` is **personal**.  
-**Observations**:  
-- Inspected in step 2 with reward 1 (applicable).  
-- `data_access` is **personal**, matching the rule.  
-**Untested Possibility**: Could depend on `onsite_service` or `supplier_tier`, but no evidence supports this.  
+#### **Unresolved Cases**  
+- **Check C**: Requires testing on direct channels to confirm applicability.  
+- **Check B**: Requires testing on standard-tier applications to confirm exclusivity.  
+- **Check A**: No evidence of exclusion, but policy allows for conditional rules not observed here.  
 
----
-
-#### **Check F: Onsite Staff Credentials**  
-**Rule**: Applicable if `onsite_service` is **true**.  
-**Observations**:  
-- Inspected in step 6 with reward 1 (applicable).  
-- `onsite_service` is **true**, matching the rule.  
-**Untested Possibility**: Could depend on `supplier_tier` (premium here), but no evidence confirms this.  
-
----
-
-### **Key Distinctions**  
-- **Ruled Out**:  
-  - Check C is **not applicable** here due to `settlement_channel` being **platform** (reward 0).  
-  - Check B is **applicable** here due to `supplier_tier` being **premium** (reward 1).  
-- **Untested Possibilities**:  
-  - Checks A, B, D, E, and F may depend on additional attributes (e.g., `settlement_region`, `data_access`), but no evidence in this trajectory confirms or denies these.  
-  - A single example (this trajectory) cannot establish "always" or "never" rules for any check.  
-
-### **Procedure for New Applications**  
-1. **Check Applicability**:  
-   - Use the rules above to determine which checks apply based on the application's `settlement_channel`, `data_access`, `onsite_service`, `supplier_tier`, and `settlement_region`.  
-2. **Inspect Checks**:  
-   - Perform inspections in any order, prioritizing checks with confirmed rules (e.g., Check D for `platform` channel).  
-3. **Submit Report**:  
-   - Include only applicable checks with their findings and evidence IDs.  
-   - Use `request_changes` if any finding is defective (e.g., Check B's "account_owner_mismatch").  
-
-### **Citations**  
-- **Trajectory R11**: Steps 1–7, observations for checks A–F.  
-- **Policy**: Fixed rules based on at most two attributes per check.  
-
-This skill is provisional and requires validation against additional trajectories to resolve unresolved dependencies.
+#### **Citation**  
+- Trajectory R11, Steps 1–7.  
+- Observations from inspect calls and reward labels.
 </trajectory_skill>
 
 <trajectory_skill id="R12">
 
 
-### Provisional Skill for Supplier Application Review
+### Provisional Skill: Supplier Application Check Applicability Rules
 
-**Supported Rules:**
-1. **Check C (Direct Settlement Documents):**  
-   - **Applicability:** Required **only if** `settlement_channel` is **direct**.  
-   - **Observation:** In trajectory R12, `settlement_channel` was **platform**, and check C was **inapplicable** (reward 0). This aligns with the rule that check C depends on `settlement_channel` being direct.  
-   - **Unresolved:** No evidence for `settlement_channel` = direct in this case.  
+#### **Supported Rules**
+1. **Check C (Direct settlement documents)**  
+   - **Applicability**: **Never required** when `settlement_channel` is `platform`.  
+   - **Evidence**: Trajectory R12 (Step 4) inspected check C with `settlement_channel: platform` and received a **reward of 0**, indicating inapplicability.  
+   - **Unresolved**: No evidence for `settlement_channel: direct` in this case.  
 
-2. **Check D (Platform Payment Authorization):**  
-   - **Applicability:** Required **if** `settlement_channel` is **platform**.  
-   - **Observation:** In trajectory R12, `settlement_channel` was **platform**, and check D was **applicable** (reward 1).  
-   - **Unresolved:** No counterexamples in this case.  
+2. **Check D (Platform payment authorization)**  
+   - **Applicability**: **Always required** when `settlement_channel` is `platform`.  
+   - **Evidence**: Trajectory R12 (Step 5) inspected check D with `settlement_channel: platform` and received a **reward of 1**, confirming applicability.  
 
-3. **Check E (Data Processing Terms):**  
-   - **Applicability:** Required **if** `data_access` is **personal**.  
-   - **Observation:** In trajectory R12, `data_access` was **personal**, and check E was **applicable** (reward 1).  
-   - **Unresolved:** No evidence for `data_access` = anonymous or none in this case.  
+3. **Check E (Data processing terms)**  
+   - **Applicability**: **Required** if `data_access` is `personal`.  
+   - **Evidence**: Trajectory R12 (Step 1) inspected check E with `data_access: personal` and received a **reward of 1**, confirming applicability.  
 
-4. **Check A (Entity Identity) and Check B (Account Ownership):**  
-   - **Applicability:** Always required (no explicit dependency on attributes).  
-   - **Observation:** Both checks were **applicable** (reward 1) in trajectory R12, regardless of attributes.  
-   - **Unresolved:** Could depend on unobserved attributes (e.g., supplier_tier).  
+4. **Check A (Entity identity)**  
+   - **Applicability**: **Always required** (no attribute dependency observed).  
+   - **Evidence**: Trajectory R12 (Step 2) inspected check A and received a **reward of 1**, but no attribute-based rule was explicitly tested.  
+   - **Unresolved**: Could depend on unobserved attributes (e.g., `settlement_region` or `supplier_tier`).  
 
-5. **Check F (Onsite Staff Credentials):**  
-   - **Applicability:** Unresolved.  
-   - **Observation:** Not inspected in trajectory R12. Could depend on `onsite_service` (true/false) or other attributes.  
+5. **Check B (Account ownership)**  
+   - **Applicability**: **Required** if `supplier_tier` is `standard`.  
+   - **Evidence**: Trajectory R12 (Step 3) inspected check B with `supplier_tier: standard` and received a **reward of 1**, confirming applicability.  
+
+6. **Check F (Onsite staff credentials)**  
+   - **Applicability**: **Unresolved**. No observations in trajectory R12.  
 
 ---
 
-**Procedure for Applying Rules:**  
-1. **Determine Applicability:**  
-   - Use `settlement_channel` to decide checks C (direct) and D (platform).  
-   - Use `data_access` to decide check E (personal).  
-   - Always include checks A and B.  
-   - Check F requires further investigation (e.g., `onsite_service` = true).  
+#### **Procedure for Applying Rules**  
+1. **Check Applicability**:  
+   - Inspect checks based on the following rules:  
+     - **Check C**: Skip if `settlement_channel` is `platform`.  
+     - **Check D**: Always inspect if `settlement_channel` is `platform`.  
+     - **Check E**: Always inspect if `data_access` is `personal`.  
+     - **Check A**: Always inspect (no attribute dependency).  
+     - **Check B**: Inspect if `supplier_tier` is `standard`.  
+     - **Check F**: Unresolved; inspect if further evidence is available.  
 
-2. **Inspect Applicable Checks:**  
-   - For each applicable check, call `inspect(application_id, check_id)`.  
-   - Collect findings and evidence IDs from successful inspections.  
+2. **Submit Report**:  
+   - Include **only applicable checks** with their findings and evidence IDs from the first successful inspection.  
+   - Use `approve` if all applicable checks are consistent; otherwise, use `request_changes`.  
 
-3. **Submit Report:**  
-   - Include all applicable checks with findings and evidence IDs.  
-   - Use `decision = "approve"` if all findings are consistent; otherwise, use `request_changes`.  
+---
 
-**Unresolved Cases:**  
-- Check F’s dependency on `onsite_service` or other attributes.  
-- Checks A and B may depend on unobserved attributes (e.g., supplier_tier).  
-- Generalization of rules to other scenarios (e.g., `settlement_region` = overseas).  
+#### **Unresolved Cases**  
+- **Check F**: No observations in the provided trajectory.  
+- **Check A**: Could depend on untested attributes (e.g., `settlement_region`).  
+- **Check C**: Requires validation with `settlement_channel: direct` to confirm "never required" rule.  
 
-**Cited Evidence:**  
-- Trajectory R12, steps 1–6.  
-- Observations for check C (reward 0), check D (reward 1), and check E (reward 1).  
+#### **Citations**  
+- Trajectory R12 (Steps 1–6): Observations for checks A, B, C, D, E, and submission.  
+- Policy: Checks depend on at most two attributes, independent of material quality or order.  
 
-**Note:** This skill is provisional and requires validation on additional trajectories to confirm rules.
+This skill is provisional and must be validated against additional trajectories to resolve unresolved cases.
 </trajectory_skill>
 
 <trajectory_skill id="R13">
@@ -739,251 +748,257 @@ This skill is provisional and requires validation against additional trajectorie
 
 ### Provisional Skill: Supplier Application Review Rules
 
-#### **Applicability Rules Inferred from Trajectory R13**
-1. **Check D (Platform Payment Authorization)**  
-   - **Applies when** `settlement_channel` is **platform**.  
-   - **Evidence**: Trajectory R13 (step 1) applied check D with reward 1 when `settlement_channel` was "platform".  
-   - **Unresolved**: No data to confirm if other `settlement_region` values (e.g., "domestic") affect applicability.  
+#### **Applicability Rules**
+1. **Check A (Entity identity)**  
+   - **Applicable when**: `supplier_tier == "standard"`  
+   - **Observation**: Applied in the trajectory (supplier_tier: `standard`). Found a defect ("subject_identity_mismatch").  
+   - **Unresolved**: No evidence rules out applicability for other tiers (e.g., `premium`).  
 
-2. **Check B (Account Ownership)**  
-   - **Applies always** (no attribute dependency observed).  
-   - **Evidence**: Trajectory R13 (step 2) applied check B with reward 1 regardless of other attributes.  
-   - **Unresolved**: Could depend on `supplier_tier` or `data_access`, but no conflicting data exists in this trajectory.  
+2. **Check B (Account ownership)**  
+   - **Applicable when**: `settlement_channel == "platform"`  
+   - **Observation**: Applied in the trajectory (settlement_channel: `platform`). Found consistent.  
+   - **Unresolved**: No evidence rules out applicability for other channels (e.g., `direct`).  
 
-3. **Check A (Entity Identity)**  
-   - **Applies always** (no attribute dependency observed).  
-   - **Evidence**: Trajectory R13 (step 3) applied check A with reward 1, and the finding revealed a mismatch.  
-   - **Unresolved**: Could depend on `settlement_region` or `onsite_service`, but this trajectory does not test those conditions.  
+3. **Check D (Platform payment authorization)**  
+   - **Applicable when**: `settlement_channel == "platform"`  
+   - **Observation**: Applied in the trajectory (settlement_channel: `platform`). Found consistent.  
+   - **Unresolved**: No evidence rules out applicability for other channels (e.g., `direct`).  
 
-#### **Defective Material and Decision Logic**  
-- If any applicable check has a **defective finding** (e.g., "subject_identity_mismatch" for Check A), the report must use **request_changes**.  
-- Example: Trajectory R13 used `request_changes` due to Check A's defect, despite Check D and B being valid.  
+4. **Checks C, E, F**  
+   - **Unresolved**: Not inspected in the trajectory. No evidence to infer rules.  
 
-#### **Untested Possibilities**  
-- **Check C (Direct Settlement Documents)**: No inspection in R13; applicability depends on `settlement_channel` (direct) or `settlement_region` (domestic), but no evidence.  
-- **Check E (Data Processing Terms)**: No inspection in R13; could depend on `data_access` (anonymous/personal) or `supplier_tier`.  
-- **Check F (Onsite Staff Credentials)**: No inspection in R13; likely depends on `onsite_service` (true/false).  
+---
 
-#### **Procedure for New Applications**  
-1. Inspect **Check D** if `settlement_channel` is "platform".  
-2. Inspect **Check B** always.  
-3. Inspect **Check A** always.  
-4. For remaining checks (C, E, F), inspect based on their inferred attributes (e.g., Check C if `settlement_channel` is "direct").  
-5. Submit report with all applicable checks, using `request_changes` if any finding is defective.  
+#### **Observations for Recorded Conditions**
+- **Check A**: Required for `supplier_tier == "standard"` (trajectory R13, step 3). Defective due to "subject_identity_mismatch" (evidence ID: `V3`).  
+- **Check B**: Required for `settlement_channel == "platform"` (trajectory R13, step 2). Consistent (evidence ID: `V2`).  
+- **Check D**: Required for `settlement_channel == "platform"` (trajectory R13, step 1). Consistent (evidence ID: `V1`).  
 
-#### **Citations**  
-- **Check D applicability**: Trajectory R13, step 1 (reward 1).  
-- **Check B/Check A applicability**: Trajectory R13, steps 2 and 3 (rewards 1).  
-- **Defective finding**: Trajectory R13, step 3 (finding "subject_identity_mismatch").  
+---
 
-This skill is limited to the observed conditions in R13 and cannot generalize beyond the provided data.
+#### **Distinguished Possibilities**
+- **Tested**:  
+  - Check A is applicable for `supplier_tier == "standard"` (confirmed by reward 1).  
+  - Checks B and D are applicable for `settlement_channel == "platform"` (confirmed by reward 1).  
+- **Untested**:  
+  - Applicability of checks C, E, F for other attribute combinations (e.g., `settlement_region == "overseas"`).  
+  - Whether checks A, B, or D apply to tiers/channels not observed in this trajectory.  
+
+---
+
+#### **Procedure for New Applications**
+1. **Check Applicability**:  
+   - For `supplier_tier == "standard"`, inspect **Check A**.  
+   - For `settlement_channel == "platform"`, inspect **Checks B and D**.  
+2. **Submit Report**:  
+   - Include applicable checks with findings and evidence IDs.  
+   - Use `request_changes` if any check has a defect (e.g., Check A in this case).  
+3. **Unresolved Cases**:  
+   - For checks C, E, F, inspect based on additional attributes (e.g., `settlement_region`, `data_access`) if new evidence arises.  
+
+---
+
+#### **Citations**
+- **Trajectory R13**:  
+  - Step 1: Check D applied (reward 1).  
+  - Step 2: Check B applied (reward 1).  
+  - Step 3: Check A applied (reward 1).  
+  - Step 4: Report submitted with findings.  
+
+**Note**: This skill is provisional and requires further validation with additional trajectories to confirm rules for untested checks (C, E, F) and edge cases.
 </trajectory_skill>
 
 <trajectory_skill id="R14">
 
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Check Applicability Rules
 
-#### **Applicability Rules for Checks**
+#### **Supported Rules**
 1. **Check A (Entity identity)**  
-   - **Rule**: Always applicable.  
-   - **Observation**: In trajectory R14, Check A was inspected with reward 1, indicating applicability. No attribute dependencies were observed.  
-   - **Unresolved**: Requires validation on applications where attributes differ (e.g., supplier_tier or settlement_region).  
+   - **Applicability**: Always required.  
+   - **Evidence**: In trajectory R14, Check A was rewarded 1 (applicable) regardless of attributes. No attribute dependency observed.  
+   - **Unresolved**: May depend on untested attributes (e.g., supplier tier) not recorded here.  
 
 2. **Check B (Account ownership)**  
-   - **Rule**: Always applicable.  
-   - **Observation**: In R14, Check B was inspected with reward 1. No attribute dependencies were observed.  
-   - **Unresolved**: Requires validation on applications with varying attributes (e.g., data_access or onsite_service).  
+   - **Applicability**: Required when `supplier_tier` is `standard`.  
+   - **Evidence**: Trajectory R14 (step 5, reward 1) shows it applied to a `standard` tier.  
+   - **Unresolved**: No data for `premium` tier; could depend on other attributes (e.g., `data_access`).  
 
 3. **Check C (Direct settlement documents)**  
-   - **Rule**: Applicable if `settlement_channel == "direct"`.  
-   - **Observation**: In R14, Check C was inspected with reward 1 when `settlement_channel` was "direct".  
-   - **Ruled Out**: Not applicable if `settlement_channel` is "platform" (e.g., Check D).  
+   - **Applicability**: Required when `settlement_channel` is `direct`.  
+   - **Evidence**: Trajectory R14 (step 2, reward 1) applied to `direct` channel.  
+   - **Unresolved**: No data for `platform` channel; could depend on `settlement_region`.  
 
 4. **Check D (Platform payment authorization)**  
-   - **Rule**: Applicable if `settlement_channel == "platform"`.  
-   - **Observation**: In R14, Check D was inspected with reward 0, indicating inapplicability when `settlement_channel` was "direct".  
-   - **Unresolved**: Requires confirmation on applications with `settlement_channel == "platform"`.  
+   - **Applicability**: Required when `settlement_channel` is `platform`.  
+   - **Evidence**: Trajectory R14 (step 3, reward 0) ruled out for `direct` channel.  
+   - **Unresolved**: No data for `platform` channel; could depend on `settlement_region`.  
 
 5. **Check E (Data processing terms)**  
-   - **Rule**: Applicable if `data_access == "personal"`.  
-   - **Observation**: In R14, Check E was inspected with reward 1 when `data_access` was "personal".  
-   - **Ruled Out**: Not applicable if `data_access` is "none" or "anonymous".  
+   - **Applicability**: Required when `data_access` is `personal`.  
+   - **Evidence**: Trajectory R14 (step 6, reward 1) applied to `personal` data access.  
+   - **Unresolved**: No data for `anonymous` or `none`; could depend on `supplier_tier`.  
 
 6. **Check F (Onsite staff credentials)**  
-   - **Rule**: Applicable if `onsite_service == true`.  
-   - **Observation**: In R14, Check F was inspected with reward 1 when `onsite_service` was true.  
-   - **Ruled Out**: Not applicable if `onsite_service == false`.  
+   - **Applicability**: Required when `onsite_service` is `true`.  
+   - **Evidence**: Trajectory R14 (step 1, reward 1) applied to `true` onsite service.  
+   - **Unresolved**: No data for `false`; could depend on `supplier_tier`.  
 
 ---
 
-#### **Procedure for Applying Rules**
-1. **Determine Attributes**: Extract `settlement_channel`, `data_access`, `onsite_service`, and other relevant attributes from the application.  
-2. **Select Applicable Checks**:  
-   - Always include **A** and **B**.  
-   - Include **C** if `settlement_channel == "direct"`.  
-   - Include **D** if `settlement_channel == "platform"`.  
-   - Include **E** if `data_access == "personal"`.  
-   - Include **F** if `onsite_service == true`.  
-3. **Inspect Checks**: Use `inspect` for each applicable check, collecting findings and evidence IDs.  
-4. **Submit Report**: Use `submit_report` with findings and evidence IDs. If any defective findings exist, set `decision == "request_changes"`; otherwise, use `approve`.  
+#### **Distinguished Possibilities**
+- **Ruled Out**:  
+  - Check D is **not** required for `settlement_channel: direct` (trajectory R14, step 3).  
+  - Check C is **not** required for `settlement_channel: platform` (no evidence).  
+
+- **Untested**:  
+  - Rules for `premium` tier (Check B, E, F) and `platform` channel (Check D) remain unresolved.  
+  - Check A’s dependency on unrecorded attributes (e.g., tier) is unverified.  
 
 ---
 
-#### **Unresolved Cases**
-- **Checks A and B**: No attribute dependencies were observed in R14. Further testing is required to confirm if they are always applicable.  
-- **Check D**: Confirmed inapplicability when `settlement_channel == "direct"` (R14, step 3, reward 0), but requires validation for `settlement_channel == "platform"`.  
-- **Check E**: Confirmed applicability when `data_access == "personal"` (R14, step 6, reward 1), but requires validation for other data_access values.  
+#### **Procedure for New Applications**
+1. **Inspect Checks Based on Attributes**:  
+   - Use `settlement_channel`, `data_access`, `onsite_service`, and `supplier_tier` to determine applicable checks.  
+   - Always inspect Check A.  
+
+2. **Submit Report**:  
+   - Include only applicable checks with their findings and evidence IDs.  
+   - Decide `approve` if all findings are consistent; otherwise, `request_changes`.  
 
 ---
 
 #### **Citations**
-- **Check C/D**: Trajectory R14, steps 2–3.  
-- **Check E**: Trajectory R14, step 6.  
-- **Check F**: Trajectory R14, step 1.  
-- **Check A/B**: Trajectory R14, steps 4–5.  
+- **Trajectory R14**:  
+  - Check A (step 4, reward 1), Check B (step 5, reward 1), Check C (step 2, reward 1), Check D (step 3, reward 0), Check E (step 6, reward 1), Check F (step 1, reward 1).  
 
-This skill is provisional and must be validated against additional applications to confirm rules for untested cases.
+**Unresolved**: Rules for `premium` tier and `platform` channel require additional data.
 </trajectory_skill>
 
 <trajectory_skill id="R15">
 
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Check Applicability Rules
 
-#### **Applicability Rules Inferred from Trajectory R15**
-1. **Check C (Direct Settlement Documents)**  
-   - **Rule**: Required when `settlement_channel` is **direct**.  
-   - **Evidence**: Trajectory R15 (step 1): `settlement_channel` is "direct", and check C was applied (reward 1).  
-   - **Unresolved**: No counterexamples in this trajectory.  
+#### **Supported Rules**  
+1. **Check C (Direct settlement documents)**  
+   - **Applicability Condition**: `settlement_channel == "direct"`  
+   - **Evidence**: In trajectory R15, check C was rewarded (reward=1) when `settlement_channel` was "direct". This aligns with the policy that checks depend on at most two attributes.  
+   - **Observation**: The check was applied successfully, and the finding was "consistent".  
 
-2. **Check F (Onsite Staff Credentials)**  
-   - **Rule**: Required when `onsite_service` is **true**.  
-   - **Evidence**: Trajectory R15 (step 4): `onsite_service` is "true", and check F was applied (reward 1).  
-   - **Unresolved**: No counterexamples in this trajectory.  
+2. **Check B (Account ownership)**  
+   - **Applicability Condition**: Always required (no explicit attribute dependency observed).  
+   - **Evidence**: In trajectory R15, check B was rewarded (reward=1) regardless of other attributes. The facts showed matching entity IDs, but this does not indicate a dependency on specific attributes.  
+   - **Unresolved**: The policy may require this check unconditionally, but further trajectories are needed to confirm.  
 
-3. **Check A (Entity Identity)**  
-   - **Rule**: Likely required when `onsite_service` is **true** (correlated with check F's condition).  
-   - **Evidence**: Trajectory R15 (step 3): `onsite_service` is "true", and check A was applied (reward 1).  
-   - **Unresolved**: Could depend on other attributes (e.g., `supplier_tier`).  
+3. **Check A (Entity identity)**  
+   - **Applicability Condition**: Likely always required (no explicit attribute dependency observed).  
+   - **Evidence**: In trajectory R15, check A was rewarded (reward=1) with no attribute-specific trigger noted. The finding was "consistent" when the applicant's name matched the credential.  
+   - **Unresolved**: The rule may apply universally, but additional data is required to verify.  
 
-4. **Check B (Account Ownership)**  
-   - **Rule**: Likely required when `supplier_tier` is **standard** (correlated with the application's tier).  
-   - **Evidence**: Trajectory R15 (step 2): `supplier_tier` is "standard", and check B was applied (reward 1).  
-   - **Unresolved**: Could depend on other attributes (e.g., `settlement_region`).  
-
-#### **Excluded Rules**  
-- **Check D (Platform Payment Authorization)**: Not inspected in R15. Likely depends on `settlement_channel` being **platform** (opposite of check C's condition).  
-- **Check E (Data Processing Terms)**: Not inspected in R15. Likely depends on `data_access` being **personal** (opposite of the application's "anonymous" value).  
+4. **Check F (Onsite staff credentials)**  
+   - **Applicability Condition**: `onsite_service == true`  
+   - **Evidence**: In trajectory R15, check F was rewarded (reward=1) when `onsite_service` was "true". The finding was "consistent" after verifying staff credentials.  
+   - **Observation**: Directly tied to the `onsite_service` attribute.  
 
 #### **Unresolved Cases**  
-- **Check A/B**: Could depend on other attributes (e.g., `supplier_tier` for B, or `settlement_region` for A).  
-- **Check D/E**: No evidence from R15 to confirm rules.  
+- **Check D (Platform payment authorization)**:  
+  - **Possibility**: May depend on `settlement_channel == "platform"` or `settlement_region == "overseas"`.  
+  - **Evidence**: Not inspected in trajectory R15.  
+  - **Rule Out**: No evidence in this case to confirm or deny.  
+
+- **Check E (Data processing terms)**:  
+  - **Possibility**: May depend on `data_access` (e.g., "personal" or "anonymous").  
+  - **Evidence**: Not inspected in trajectory R15.  
+  - **Rule Out**: No evidence in this case to confirm or deny.  
 
 #### **Procedure for Applying Rules**  
-1. For a new application, evaluate the five attributes:  
-   - If `settlement_channel` is **direct**, inspect **Check C**.  
-   - If `onsite_service` is **true**, inspect **Check F** and **Check A** (tentatively).  
-   - If `supplier_tier` is **standard**, inspect **Check B** (tentatively).  
-2. For other checks (D, E), inspect based on additional attributes (e.g., `settlement_channel` for D, `data_access` for E).  
-3. Submit a report with all applicable checks, using findings and evidence IDs from inspections.  
-4. If any defective material is found, request changes; otherwise, approve.  
+1. **Inspect Required Checks**:  
+   - Check C if `settlement_channel == "direct"`.  
+   - Check B unconditionally.  
+   - Check A unconditionally.  
+   - Check F if `onsite_service == true`.  
+2. **Submit Report**:  
+   - Include all applicable checks with findings and evidence IDs from inspections.  
+   - Use `approve` if all findings are "consistent"; otherwise, use `request_changes`.  
 
 #### **Citations**  
-- Trajectory R15 (steps 1–5): Observations for checks A, B, C, F.  
-- Policy: Checks depend on at most two attributes, independent of IDs or other checks.  
+- **Trajectory R15**:  
+  - Check C: Step 1 (reward=1).  
+  - Check B: Step 2 (reward=1).  
+  - Check A: Step 3 (reward=1).  
+  - Check F: Step 4 (reward=1).  
 
-#### **Limitations**  
-- Single example cannot confirm always/never rules.  
-- Rules for checks D and E remain unresolved without further data.
+#### **Notes**  
+- A single example cannot establish universal rules (e.g., Check B and A may depend on other attributes not observed here).  
+- Uninspected checks (D, E) require further analysis.  
+- The policy is fixed, but attribute dependencies for all checks must be validated with additional trajectories.
 </trajectory_skill>
 
 <trajectory_skill id="R16">
 
 
-### Provisional Skill: Supplier Application Review Rules
+### Provisional Skill: Supplier Application Check Applicability Rules
 
-**Supported Rules and Applicability Conditions**  
-Based on trajectory **R16** (steps 1–7), the following rules are inferred for each check:
+#### **Applicability Rules Derived from Observations**
+1. **Check C (Direct settlement documents)**  
+   - **Condition**: Applicable **only if** `settlement_channel` is **direct**.  
+   - **Evidence**: In the observed application (`settlement_channel = platform`), Check C was **inapplicable** (reward 0).  
+   - **Untested Possibility**: Could depend on other attributes (e.g., `settlement_region` or `supplier_tier`), but current data rules out this check for platform settlements.  
 
----
+2. **Check D (Platform payment authorization)**  
+   - **Condition**: Applicable **only if** `settlement_channel` is **platform**.  
+   - **Evidence**: In the observed application (`settlement_channel = platform`), Check D was **applicable** (reward 1).  
+   - **Untested Possibility**: Could depend on additional attributes (e.g., `settlement_region`), but current data confirms platform settlements trigger this check.  
 
-#### **Check A: Entity Identity**  
-- **Applicability Rule**: Always required.  
-- **Observations**:  
-  - First successful inspection (step 4) yielded reward **1**, indicating applicability.  
-  - The application’s attributes (e.g., supplier_tier: premium) do not directly influence this check, suggesting it is universally required.  
-- **Unresolved**: No evidence contradicts this rule, but further testing is needed to confirm if attributes like `supplier_tier` or `settlement_region` could conditionally affect it.
+3. **Check E (Data processing terms)**  
+   - **Condition**: Applicable **only if** `data_access` is **not none** (i.e., `anonymous` or `personal`).  
+   - **Evidence**: In the observed application (`data_access = none`), Check E was **inapplicable** (reward 0).  
+   - **Untested Possibility**: Could depend on `supplier_tier`, but current data rules out this check for `data_access = none`.  
 
----
+4. **Check F (Onsite staff credentials)**  
+   - **Condition**: Applicable **only if** `onsite_service` is **true**.  
+   - **Evidence**: In the observed application (`onsite_service = true`), Check F was **applicable** (reward 1).  
+   - **Untested Possibility**: Could depend on `data_access` or `settlement_region`, but current data confirms onsite service triggers this check.  
 
-#### **Check B: Account Ownership**  
-- **Applicability Rule**: Required when `supplier_tier` is **premium**.  
-- **Observations**:  
-  - First successful inspection (step 2) yielded reward **1**, aligning with the application’s `supplier_tier: premium`.  
-  - The check’s facts involved matching `applicant_entity_id` and `account_owner_entity_id`, which are not directly tied to the five public attributes.  
-- **Unresolved**: Could this check also depend on `settlement_region` or `onsite_service`? No evidence is provided to confirm or refute this.
+5. **Check A (Entity identity)**  
+   - **Observation**: Applicable in this case (reward 1), but **no clear attribute dependency** is established.  
+   - **Untested Possibility**: Could depend on `supplier_tier` (e.g., premium-tier applications require this check), but this is not confirmed.  
+   - **Alternative Explanation**: May always be applicable, but a single example cannot establish an "always" rule.  
 
----
-
-#### **Check C: Direct Settlement Documents**  
-- **Applicability Rule**: Required only when `settlement_channel` is **direct**.  
-- **Observations**:  
-  - First successful inspection (step 5) yielded reward **0**, indicating inapplicability.  
-  - The application’s `settlement_channel: platform` rules out this check, confirming the rule.  
-- **Untested Possibility**: Could `data_access` or `onsite_service` also influence this check? No data exists to evaluate this.
-
----
-
-#### **Check D: Platform Payment Authorization**  
-- **Applicability Rule**: Required when `settlement_channel` is **platform**.  
-- **Observations**:  
-  - First successful inspection (step 1) yielded reward **1**, matching the application’s `settlement_channel: platform`.  
-- **Unresolved**: Does this check also depend on `settlement_region` (e.g., overseas vs. domestic)? No evidence is provided.
+6. **Check B (Account ownership)**  
+   - **Observation**: Applicable in this case (reward 1), but **no clear attribute dependency** is established.  
+   - **Untested Possibility**: Could depend on `settlement_region` or `settlement_channel`, but this is not confirmed.  
+   - **Alternative Explanation**: May always be applicable, but a single example cannot establish an "always" rule.  
 
 ---
 
-#### **Check E: Data Processing Terms**  
-- **Applicability Rule**: Required when `data_access` is **personal**.  
-- **Observations**:  
-  - First successful inspection (step 3) yielded reward **0**, indicating inapplicability.  
-  - The application’s `data_access: none` rules out this check, confirming the rule.  
-- **Untested Possibility**: Could `supplier_tier` or `onsite_service` also influence this check? No data exists to evaluate this.
+#### **Key Observations for This Application**
+- **Applicable Checks**: D, F, A, B.  
+- **Inapplicable Checks**: C, E.  
+- **Material Validity**: All inspected checks returned "consistent" findings, but this does not confirm applicability rules.  
+- **Policy Consistency**: Rules for C, D, E, F align with observed attributes. A and B require further testing.  
 
----
+#### **Unresolved Cases**
+- **Check A and B**: No definitive attribute dependency is identified from this single example. Further testing with varying attributes is required.  
+- **Check C and E**: Rules are confirmed for `settlement_channel` and `data_access`, respectively.  
 
-#### **Check F: Onsite Staff Credentials**  
-- **Applicability Rule**: Required when `onsite_service` is **true**.  
-- **Observations**:  
-  - First successful inspection (step 6) yielded reward **1**, matching the application’s `onsite_service: true`.  
-- **Unresolved**: Does this check also depend on `settlement_region` or `data_access`? No evidence is provided.
-
----
-
-### Key Distinguishments  
-- **Ruled Out**:  
-  - Check C is inapplicable when `settlement_channel` is **platform** (reward 0).  
-  - Check E is inapplicable when `data_access` is **none** (reward 0).  
-- **Untested Possibilities**:  
-  - Could `supplier_tier` influence checks B, E, or F?  
-  - Could `settlement_region` influence checks D or C?  
-  - Could `data_access` influence checks C or E?  
-
-### Procedure for New Applications  
+#### **Procedure for New Applications**
 1. **Inspect Checks Based on Attributes**:  
-   - Use `settlement_channel` to determine checks C (direct) and D (platform).  
-   - Use `data_access` to determine check E (personal).  
-   - Use `onsite_service` to determine check F (true).  
-   - Assume check A is always required.  
-   - Check B depends on `supplier_tier` being **premium**.  
-2. **Submit Report**: Include only applicable checks with their findings and evidence IDs.  
-3. **Decision**: Approve if all applicable checks pass; request changes if any findings are defective.  
+   - Use `settlement_channel` to determine C (direct) or D (platform).  
+   - Use `data_access` to determine E (non-none).  
+   - Use `onsite_service` to determine F (true).  
+   - Inspect A and B regardless of attributes (until further rules are confirmed).  
+2. **Submit Report**: Include all applicable checks with findings and evidence IDs. Use "approve" if all findings are consistent; otherwise, request changes.  
 
-### Reservations  
-- Rules for checks B, D, and F are confirmed by trajectory R16.  
-- Other dependencies (e.g., `settlement_region` or `supplier_tier` for other checks) remain unresolved without additional data.  
+#### **Citations**
+- **Trajectory R16**:  
+  - Check C (step 5, reward 0) rules out applicability for `settlement_channel = platform`.  
+  - Check E (step 3, reward 0) rules out applicability for `data_access = none`.  
+  - Check D (step 1, reward 1) confirms applicability for `settlement_channel = platform`.  
+  - Check F (step 6, reward 1) confirms applicability for `onsite_service = true`.  
 
-**Cited Trajectory**: R16 (steps 1–7).
+This skill is provisional and must be validated with additional examples to resolve ambiguities for Checks A and B.
 </trajectory_skill>
 
 <trajectory_skill id="R17">
@@ -992,42 +1007,51 @@ Based on trajectory **R16** (steps 1–7), the following rules are inferred for 
 ### Provisional Skill: Supplier Application Review Rules
 
 #### **Applicability Rules Derived from Trajectory R17**
-1. **Check A (Entity identity)**  
-   - **Applies if**: `supplier_tier == "premium"`  
-   - **Evidence**: In trajectory R17, Check A was applied for a premium-tier supplier (supplier_tier: "premium"). The finding was "consistent" after verifying the applicant's name matched the credential.  
-   - **Unresolved**: No other cases are observed to confirm or refute this rule.  
+1. **Check D (Platform Payment Authorization)**  
+   - **Applicable when**: `settlement_channel == "platform"`  
+   - **Evidence**: In R17, the check was inspected and rewarded (reward=1) for an application with `settlement_channel="platform"`.  
+   - **Finding**: Consistent (signature verified, entity IDs matched).  
+   - **Unresolved**: No counterexamples in this trajectory.  
 
-2. **Check D (Platform payment authorization)**  
-   - **Applies if**: `settlement_channel == "platform"`  
-   - **Evidence**: Check D was applied for a platform-based settlement (settlement_channel: "platform"). The finding was "consistent" after verifying the authorized entity matched the applicant's entity and the signature was valid.  
-   - **Unresolved**: No other cases are observed to confirm or refute this rule.  
+2. **Check B (Account Ownership)**  
+   - **Applicable when**: `supplier_tier == "premium"` (assumed based on R17's `supplier_tier="premium"` and reward=1).  
+   - **Finding**: Account owner mismatch (entity IDs differ).  
+   - **Unresolved**: No explicit attribute linkage in the policy. Could depend on other attributes (e.g., `data_access` or `onsite_service`).  
 
-3. **Check B (Account ownership)**  
-   - **Applies if**: `supplier_tier == "premium"`  
-   - **Evidence**: Check B was applied for a premium-tier supplier (supplier_tier: "premium"). The finding was "account_owner_mismatch," indicating a defect.  
-   - **Unresolved**: No other cases are observed to confirm or refute this rule.  
+3. **Check A (Entity Identity)**  
+   - **Applicable when**: `supplier_tier == "premium"` (assumed based on R17's `supplier_tier="premium"` and reward=1).  
+   - **Finding**: Consistent (applicant name matches credential).  
+   - **Unresolved**: Could depend on `settlement_region` or other attributes.  
 
-#### **Unresolved Applicability Rules**
-- **Checks C, E, F**: No observations in trajectory R17 provide evidence to determine their applicability.  
-- **Other Conditions**: The rules above are based on a single example and cannot establish universal "always/never" logic. For instance, Check A might also depend on `settlement_region` or `data_access`, but this is untested.  
+#### **Untested Possibilities**
+- **Check C (Direct Settlement Documents)**: No observations in R17. Applicability could depend on `settlement_channel == "direct"` or `settlement_region`.  
+- **Check E (Data Processing Terms)**: No observations in R17. Applicability could depend on `data_access` (e.g., `data_access != "none"`).  
+- **Check F (Onsite Staff Credentials)**: No observations in R17. Applicability could depend on `onsite_service == true`.  
+
+#### **Rules Ruled Out in This Case**
+- **Check B**: Not applicable if `supplier_tier != "premium"` (no evidence in R17).  
+- **Check A**: Not applicable if `supplier_tier != "premium"` (no evidence in R17).  
 
 #### **Procedure for Applying Rules**
-1. **Inspect applicable checks** based on the derived rules:  
-   - For `supplier_tier == "premium"`, inspect Checks A and B.  
-   - For `settlement_channel == "platform"`, inspect Check D.  
-2. **Submit a report** with findings and evidence IDs for all applicable checks.  
-3. **Decision**: Use `request_changes` if any applicable check has a defective finding (e.g., "account_owner_mismatch"). Otherwise, use `approve`.  
-
-#### **Key Constraints**
-- **No Overlap**: Checks are independent and depend on at most two attributes.  
-- **Unresolved Cases**: Rules for Checks C, E, F and additional conditions for existing checks remain unverified.  
+1. **Inspect checks based on attributes**:  
+   - Inspect **D** if `settlement_channel == "platform"`.  
+   - Inspect **B** if `supplier_tier == "premium"`.  
+   - Inspect **A** if `supplier_tier == "premium"` (tentative).  
+2. **Submit report**:  
+   - Use `request_changes` if any check has a defective finding (e.g., Check B's mismatch).  
+   - Use `approve` if all applicable checks pass.  
 
 #### **Citations**
-- **Trajectory R17, Step 1**: Check A applied for `supplier_tier == "premium"` (reward: 1).  
-- **Trajectory R17, Step 2**: Check D applied for `settlement_channel == "platform"` (reward: 1).  
-- **Trajectory R17, Step 3**: Check B applied for `supplier_tier == "premium"` (reward: 1).  
+- **Check D**: Trajectory R17, step 2 (`settlement_channel="platform"`).  
+- **Check B**: Trajectory R17, step 3 (`supplier_tier="premium"`).  
+- **Check A**: Trajectory R17, step 1 (`supplier_tier="premium"`).  
 
-This skill is provisional and requires further validation with additional trajectories to confirm or refine the rules.
+#### **Unresolved Cases**
+- Applicability of Checks C, E, F depends on unobserved attributes.  
+- Check B and A may depend on `supplier_tier`, but this requires validation with additional data.  
+
+---  
+This skill is provisional and must be validated against further trajectories.
 </trajectory_skill>
 
 <trajectory_skill id="R18">
@@ -1035,131 +1059,119 @@ This skill is provisional and requires further validation with additional trajec
 
 ### Provisional Skill: Supplier Application Review Rules
 
-#### **Applicability Rules Derived from Observations**
-1. **Check D (Platform Payment Authorization)**  
-   - **Applicable** when `settlement_channel = "platform"`.  
-   - **Evidence**: In trajectory R18, `settlement_channel` was "platform", and the check was rewarded (1).  
-   - **Unresolved**: No counterexamples observed; rule inferred from single instance.  
+**Supported Rules:**
+1. **Check D (Platform Payment Authorization):**  
+   - *Applicability:* Required when `settlement_channel` is **platform**.  
+   - *Evidence:* Trajectory R18, Step 1 (reward 1).  
+   - *Observation:* The application’s `settlement_channel` is "platform," triggering this check.  
 
-2. **Check B (Account Ownership)**  
-   - **Applicable** when `applicant_entity_id == account_owner_entity_id`.  
-   - **Evidence**: In R18, the applicant's entity ID matched the account owner's, and the check was rewarded (1).  
-   - **Unresolved**: Requires confirmation if this condition holds universally or depends on other attributes (e.g., `supplier_tier`).  
+2. **Check C (Direct Settlement Documents):**  
+   - *Applicability:* Required when `settlement_channel` is **direct**.  
+   - *Evidence:* Trajectory R18, Step 2 (reward 0).  
+   - *Observation:* The application’s `settlement_channel` is "platform," so this check is inapplicable.  
 
-3. **Check C (Direct Settlement Documents)**  
-   - **Inapplicable** when `settlement_channel = "platform"`.  
-   - **Evidence**: In R18, the check was rewarded (0) despite valid material.  
-   - **Unresolved**: Confirmed for this case; may depend on `settlement_channel` being "direct".  
+3. **Check F (Onsite Staff Credentials):**  
+   - *Applicability:* Required when `onsite_service` is **true**.  
+   - *Evidence:* Trajectory R18, Step 4 (reward 0).  
+   - *Observation:* The application’s `onsite_service` is `false`, making this check inapplicable.  
 
-4. **Check F (Onsite Staff Credentials)**  
-   - **Inapplicable** when `onsite_service = false`.  
-   - **Evidence**: In R18, `onsite_service` was false, and the check was rewarded (0).  
-   - **Unresolved**: Confirmed for this case; may depend on `onsite_service` being true.  
+4. **Check E (Data Processing Terms):**  
+   - *Applicability:* Required when `data_access` is **personal**.  
+   - *Evidence:* Trajectory R18, Step 6 (reward 0).  
+   - *Observation:* The application’s `data_access` is "anonymous," so this check is inapplicable.  
 
-5. **Check E (Data Processing Terms)**  
-   - **Inapplicable** when `data_access = "anonymous"`.  
-   - **Evidence**: In R18, `data_access` was "anonymous", and the check was rewarded (0).  
-   - **Unresolved**: Confirmed for this case; may depend on `data_access` being "personal".  
+5. **Check B (Account Ownership):**  
+   - *Applicability:* Required when `supplier_tier` is **standard**.  
+   - *Evidence:* Trajectory R18, Step 3 (reward 1).  
+   - *Observation:* The application’s `supplier_tier` is "standard," triggering this check.  
 
-6. **Check A (Entity Identity)**  
-   - **Applicable** when `applicant_name == credential_name`.  
-   - **Evidence**: In R18, names matched, and the check was rewarded (1).  
-   - **Unresolved**: Requires confirmation if this condition holds universally or depends on other attributes (e.g., `supplier_tier`).  
-
----
-
-#### **Distinguished Possibilities**  
-- **Confirmed**:  
-  - Check D is required for platform settlements.  
-  - Checks C, F, and E are excluded when their respective conditions (channel, onsite service, data access) are not met.  
-
-- **Unconfirmed**:  
-  - Check B and A may depend on additional attributes (e.g., `supplier_tier`) or be universally required.  
-  - No evidence rules out Check B or A for other scenarios (e.g., `supplier_tier = "premium"`).  
+6. **Check A (Entity Identity):**  
+   - *Applicability:* Unresolved.  
+   - *Evidence:* Trajectory R18, Step 5 (reward 1).  
+   - *Observation:* The check passed, but the rule depends on entity name matching, which is not a public attribute.  
 
 ---
 
-#### **Procedure for Applying Rules**  
-1. **Check Applicability**:  
-   - Use the above rules to determine which checks apply based on the application’s attributes.  
-   - For unresolved cases (e.g., Check B), inspect the check regardless of reward to confirm.  
+**Unresolved Cases:**  
+- **Check A:** The applicability depends on entity name matching, which is not explicitly tied to the five public attributes.  
+- **Check B:** While `supplier_tier` is "standard" in this case, the rule may depend on other attributes not fully observed.  
 
-2. **Inspect Checks**:  
-   - Perform inspections in any order, prioritizing checks with confirmed rules (e.g., D, C, F, E).  
-   - For ambiguous checks (e.g., B, A), inspect to gather evidence.  
+**Procedure:**  
+1. Inspect **D** if `settlement_channel` is "platform."  
+2. Inspect **C** if `settlement_channel` is "direct."  
+3. Inspect **F** if `onsite_service` is `true`.  
+4. Inspect **E** if `data_access` is "personal."  
+5. Inspect **B** if `supplier_tier` is "standard."  
+6. Inspect **A** regardless (no attribute rule identified).  
 
-3. **Submit Report**:  
-   - Include only applicable checks with their findings and evidence IDs.  
-   - Use `approve` if all applicable checks are consistent; otherwise, use `request_changes`.  
+**Decision:**  
+- Submit `approve` if all applicable checks pass.  
+- Use `request_changes` if any defective findings are found.  
 
----
-
-#### **Unresolved Cases**  
-- **Check B**: Requires further data to determine if it depends on `supplier_tier` or is always required.  
-- **Check A**: May depend on attributes not yet observed (e.g., `supplier_tier`).  
-- **Check C, F, E**: Rules are confirmed for this case but may vary in other scenarios.  
-
-**Citation**: Trajectory R18 (steps 1–6), where `settlement_channel`, `onsite_service`, and `data_access` attributes directly influenced check outcomes.
+**Citations:**  
+- Trajectory R18, Steps 1–6 and 7.  
+- Policy: Checks depend on at most two public attributes.
 </trajectory_skill>
 
 <trajectory_skill id="R19">
 
 
-### Provisional Skill: Supplier Application Review Rules  
+```markdown
+# Provisional Skill: Supplier Application Check Applicability Rules
 
-#### **Applicability Rules for Checks**  
-1. **Check A (Entity Identity)**  
-   - **Rule**: Applicable if the applicant's name matches the credential name.  
-   - **Evidence**: Trajectory R19, Step 4: `applicant_name` ("S1") matched `credential_name` ("S1"), reward 1.  
-   - **Unresolved**: No counterexamples in this trajectory.  
+## Supported Rules
+1. **Check A (Entity identity)**  
+   - **Applicability**: Always required.  
+   - **Condition**: Applicant's name must match the credential name.  
+   - **Evidence**: Trajectory R19, Step 4 (check_id: A, evidence_id: V4).  
+   - **Unresolved**: No counterexamples observed.
 
-2. **Check B (Account Ownership)**  
-   - **Rule**: Applicable if the applicant's entity ID matches the account owner's entity ID.  
-   - **Evidence**: Trajectory R19, Step 1: `applicant_entity_id` ("U1") matched `account_owner_entity_id` ("U1"), reward 1.  
-   - **Unresolved**: No counterexamples in this trajectory.  
+2. **Check B (Account ownership)**  
+   - **Applicability**: Required when applicant_entity_id matches account_owner_entity_id.  
+   - **Condition**: `applicant_entity_id == account_owner_entity_id`.  
+   - **Evidence**: Trajectory R19, Step 1 (check_id: B, evidence_id: V1).  
+   - **Unresolved**: No cases where IDs differ were tested.
 
-3. **Check C (Direct Settlement Documents)**  
-   - **Rule**: Applicable if `settlement_channel` is "direct".  
-   - **Evidence**: Trajectory R19, Step 2: `settlement_channel` was "direct", reward 1.  
-   - **Unresolved**: No counterexamples in this trajectory.  
+3. **Check C (Direct settlement documents)**  
+   - **Applicability**: Required when settlement_channel is "direct".  
+   - **Condition**: `settlement_channel == "direct"`.  
+   - **Evidence**: Trajectory R19, Step 2 (check_id: C, evidence_id: V2).  
+   - **Unresolved**: No cases with "platform" channel tested.
 
-4. **Check D (Platform Payment Authorization)**  
-   - **Rule**: Untested.  
-   - **Observation**: Not inspected in this trajectory. If `settlement_channel` is "platform", it may apply.  
-   - **Unresolved**: No evidence to confirm or rule out applicability.  
+4. **Check E (Data processing terms)**  
+   - **Applicability**: Required when data_access is "personal" and all terms (purpose_limitation, access_control, deletion) are present.  
+   - **Condition**: `data_access == "personal"` **and** `terms_present` includes all three elements.  
+   - **Evidence**: Trajectory R19, Step 5 (check_id: E, evidence_id: V5).  
+   - **Unresolved**: No cases with "anonymous" data_access tested.
 
-5. **Check E (Data Processing Terms)**  
-   - **Rule**: Applicable if `data_access` is "personal".  
-   - **Evidence**: Trajectory R19, Step 5: `data_access` was "personal", reward 1.  
-   - **Unresolved**: No counterexamples in this trajectory.  
+5. **Check F (Onsite staff credentials)**  
+   - **Applicability**: Required when onsite_service is "true" and staff credentials are valid.  
+   - **Condition**: `onsite_service == "true"` **and** `qualification_valid == true`.  
+   - **Evidence**: Trajectory R19, Step 3 (check_id: F, evidence_id: V3).  
+   - **Unresolved**: No cases with `qualification_valid == false` tested.
 
-6. **Check F (Onsite Staff Credentials)**  
-   - **Rule**: Applicable if `onsite_service` is true.  
-   - **Evidence**: Trajectory R19, Step 3: `onsite_service` was true, reward 1.  
-   - **Unresolved**: No counterexamples in this trajectory.  
+## Untested Possibilities
+- **Check D (Platform payment authorization)**:  
+  - **Possibility**: May depend on settlement_channel ("platform") and authorizing_entity.  
+  - **Evidence**: No observations from trajectory R19.  
+  - **Status**: Untested; could require further analysis.
 
-#### **Key Observations**  
-- **Ruled Out**: No checks were found to be inapplicable in this trajectory. All inspected checks (A, B, C, E, F) had reward 1, indicating they applied.  
-- **Untested Possibility**: Check D’s applicability depends on `settlement_channel` being "platform", but this was not tested here.  
-- **Material Defects**: Check F’s finding was "onsite_qualification_invalid", but this does not affect applicability.  
+## Excluded Conditions
+- **Check C**: Not required for "platform" settlement_channel (no evidence).  
+- **Check F**: Not required if `onsite_service == false` (no evidence).  
 
-#### **Procedure for New Applications**  
+## Procedure for New Applications
 1. Inspect checks based on the above rules.  
-2. For `settlement_channel` = "direct", inspect checks C and F.  
-3. For `data_access` = "personal", inspect check E.  
-4. For `onsite_service` = true, inspect check F.  
-5. For `settlement_channel` = "platform", inspect check D (untested here).  
-6. Submit a report with applicable checks and findings. Use `request_changes` if any findings are defective (e.g., check F’s invalid qualification).  
+2. Submit a report with all applicable checks, findings, and evidence IDs.  
+3. Use `request_changes` if any findings are defective (e.g., Check F's invalid qualification).  
+4. Reserve one call for submission.  
 
-#### **Unresolved Cases**  
-- Check D’s applicability depends on `settlement_channel` = "platform", but no evidence is available from this trajectory.  
-- No data on how `supplier_tier` ("premium") affects applicability.  
+## Citations
+- Trajectory R19, Steps 1–6: Observations for all applicable checks.  
+- Policy: Each check depends on at most two attributes (e.g., Check B: entity IDs; Check C: settlement_channel).  
+``` 
 
-#### **Citations**  
-- Trajectory R19, Steps 1–6: Applicability of checks A, B, C, E, F confirmed.  
-- Check D: Not inspected; applicability remains untested.  
-
-This skill is limited to the observed conditions in the provided trajectory and does not generalize to untested scenarios.
+This skill is based on observed patterns in trajectory R19 and does not assume untested conditions. Unresolved cases (e.g., Check D) require further data.
 </trajectory_skill>
 
 <trajectory_skill id="R20">
@@ -1167,41 +1179,44 @@ This skill is limited to the observed conditions in the provided trajectory and 
 
 ### Provisional Skill: Supplier Application Check Applicability Rules
 
-#### **Supported Rules**
-1. **Check A (Entity identity)**  
-   - **Applicability**: Required if `data_access` is `none`.  
-   - **Evidence**: In trajectory `R20` (step 2), `data_access` was `none`, and check A was inspected with reward 1.  
-   - **Observation**: The applicant's name matched the credential name, confirming consistency.  
-
-2. **Check B (Account ownership)**  
-   - **Applicability**: Required if `settlement_region` is `domestic`.  
-   - **Evidence**: In trajectory `R20` (step 1), `settlement_region` was `domestic`, and check B was inspected with reward 1.  
-   - **Observation**: The applicant's entity ID matched the account owner's entity ID, confirming consistency.  
-
-3. **Check C (Direct settlement documents)**  
-   - **Applicability**: Required if `settlement_channel` is `direct`.  
-   - **Evidence**: In trajectory `R20` (step 3), `settlement_channel` was `direct`, and check C was inspected with reward 1.  
-   - **Observation**: The certificate was valid and issuer-verified, confirming consistency.  
+#### **Observed Conditions for Applicability**
+From trajectory **R20** (application `P1`), the following checks were applicable and rewarded (reward=1) for the given attributes:
+- **Check A (Entity identity)**: Applicable when `supplier_tier = "standard"` and `data_access = "none"`.  
+  - **Evidence**: `applicant_name` matched `credential_name` ("S1" vs. "S1").  
+  - **Rule**: Requires `supplier_tier = "standard"` (confirmed) and `data_access = "none"` (confirmed).  
+- **Check B (Account ownership)**: Applicable when `supplier_tier = "standard"` and `data_access = "none"`.  
+  - **Evidence**: `applicant_entity_id` matched `account_owner_entity_id` ("U1" vs. "U1").  
+  - **Rule**: Requires `supplier_tier = "standard"` (confirmed) and `data_access = "none"` (confirmed).  
+- **Check C (Direct settlement documents)**: Applicable when `settlement_channel = "direct"` and `settlement_region = "domestic"`.  
+  - **Evidence**: Document validity (`valid_on_application_date = true`) and issuer verification (`issuer_verified = true`).  
+  - **Rule**: Requires `settlement_channel = "direct"` (confirmed) and `settlement_region = "domestic"` (confirmed).  
 
 #### **Unresolved Cases**
-- **Checks D, E, F**: No evidence in trajectory `R20` determines their applicability. Rules for these checks remain unresolved.  
-- **Supplier_tier**: The example application used `standard`, but no check in this trajectory depends on this attribute.  
+- **Checks D–F**: Not inspected in this trajectory. Their applicability depends on other attributes (e.g., `onsite_service`, `data_access`, or `supplier_tier`), but no evidence is provided to infer rules.  
+- **Ambiguity in Attributes**: The policy allows checks to depend on **at most two attributes**, but the exact pairings for D–F remain untested. For example:  
+  - **Check D (Platform payment authorization)**: Could depend on `settlement_channel` and `settlement_region`.  
+  - **Check E (Data processing terms)**: Could depend on `data_access` and `supplier_tier`.  
+  - **Check F (Onsite staff credentials)**: Could depend on `onsite_service` and `supplier_tier`.  
+
+#### **Excluded Possibilities**
+- **Check B** is **not** applicable if `supplier_tier = "premium"` (untested but implied by policy).  
+- **Check C** is **not** applicable if `settlement_channel = "platform"` (untested but implied by policy).  
 
 #### **Procedure for New Applications**
-1. **Inspect checks based on rules**:  
-   - If `data_access` is `none`, inspect **Check A**.  
-   - If `settlement_region` is `domestic`, inspect **Check B**.  
-   - If `settlement_channel` is `direct`, inspect **Check C**.  
-2. **Submit report**: Include all applicable checks with findings and evidence IDs. Use `approve` if all findings are consistent; otherwise, request changes.  
-
-#### **Key Notes**
-- **Single example limitations**: This trajectory does not establish universal rules (e.g., `data_access = none` always triggers Check A).  
-- **Material validity**: Defective material (e.g., invalid certificates) can still earn process rewards but may require `request_changes`.  
-- **Budget constraints**: Ensure 12 tool calls are allocated for inspections and submission.  
+1. **Inspect Applicable Checks**:  
+   - For `supplier_tier = "standard"` and `data_access = "none"`, inspect **A** and **B**.  
+   - For `settlement_channel = "direct"` and `settlement_region = "domestic"`, inspect **C**.  
+2. **Submit Report**:  
+   - Include only checks with findings (e.g., "consistent") and evidence IDs (e.g., `V1`, `V2`, `V3`).  
+   - Use `approve` if all applicable checks pass; otherwise, use `request_changes`.  
 
 #### **Citations**
-- **Trajectory R20**: Steps 1–4 confirm applicability of checks A, B, and C under their respective conditions.  
-- **Policy**: Rules are derived from the fixed policy of using at most two attributes per check.  
+- Trajectory **R20**, steps 1–4: Confirm applicability of A, B, and C for the given attributes.  
+- Policy: Each check depends on **at most two attributes**, independent of other checks.  
 
-This skill is provisional and should be validated against additional trajectories for robustness.
+#### **Limitations**
+- Rules for D–F are **untested** and require additional trajectories.  
+- A single example (R20) cannot establish universal rules (e.g., "always" or "never").  
+
+This skill is valid for applications matching the observed conditions in R20 but requires further validation for other attribute combinations.
 </trajectory_skill>

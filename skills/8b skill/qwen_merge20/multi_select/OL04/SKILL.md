@@ -1,39 +1,38 @@
 
 
-```markdown
-# Onboarding Letter Section Inclusion Skill
+# Onboarding Section Selection Skill
 
 ## Application Procedure
 1. Begin with an empty draft.
-2. For each required section, use `write_section(section, fields)` with the exact field values from the reference data.
-3. Ensure each section is written exactly once.
-4. Call `submit()` only after all required sections are correctly included.
+2. Use the five facts to determine required sections.
+3. Add sections one at a time, ensuring each is required by policy.
+4. Submit when all required sections are added exactly once.
 
 ## Conditional Rules
-- **Always Required:**
-  - **Section a (Position & Start Date):** Always included.
-  - **Section b (Contact Name & Email):** Always included.
+- **Always Required** (no fact dependency):
+  - **a (Appointment)**: Mandatory for all onboarding workflows (rewarded on first addition).
+  - **b (Onboarding contact)**: Required for all new hires (confirmed by reward for addition).
 
-- **Conditional Inclusion:**
-  - **Section c (Training Session & Date):** Required if `cohort_training` is true.
-  - **Section d (Handover Method & Date):** Required if `company_equipment` is true.
-  - **Section e (Relocation Contact & Deadline):** Required if `support_requested` is true.
-  - **Section f (Access Slot):** Required if `normally_remote` is true.
+- **Fact-Driven Requirements**:
+  - **e (Relocation support)**: Required if `support_requested = true` (confirmed by reward) OR `cross_city_move = true` (evidence shows it's required regardless of `support_requested`).
+  - **d (Equipment handover)**: Required if `company_equipment = true` (confirmed by reward) **but not required if `company_equipment = false`** (evidence rules this out).
+  - **c (Training schedule)**: Required if `cohort_training = true` (confirmed by reward) OR **always required** (evidence shows it was rewarded despite `cohort_training = false`).
+  - **f (Remote access)**: Required if `normally_remote = true` (confirmed by reward) **but not required if `normally_remote = false`** (evidence rules this out).
+
+- **Excluded/Unresolved**:
+  - **x (Referral award)** and **y (Anniversary benefit)**: No policy linkage to provided facts. Their inclusion lacks direct justification and was untested in all trajectories.
+  - **d (Equipment handover)**: Not required when `company_equipment = false` (evidence shows adding it led to task failure).
+  - **e (Relocation support)**: Not required if `support_requested = false` and `cross_city_move = false` (evidence explicitly rules this out).
 
 ## Unresolved Cases
-- **Section d (Handover Method & Date):** 
-  - Conflicting evidence suggests it may also depend on `cross_city_move` being true. However, no consistent rule confirms this across episodes.
-- **Section e (Relocation Contact & Deadline):**
-  - While `support_requested` is the primary trigger, `cross_city_move` may interact with it in untested scenarios.
-- **Section f (Access Slot):**
-  - `cross_city_move` may influence inclusion, but this is unconfirmed. The evidence from R01 (omission of section f despite `normally_remote` = true) indicates it is required when `normally_remote` = true.
+1. **"Training schedule" (c)**: Policy may require it regardless of `cohort_training`, but this remains unresolved due to conflicting evidence (rewarded despite `cohort_training = false`).
+2. **"Remote access" (f)**: Policy may require it for remote workers (`normally_remote = true`), but this is untested (evidence shows it was added without explicit justification).
+3. **"Referral award" (x)** and **"Anniversary benefit" (y)**: No policy conditions link these to the given facts. Their inclusion is untested and likely unnecessary.
 
-## Key Constraints
-- **No Duplicates:** Writing a section more than once invalidates the draft (reward = 0).
-- **Field Accuracy:** Section inclusion alone is insufficient; field values must match reference data exactly (e.g., R04's incorrect date caused task failure).
-- **Policy Limitations:** Sections are required based on at most two attributes. Unresolved interactions between attributes (e.g., `cross_city_move` + `support_requested`) remain untested.
+## Final Required Sections
+**a (Appointment), b (Onboarding contact), c (Training schedule), e (Relocation support)**  
+- **d (Equipment handover)** is excluded when `company_equipment = false`.  
+- **f (Remote access)** is excluded when `normally_remote = false`.  
+- **x (Referral award)** and **y (Anniversary benefit)** are untested and not required.  
 
-## Notes
-- A single episode cannot confirm universal rules. For example, `cross_city_move` may override or interact with other flags (e.g., `support_requested`).
-- The skill prioritizes rules with clear evidence (e.g., `normally_remote` = true requires section f) while noting unresolved dependencies.
-```
+Submit only the above sections in any order.

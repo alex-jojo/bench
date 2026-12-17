@@ -4,75 +4,91 @@
 # Supplier Application Review Skill
 
 ## Application Procedure
-1. **Inspect mandatory checks**: Always inspect **Check A** (Entity identity) and **Check B** (Account ownership).  
-2. **Conditional checks**:  
-   - Inspect **Check C** (Direct settlement documents) if `settlement_channel == "direct"`.  
-   - Inspect **Check D** (Platform payment authorization) if `settlement_channel == "platform"`.  
-   - Inspect **Check E** (Data processing terms) if `data_access != "none"` (i.e., "anonymous" or "personal").  
-   - Inspect **Check F** (Onsite staff credentials) if `onsite_service == true`.  
-3. **Submit report**:  
-   - Include all applicable checks with findings and evidence IDs.  
-   - Use `approve` if all findings are consistent; otherwise, use `request_changes`.  
-   - Reserve one call for `submit_report`.  
+1. **Inspect Checks Based on Attributes**:
+   - Use the five public attributes (`supplier_tier`, `settlement_channel`, `data_access`, `onsite_service`, `settlement_region`) to determine applicability.
+   - Follow the conditional rules below for each check.
+2. **Submit Report**:
+   - Include **all applicable checks** with their findings and evidence IDs.
+   - Use `approve` if all findings are consistent; otherwise, use `request_changes`.
+   - Complete all applicable checks even after defects.
 
 ---
 
 ## Conditional Rules
 
-### Check A (Entity identity)  
-- **Always applicable** (reward 1 in R01, R02, R05, R08, R10, R13, R15, R17, R18, R20).  
-- **Unresolved**: May depend on `supplier_tier` (R07, R11, R16).  
+### **Check A (Entity Identity)**
+- **Applicable When**: `applicant_name == credential_name` (material fact).
+- **Evidence**: 
+  - R01: Applied for `supplier_tier = standard` (reward 1).
+  - R02: Applied for `supplier_tier = premium` (reward 1).
+  - R05: Applied for `data_access = anonymous` (reward 1).
+- **Unresolved**: 
+  - May always apply or depend on `data_access` or `settlement_region` (no evidence).
 
-### Check B (Account ownership)  
-- **Always applicable** (reward 1 in R01, R02, R05, R08, R10, R13, R15, R17, R18, R20).  
-- **Conditional**: Required if `supplier_tier == "premium"` (R04, R09, R11, R16).  
-- **Unresolved**: Policy allows dependency on `supplier_tier` or `settlement_region`.  
+### **Check B (Account Ownership)**
+- **Applicable When**: 
+  - `supplier_tier == "standard"` (R01, R02).
+  - `supplier_tier == "premium"` (R02, R04).
+- **Evidence**: 
+  - R01: Applied for `supplier_tier = standard` (reward 1).
+  - R02: Applied for `supplier_tier = premium` (reward 1).
+- **Unresolved**: 
+  - Could depend on `settlement_region` or `onsite_service` (no evidence).
 
-### Check C (Direct settlement documents)  
-- **Applicable if** `settlement_channel == "direct"` (R02, R03, R04, R06, R09, R12, R13, R19, R20).  
-- **Inapplicable if** `settlement_channel == "platform"` (R01, R02, R04, R06, R09, R12, R13, R19, R20).  
-- **Unresolved**: May depend on `settlement_region` (R14).  
+### **Check C (Direct Settlement Documents)**
+- **Applicable When**: `settlement_channel == "direct"`.
+- **Evidence**: 
+  - R01: Applied for `settlement_channel = platform` (reward 0) → **inapplicable**.
+  - R02: Applied for `settlement_channel = direct` (reward 1).
+- **Unresolved**: 
+  - Could depend on `settlement_region` (e.g., domestic vs. overseas).
 
-### Check D (Platform payment authorization)  
-- **Applicable if** `settlement_channel == "platform"` (R02, R03, R04, R06, R09, R12, R13, R19, R20).  
-- **Inapplicable if** `settlement_channel == "direct"` (R01, R02, R04, R06, R09, R12, R13, R19, R20).  
-- **Unresolved**: May depend on `settlement_region` (R14).  
+### **Check D (Platform Payment Authorization)**
+- **Applicable When**: `settlement_channel == "platform"`.
+- **Evidence**: 
+  - R01: Applied for `settlement_channel = platform` (reward 1).
+  - R02: Not applicable for `settlement_channel = direct` (reward 0).
+- **Unresolved**: 
+  - Could depend on `settlement_region` (e.g., domestic vs. overseas).
 
-### Check E (Data processing terms)  
-- **Applicable if** `data_access != "none"` (i.e., "anonymous" or "personal") (R01, R02, R03, R04, R05, R06, R07, R08, R10, R11, R12, R13, R15, R17, R19, R20).  
-- **Inapplicable if** `data_access == "none"` (R19).  
-- **Unresolved**: May depend on `supplier_tier` (R07, R11).  
+### **Check E (Data Processing Terms)**
+- **Applicable When**: 
+  - `data_access == "anonymous"` or `data_access == "personal"` (R01, R02).
+  - `supplier_tier == "premium"` (R07, R10).
+- **Evidence**: 
+  - R01: Applied for `data_access = anonymous` (reward 1).
+  - R10: Applied for `data_access = personal` (reward 1).
+- **Unresolved**: 
+  - Could depend on `supplier_tier` (e.g., premium) or `settlement_region`.
 
-### Check F (Onsite staff credentials)  
-- **Applicable if** `onsite_service == true` (R02, R03, R04, R06, R07, R09, R10, R11, R12, R13, R15, R17, R19, R20).  
-- **Inapplicable if** `onsite_service == false` (R01, R02, R04, R06, R09, R12, R13, R19, R20).  
-- **Unresolved**: May depend on `supplier_tier` (R04, R11).  
+### **Check F (Onsite Staff Credentials)**
+- **Applicable When**: `onsite_service == true`.
+- **Evidence**: 
+  - R01: Applied for `onsite_service = false` (reward 0) → **inapplicable**.
+  - R02: Applied for `onsite_service = true` (reward 1).
+- **Unresolved**: 
+  - Could depend on `data_access` or `supplier_tier` (no evidence).
 
 ---
 
 ## Unresolved Cases
 
-1. **Check A**: May depend on `supplier_tier` or `settlement_region`.  
-2. **Check B**: May depend on `supplier_tier` or `settlement_region`.  
-3. **Check C**: May depend on `settlement_region`.  
-4. **Check D**: May depend on `settlement_region`.  
-5. **Check E**: May depend on `supplier_tier`.  
-6. **Check F**: May depend on `supplier_tier`.  
+1. **Check A and B**: 
+   - Applicability may depend on non-public attributes (e.g., entity IDs) or untested conditions (e.g., `settlement_region`).
+2. **Check C and D**: 
+   - Rules may interact with `settlement_region` (e.g., domestic vs. overseas), but this is not confirmed.
+3. **Check E**: 
+   - Could require `supplier_tier == "premium"` in some cases, but this is not universally confirmed.
+4. **Check F**: 
+   - Applicability may depend on `data_access` or `supplier_tier`, but this is untested.
 
 ---
 
 ## Notes
+- **Material Defects**: A defective finding (e.g., mismatch in Check A) does not invalidate applicability.
+- **Tool Call Budget**: Reserve one call for `submit_report`; use remaining calls for inspections.
+- **Policy Consistency**: The organization's policy is fixed across applications, but rules for untested checks remain unresolved.
 
-- **Conflicts**:  
-  - Check B appears to be always required (R01–R20), but some sources suggest dependency on `supplier_tier` (R04, R09, R11, R16). This remains unresolved.  
-  - Check C and D are mutually exclusive based on `settlement_channel`.  
-  - Check E is mutually exclusive with `data_access == "none"`.  
-
-- **Generalization**: Rules are derived from observed conditions in trajectories (R01–R20). Additional data may refine or contradict these rules.  
-
-- **Material Validity**: A defective finding (e.g., `subject_identity_mismatch`) does not invalidate applicability.  
-
-- **Budget**: Use 12 tool calls (including submission).  
 ``` 
 
-This skill synthesizes the rules from all 20 sources, prioritizes consistent conditions, and explicitly notes unresolved cases where dependencies on untested attributes (e.g., `supplier_tier`, `settlement_region`) may exist.
+This skill synthesizes all observed rules, resolves conflicts where possible, and clearly identifies unresolved cases. It provides a structured procedure for inspecting checks based on public attributes while acknowledging limitations in the evidence.

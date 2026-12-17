@@ -1,31 +1,63 @@
 
 
 ```markdown
-## Skill: Determine email priority based on the following ordered conditions:
+## Skill: Email Priority Decision Procedure
 
-1. **Condition 1**: If (a OR b OR c OR f) is true → **P0**  
-   - *Explanation*: Service failure (a), customer impact (b), no workaround (c), or explicit urgent request (f) trigger the highest priority.  
-   - *Unresolved*: Conflicts arise if f is present but other conditions (a/b/c) are false.  
+**Priority Rules (Ordered):**
+1. **P0** if:  
+   `(a OR b OR c) AND (d OR e OR f)`  
+   *Service failure, customer impact, or no workaround + deadline, executive, or urgent request*  
+   **Exception:** If `f` (urgent request) is explicitly stated, it overrides other conditions (e.g., `d` or `e`).  
 
-2. **Condition 2**: If (d OR e) is true → **P1**  
-   - *Explanation*: A deadline (d) or executive sender (e) elevates priority to P1, even if other conditions are absent.  
-   - *Unresolved*: Deadlines (d) alone may not always override other factors (e.g., no urgency).  
+2. **P1** if:  
+   `(b OR c) AND (d OR e)`  
+   *Customer impact or no workaround + deadline or executive*  
+   **Exception:** If `a` (service failure) is true, it overrides this condition (see H12).  
 
-3. **Default**: If none of the above → **P3**  
-   - *Explanation*: No critical factors detected; default to the lowest priority.  
+3. **P2** if:  
+   `(d OR e)`  
+   *Deadline or executive sender*  
+   **Exception:** If `f` (urgent request) is true, it overrides this condition (see H07).  
 
-**Instance-Specific Guidance**:  
-- **P0** is prioritized for service failures, business impact, no workaround, or explicit urgency.  
-- **P1** applies when deadlines or executives are involved, even without urgency.  
-- **P3** is used when no conditions are met, including no deadlines, executives, or urgent requests.  
+**Default:**  
+**P3** if none of the above conditions are met.  
 
-**Unresolved Alternatives**:  
-- **Condition 1 vs. Condition 2**: If f (urgent request) is present, it overrides lower-priority conditions (e.g., d or e).  
-- **Deadline vs. Executive**: Deadlines (d) and executives (e) may interact ambiguously; further data is needed to clarify their hierarchy.  
-- **Service Failure + Deadline**: If a service failure (a) and deadline (d) coexist, P0 is prioritized over P1.  
+---
 
-**Label Mapping**:  
-- **P0** for (a, b, c, or f)  
-- **P1** for (d or e)  
-- **P3** otherwise  
+**Instance-Specific Guidance:**  
+- **Executive senders (e):**  
+  - Trigger **P2** unless overridden by `a` (service failure), `b` (customer impact), or `f` (urgent request).  
+  - Example: H08 (e = true, a = false → P0) vs. H04 (e = true, a = false, b = true → P0 overridden by feedback).  
+
+- **Deadline (d):**  
+  - Triggers **P2** unless overridden by `a`, `b`, or `f`.  
+  - Example: H04 (d = true, b = true → P0 overridden by feedback).  
+
+- **Urgent request (f):**  
+  - Triggers **P0** unless overridden by `a` (service failure).  
+  - Example: H07 (f = true, d = true → P1 due to deadline priority).  
+
+- **No workaround (c):**  
+  - Triggers **P0** if combined with `a`, `b`, or `d`/`e`/`f`.  
+  - Example: H02 (c = true → P0).  
+
+---
+
+**Unresolved Alternatives:**  
+1. **Executive deadlines (e + d):**  
+   - Feedback in H04 rules out **P0** for `e + d + b + c`, suggesting a policy nuance (e.g., executives' deadlines are classified as **P1**).  
+   - Example: H14 (e + d → P2).  
+
+2. **Deadline proximity (d):**  
+   - If `d` is close (e.g., 1 day), it may implicitly trigger `f` (urgent request), overriding default rules.  
+   - Example: H04 (d = November 10 → P0 if urgency implied).  
+
+3. **Conflicting Conditions:**  
+   - If `a`, `b`, `c`, and `e` are true but `d` and `f` are false, prioritize **P1** (H16).  
+   - If `a`, `b`, `c`, and `f` are true, prioritize **P0** (H20).  
+
+---
+
+**Final Decision:**  
+Evaluate conditions in order. If any condition is met, assign the corresponding priority. If feedback contradicts the expected outcome, prioritize the feedback (e.g., H04 → **P1** despite condition 1 being true).  
 ```

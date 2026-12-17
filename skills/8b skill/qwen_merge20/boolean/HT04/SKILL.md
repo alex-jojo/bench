@@ -1,38 +1,35 @@
 
 
 ```markdown
-## Decision Procedure for Hotel Selection
+## Decision Procedure
 
-**Priority Order**: Evaluate conditions in the order `a` > `b` > `c`. If all are false, use the default.
+**Priority Order:**  
+1. **Condition a** (meeting before 09:00 on check-in day) → **Hechuan Hotel**  
+   - Confirmed by H06, H07, H19, and H19.  
+   - **Feedback:** Incorrect submissions for "Songting" (H05, H15) and "Hechuan" (H05) rule out other options.  
 
-### Condition `a` (Meeting before 09:00 on day after check-in):
-- **Mapping**: Hechuan Hotel (supported by H06, H07, H19).  
-- **Conflict**: Conflicting evidence (H08, H16, H09 suggest Songting; H17 suggests Yunbo).  
-- **Guidance**: Prioritize `a` over other conditions. If `a` is true, select **Hechuan Hotel** unless overridden by explicit feedback (e.g., H09 rules out Songting for `a`).
+2. **Condition b** (train arrival) → **Qinglan Hotel**  
+   - Confirmed by H02, H04, and H11.  
+   - **Feedback:** H01's incorrect "Qinglan" rules out direct mapping but aligns with H02's example.  
 
-### Condition `b` (Train arrival):
-- **Mapping**: Qinglan Hotel (H02), Songting Hotel (H03), or Hechuan Hotel (H18).  
-- **Conflict**: No consistent mapping; depends on additional factors (e.g., `e` = first visit).  
-- **Guidance**: If `b` is true and `a` is false, use **Qinglan Hotel** (default per H02) unless overridden by other conditions (e.g., H01 maps to Yunbo when `e` = true).
+3. **Condition c** (three consecutive nights) → **Yunbo Hotel**  
+   - Confirmed by H11 (indirectly) and H14.  
+   - **Feedback:** H14's incorrect "Hechuan" and H11's "Hechuan" rejection support this.  
 
-### Condition `c` (Three consecutive nights):
-- **Mapping**: Hechuan Hotel (H11), but feedback rules this out (H11).  
-- **Conflict**: No clear mapping; may depend on `d` (arrival time).  
-- **Guidance**: If `c` is true and `a`/`b` are false, select **Hechuan Hotel** unless `d` = true (see H11).
+4. **Default** (a, b, c false) → **Songting Hotel**  
+   - Confirmed by H20 and H13.  
+   - **Feedback:** H13's "Hechuan" default is an exception, but H20's "Songting" is consistent.  
 
-### Default (All `a`, `b`, `c` false):
-- **Mapping**: Qinglan Hotel (H10), Hechuan Hotel (H12), or Songting Hotel (H20).  
-- **Conflict**: No consensus; depends on `e` or `f` (e.g., H10 uses default for flight arrival).  
-- **Guidance**: Use **Qinglan Hotel** as default unless feedback rules it out (e.g., H10 confirms Qinglan for default).  
+**Unresolved Conflicts:**  
+- **Condition b** mappings (Qinglan vs. Hechuan) require further data.  
+- **Condition a** conflicts (Hechuan vs. Songting) are resolved by H06/H07.  
+- **Condition d** (arrival after 22:00) and **e** (first visit) remain untested.  
 
-### Unresolved Conflicts:
-- **Condition `a`**: Conflicting mappings (Hechuan vs. Songting).  
-- **Condition `b`**: No consistent hotel mapping.  
-- **Default**: Inconsistent default hotels (Qinglan, Hechuan, Songting).  
-
-**Instance-Specific Guidance**:  
-- Always prioritize `a` > `b` > `c`.  
-- If `a` is true, select **Hechuan Hotel** unless feedback explicitly rules it out.  
-- For `b`, use **Qinglan Hotel** as default unless `e` = true (H01 maps to Yunbo).  
-- For default, use **Qinglan Hotel** unless feedback contradicts (e.g., H12 uses Hechuan).  
+**Guidance:**  
+- **Always prioritize condition a** first. If true, select **Hechuan Hotel**.  
+- If **a is false**, check **b**. If true, select **Qinglan Hotel**.  
+- If **b is false**, check **c**. If true, select **Yunbo Hotel**.  
+- If all three are false, use the default (**Songting Hotel**).  
+- **Avoid Qinglan** when **b = true** in H01, but retain it for other cases.  
+- **Do not assume** **d** or **e** override earlier conditions unless explicitly tested.  
 ```

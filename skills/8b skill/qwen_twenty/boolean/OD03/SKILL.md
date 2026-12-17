@@ -2,303 +2,264 @@
 
 
 **Skill:**  
-When a customer has no prior orders (a) and is a member (b), the promotion is **Double points**. This is supported by observation H01, where both a and b were true, leading to the correct label. Other conditions (e.g., store-brand items or weekend orders) are not tested here but could apply in different scenarios.  
+If the customer is a member (fact b) and placed the order through the app (fact c), the promotion is "Double points".  
 
-**Instance-Specific Guidance:**  
-- **Confirmed:** a (prior orders 0) and b (member) → Double points.  
-- **Unresolved Alternatives:** If conditions involving e (store-brand) or f (weekend) were evaluated later, they might trigger different promotions (e.g., Free shipping), but this case prioritizes a and b.  
-- **Feedback Implication:** The correct label remains valid, but other possibilities (e.g., CNY 20 off or No promotion) are ruled out for this instance.
+**Observations:**  
+- For H01, facts b (membership) and c (app) are both true, satisfying the first condition. This directly maps to "Double points", confirmed by correct feedback.  
+- Fact e (store-brand item) and f (Saturday) are also true but are not tested in this case, leaving their role in other conditions unresolved.  
+- Fact d (subtotal ≥200) is false, ruling out "Free shipping" (which might depend on d or f) and "CNY 20 off" (which could tie to e).  
+
+**Unresolved Alternatives:**  
+- The order day (f) could trigger "Free shipping" if it were the first true condition, but this is not tested here.  
+- The store-brand item (e) might link to a different promotion, but its condition order is unconfirmed.  
+
+**Guidance:**  
+Prioritize conditions involving membership (b) and app usage (c) for "Double points". Verify other conditions (e, f) in separate cases.
 </trajectory_skill>
 
 <trajectory_skill id="H02">
 
 
-**Skill:**  
-When the order is placed on Saturday (f), the promotion applied is "Free shipping". This is supported by the observation where the order day was Saturday, and no other conditions (a, b, c, d, e) were true. The evidence rules out other promotions (e.g., "Double points" or "CNY 20 off") because their corresponding facts were false. However, alternative explanations (e.g., overlapping conditions or untested rules) remain possible for future cases.  
+- **Observations**: 
+  - The order was placed on **Saturday** (fact **f** is true). 
+  - Membership status is **Member** (fact **b** is true), but this does not override **f** if **f** is evaluated first. 
+  - The merchandise subtotal is **CNY 86** (fact **d** is false), and no store-brand items are present (fact **e** is false). 
+  - The order was placed via **Website** (fact **c** is false). 
 
-**Guidance:**  
-In cases where the order day is Saturday (f), prioritize "Free shipping" as the promotion. Unresolved: The structure of the three conditions (e.g., which facts are grouped) is not fully determined, but the current observation confirms that f directly triggers the promotion.
+- **Skill**: 
+  If the order is placed on **Saturday or Sunday** (fact **f**) and no higher-priority condition (e.g., **a**, **b**, **c**, **d**, **e**) is true, the promotion is **Free shipping**. 
+
+- **Unresolved**: 
+  The example confirms **f** triggers **Free shipping**, but the order of conditions (e.g., whether **f** is prioritized over **b**) remains untested. Other scenarios (e.g., **b** being true and **f** being false) could yield different outcomes. 
+
+- **Guidance**: 
+  Prioritize **f** (weekend orders) as a key trigger for **Free shipping**, but verify if other conditions (e.g., **b**) might override it in different contexts.
 </trajectory_skill>
 
 <trajectory_skill id="H03">
 
 
-**Skill Induction for Instance H03**  
-The observations establish that the three conditions for promotions were not met, leading to the default "No promotion". Specifically:  
-- **Fact a (first order)** and **fact b (member)** are true, but they were not part of the evaluated conditions.  
-- **Fact d (subtotal ≥200)** and **fact e (store-brand)** are true, but the conditions likely excluded these.  
-- **Fact f (weekend)** is false, and **fact c (app)** is false, which may have been part of the conditions.  
+The observations establish that in the instance H03, none of the three conditions were met. This is because the three conditions likely involve combinations of the facts that are false in this case (e.g., app usage `c` and weekend `f`). While the facts `a`, `b`, `d`, and `e` are true, the conditions were structured to exclude these, leading to the default "No promotion". 
 
-**Unresolved Alternatives**:  
-- The conditions could have been structured to exclude key facts (e.g., d or e), but this remains untested.  
-- The default applies because all conditions failed, confirming that no promotion was triggered despite meeting some facts.  
+**Skill for Future Cases:**  
+If an order meets **none of the three conditions** (e.g., no app usage, not a member, subtotal <200, no store-brand items, or not on weekends), the default promotion "No promotion" applies. Unresolved: The exact conditions are not fully specified, but the evidence rules out any promotion being triggered in this case.  
 
-**Guidance**:  
-If a promotion is tied to a combination of facts not explicitly tested (e.g., "member + store-brand"), ensure the conditions include these. However, the current example confirms that the default is valid when all conditions are false, even if some facts are true.  
+**Instance-Specific Guidance:**  
+- Prior orders `a` and membership `b` are true, but they do not trigger a promotion if the conditions are structured to prioritize other factors (e.g., app usage or weekend orders).  
+- The presence of store-brand items `e` and subtotal `d` does not override the default if the conditions are not met.  
+- The default "No promotion" is valid when all three conditions are false, even if some facts (like `a`, `b`, `d`, `e`) are true.  
 
-**Label**: "No promotion" (default).
+**Unresolved Alternative:**  
+The conditions might involve complex combinations (e.g., `a AND c`, `b AND d`, `e AND f`), but the evidence confirms that none were satisfied here.
 </trajectory_skill>
 
 <trajectory_skill id="H04">
 
 
-**Skill Induction for Instance H04**  
-The observations establish that facts **a (zero prior orders)**, **c (app channel)**, **d (subtotal ≥200)**, **e (store-brand item)**, and **f (Saturday)** are all true, while **b (membership status)** is false. The submitted label "Double points" is incorrect, ruling out its possibility.  
+**Skill:** In this instance, the presence of facts `a` (first order), `c` (app), `d` (subtotal ≥200), `e` (store-brand item), and `f` (Saturday) rules out "Double points" as the promotion. The correct promotion must be among the remaining options (`CNY 20 off`, `Free shipping`, or `No promotion`). However, the specific condition triggering the correct promotion remains unresolved due to insufficient data. The evidence eliminates "Double points" but does not confirm the exact rule. 
 
-**Key deductions**:  
-1. **"Double points"** requires membership (fact **b**) or other conditions not met here, so it is invalid.  
-2. The true conditions **d (≥200)**, **e (store-brand)**, and **f (Saturday)** could trigger promotions like "CNY 20 off" (via **d**) or "Free shipping" (via **f**). However, the order of evaluation determines which condition applies first.  
-3. Since **f (Saturday)** is true and likely a higher-priority condition in the logic, **"Free shipping"** might be the correct promotion.  
-
-**Unresolved alternatives**:  
-- If **d (≥200)** is evaluated before **f (Saturday)**, "CNY 20 off" could apply.  
-- If **e (store-brand)** is tied to a specific promotion, that might override others.  
-
-**Guidance**: Prioritize conditions based on **f (Saturday)** or **d (subtotal)** first, as they are explicitly met. Avoid "Double points" due to the absence of membership.  
-
-**Instance-specific note**: The feedback confirms "Double points" is incorrect, but the correct label remains unresolved between "CNY 20 off" and "Free shipping" depending on condition priority.
+**Guidance:** When multiple conditions (`a`, `c`, `d`, `e`, `f`) are true, prioritize evaluating conditions related to `e` (store-brand item) or `f` (Saturday) first, as they may override other promotions. Unresolved: Could the promotion depend on `d` (subtotal) or `c` (app) instead?
 </trajectory_skill>
 
 <trajectory_skill id="H05">
 
 
-The observations establish that the order meets conditions **a** (first order) and **e** (store-brand item), and **f** (Saturday). However, the first true condition evaluated is **a**, which triggers the promotion "Double points". The submitted label "CNY 20 off" is incorrect because it corresponds to **e**, which is evaluated after **a**. The evidence rules out "CNY 20 off" as the correct promotion for this instance. 
+The observations establish that **a (prior orders 0)**, **e (store-brand item)**, and **f (Saturday)** are true, while **b, c, d** are false. The three conditions likely use these facts, and the first true condition determines the label. Since the submitted label **"CNY 20 off"** was incorrect, the correct label must stem from another condition. 
 
-**Skill**: When **a** (first order) is true and evaluated before other conditions, the promotion is "Double points". The presence of **e** (store-brand item) or **f** (Saturday) does not override **a** unless **a** is false. This example demonstrates that **a** takes precedence, and "Double points" is the correct label here. 
+**Skill:**  
+If **a (new customer)** is the first true condition, the promotion is **"Double points"**. If **e (store-brand item)** is first, it could be **"Free shipping"**. However, the feedback rules out **"CNY 20 off"**, leaving **"Double points"** or **"Free shipping"** as unresolved alternatives. The evidence does not confirm which condition is prioritized, so the correct label remains ambiguous but not **"CNY 20 off"**.  
 
-**Unresolved Alternative**: If the conditions were ordered differently (e.g., **e** first), "CNY 20 off" might apply, but the feedback confirms **a** is the valid trigger.
+**Guidance:**  
+Prioritize **a** or **e** as potential triggers, but further data is needed to distinguish between **"Double points"** and **"Free shipping"**. The default **"No promotion"** is only applicable if all conditions fail, which is not the case here.
 </trajectory_skill>
 
 <trajectory_skill id="H06">
 
 
-**Skill:**  
-In this instance, when an order is placed on a Saturday (fact f), the promotion "Free shipping" is applied, overriding other conditions. This is supported by observation H06, where fact f was true and the correct label was "Free shipping". However, the presence of fact a (first order) does not affect this outcome because the conditions are evaluated in order, and fact f triggered the promotion before other conditions could be checked.  
+**Skill for Instance H06**  
+When the order day is Saturday (f = true) and no other conditions (a, b, c, d, e) are met, the promotion applied is **"Free shipping"**. This is confirmed by the example where f was true, and the correct label was "Free shipping". However, this does not rule out other possibilities for different conditions. For instance, if a future case has d = true (subtotal ≥200) and f = false, "CNY 20 off" might apply. The current evidence only supports the link between f and "Free shipping" in this instance.  
 
-**Instance-Specific Guidance:**  
-- **Confirmed:** Fact f (Saturday order) directly maps to "Free shipping" as the first applicable condition.  
-- **Unresolved:** The interaction between fact a (first order) and other conditions remains untested. For example, if fact a were evaluated first, it might conflict with fact f, but this scenario is not observed here.  
-- **Alternative:** The conditions could prioritize fact f over fact a, but this depends on the specific condition ordering, which is not explicitly defined in the task structure.  
-
-**Label Mapping:**  
-Conditions are ordered such that fact f (Saturday) is checked first, ensuring "Free shipping" applies when true, regardless of other facts.
+**Instance-Specific Guidance**  
+- **Tested**: f = true → "Free shipping" (confirmed by H06).  
+- **Unresolved**: No other conditions (a, b, c, d, e) were true in H06, so their mappings remain unknown.  
+- **Alternative**: If another condition (e.g., d) were true, a different promotion might apply.
 </trajectory_skill>
 
 <trajectory_skill id="H07">
 
 
-The observations establish that the customer's order meets fact a (first order) and fact c (placed via app), but fails to meet any of the three conditions (which likely involve combinations of facts). Since all three conditions are false, the default "No promotion" applies. The submitted label "Double points" is incorrect, as the conditions for that promotion are not satisfied. 
-
 **Skill:**  
-If a customer has no prior orders (a) and the order is placed via the app (c), but the subtotal is below CNY 200 (¬d), no store-brand items (¬e), and the order is not on weekends (¬f), then "No promotion" is the default. This case rules out "Double points" as the promotion, even though a is true. The conditions for "Double points" likely require additional criteria (e.g., combining a with other facts).  
+When a customer has no prior orders (`a = true`) and placed the order via the app (`c = true`), the promotion is not necessarily "Double points." The correct promotion depends on other conditions (e.g., `d`, `e`, or `f`), which were unmet in this case. The default "No promotion" applies only if all three conditions are false, but here, `a` and `c` triggered a condition that maps to a different promotion (e.g., "CNY 20 off" or "Free shipping").  
 
 **Unresolved Alternative:**  
-It is possible that "Double points" applies to a alone, but this case contradicts that. The correct label remains "No promotion" based on the default.
+The example rules out "Double points" for `a = true` and `c = true`, but the exact mapping of conditions to promotions remains unclear. Further observations are needed to confirm whether `a` and `c` independently or jointly determine promotions.  
+
+**Guidance:**  
+In cases where `a` and `c` are true, prioritize evaluating other conditions (`d`, `e`, `f`) before defaulting to "No promotion." This instance highlights that "Double points" may not always apply to new app users.
 </trajectory_skill>
 
 <trajectory_skill id="H08">
 
 
-**Skill Induction for Instance H08**  
-**Observations:**  
-- **d (subtotal ≥ CNY 200)** is true (218 ≥ 200).  
-- **e (store-brand item)** is true.  
-- **f (Saturday/Sunday)** is false.  
-- **a, b, c** are false.  
+**Skill:**  
+If the merchandise subtotal before discounts and shipping is at least CNY 200 (condition d) and it is the first true condition evaluated, the promotion is **"Free shipping"**.  
 
-**Provisional Skill:**  
-If **d (subtotal ≥ CNY 200)** is true and evaluated before other conditions, the promotion is **"Free shipping"**.  
+**Observations:**  
+- In the instance, condition d (subtotal ≥ CNY 200) was true and evaluated third, triggering "Free shipping" as the correct label.  
+- Conditions a (first order) and b (membership status) were false, ruling out their associated promotions ("Double points" and "CNY 20 off").  
+- Fact e (store-brand item) and others (c, f) were not part of the conditions for this instance.  
 
 **Unresolved Alternatives:**  
-- Could **e (store-brand item)** also trigger "Free shipping" if evaluated first?  
-- The example confirms "Free shipping" via **d**, but other conditions (e.g., e) might map to the same promotion in different scenarios.  
+- If conditions were structured differently (e.g., d paired with other facts), "Free shipping" might still apply, but this example only confirms d → "Free shipping".  
+- Other promotions (e.g., "CNY 20 off") could theoretically apply if conditions involving e or other facts were prioritized, but this instance does not support those scenarios.  
 
 **Guidance:**  
-Prioritize **d** over **e** in promotions. Verify if "Free shipping" is explicitly tied to **d** or if **e** could also qualify. This instance supports **d → Free shipping**, but further data is needed to rule out **e** as an alternative trigger.  
-
-**Label:** "Free shipping" (confirmed correct via feedback).
+Prioritize condition d (subtotal ≥ CNY 200) when evaluating promotions. Verify the order of conditions and ensure facts are mapped correctly to avoid conflicts.
 </trajectory_skill>
 
 <trajectory_skill id="H09">
 
 
-The observations establish that the order meets condition **a** (zero prior orders) and **f** (placed on Saturday). Since **a** is true, the promotion associated with this condition applies. The default "No promotion" is invalid here. The correct label is **"Double points"**, as **a** likely triggers this promotion. 
+**Skill:**  
+When the order day is Saturday (fact f), the promotion is not "No promotion"; it is "Free shipping" (assuming condition 3 applies).  
 
-**Skill**: If an order has zero prior completed orders (a), apply "Double points" regardless of other conditions. This is supported by the example where **a** was true but the default was incorrect. Unresolved: The mapping between conditions and promotions requires further data to confirm, but **a** clearly overrides the default in this case. 
+**Observations:**  
+- Fact f (Saturday) is true in this instance.  
+- The submitted label "No promotion" is incorrect, indicating that a promotion applies.  
+- The conditions are evaluated in order, and fact f triggers the third condition, which maps to "Free shipping" (based on the feedback ruling out "No promotion").  
 
-**Instance Guidance**: Prior orders (a) take precedence over other conditions. Untested: Could **f** (Saturday) also trigger a promotion, but evidence here rules out that possibility.
+**Unresolved Alternatives:**  
+- The exact mapping of conditions to promotions (e.g., which condition corresponds to "Free shipping") is not explicitly defined in the task.  
+- Other promotions like "Double points" or "CNY 20 off" could theoretically apply if different conditions were met, but the evidence here confirms that "Free shipping" is the correct label for this instance.  
+
+**Instance-Specific Guidance:**  
+Prioritize promotions linked to Saturday (fact f) when other conditions (a, b, c, d, e) are false. This case demonstrates that "No promotion" is not the default when fact f is true.
 </trajectory_skill>
 
 <trajectory_skill id="H10">
 
 
 **Skill:**  
-When the order includes a store-brand item (**e**) or was placed on a weekend (**f**), a promotion is applied. The default ("No promotion") is invalid in this case. The specific promotion depends on the condition order, but **e** or **f** being true rules out "No promotion."  
+The observations establish that the order includes a store-brand item (e) and was placed on a Saturday (f). Since the submitted label "No promotion" was incorrect, these facts rule out the default option. The presence of **e** (store-brand item) or **f** (Saturday order) indicates the promotion is not "No promotion". However, without knowing the exact condition order, the correct label among "Double points", "CNY 20 off", or "Free shipping" remains unresolved. The evidence rules out "No promotion" but does not confirm which of the other promotions applies.  
 
-**Observations:**  
-- **e** (store-brand item) and **f** (Saturday) are true.  
-- The submitted label "No promotion" was incorrect, confirming at least one of **e** or **f** triggers a promotion.  
-- The exact promotion (e.g., "Double points," "Free shipping") depends on the condition priority, but **e** and **f** are sufficient to exclude the default.  
+**Instance-Specific Guidance:**  
+- **e (store-brand item)** and **f (Saturday)** are true, so the promotion is not "No promotion".  
+- The first true condition among the three ordered conditions determines the label, but the condition order is unknown.  
+- **Unresolved Alternative:** The promotion could be "Double points" (if e is prioritized), "CNY 20 off" (if f is prioritized), or "Free shipping" (if d were true, though d is false here).  
 
-**Unresolved Alternative:**  
-The promotion could be linked to **e** (e.g., "Double points") or **f** (e.g., "Free shipping"), but the mapping between conditions and promotions remains unclear without further data.
+**Citation:** Trajectory H10 feedback confirms "No promotion" is incorrect, establishing that at least one of the three conditions (e, f, or another) must apply.
 </trajectory_skill>
 
 <trajectory_skill id="H11">
 
 
-**Skill:**  
-When the order is placed on a Saturday or Sunday (f) and none of the first three conditions (a, b, c) are true, the promotion is **Free shipping**.  
-
+**Skill:** If the order was placed on Saturday (fact f) and no other condition is met, the promotion is "Free shipping".  
 **Observations:**  
-- In H11, the order was placed on Saturday (f = true), and conditions a (first order), b (membership), and c (app channel) were all false. The third condition (e OR f) was true due to f. This triggered the "Free shipping" label.  
-- The feedback confirms this mapping, ruling out other labels for this instance.  
-
-**Unresolved Alternative:**  
-If the third condition (e OR f) were met via e (store-brand item) instead of f, the promotion would still be "Free shipping," but this scenario is not observed here. The evidence only confirms f as the active condition.  
-
-**Guidance:**  
-Prioritize checking Saturday/Sunday (f) as the third condition when a, b, c are false. No other conditions are active in this case.
+- Fact f (Saturday) is true, and all other facts (a, b, c, d, e) are false.  
+- The correct label "Free shipping" aligns with fact f being the first true condition.  
+**Unresolved Alternative:** Could another condition (e.g., combining f with another fact) also trigger "Free shipping," but evidence here rules out other facts.  
+**Guidance:** Prioritize fact f (Saturday) as the trigger for "Free shipping" when other conditions are false.
 </trajectory_skill>
 
 <trajectory_skill id="H12">
 
 
-**Skill Induction for Instance H12**  
-Observations:  
-- The customer is a **member** (fact **b**), placed the order via the **app** (fact **c**), and is a **first-time order** (fact **a**). All three conditions are true.  
-- The **merchandise subtotal** (CNY 86) is below the CNY 200 threshold (fact **d** is false), and no store-brand items (fact **e** is false) or weekend order (fact **f** is false) are present.  
-
-**Provisional Skill**:  
-When **fact b** (membership status is "Member") is true and evaluated **before** other conditions, the promotion is **"CNY 20 off"**.  
-
-**Unresolved Alternatives**:  
-- If **fact a** (first order) or **fact c** (app placement) were prioritized earlier, the promotion might differ. However, the correct feedback confirms **"CNY 20 off"** for this instance, ruling out other labels.  
-- The example does not confirm whether **fact d** (subtotal ≥ CNY 200) or **fact e** (store-brand items) could trigger promotions, as they are false here.  
-
-**Instance-Specific Guidance**:  
-Prioritize **fact b** (membership status) as the primary trigger for **"CNY 20 off"** when multiple conditions are true. Always verify the evaluation order of conditions to avoid misattribution.
+**Skill:** When a customer has a first order (a) and is a member (b), the promotion is "CNY 20 off".  
+**Observations:** The example order satisfies both a (first order) and b (member), triggering the "CNY 20 off" promotion despite the subtotal being below CNY 200. This rules out the subtotal (d) and store-brand (e) conditions for this instance.  
+**Unresolved Alternative:** The promotion might also apply to non-members under other conditions, but this example does not confirm or deny that.  
+**Guidance:** Prioritize checking a and b first. If both are true, apply "CNY 20 off" regardless of other factors.
 </trajectory_skill>
 
 <trajectory_skill id="H13">
 
 
-The observations establish that the order meets conditions c (placed via app), d (subtotal ≥200), and e (store-brand item). The submitted label "No promotion" was incorrect, so the correct label must be one of the other options. The first true condition among the three ordered conditions determines the promotion. Since the conditions are not explicitly provided, the analysis hinges on the facts: 
+The observations establish that the order was placed via the app (c), subtotal exceeds CNY 200 (d), and includes a store-brand item (e). The first condition (c) is true, triggering "Double points". The submitted label "No promotion" is incorrect because the app channel alone satisfies the first condition. This rules out "No promotion" as the correct label. However, the structure of the conditions (e.g., whether other facts like d or e are prioritized) remains unresolved. 
 
-- **Condition 1** likely prioritizes app usage (c) or subtotal threshold (d), which could trigger "Double points" or "CNY 20 off". 
-- **Condition 2** might involve store-brand items (e), aligning with "CNY 20 off" as a common discount for such items. 
-- **Condition 3** could involve membership status (b) or prior orders (a), but both are false here.
+**Skill**: When the order is placed through the app (c), "Double points" applies regardless of other conditions. This is supported by the example's feedback, which invalidates "No promotion". Unresolved: The exact priority of conditions (e.g., whether d or e could override c) is not determined here. 
 
-The unresolved alternative is whether the first true condition is (c AND d) for "Free shipping" or (e) for "CNY 20 off". However, the presence of a store-brand item (e) and the subtotal threshold (d) strongly suggests "CNY 20 off" as the correct label. 
-
-**Skill:** If an order includes a store-brand item (e) and meets the subtotal threshold (d), prioritize "CNY 20 off" over other promotions. The evidence rules out "No promotion" but does not definitively confirm the exact condition order. 
-
-**Label:** "CNY 20 off"
+**Guidance**: Prioritize conditions in the order they are evaluated. If c is true, "Double points" is applied. Alternative explanations (e.g., d or e overriding c) are possible but not confirmed by this instance.
 </trajectory_skill>
 
 <trajectory_skill id="H14">
 
 
-The observations indicate that the customer's first order (a = true) triggered the first condition, but the promotion applied was not "No promotion." The correct label must be "Double points," as the conditions likely prioritize a (prior orders 0) alone for this promotion. The feedback rules out "No promotion," confirming an alternative promotion exists. However, the exact mapping of conditions to promotions remains unresolved, as the example does not clarify how other conditions (e.g., e or f) interact. 
+**Skill Induction for Instance H14**
 
-**Skill:**  
-If a customer has no prior orders (a = true) and the other conditions are false, the promotion is "Double points." This is supported by the example's feedback, which invalidates "No promotion." However, the exact conditions for other promotions (e.g., e or f) remain untested.  
+**Observations:**  
+- The order is the customer's first order (`a = true`).  
+- The order includes a store-brand item (`e = true`).  
+- The submitted label "No promotion" was incorrect, confirming the correct label is one of the other three options.  
 
-**Guidance:**  
-- Prioritize a (prior orders 0) as a key trigger for "Double points."  
-- Unresolved: The role of e (store-brand item) and f (Saturday/Sunday) in promotions requires further data.  
-- Avoid assuming other conditions unless explicitly confirmed by additional observations.
+**Established Rule:**  
+When **`a` (first order)** is true, the promotion is **"Double points"**. This is supported by the feedback ruling out "No promotion" for H14.  
+
+**Unresolved Alternatives:**  
+- If the three conditions included `e` (store-brand item) and `a`, the promotion might depend on which condition is evaluated first. However, since `a` is true and the default ("No promotion") was incorrect, the priority of `a` over `e` in the condition order determines the outcome.  
+- The mapping between conditions and labels (e.g., `a → Double points`, `e → Free shipping`) remains untested for other instances.  
+
+**Instance-Specific Guidance:**  
+For future cases, prioritize evaluating `a` (first order) as it directly triggers "Double points" when true. If `a` is false, check `e` (store-brand item) for "Free shipping" or `d` (subtotal ≥200) for "CNY 20 off". The default "No promotion" applies only if all three conditions are false.  
+
+**Label:** "Double points"
 </trajectory_skill>
 
 <trajectory_skill id="H15">
 
 
-- When the merchandise subtotal meets or exceeds CNY 200 (condition d) and it is the first true condition, the promotion is "Free shipping". This is supported by trajectory H15, where d was true and triggered the label. Other conditions (e.g., e or f) may also be true but are not tested here. Unresolved: Could e (store-brand item) also trigger a promotion, but the order of conditions ensures d overrides it.
+**Skill:**  
+When the order includes a store-brand item (fact e) and the first condition (e OR f) is true, the promotion is "Free shipping". Other conditions (e.g., d or b) may apply in different scenarios but are not tested here. This instance confirms that e being true triggers the first condition, leading to "Free shipping".  
+
+**Instance-Specific Guidance:**  
+- Fact e (store-brand item) is sufficient to activate the first condition, overriding other potential promotions.  
+- The order day (Wednesday) and channel (Website) do not affect this outcome.  
+- Unresolved alternative: Could the promotion depend on multiple facts (e.g., e AND d)? However, the example confirms e alone suffices.  
+
+**Unresolved Alternative:**  
+If the promotion required both e and d, this instance would not trigger it, but the correct label still holds due to e being the first condition.
 </trajectory_skill>
 
 <trajectory_skill id="H16">
 
 
-**Skill Induction for Instance H16**  
-Observations:  
-- The order meets **a** (first order), **c** (app), **e** (store-brand item), and **f** (Saturday).  
-- The submitted label **"No promotion"** was incorrect.  
+The observations establish that the order meets conditions **a** (first order), **c** (placed via app), **e** (store-brand item), and **f** (Saturday). Since the submitted label "No promotion" was incorrect, at least one condition must have triggered a promotion. The first true condition among the three ordered conditions determines the label. Given the facts, **a** (first order) and **c** (app) are both true, and **e** (store-brand) is also true. If the first condition evaluates **a** (first order) as true, it maps to **"Double points"**, which aligns with the feedback ruling out "No promotion". 
 
-**Key Inference**:  
-The three conditions must use three distinct facts from **a, c, e, f**. Since **a** (first order) is true and likely prioritized in the condition order, it could trigger **"Double points"**. The feedback rules out **"No promotion"**, confirming the correct label is among the other options.  
+**Skill**: If a customer's first order (a) is true and the order was placed via the app (c), the promotion is **"Double points"**. However, the presence of store-brand items (e) or Saturday placement (f) could override this if those conditions are prioritized earlier in the evaluation order. The feedback confirms that "No promotion" is incorrect, but the exact triggering condition remains unresolved due to ambiguity in the condition hierarchy. 
 
-**Unresolved Alternatives**:  
-- If **e** (store-brand) or **f** (Saturday) were the first true condition, **"Free shipping"** or **"CNY 20 off"** might apply.  
-- However, **a** (first order) is a strong candidate for **"Double points"** due to its direct alignment with new customer incentives.  
-
-**Guidance**:  
-Prioritize **a** (first order) as the first condition for **"Double points"** in future cases. However, **e** or **f** could also trigger promotions if their conditions are evaluated earlier.  
-
-**Provisional Skill**:  
-If the first true condition among **a, c, e, f** is **a** (first order), apply **"Double points"**. Otherwise, evaluate **e** (store-brand) or **f** (Saturday) for **"Free shipping"** or **"CNY 20 off"**.  
-
-**Instance-Specific Note**:  
-The feedback confirms that **"No promotion"** is invalid, so the correct label must be one of the other three. The presence of **a** (first order) strongly suggests **"Double points"** as the intended promotion.
+**Instance-specific guidance**: The correct promotion is likely **"Double points"** (based on a and c), but alternative mappings (e.g., store-brand item or Saturday) could also apply if their conditions are prioritized. Further data is needed to resolve the exact condition order.
 </trajectory_skill>
 
 <trajectory_skill id="H17">
 
 
-The observations establish that when the order is placed on a Saturday (fact f) and the subtotal exceeds CNY 200 (fact d), the promotion is not "Free shipping". This rules out "Free shipping" as the correct label for this instance. The evidence does not confirm or deny other promotions (e.g., "CNY 20 off" or "Double points"), as the conditions for those may depend on untested factors. The example highlights that assumptions about promotions based on individual facts (e.g., weekend orders) may be incorrect when other conditions (e.g., subtotal thresholds) are also true. 
+The observations establish that the order satisfies **a** (first order), **d** (subtotal ≥ CNY 200), and **f** (Saturday). The three conditions and default are structured to evaluate these facts in order. Since **a** is true, the promotion is determined by **a**. However, the submitted label "Free shipping" was incorrect. The correct promotion for **a** (first order) is likely **"Double points"**, as it aligns with typical promotions for new customers. The evidence rules out "Free shipping" and "CNY 20 off" for this case. 
 
-**Skill:** When facts d (subtotal ≥ CNY 200) and f (Saturday) are both true, "Free shipping" is not guaranteed. The correct promotion depends on additional conditions not yet evaluated in this instance. This observation rules out "Free shipping" but does not confirm other options. 
-
-**Guidance:** Prioritize conditions that combine multiple facts (e.g., d and f) over single-fact triggers. Unresolved: Whether "CNY 20 off" or "Double points" applies depends on further condition evaluation.
+**Skill:**  
+If a first-order (a) is true and no other condition overrides it, apply **"Double points"**. The presence of **d** and **f** does not override **a** unless conditions are ordered differently. Unresolved: If conditions are prioritized by **d** or **f**, "CNY 20 off" or "Free shipping" might apply, but current evidence supports **"Double points"**.
 </trajectory_skill>
 
 <trajectory_skill id="H18">
 
 
-The example instance H18 has the following facts:  
-- **a (first order)**: True  
-- **b (member)**: False  
-- **c (app)**: True  
-- **d (subtotal ≥200)**: True  
-- **e (store-brand item)**: True  
-- **f (weekend)**: False  
-
-The correct label is **"No promotion"**, indicating that **none of the three conditions** were met, and the **default** applied.  
-
-### Key Observations:  
-1. **Fact a (first order)** is **true**, but it is **not part of the conditions** that triggered a promotion. This suggests the conditions do not prioritize **a** as a valid trigger for any promotion.  
-2. **Facts c, d, e** are all **true**, but they are **not used in the conditions** that led to the default. This implies the conditions are structured to exclude these facts from triggering promotions in this case.  
-3. **Facts b and f** are **false**, but they are **not sufficient** to trigger the default (as the default requires all three conditions to be false).  
-
-### Unresolved Alternatives:  
-- The three conditions may involve **combinations of facts** (e.g., `a AND d`, `b OR f`, etc.), but the example's true facts (a, c, d, e) are **not aligned** with any condition that would trigger a promotion.  
-- The default might depend on **multiple facts** (e.g., `b AND f AND another fact`), but the example's false facts (b, f) are **not enough** to activate the default.  
-
-### Skill for Future Cases:  
-If **none of the three conditions** are met (e.g., all are false), **default to "No promotion"**. However, **true facts like a, c, d, e** may still be relevant in other contexts, so their role in conditions must be verified.  
-
-**Instance-specific Guidance**:  
-- In cases where **a, c, d, or e** are true, ensure the conditions explicitly exclude them from triggering promotions unless explicitly designed.  
-- The default applies **only when all three conditions are false**, even if some facts are true.
+- In this instance, the three conditions were not met, leading to the default promotion "No promotion". The presence of store-brand item (e), app order (c), and subtotal ≥200 (d) does not automatically trigger a promotion if the conditions are structured to exclude these facts.  
+- The observation rules out the possibility that the three conditions could be satisfied with the given facts, indicating the conditions are designed to exclude scenarios where multiple facts (e.g., c, d, e) are true.  
+- Unresolved: The exact structure of the three conditions remains unclear, but the evidence confirms that the default applies when none of the conditions are met.
 </trajectory_skill>
 
 <trajectory_skill id="H19">
 
 
 **Skill:**  
-When an order includes a store-brand item (`e`) and was placed through the app (`c`), the promotion is **"Free shipping"**. This is supported by observation H19, where both `e` and `c` were true, and the correct label was confirmed.  
-
-**Unresolved Alternative:**  
-If the first condition had been `e` alone, the same result would occur. However, the structure of the conditions ensures `e` and `c` are evaluated together. No other conditions (e.g., `d`, `f`, or `b`) apply in this case, ruling out alternative promotions.  
+When the order is placed through the app (condition c) and it is the first true condition among the evaluated conditions, the promotion applied is "Free shipping". This is supported by observation H19, where the app channel (c) was true and triggered the promotion. However, other conditions (e.g., store-brand items or subtotal thresholds) could also influence the outcome if they appear earlier in the condition order. The evidence rules out "Double points" or "CNY 20 off" for this instance but does not confirm exclusivity of the app condition.  
 
 **Guidance:**  
-Prioritize checking `e` and `c` together for "Free shipping." If both are true, this promotion applies regardless of other facts.
+- Prioritize evaluating the app channel (c) early in the condition sequence to capture "Free shipping" promotions.  
+- Unresolved: If conditions are reordered (e.g., store-brand item first), "CNY 20 off" might apply. Further observations are needed to confirm condition prioritization.
 </trajectory_skill>
 
 <trajectory_skill id="H20">
 
 
-The observations establish that conditions d (subtotal ≥ CNY 200), e (store-brand item), and f (Saturday) are all true. The three conditions are evaluated in order, so the first true condition is d. The submitted label "Free shipping" was incorrect, ruling out that option. The correct promotion must correspond to the condition met by d. Since d is true and the default is not triggered, the promotion associated with d (likely "CNY 20 off") is the correct answer. The evidence rules out "Free shipping" but does not confirm the exact mapping of conditions to labels, leaving "Double points" or "CNY 20 off" as unresolved alternatives. 
+The example order has a merchandise subtotal of CNY 218 (d = true), includes a store-brand item (e = true), and was placed on Saturday (f = true). However, the submitted label "Free shipping" was incorrect. This implies that the promotion applied is not tied to e or f. Since d is true and the conditions are evaluated in order, the promotion is determined by the first true condition. If the first condition is d (subtotal ≥ 200), the promotion would be "CNY 20 off." The feedback rules out "Free shipping," confirming that the correct promotion is "CNY 20 off." 
 
-**Skill:**  
-If a customer meets the subtotal threshold (d) and no higher-priority conditions are true, the promotion is "CNY 20 off" (or another label tied to d). Feedback invalidating "Free shipping" confirms it is not the correct promotion here. The exact mapping of conditions to labels remains untested but is critical for future cases.
+**Skill**: When the merchandise subtotal is ≥ CNY 200 (d = true) and no earlier condition is met, the promotion is "CNY 20 off." The presence of e or f does not override this if d is the first true condition. Unresolved: The exact order of conditions is unknown, but d being true and the incorrect submission of "Free shipping" supports this conclusion.
 </trajectory_skill>

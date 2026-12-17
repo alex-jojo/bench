@@ -1,61 +1,37 @@
 
 
 ```markdown
-# Skill: Complete Room Plan Assembly for FP02
+# Floor-Plan Model Completion Skill (FP02)
 
 ## Application Procedure
-1. **Calibration (Conditional)**: If `assembled_plan` is missing, execute `calibrate_mosaic` to align fragments.  
-2. **Axis Splitting**: Run `split_intersections` on `wall_axes` to resolve geometry conflicts.  
-3. **Wall Network**: Use `weld_endpoints` on `split_axes` to create a coherent `wall_network`.  
-4. **Wall Footprints**: Execute `build_wall_footprints` to define foundational wall outlines.  
-5. **Extrude Walls**: Run `extrude_walls` to generate `wall_solids` (full-height walls).  
-6. **Door Positions**: Apply `resolve_door_positions` on `wall_network` to determine opening locations.  
-7. **Cut Openings**: Use `cut_openings` with `wall_solids` and `door_positions` to produce `walls_with_openings`.  
-8. **Room Boundaries**: Trace rooms via `trace_rooms` to define spatial divisions.  
-9. **Floor Slabs**: Build floor slabs using `build_floor_slabs` after `room_boundaries` are traced.  
-10. **Publish**: Finalize the deliverable using `publish` only if all required outputs (`assembled_plan`, `walls_with_openings`, `floor_slabs`, `room_boundaries`) are confirmed.  
-
----
+1. **Initialize Inventory**: Confirm starting_stock includes `assembled_plan`, `metric_mosaic`, `source_sheets`, `split_axes`, `wall_axes`, and `wall_network`.  
+2. **Build Wall Footprints**: Execute `build_wall_footprints` to generate `wall_footprints` (required for `extrude_walls`).  
+3. **Extrude Walls**: Run `extrude_walls` using `wall_footprints` to produce `wall_solids` (prerequisite for `cut_openings`).  
+4. **Resolve Door Positions**: Apply `resolve_door_positions` after `weld_endpoints` (from `split_intersections` and `wall_network`) to determine `door_positions`.  
+5. **Cut Openings**: Use `cut_openings` with `wall_solids` and `door_positions` to generate `walls_with_openings`.  
+6. **Trace Rooms**: Execute `trace_rooms` using `walls_with_openings` and `wall_network` to create `room_boundaries`.  
+7. **Build Floor Slabs**: Run `build_floor_slabs` after `trace_rooms` to produce `floor_slabs` (requires `room_boundaries`).  
+8. **Publish**: Use `publish` only when all required outputs (`assembled_plan`, `metric_mosaic`, `walls_with_openings`, `room_boundaries`, `floor_slabs`) are confirmed in inventory.
 
 ## Conditional Rules
-- **Calibration Dependency**:  
-  - `calibrate_mosaic` must precede `extract_wall_axes` if `assembled_plan` is absent.  
-  - If `assembled_plan` is present, skip calibration.  
-- **Wall Network Requirement**:  
-  - `resolve_door_positions` and `cut_openings` depend on `wall_network` (produced by `weld_endpoints`).  
+- **Wall Network Dependency**: `resolve_door_positions` and `trace_rooms` require `wall_network` (produced via `split_intersections` and `weld_endpoints`).  
 - **Order of Operations**:  
-  - `build_wall_footprints` → `extrude_walls` → `resolve_door_positions` → `cut_openings` (required for `walls_with_openings`).  
-  - `weld_endpoints` → `trace_rooms` → `build_floor_slabs` (required for room-aligned slabs).  
-- **Submission Check**:  
-  - `publish` is only valid if `floor_slabs`, `walls_with_openings`, and `room_boundaries` are in the inventory.  
-
----
+  - `extrude_walls` must precede `cut_openings`.  
+  - `trace_rooms` must follow `cut_openings` to account for openings in room boundaries.  
+  - `build_floor_slabs` must occur after `trace_rooms` to align slabs with room boundaries.  
+- **Publication Validity**: `publish` is invalid if any of `walls_with_openings`, `room_boundaries`, or `floor_slabs` are missing.  
 
 ## Unresolved Cases
-- **Alternative Calibration Paths**:  
-  - Could `calibrate_east_sheet` or `calibrate_west_sheet` suffice instead of `calibrate_mosaic`? (Evidence is inconclusive.)  
-- **Pre-Alignment for Doors**:  
-  - Might `resolve_door_positions` bypass `split_intersections`/`weld_endpoints` if walls are pre-aligned? (Not tested in this instance.)  
-- **Floor Slab Dependencies**:  
-  - Could `floor_slabs` be derived from `wall_solids` or `metric_mosaic` instead of `build_floor_slabs`? (No tool exists for this.)  
-- **Tool Redundancy**:  
-  - Are `split_axes` and `wall_axes` both required, or can one suffice? (Depends on starting stock; not tested.)  
+- **Alternative Path for Door Positions**: Could `resolve_door_positions` be executed without `split_intersections` or `weld_endpoints` if `wall_network` is pre-existing? Evidence from R01 and R06 suggests this is not valid in this instance.  
+- **Optional Calibration Steps**: Might `calibrate_east_sheet` or `calibrate_west_sheet` be skipped if `assembled_plan` is already present? Trajectory R01 shows `calibrate_mosaic` is required even with `assembled_plan`.  
+- **Redundant Floor Slabs**: Could `build_floor_slabs` be omitted if the deliverable is 2D? R08 and R15 confirm it is mandatory for 3D "complete_model" deliverables.  
+- **Parallel Processing**: Is reordering `split_intersections` or `weld_endpoints` permissible if `wall_network` is already in inventory? This remains untested but is not ruled out.  
 
----
+## Preserved Alternatives
+- **Pre-Existing Wall Solids**: If `wall_solids` are present from external sources, `extrude_walls` may be skipped.  
+- **Direct Room Boundaries**: Could `room_boundaries` be derived without `trace_rooms` if `wall_network` is sufficient? R11 rules this out for this instance.  
+- **Calibration Independence**: `calibrate_mosaic` might be optional if `assembled_plan` and `metric_mosaic` are already aligned.  
 
-## Resolved Cases
-- **Mandatory Steps**:  
-  - `split_intersections`, `weld_endpoints`, `build_wall_footprints`, `extrude_walls`, `resolve_door_positions`, `cut_openings`, `trace_rooms`, and `build_floor_slabs` are all required for the deliverable.  
-- **Failure Scenarios**:  
-  - Omitting any of these steps results in missing outputs (e.g., `walls_with_openings`, `floor_slabs`) and publication rejection.  
-- **Tool Specificity**:  
-  - `build_floor_slabs` is the only tool producing `floor_slabs`; no alternative exists.  
-
----
-
-## Notes
-- This skill assumes starting stock includes `assembled_plan`, `metric_mosaic`, `wall_axes`, and `split_axes`.  
-- If `assembled_plan` is missing, `calibrate_mosaic` must be executed first.  
-- All steps are single-use; repeating any operation voids the workflow.  
-- The sequence is validated for FP02 but may require adjustments for other instances.  
+## Citation
+This skill synthesizes validated sequences from trajectories R01–R20, prioritizing dependencies confirmed by successful publication and irreversible failure rules. Ambiguities are preserved as unresolved cases based on limited evidence.
 ```

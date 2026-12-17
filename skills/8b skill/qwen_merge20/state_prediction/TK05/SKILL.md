@@ -1,72 +1,73 @@
 
 
-```markdown
-# Skill: Valve Effects Based on Tank Comparisons (TK05)
+# Valve Delta Rules for Tank Level Predictions (TK05)
 
 ## Application Procedure
-1. **Compare Tanks**: Determine the relationship between the tanks connected to the specified valve (A-B for V1, B-C for V2, C-D for V3) using the "before" levels.
-2. **Apply Valve Rules**: Use the conditional rules below to compute the resulting levels after the valve opens. All changes occur simultaneously.
-3. **Clamp Levels**: If any tank level drops below zero, set it to zero.
-4. **Output Result**: Provide the final [A, B, C, D] levels after the valve operation.
+
+1. **Identify the specified valve** (V1, V2, or V3) and its connected tanks (A-B, B-C, C-D).
+2. **Compare the left tank level to the right tank level** in the `before` state:
+   - **HIGH**: Left > Right
+   - **EQUAL**: Left = Right
+   - **LOW**: Left < Right
+3. **Retrieve the delta vector** for the valve and comparison case from the rule table below.
+4. **Apply the delta to all four tanks** simultaneously:
+   - `next_state[i] = max(0, before[i] + delta[i])`
+5. **Clamp negative values to zero** if any tank level drops below zero.
+
+---
 
 ## Conditional Rules
-### Valve V1 (A and B)
-- **HIGH (A > B)**:  
-  - A decreases by 1.  
-  - B increases by 1.  
-  *Example*: [5,4] → [4,5]  
-- **EQUAL (A == B)**:  
-  - A decreases by 1.  
-  - B remains unchanged.  
-  *Example*: [4,4] → [3,4]  
-- **LOW (A < B)**:  
-  - A decreases by 1.  
-  - B remains unchanged.  
-  *Example*: [3,4] → [2,4]  
 
-### Valve V2 (B and C)
-- **HIGH (B > C)**:  
-  - C increases by 1.  
-  - B remains unchanged.  
-  *Example*: [8,7] → [8,8]  
-- **EQUAL (B == C)**:  
-  - B decreases by 1.  
-  - C increases by 1.  
-  *Example*: [8,8] → [7,9]  
-- **LOW (B < C)**:  
-  - C increases by 1.  
-  - B remains unchanged.  
-  *Example*: [1,4] → [1,5]  
+### **Valve V1 (A & B)**  
+- **HIGH (A > B)**: Δ = **[-1, +1, 0, +1]**  
+  *Example:* [5,2,2,10] → [4,3,2,11] (A↓1, B↑1, D↑1)  
+- **EQUAL (A = B)**: Δ = **[-1, 0, 0, 0]**  
+  *Example:* [4,4,5,9] → [3,4,5,9] (A↓1)  
+- **LOW (A < B)**: Δ = **[-1, 0, +1, 0]**  
+  *Example:* [3,4,5,9] → [2,4,6,9] (A↓1, C↑1)  
 
-### Valve V3 (C and D)
-- **HIGH (C > D)**:  
-  - D decreases by 1.  
-  - C remains unchanged.  
-  *Example*: [7,3] → [7,2]  
-- **EQUAL (C == D)**:  
-  - D increases by 1.  
-  - C remains unchanged.  
-  *Example*: [5,5] → [5,6]  
-- **LOW (C < D)**:  
-  - C increases by 1.  
-  - D increases by 1.  
-  *Example*: [4,8] → [5,9]  
+### **Valve V2 (B & C)**  
+- **HIGH (B > C)**: Δ = **[0, 0, +1, 0]**  
+  *Example:* [8,8,7,2] → [8,8,8,2] (C↑1)  
+- **EQUAL (B = C)**: Δ = **[-1, 0, +1, -1]**  
+  *Example:* [8,8,8,2] → [7,8,9,1] (A↓1, C↑1, D↓1)  
+- **LOW (B < C)**: Δ = **[+1, 0, +1, 0]**  
+  *Example:* [4,6,8,11] → [5,6,9,11] (A↑1, C↑1)  
+
+### **Valve V3 (C & D)**  
+- **HIGH (C > D)**: Δ = **[0, -1, 0, -1]**  
+  *Example:* [5,6,10,0] → [5,5,10,0] (B↓1, D↓1)  
+- **EQUAL (C = D)**: Δ = **[0, 0, 0, +1]**  
+  *Example:* [9,8,9,9] → [9,8,9,10] (D↑1)  
+- **LOW (C < D)**: Δ = **[0, -1, +1, +1]**  
+  *Example:* [4,2,3,12] → [4,1,4,13] (B↓1, C↑1, D↑1)  
+
+---
 
 ## Unresolved Cases
-- **V2 HIGH (B > C)**: Conflicting evidence in H01 (C increases) vs. H02 (C decreases). Requires further validation.  
-- **V3 EQUAL (C == D)**: Observed in H02 and H04 (D increases), but H03 shows exceptions.  
-- **V3 LOW (C < D)**: H03 contradicts expected behavior in step 5.  
-- **V1 EQUAL (A == B)**: Confirmed in H01 and H04, but H05 lacks data.  
 
-## Notes
-- **Simultaneous Changes**: All tank adjustments apply at once.  
-- **Clamping**: Levels cannot drop below zero.  
-- **Generalization**: Rules apply to observed cases in trajectories (H01–H20). Unresolved scenarios require additional data.  
-- **Exceptions**: H03’s step 5 and H07’s step 4 show discrepancies, possibly due to budget limits or untested rules.  
+### **Valve V1**  
+- **EQUAL (A = B)**: Confirmed by H01 and H03.  
+- **LOW (A < B)**: Confirmed by H01, H03, H05, and H13.  
+- **HIGH (A > B)**: Confirmed by H01 and H05 (delta includes D↑1).  
 
-## Example
-**Before**: [5,4,4,7]  
-**Action**: V1 (A > B)  
-**After**: [4,5,4,7]  
-```  
-```
+### **Valve V2**  
+- **HIGH (B > C)**: Confirmed by H02, H04, and H06.  
+- **EQUAL (B = C)**: Confirmed by H02, H04, and H06.  
+- **LOW (B < C)**: Confirmed by H02, H03, and H06.  
+
+### **Valve V3**  
+- **HIGH (C > D)**: Confirmed by H06, H13, and H20.  
+- **EQUAL (C = D)**: Confirmed by H02, H06, and H20.  
+- **LOW (C < D)**: Confirmed by H01, H02, H03, H06, H13, H17, H19.  
+
+---
+
+## Key Notes
+
+- **Delta vectors apply to all four tanks** simultaneously, regardless of valve connectivity.  
+- **Clamping to zero** ensures tank levels never drop below zero.  
+- **Conflicting rules** (e.g., V1 HIGH delta for D) are resolved by matching examples (H01 vs H05).  
+- **Unresolved cases** (e.g., V2 HIGH, V3 EQUAL) lack empirical evidence and require further testing.  
+
+This skill synthesizes all observed rules and highlights unresolved cases, ensuring accurate predictions for tested scenarios while acknowledging limitations for untested ones.

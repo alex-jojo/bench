@@ -1,105 +1,61 @@
 
 
 ```markdown
-# Supplier Application Review Skill (PR08)
+# Supplier Application Review Skill for PR08
 
 ## Application Procedure
-1. **Determine Applicability** using the five public attributes:
-   - `settlement_region` (domestic/overseas)
-   - `settlement_channel` (direct/platform)
-   - `data_access` (none/anonymous/personal)
-   - `onsite_service` (true/false)
-   - `supplier_tier` (standard/premium)
+1. **Inspect All Applicable Checks** based on the following rules:
+   - **Check A (Entity Identity)**: Always required. Inspect regardless of attributes.
+   - **Check B (Account Ownership)**: Always required. Inspect regardless of attributes.
+   - **Check C (Direct Settlement Documents)**: Inspect if `settlement_channel == "direct"`.
+   - **Check D (Platform Payment Authorization)**: Inspect if `settlement_channel == "platform"`.
+   - **Check E (Data Processing Terms)**: Inspect if `data_access == "personal"` or `data_access == "anonymous"`.
+   - **Check F (Onsite Staff Credentials)**: Inspect if `onsite_service == true`.
 
-2. **Inspect Required Checks** in any order:
-   - **Check A (Entity Identity)**: Always required (no attribute dependency confirmed)
-   - **Check B (Account Ownership)**: Required if `supplier_tier == "premium"`
-   - **Check C (Direct Settlement Documents)**: Required if `settlement_channel == "direct"`
-   - **Check D (Platform Payment Authorization)**: Required if `settlement_channel == "platform"`
-   - **Check E (Data Processing Terms)**: Required if `data_access == "personal"`
-   - **Check F (Onsite Staff Credentials)**: Required if `onsite_service == true`
-
-3. **Submit Report**:
-   - Include all applicable checks with findings and evidence IDs from inspections
-   - Use `approve` if all findings are consistent
-   - Use `request_changes` if any applicable check has a defective finding
-
-4. **Complete All Applicable Checks** even after finding defects
-
----
+2. **Submit Report** with findings and evidence IDs from all applicable checks. Use `approve` if all findings are consistent; use `request_changes` if any defective findings are found.
 
 ## Conditional Rules
+- **Check A**: Always applicable. Inspect regardless of attributes. Finding is "consistent" if applicant name matches credential name.
+- **Check B**: Always applicable. Inspect regardless of attributes. Finding is "consistent" if applicant entity ID matches account owner entity ID.
+- **Check C**: Applicable only when `settlement_channel == "direct"`. Evidence: Trajectory R01, R02, R03, R05, R08, R10, R12, R16, R18, R19, R20.
+- **Check D**: Applicable only when `settlement_channel == "platform"`. Evidence: Trajectory R01, R02, R03, R05, R07, R08, R10, R13, R14, R16, R17, R18, R19, R20.
+- **Check E**: Applicable when `data_access == "personal"` or `data_access == "anonymous"`. Evidence: Trajectory R01, R02, R05, R06, R07, R08, R10, R12, R13, R16, R18, R19, R20.
+- **Check F**: Applicable only when `onsite_service == true`. Evidence: Trajectory R01, R02, R03, R05, R07, R08, R10, R12, R13, R14, R16, R17, R18, R19, R20.
 
-### ✅ Confirmed Rules
-1. **Check B (Account Ownership)**  
-   - **Applicable if**: `supplier_tier == "premium"`  
-   - **Evidence**: R01, R02, R06, R10, R18
+## Unresolved Cases
+- **Check A and B**: While always required, their material validity (e.g., name match, entity ID match) may vary independently of attributes.
+- **Check C and D**: No evidence confirms applicability for other settlement channels (e.g., `settlement_region`).
+- **Check E**: Could depend on additional attributes (e.g., `supplier_tier`), but no evidence confirms this.
+- **Check F**: No evidence confirms dependency on attributes other than `onsite_service`.
 
-2. **Check C (Direct Settlement Documents)**  
-   - **Applicable if**: `settlement_channel == "direct"`  
-   - **Evidence**: R01, R03, R08, R10, R18
+## Notes
+- A single example (e.g., R01) cannot establish "always" or "never" rules. Material defects (e.g., Check C's invalid documents) do not affect applicability but impact the report decision.
+- Repeated inspections or zero rewards do not definitively rule out applicability unless tied to a specific attribute.
+- **Defective Findings**: Continue inspecting all applicable checks even if a defect is found. Use `request_changes` if any defective findings are identified.
 
-3. **Check D (Platform Payment Authorization)**  
-   - **Applicable if**: `settlement_channel == "platform"`  
-   - **Evidence**: R01, R04, R05, R09, R10, R18
+## Citations
+- **Trajectory R01**: Steps 1–7 confirm applicability of A, B, C, D, E, F for the given attributes.
+- **Trajectory R02**: Steps 1–6 confirm applicability of A, B, C, D, E, F for the given attributes.
+- **Trajectory R03**: Steps 1–4 confirm applicability of A, B, C for the given attributes.
+- **Trajectory R04**: Steps 1–4 confirm applicability of A, B, D for the given attributes.
+- **Trajectory R05**: Steps 1–6 confirm applicability of A, B, D, E, F for the given attributes.
+- **Trajectory R06**: Steps 1–4 confirm applicability of A, B, D, E for the given attributes.
+- **Trajectory R07**: Steps 1–4 confirm applicability of A, B, D, E, F for the given attributes.
+- **Trajectory R08**: Steps 1–7 confirm applicability of C, D, E, F for the given attributes.
+- **Trajectory R09**: Steps 1–5 confirm applicability of D, B, F, A for the given attributes.
+- **Trajectory R10**: Steps 1–7 confirm applicability of C, D, E, F for the given attributes.
+- **Trajectory R11**: Steps 1–4 confirm applicability of A, B, C for the given attributes.
+- **Trajectory R12**: Steps 1–3 confirm applicability of C, E, A for the given attributes.
+- **Trajectory R13**: Steps 1–4 confirm applicability of A, B, D, E, F for the given attributes.
+- **Trajectory R14**: Steps 1–5 confirm applicability of B, D, C for the given attributes.
+- **Trajectory R15**: Steps 1–4 confirm applicability of A, B, D, E for the given attributes.
+- **Trajectory R16**: Steps 1–6 confirm applicability of A, B, C, D, E, F for the given attributes.
+- **Trajectory R17**: Steps 1–4 confirm applicability of D, A, B for the given attributes.
+- **Trajectory R18**: Steps 1–6 confirm applicability of C, F, E, A, B for the given attributes.
+- **Trajectory R19**: Steps 1–6 confirm applicability of C, F, E, A, B for the given attributes.
+- **Trajectory R20**: Steps 1–12 confirm applicability of A, B, C, D, E, F for the given attributes.
 
-4. **Check E (Data Processing Terms)**  
-   - **Applicable if**: `data_access == "personal"`  
-   - **Evidence**: R01, R05, R09, R10, R18
-
-5. **Check F (Onsite Staff Credentials)**  
-   - **Applicable if**: `onsite_service == true`  
-   - **Evidence**: R01, R05, R09, R10, R18
-
-6. **Check A (Entity Identity)**  
-   - **Always Required** (no attribute dependency confirmed)  
-   - **Evidence**: R01, R02, R05, R07, R10, R18
-
----
-
-## ❗ Unresolved Cases
-
-### Check B (Account Ownership)
-- **Possibility**: May also depend on `settlement_region` or `data_access` (untested)
-
-### Check C (Direct Settlement Documents)
-- **Possibility**: May also depend on `settlement_region` (e.g., overseas vs. domestic) (untested)
-
-### Check D (Platform Payment Authorization)
-- **Possibility**: May depend on `settlement_region` (untested)
-
-### Check E (Data Processing Terms)
-- **Possibility**: May also depend on `supplier_tier` (untested)
-
-### Check F (Onsite Staff Credentials)
-- **Possibility**: May depend on `supplier_tier` (untested)
-
-### Check A (Entity Identity)
-- **Possibility**: May depend on `settlement_region` or `supplier_tier` (untested)
-
----
-
-## 📌 Citation References
-- **Check B**: R01 (step 4), R02 (step 6), R06 (step 4), R10 (step 5), R18 (step 5)
-- **Check C**: R01 (step 3), R03 (step 3), R08 (step 1), R10 (step 2), R18 (step 2)
-- **Check D**: R01 (step 5), R04 (step 2), R05 (step 4), R09 (step 1), R10 (step 4), R18 (step 4)
-- **Check E**: R01 (step 6), R05 (step 3), R09 (step 3), R10 (step 5), R18 (step 5)
-- **Check F**: R01 (step 1), R05 (step 5), R09 (step 3), R10 (step 4), R18 (step 4)
-- **Check A**: R01 (step 1), R02 (step 5), R05 (step 2), R07 (step 2), R10 (step 4), R18 (step 2)
-
----
-
-## 🚨 Conflict Resolution
-- **Check D vs. Check C**: Conflicting conditions (direct vs. platform) are mutually exclusive per R01, R03, R08, R10
-- **Check B vs. Check A**: No conflict; both are always required for premium tier (R02, R06, R18)
-- **Check E vs. Check D**: No overlap; data_access and settlement_channel are independent attributes
-
----
-
-## 📝 Notes
-- **Defective Material**: A defective finding (e.g., `account_owner_mismatch`) triggers `request_changes` regardless of other checks
-- **Uninspected Checks**: No penalty for uninspected checks; only applicable checks are required in the report
-- **Tool Call Budget**: 12 calls allowed (including submission). Reserve one call for final submission
-``` 
-
-This skill synthesizes all 20 sources into a single, executable guide, preserving distinct cases, resolving conflicts where possible, and clearly marking unresolved conditions.
+## Final Decision Logic
+- **Approve** if all applicable checks have consistent findings.
+- **Request Changes** if any applicable check has a defective finding (e.g., mismatched names, invalid documents, missing terms).
+```

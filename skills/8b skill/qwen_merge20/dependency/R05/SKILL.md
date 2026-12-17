@@ -1,95 +1,68 @@
 
 
 ```markdown
-# Skill: Comprehensive Worksheet Processing for Deliverable Fulfillment
+# Markdown Skill: Work Order Processing Guide
 
 ## Application Procedure
-1. **Inspect Initial State**  
-   Use `inspect` to identify `starting_stock`, `available_outputs`, and missing prerequisites.  
-   - If `dictionary_attached` is missing, execute `load_dictionary` (Rule 1).  
-   - If `source_rows` is missing, execute `expand_store` (Rule 2).  
-   - If `account_expanded` is required, execute `expand_account` (Rule 3).  
-   - If `period_expanded` is required, execute `expand_account` → `expand_period` (Rule 4).  
-   - If `store_expanded` is required, execute `expand_store` (Rule 5).  
-
-2. **Map Dependencies**  
-   - If `mapped_rows` is the deliverable:  
-     - Ensure `dictionary_attached` is present (via `load_dictionary` if missing).  
-     - Ensure `source_rows` is present (via `expand_store` if missing).  
-     - Execute `map_lines` to produce `mapped_rows` (Rule 6).  
-   - If `store_totals` is the deliverable:  
-     - Ensure `dictionary_attached` is present (via `load_dictionary`).  
-     - Ensure `mapped_rows` is present (via `map_lines`).  
-     - Execute `aggregate` to produce `store_totals` (Rule 7).  
-
-3. **Publish**  
-   - Only publish if all required outputs (e.g., `mapped_rows`, `store_totals`, or `account_expanded`) are present.  
-   - Avoid redundant operations (e.g., reusing `expand_store` after it’s already applied).  
+1. **Identify Required Output**: Determine the deliverable from the work order (e.g., `account_expanded`, `mapped_rows`, `store_totals`, etc.).  
+2. **Inspect Initial State**: Use `inspect` to check `available_outputs`, `starting_stock`, and remaining work units.  
+3. **Execute Prerequisites**: Perform required tools in the correct sequence to generate prerequisites (e.g., expansions, dictionary, mappings).  
+4. **Validate Output**: Confirm the required output is available via `inspect`.  
+5. **Publish**: Use `publish` only when the worksheet meets the deliverable.  
 
 ---
 
 ## Conditional Rules
 
-### Rule 1: Dictionary Attachment  
-- **If** `dictionary_attached` is not in `starting_stock` or `available_outputs`:  
-  - Execute `load_dictionary` to attach the dictionary.  
-  - **Failure**: If `load_dictionary` fails (e.g., missing dictionary), void the candidate (per R12).  
+### **Rule 1: Direct Expansion for Deliverables**
+- **If** the target is `account_expanded`, `period_expanded`, or `store_expanded`:  
+  - Execute `expand_account`, `expand_period`, or `expand_store` respectively.  
+  - **Exception**: If `store_expanded` is required, ensure `expand_store` is called **before** `map_lines` (R15).  
+  - **Unresolved**: Expanding multiple groups (e.g., `store` and `period`) may be optional in some contexts.  
 
-### Rule 2: Store Expansion for `source_rows`  
-- **If** `source_rows` is missing and `expand_store` is required:  
-  - Execute `expand_store` to unlock `source_rows` (R05, R08).  
-  - **Failure**: Skipping `expand_store` voids the candidate (R13).  
+### **Rule 2: Dictionary Attachment**
+- **If** the target is `dictionary_attached`:  
+  - Call `load_dictionary` **after** expanding all exposed groups (`account_expanded`, `period_expanded`, `store_expanded`) (R12).  
+  - **Exception**: If `dictionary_attached` is already in `starting_stock`, skip this step.  
+  - **Failure Consequence**: Missing `dictionary_attached` voids `map_lines` (R16).  
 
-### Rule 3: Direct Account Expansion  
-- **If** deliverable is `account_expanded` and no dependencies exist:  
-  - Execute `expand_account` and publish immediately (R01).  
-  - **Exception**: If `mapped_rows` or `store_totals` are required, this step is insufficient (R01).  
+### **Rule 3: Mapping Lines**
+- **If** the target is `mapped_rows`:  
+  - Sequence: `load_dictionary` → `expand_period` → `expand_store` → `map_lines` (R10).  
+  - **Exception**: If `account_expanded` is already present, skip `expand_account` (R10).  
+  - **Failure Consequence**: Missing prerequisites (e.g., `dictionary_attached`, `store_expanded`) voids `map_lines` (R15).  
 
-### Rule 4: Period Expansion Precedence  
-- **If** deliverable is `period_expanded`:  
-  - Execute `expand_account` → `expand_period` → `publish` (R02).  
-  - **Exception**: If `store_expanded` is required, expand `store` first (R13).  
+### **Rule 4: Aggregation for Totals**
+- **If** the target is `store_totals`:  
+  - Sequence: `load_dictionary` → `map_lines` → `aggregate` (R07).  
+  - **Exception**: If `mapped_rows` is already available, skip `map_lines`.  
+  - **Failure Consequence**: Premature `aggregate` use voids the candidate (R17).  
 
-### Rule 5: Store Expansion for Deliverables  
-- **If** deliverable is `store_expanded`:  
-  - Execute `expand_store` directly (R03).  
-  - **Exception**: If `source_rows` is required, `expand_store` unlocks it (R05).  
+### **Rule 5: Source Rows Availability**
+- **If** the target is `source_rows`:  
+  - Expand `store` (`expand_store`) to unlock the output (R08).  
+  - **Unresolved**: Tool `expand_store` may indirectly generate `source_rows`, conflicting with its documented output (`store_expanded`) (R20).  
 
-### Rule 6: Mapping for `mapped_rows`  
-- **If** deliverable is `mapped_rows`:  
-  - Ensure `dictionary_attached` and `source_rows` are present.  
-  - Execute `map_lines` to produce `mapped_rows` (R05, R06).  
-  - **Failure**: Missing `dictionary_attached` or `source_rows` voids the candidate (R15, R16).  
-
-### Rule 7: Aggregation for `store_totals`  
-- **If** deliverable is `store_totals`:  
-  - Ensure `mapped_rows` is present.  
-  - Execute `aggregate` to produce `store_totals` (R07).  
-  - **Exception**: If `store_expanded` is required, skip `aggregate` (R17).  
+### **Rule 6: Publication Conditions**
+- **If** the required output is explicitly listed (e.g., `account_expanded`), publication can proceed immediately (R01).  
+- **If** the required output is an intermediate step (e.g., `mapped_rows`), ensure all prerequisites are met before `publish` (R06).  
+- **Exception**: Extra `inspect` steps are optional but do not invalidate deliverables (R01).  
 
 ---
 
 ## Unresolved Cases
-
-1. **Order of Group Expansions**:  
-   - Conflicting evidence: R02 (period before store), R13 (store before period), and R08 (period, store, account).  
-   - **Resolution**: Prioritize `expand_store` if `source_rows` is required; otherwise, follow the outermost group rule (R10).  
-
-2. **Redundant Operations**:  
-   - If an output (e.g., `account_index`) is already in `starting_stock`, skip its generating tool (e.g., `index_accounts`) to avoid voiding (R14).  
-
-3. **Tool-Specific Constraints**:  
-   - `map_lines` fails without `source_rows` (R15) or `dictionary_attached` (R16).  
-   - `expand_period` voids the candidate if `mapped_rows` is missing (R11).  
-
-4. **Generalization Limits**:  
-   - Rules apply only to deliverables explicitly mentioned (e.g., `mapped_rows`, `store_expanded`).  
-   - Sequences like `expand_account → expand_period` are valid for period-specific deliverables but may vary for others.  
+1. **Order of Expansions**: If multiple groups (e.g., `store`, `period`) are required, the sequence may affect efficiency (R02, R13).  
+2. **Dictionary Dependency**: Whether `load_dictionary` is always required for `map_lines` or if it can be skipped if the dictionary is pre-attached (R19).  
+3. **Aggregate Necessity**: Whether `aggregate` is strictly required for `store_totals` or if it can be omitted in some contexts (R17).  
+4. **Tool Documentation Discrepancies**: `expand_store` may generate `source_rows` despite its documented output of `store_expanded` (R20).  
+5. **Prerequisite Overlap**: If `account_expanded` or `period_expanded` are already present in `starting_stock`, their expansion may be optional (R09).  
 
 ---
 
-## Notes  
-- **Efficiency**: Minimize calls by reusing existing outputs (e.g., skip `load_dictionary` if `dictionary_attached` is already present).  
-- **Failure Handling**: A voided candidate in one case does not invalidate the skill for others.  
-- **Context-Specific**: This skill is tailored to the observed instance and may require adjustments for new deliverables.  
-```
+## Notes
+- **Single-Use Constraint**: Applying a tool already performed by the supplier or during this order voids the candidate (R01).  
+- **Resource Limits**: Work units are finite; prioritize critical steps (e.g., `map_lines`, `aggregate`) to avoid voids (R17).  
+- **Generalization Limitation**: Rules are derived from specific instances (e.g., R01–R20) and may not apply universally.  
+``` 
+
+This skill synthesizes overlapping guidance into executable steps, preserves distinct cases, and highlights unresolved dependencies while adhering to the task constraints.

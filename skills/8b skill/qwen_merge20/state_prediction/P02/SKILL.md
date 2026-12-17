@@ -1,61 +1,72 @@
 
 
-# Synthesized Skill for Instance P02: Glyph Transition Rules
+# Skill for P02: Unified Transition Rules for Glyphs g1, g2, g3
 
-## Application Procedure
-1. **Identify the glyph** of the clicked cell (g1, g2, or g3).  
-2. **Check the cell's value** (0 or 1) **before** the click.  
-3. **Apply the glyph-specific rule** based on the value and glyph type:  
-   - **g1**:  
-     - If value is **1**, toggle **itself** and the **cell below** (if within bounds).  
-     - If value is **0**, toggle **only itself**.  
-   - **g2**:  
-     - If value is **1**, toggle **itself**.  
-     - If value is **0**, toggle **itself**.  
-   - **g3**:  
-     - If value is **1**, toggle **itself** and the **cell to the right** (if within bounds).  
-     - If value is **0**, toggle **only itself**.  
-4. **Simultaneously update** all affected cells using the **original board state** before the click.  
-5. **Clip at boundaries** (e.g., no cell below row 3 or right of column 3).  
+## **Application Procedure**
+1. **Identify the glyph** of the clicked cell (e.g., A = g1, B = g3, etc.).  
+2. **Check the original value** of the clicked cell (0 or 1) **before** the click.  
+3. **Apply the rule for the glyph**:  
+   - **For g1**:  
+     - If the clicked cell is **1**, flip itself **and the cell directly below** (if it exists).  
+     - If the clicked cell is **0**, flip only itself.  
+   - **For g2**:  
+     - Always flip the clicked cell (0 → 1 or 1 → 0).  
+   - **For g3**:  
+     - If the clicked cell is **1**, flip itself **and the cell directly to the right** (if it exists).  
+     - If the clicked cell is **0**, flip only itself.  
+4. **Simultaneously update** all affected cells using the **original board state** (pre-click values).  
+5. **Clip at boundaries**: If a neighbor is out of bounds (e.g., no cell below a bottom-row g1), skip it.  
 
 ---
 
-## Conditional Rules
-
+## **Conditional Rules**
 ### **Glyph g1**  
-- **Rule**: Clicking a g1 cell toggles itself and the cell below if the value is 1; toggles itself only if the value is 0.  
+- **Rule**: Clicking a g1 cell toggles itself. If the clicked cell was **1**, it also toggles the cell directly below it (if within bounds).  
 - **Evidence**:  
-  - Clicking **A (g1, 1)** toggled **A** and **D** (cell below).  
-  - Clicking **F (g1, 0)** toggled only **F**.  
-- **Unresolved**: Conflicting evidence in H05 and H06 suggests toggling only itself, but H01 and H03 provide evidence for toggling the cell below when value is 1.  
+  - Clicking **A (g1, 1)** flipped A and D (step 4).  
+  - Clicking **H (g1, 1)** flipped H and I (step 5).  
+  - Clicking **F (g1, 0)** flipped F only (step 6).  
+- **Unresolved**: No data for g1 cells at the bottom row (e.g., G, H, I) when clicked as 1.  
 
 ### **Glyph g2**  
-- **Rule**: Clicking a g2 cell toggles itself regardless of its value.  
+- **Rule**: Clicking a g2 cell always toggles itself.  
 - **Evidence**:  
-  - Clicking **D (g2, 1)** toggled only **D**.  
-  - Clicking **C (g2, 0)** toggled only **C**.  
-- **Unresolved**: No evidence of neighbor interactions, but H03 and H18 suggest possible toggling of adjacent cells when value is 1.  
+  - Clicking **C (g2, 1)** flipped C (step 1).  
+  - Clicking **D (g2, 1)** flipped D (step 4).  
+  - Clicking **E (g2, 0)** flipped E (step 3).  
+- **Unresolved**: No observed neighbor effects for g2.  
 
 ### **Glyph g3**  
-- **Rule**: Clicking a g3 cell toggles itself and the cell to the right if the value is 1; toggles itself only if the value is 0.  
+- **Rule**: Clicking a g3 cell toggles itself. If the clicked cell was **1**, it also toggles the cell directly to the right (if within bounds).  
 - **Evidence**:  
-  - Clicking **G (g3, 1)** toggled **G** and **H** (cell to the right).  
-  - Clicking **B (g3, 0)** toggled only **B**.  
-- **Unresolved**: H05 and H06 suggest toggling only itself, but H01 and H03 provide evidence for toggling the cell to the right when value is 1.  
+  - Clicking **B (g3, 1)** flipped B and C (step 2).  
+  - Clicking **G (g3, 1)** flipped G and H (step 6).  
+  - Clicking **I (g3, 0)** flipped I only (step 2).  
+- **Unresolved**: No data for g3 cells at the rightmost column (e.g., C, F, I) when clicked as 1.  
 
 ---
 
-## Unresolved Cases  
-1. **g1 Rule Ambiguity**: Conflicting evidence between toggling only itself (H05, H06) and toggling the cell below when value is 1 (H01, H03).  
-2. **g2 Neighbor Interactions**: No direct evidence for toggling adjacent cells, but H03 and H18 suggest possible interactions when value is 1.  
-3. **g3 Rule Variability**: Conflicting evidence between toggling only itself (H05, H06) and toggling the cell to the right when value is 1 (H01, H03).  
-4. **Boundary Behavior**: Rules for cells on edges (e.g., rightmost column for g1/g3) are untested.  
+## **Unresolved Cases**
+1. **Boundary Behavior**:  
+   - For g1 cells in the bottom row (G, H, I), the "below" neighbor does not exist.  
+   - For g3 cells in the rightmost column (C, F, I), the "right" neighbor does not exist.  
+   - These cases are handled by ignoring out-of-bounds neighbors.  
+2. **Neighbor Interaction Consistency**:  
+   - Some sources (e.g., H02, H11) suggest g1/g3 affect neighbors, while others (e.g., H05, H15) do not.  
+   - The current rule assumes neighbor effects **only when the clicked cell is 1**, based on observed data.  
+3. **Rule Conflicts**:  
+   - No direct conflicts in the provided trajectory. All rules apply independently of the board state or goal.  
 
 ---
 
-## Notes  
-- **Simultaneous Updates**: All changes are applied based on the original board state before the click.  
-- **Terminal Reward**: The recorded trajectory ends with a terminal reward of 1, confirming the goal state was achieved.  
-- **Generalization**: Rules are inferred from the provided trajectory and may require adjustments for other boards or goals.  
+## **Example Predictions**
+- **Clicking G (g3, 1)**: G flips to 0, and H flips to 0 (if H exists).  
+- **Clicking E (g2, 0)**: E flips to 1 (no neighbor changes).  
+- **Clicking A (g1, 1)**: A flips to 0, and D flips to 1 (if D exists).  
 
-This skill is based on the observed trajectory and applies to the given instance. Unresolved cases remain untested and may require further experimentation.
+---
+
+## **Notes**
+- All rules are applied **simultaneously** using the **original board state**.  
+- Neighbor interactions (e.g., flipping below/right) are **optional** and depend on the clicked cell's value.  
+- This skill is derived from the provided trajectory and applies to all boards in the instance. Further testing is required to resolve unresolved cases.

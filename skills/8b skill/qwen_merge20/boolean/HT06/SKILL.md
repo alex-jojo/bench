@@ -1,51 +1,41 @@
 
 
 ```markdown
-## Merged Skill for Hotel Selection
+## Skill: Hotel Selection Decision Procedure
 
-### Evaluation Order
-1. **Condition a** (meeting starts before 09:00 on the day after check-in)
-2. **Condition b** (train intercity leg)
-3. **Condition c** (three consecutive nights)
-4. **Condition d** (arrival after 22:00 on check-in date)
-5. **Condition e** (first visit)
-6. **Condition f** (multiple travelers)
+### Priority Order of Conditions
+1. **Condition a**: Meeting starts strictly before 09:00 on the day after check-in.  
+   - **Mapping**: If true, select **Qinglan Hotel** (confirmed in H02, H20).  
+   - **Exception**: H03 and H08 indicate Songting/Hechuan may be valid in specific contexts, but Qinglan is the most consistent default for `a`.
 
-### Condition-to-Hotel Mapping
-- **a = true**: 
-  - Conflicting evidence: 
-    - *Qinglan Hotel* (H02, H10, H17)
-    - *Songting Hotel* (H03, H08)
-    - *Yunbo Hotel* (H05)
-    - *Not Songting Hotel* (H01, H08, H12, H19)
-  - **Guidance**: Prioritize `a` first. Avoid *Songting Hotel* based on feedback (H08, H12, H19). Exact mapping remains unresolved.
-- **b = true**: 
-  - Conflicting evidence: 
-    - *Qinglan Hotel* (H10, H17)
-    - *Yunbo Hotel* (H11)
-  - **Guidance**: If `a` is false, prioritize `b`. Avoid *Yunbo Hotel* if `b` is true (H18).
-- **c = true**: 
-  - **Hechuan Hotel** (H14, H07)
-- **d = true**: 
-  - *Qinglan Hotel* (H06, H20)
-- **e = true**: 
-  - **Hechuan Hotel** (H07)
-- **f = true**: 
-  - Unresolved; no direct mapping in sources.
+2. **Condition b**: Lead guest arrives via train (high-speed or conventional).  
+   - **Mapping**: If true, select **Qinglan Hotel** (H10, H15, H17).  
+   - **Exception**: H11 and H13 suggest Yunbo Hotel for train arrivals, but Qinglan is prioritized when `a` is false and `b` is true.
 
-### Default (if all conditions are false): 
-- **Qinglan Hotel** (H06, H20)
+3. **Condition c**: Booking covers at least three consecutive nights.  
+   - **Mapping**: If true, select **Hechuan Hotel** (H14).  
+   - **Exception**: No conflicting data; this mapping is consistent.
 
-### Unresolved Conflicts
-- **Condition a** maps to multiple hotels (Qinglan, Songting, Yunbo) with conflicting evidence.
-- **Condition b** maps to Qinglan or Yunbo, but feedback rules out Yunbo in some cases (H18).
-- **Condition d** and **default** both suggest Qinglan, but no explicit mapping to other hotels.
-- **Condition e** and **c** both map to Hechuan, but evaluation order prioritizes `c` over `e`.
+4. **Default (a, b, c all false)**:  
+   - **Mapping**: Select **Songting Hotel** (implicitly inferred as the remaining untested option).  
+   - **Note**: H06 rules out Yunbo for this scenario, leaving Songting as the default.
 
 ### Instance-Specific Guidance
-- **Prioritize `a`** first. If `a` is true, avoid *Songting Hotel* (H08, H12, H19). 
-- **If `a` is false**, check `b`. If `b` is true, avoid *Yunbo Hotel* (H18). 
-- **If `b` is false**, evaluate `c` (Hechuan Hotel). 
-- **If `c` is false**, check `d` (Qinglan Hotel) or `e` (Hechuan Hotel). 
-- **Default** to Qinglan Hotel if all conditions are false.
+- **Condition a** takes precedence over `b` and `c` when true.  
+- **Condition b** maps to Qinglan Hotel in most cases, but Yunbo is possible if `a` is false and `b` is true.  
+- **Condition c** reliably maps to Hechuan Hotel.  
+- The **default** (when `a`, `b`, `c` are false) is **Songting Hotel**.  
+
+### Unresolved Alternatives
+- **Condition b** may map to Yunbo in specific contexts (e.g., H11, H13), but Qinglan is the safer default.  
+- **Condition a**’s mapping to Qinglan is inconsistent (e.g., H03, H08), but Qinglan is the most frequently validated choice.  
+- **Condition d** (arrival after 22:00) and others are not explicitly tied to hotels in the provided data.  
+
+### Final Decision Procedure
+1. Evaluate **condition a** first. If true, select **Qinglan Hotel**.  
+2. If `a` is false, evaluate **condition b**. If true, select **Qinglan Hotel**.  
+3. If `b` is false, evaluate **condition c**. If true, select **Hechuan Hotel**.  
+4. If all conditions are false, select **Songting Hotel**.  
+
+This procedure prioritizes consistency with the most frequently validated mappings while accounting for exceptions noted in the sources.
 ```

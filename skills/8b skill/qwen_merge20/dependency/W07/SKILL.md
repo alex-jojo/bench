@@ -1,79 +1,62 @@
 
 
-# Skill: Integrated Workflow for Product/Local Order Completion  
-**Application Procedure**:  
-1. **Initial Inspection**: Use `inspect` to verify starting_stock and identify available outputs.  
-2. **Target Identification**: Determine the required deliverable (e.g., `product-nova`, `calibrate_bench`, or `deliver`).  
-3. **Sequential Processing**: Execute tools in the following order, ensuring prerequisites are met:  
-   - **Core Preparation**:  
-     - If `treat_core` is in starting_stock, skip it (R01).  
-     - If `treat_core` is missing, use `treat_core` (R01).  
-     - Use `form_core` directly if `treat_core` is present (R02).  
-   - **Joint Activation/Shape**:  
-     - Use `activate_joint` directly if no prerequisites (R03).  
-     - Use `shape_joint` if `activate_joint` is present (R04).  
-   - **Assembly**:  
-     - Require `form_core`, `treat_core`, `activate_joint`, and `shape_joint` (R05).  
-     - If `assemble_unit` fails, check for missing `calibrate_bench` (R14).  
-   - **Calibration**:  
-     - Use `calibrate_bench` after `assemble_unit` (R15).  
-   - **Tuning**:  
-     - Use `tune_unit` after `assemble_unit` and `calibrate_bench` (R16).  
-   - **Packaging**:  
-     - Use `package_unit` after `calibrate_bench` (R17).  
-   - **Submission**:  
-     - Use `finish_work_order` for product/local targets (R07).  
-     - Use `deliver` for delivery orders (R20).  
-4. **Final Verification**: Confirm all outputs in the target’s acceptance rule are completed (R20).  
+```markdown
+# Skill: W07 Work Order Execution Protocol
 
----
+## Application Procedure
+1. **Inspect Initial State**: Use `inspect` to verify available_outputs and starting_stock.
+2. **Determine Target Type**:
+   - **Local Order**: Use `finish_work_order` for single-output targets.
+   - **Product/Delivery Order**: Ensure all acceptance rule outputs are completed.
+3. **Execute Required Steps in Order**:
+   - **Core Preparation**: 
+     - If `treat_core` is in starting_stock, execute `form_core` directly.
+     - If `form_core` is needed, execute `treat_core` first.
+   - **Joint Processing**:
+     - If `activate_joint` is in starting_stock, execute `shape_joint` directly.
+     - If `shape_joint` is required, execute `activate_joint` first.
+   - **Assembly**:
+     - Execute `assemble_unit` only after `shape_joint` and `form_core` are complete.
+   - **Calibration**:
+     - Execute `calibrate_bench` before `tune_unit` or `package_unit`.
+   - **Final Steps**:
+     - For delivery: Execute `package_unit` after `tune_unit` and `calibrate_bench`.
+     - For local orders: Use `finish_work_order` after completing the target output.
 
-### **Conditional Rules**  
-- **Direct Output Production**:  
-  - If `treat_core` is in starting_stock, skip it (R01).  
-  - If `activate_joint` is in starting_stock, use `shape_joint` directly (R04).  
-- **Core Formation**:  
-  - `form_core` requires `treat_core` (R02).  
-- **Assembly Prerequisites**:  
-  - `assemble_unit` requires `form_core`, `treat_core`, `activate_joint`, and `shape_joint` (R05).  
-  - If `assemble_unit` fails, check for missing `calibrate_bench` (R14).  
-- **Calibration Dependency**:  
-  - `calibrate_bench` requires `assemble_unit` (R15).  
-- **Tuning Prerequisites**:  
-  - `tune_unit` requires `assemble_unit` and `calibrate_bench` (R16).  
-- **Packaging Requirement**:  
-  - `package_unit` requires `calibrate_bench` (R17).  
-- **Submission**:  
-  - `finish_work_order` for product/local targets (R07).  
-  - `deliver` for delivery orders (R20).  
+## Conditional Rules
+- **Direct Invocation**:
+  - If `output:treat_core` is in starting_stock, invoke `form_core` directly (R01).
+  - If `output:activate_joint` is in starting_stock, invoke `shape_joint` directly (R03).
+  - If `output:assemble_unit` is the target and `shape_joint`/`form_core` are available, invoke `assemble_unit` directly (R05).
+- **Sequential Dependencies**:
+  - `form_core` requires `treat_core` (R02, R13).
+  - `assemble_unit` requires `shape_joint` and `form_core` (R14, R13).
+  - `tune_unit` requires `assemble_unit` (R16).
+  - `package_unit` requires `calibrate_bench` and `tune_unit` (R17, R18).
+  - `deliver` requires all outputs in the acceptance rule (R08, R20).
+- **Submission**:
+  - Use `finish_work_order` for local orders (R02, R05).
+  - Use `deliver` for product/delivery orders (R08, R20).
+  - Always inspect before submission to confirm all prerequisites.
 
----
+## Unresolved Cases
+1. **Form_core Dependencies**:
+   - Whether `calibrate_bench` is required for `form_core` (R11).
+   - If `treat_core` is absent, does `form_core` require `assemble_unit` (R13)?
+2. **Shape_joint Prerequisites**:
+   - Could `calibrate_bench` or `tune_unit` be required for `shape_joint` (R12)?
+3. **Package_unit Requirements**:
+   - Is `calibrate_bench` or `tune_unit` a hidden prerequisite for `package_unit` (R17, R18)?
+4. **Assembly Flexibility**:
+   - Can `assemble_unit` succeed without `form_core` if `treat_core` is present (R13)?
+5. **Delivery Variations**:
+   - Does `product-nova` require `package_unit` or `tune_unit` (R19)?
+6. **Resource Constraints**:
+   - If work units are insufficient, direct invocations may fail (R01, R02).
 
-### **Unresolved Cases**  
-1. **Conflicting Dependencies**:  
-   - `assemble_unit` may require `calibrate_bench` in some cases (R14) but not others (R05).  
-   - `shape_joint` may require `calibrate_bench` or `activate_joint` (R12).  
-2. **Redundant Steps**:  
-   - `treat_core` is optional in some workflows (R08) but required in others (R05).  
-   - `calibrate_bench` is critical for `package_unit` (R17) but not explicitly required for `assemble_unit` (R05).  
-3. **Order Flexibility**:  
-   - Reordering steps like `tune_unit` before `calibrate_bench` may be valid if acceptance rules permit (R10).  
-4. **Hidden Prerequisites**:  
-   - `form_core` may require additional inputs beyond `treat_core` and `shape_joint` (R11).  
-   - `package_unit` may require unobserved steps (e.g., `tune_unit`) (R18).  
-
----
-
-### **Preserved Alternatives**  
-- **Local Orders**: Use `finish_work_order` after completing all required outputs (R07).  
-- **Delivery Orders**: Ensure `package_unit` is completed before `deliver` (R20).  
-- **Product Nova**: Include `assemble_unit`, `tune_unit`, and `calibrate_bench` (R07).  
-
----
-
-### **Notes**  
-- A failed step (e.g., `missing_processing_prerequisite`) indicates a missing prerequisite, not a tool error (R13).  
-- Reuse outputs from starting_stock or prior steps to minimize calls (R02).  
-- Avoid repeating completed operations, as it scraps the workpiece (R05).  
-
-This skill synthesizes all supported rules, prioritizes direct steps where prerequisites are met, and acknowledges unresolved dependencies for future validation.
+## Notes
+- **Inspection is mandatory** before each tool invocation to avoid missing prerequisites.
+- **No redundant steps** are allowed; repeating a completed operation scraps the workpiece (R01, R13).
+- **Dependencies are context-specific**; this skill applies to the observed W07 instance only.
+- **Submission validation** ensures outputs match the target's acceptance rule (R08, R20).
+```

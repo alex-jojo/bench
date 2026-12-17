@@ -1,76 +1,83 @@
 
 
-```markdown
-# Skill: Comprehensive Worksheet Processing for Deliverables
+# Markdown Skill: Work Order Processing Workflow
 
 ## Application Procedure
-1. **Inspect Initial State**: Use `inspect` to verify `available_outputs`, `starting_stock`, and remaining work units.
-2. **Determine Deliverable**: Identify the required output (e.g., `store_expanded`, `mapped_rows`, `store_totals`).
-3. **Execute Conditional Steps**: Follow the rules below based on the deliverable.
-4. **Publish**: Use `publish` only when the worksheet meets the deliverable criteria.
+1. **Inspect Initial State**: Use `inspect` to determine available outputs and remaining resources.
+2. **Check Required Output**: Identify the target deliverable (e.g., `store_expanded`, `mapped_rows`, `dictionary_attached`).
+3. **Follow Conditional Rules**: Execute steps based on the required output and available prerequisites.
+4. **Publish When Ready**: Use `publish` only when the worksheet meets the deliverable criteria.
+
+---
 
 ## Conditional Rules
-### 1. **Direct Expansion for Single Group Output**
-- **If** target is `store_expanded`, `account_expanded`, or `period_expanded`:
-  - Execute `expand_store`, `expand_account`, or `expand_period` respectively.
-  - **Publish** immediately after expansion (no additional steps needed).
-  - **Exception**: If multiple expansions (e.g., `store_expanded` + `account_expanded`) are required, expand each group sequentially before publishing.
 
-### 2. **Dictionary-Driven Mapping for `mapped_rows`**
-- **If** target is `mapped_rows`:
-  - **Prerequisite**: Ensure `account_expanded` and `period_expanded` are in `starting_stock`.
-  - Execute: `load_dictionary` → `expand_period` → `map_lines`.
-  - **Publish** after `map_lines` completes.
-  - **Exception**: If `source_rows` is already available, skip `expand_period` and `map_lines` (but this is untested).
+### **Rule 1: Direct Expansion for Store/Account/Period**
+- **If** the required output is `store_expanded`, `account_expanded`, or `period_expanded`:
+  - Apply `expand_store`, `expand_account`, or `expand_period` directly.
+  - **Publish immediately** if no further processing is needed (e.g., R01, R02, R03).
+  - **Exception**: If nested expansions (e.g., store → period) are required, expand outermost groups first (R08).
 
-### 3. **Aggregation for `store_totals`**
-- **If** target is `store_totals`:
-  - **Prerequisite**: Ensure `account_expanded`, `period_expanded`, and `store_expanded` are in `starting_stock`.
-  - Execute: `load_dictionary` → `expand_period` → `map_lines` → `aggregate`.
-  - **Publish** after `aggregate` completes.
-  - **Exception**: If `source_rows` is already available, skip `map_lines` (but this is untested).
+### **Rule 2: Dictionary Attachment for Mapping**
+- **If** the required output is `dictionary_attached`:
+  - Execute `load_dictionary` to attach the account dictionary.
+  - **Publish immediately** if no additional steps are needed (R04).
+  - **Exception**: If mapping or aggregation is required, load the dictionary first (R05, R06).
 
-### 4. **Source Rows for Publication**
-- **If** target is `source_rows`:
-  - Execute: `expand_store` → `expand_account` → `expand_period`.
-  - **Publish** after `expand_period` completes.
-  - **Exception**: If `source_rows` appears after fewer expansions (e.g., only `expand_period`), confirm via `inspect`.
+### **Rule 3: Mapping Workflow**
+- **If** the required output is `mapped_rows`:
+  1. Ensure `dictionary_attached` is present (via `load_dictionary`).
+  2. Expand `period` to unlock `source_rows` (R05, R10).
+  3. Apply `map_lines` to assign reporting lines.
+  4. **Publish** once `mapped_rows` is generated.
+  - **Exception**: If `source_rows` are already available, skip period expansion (R20).
 
-### 5. **Dictionary Attachment for Deliverables**
-- **If** target requires `dictionary_attached`:
-  - Execute `load_dictionary` immediately before `publish`.
-  - **Exception**: If `dictionary_attached` is already in `starting_stock`, skip this step.
+### **Rule 4: Aggregation for Store Totals**
+- **If** the required output is `store_totals`:
+  1. Ensure `dictionary_attached` is present.
+  2. Execute `map_lines` to generate `mapped_rows`.
+  3. Apply `aggregate` to produce `store_totals`.
+  4. **Publish** once `store_totals` is available (R07).
 
-### 6. **Prerequisite Checks**
-- **Always Verify**: 
-  - `map_lines` requires `source_rows` and `account_index`.
-  - `aggregate` requires `mapped_rows`.
-  - `expand_account` requires `mapped_rows`.
-  - `expand_period` requires `account_expanded` and `dictionary_attached`.
+### **Rule 5: Avoid Redundant Operations**
+- **If** an operation's output is already present in `starting_stock` or `available_outputs`:
+  - Reapplying the tool voids the candidate (R14).
+  - **Exception**: If the output is incomplete or invalid, reapplication may be necessary (R15).
 
-### 7. **Single-Use Constraints**
-- If an operation (e.g., `expand_store`) has already been applied, reapplying it voids the candidate. Always check `available_outputs` before executing tools.
+### **Rule 6: Prerequisite Validation**
+- **If** `map_lines` or `expand_period` is required:
+  - Ensure `dictionary_attached` is present before applying these tools (R13, R16).
+- **If** `expand_account` is required:
+  - Ensure `source_rows` and `dictionary_attached` are available (R11).
+
+---
 
 ## Unresolved Cases
-- **Multiple Group Expansions**: No evidence confirms if expanding multiple groups (e.g., `store_expanded` + `account_expanded`) is mandatory or optional for deliverables like `source_rows`.
-- **Redundant Steps**: Some workflows (e.g., R05) skip `expand_account` if `account_expanded` is in `starting_stock`, but this may not generalize.
-- **Hidden Dependencies**: Tools like `expand_period` may rely on unlisted prerequisites (e.g., `dictionary_attached`), but this is unconfirmed.
-- **Order of Operations**: The sequence of expansions (e.g., `store` vs. `account`) may affect outcomes, but no definitive rule exists.
-- **Publication Rejection**: If `publish` fails, the cause could be missing outputs (e.g., `period_expanded`) or incorrect formatting, but the exact mechanism is unclear.
 
-## Evidence-Based Exclusions
-- **Unnecessary Steps**: 
-  - `map_lines` is not required for `store_expanded` (R01).
-  - `load_dictionary` is not required for `period_expanded` (R03).
-- **Void Risks**: 
-  - `expand_account` fails if `mapped_rows` is missing (R11).
-  - `index_accounts` fails if `dictionary_attached` is absent (R14).
-- **Success Validation**: 
-  - `publish` succeeds only when all required outputs (e.g., `store_totals`) are available.
-  - `inspect` confirms availability of intermediate outputs (e.g., `mapped_rows`) before proceeding.
+1. **Nested Expansion Dependency**: 
+   - Uncertain if `store_expanded` requires `period_expanded` (R02 vs. R03). 
+   - **Evidence**: R02 succeeds without `period_expanded`, but R03 requires it for publication.
+
+2. **Period Expansion Necessity**:
+   - Uncertain if `expand_period` is strictly required for `period_expanded` (R18). 
+   - **Evidence**: R18 fails without `period_expanded`, but R03 succeeds with it.
+
+3. **Mapping Prerequisites**:
+   - Uncertain if `source_rows` alone is sufficient for publication (R20). 
+   - **Evidence**: R20 rejects publication despite `source_rows`, suggesting additional steps may be required.
+
+4. **Tool Order Flexibility**:
+   - Uncertain if `expand_account` can precede `load_dictionary` (R11 vs. R12). 
+   - **Evidence**: R11 fails without `dictionary_attached`, while R12 voids the candidate after `expand_account`.
+
+---
+
+## Output Requirements
+- **Publication**: Only valid when the worksheet contains the required deliverable (e.g., `store_expanded`, `mapped_rows`, `dictionary_attached`).
+- **Work Unit Costs**: Each tool application costs 1 work unit; insufficient units render actions ineffective.
+
+---
 
 ## Notes
-- **Generalization Limitations**: This skill is derived from a single instance (R04) and may not apply to all scenarios. Test for variations in `starting_stock` or deliverable requirements.
-- **Work Unit Management**: Avoid unnecessary steps to conserve work units. For example, skip `inspect` if the deliverable is known to be achievable in 2 calls (R01).
-- **Error Handling**: If a step fails (e.g., `expand_period` voids the candidate), revert to earlier steps or adjust prerequisites (e.g., attach `dictionary_attached`).
-```
+- This skill is context-specific to the described task and does not generalize to all scenarios.
+- Conflicts between rules are resolved based on evidence from trajectories (e.g., R01 vs. R03). Remaining ambiguities are explicitly noted.

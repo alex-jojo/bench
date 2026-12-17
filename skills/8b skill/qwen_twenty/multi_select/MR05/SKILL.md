@@ -1,541 +1,556 @@
 <trajectory_skill id="R01">
 
 
-### Skill: Device Configuration for Breakout Groups
+### Skill: Device Enablement for Large Meetings with Breakout Groups
 
-**Supported Rules:**
-- **Device 'a' must be on** when `breakout_groups` is true.  
-- **Device 'b' must be on** when `breakout_groups` is true.  
-- **Devices 'd' and 'x' must be off** when `breakout_groups` is true.  
+**Supported Rules:**  
+1. **Large Meeting (large_meeting = true):**  
+   - **Required Devices:** Main lighting (`a`) and door occupancy sign (`b`) are always enabled.  
+   - **Unresolved Alternative:** Projector (`c`) may be required for breakout groups, but evidence does not confirm this.  
+
+2. **Breakout Groups (breakout_groups = true):**  
+   - **Untested Possibility:** Shared whiteboard link (`f`) might be needed for group collaboration, but no explicit evidence rules it out.  
+   - **Excluded Device:** Video conferencing terminal (`d`) is unnecessary when `remote_attendees = false` (as in this case).  
+
+3. **No Training/No Presentation:**  
+   - **Excluded Device:** Lectern amplification (`e`) and decorative lights (`y`) are not required.  
+
+**Evidence from Trajectory (R01):**  
+- Enabled `b` (door sign) and `a` (lighting) correctly for large groups.  
+- Enabled `d` (video conferencing) and `x` (music) unnecessarily, as `remote_attendees = false` and music is optional.  
+- Failed to enable `c` (projector) or `f` (whiteboard link), which could be critical for breakout groups.  
+
+**Unresolved Cases:**  
+- Whether `c` (projector) is required for breakout groups (no explicit policy guidance).  
+- Whether `f` (whiteboard link) is necessary for collaboration in breakout groups.  
 
 **Applicability:**  
-These rules apply specifically to the booking attribute `breakout_groups = true`. Other attributes (e.g., `presentation`, `remote_attendees`, etc.) do not override this configuration in the observed trajectory.  
-
-**Evidence:**  
-- In **R01**, `breakout_groups = true`, and the successful setup required turning **'a' on** (initially off), **'b' on** (initially on), and **'d' and 'x' off** (initially on). The reward points confirm these changes were critical to achieving the target state.  
-- The final `on` list after `ready()` was `["a", "b"]`, aligning with the rules.  
-
-**Unresolved Alternatives:**  
-- **Device 'b' might be always on** regardless of `breakout_groups`, but this is not confirmed by other trajectories.  
-- **Devices 'd' and 'x' could depend on additional attributes** (e.g., `training` or `large_meeting`), but no evidence exists in this instance to support such dependencies.  
-
-**Excluded Possibility:**  
-- The setup does **not** require `presentation` or `remote_attendees` to be true for these rules to apply, as the trajectory succeeded without those attributes.  
-
-**Limitation:**  
-This skill is derived from a single instance and cannot establish universal rules. Other scenarios with `breakout_groups = true` may involve different device configurations.
+This rule set applies to large meetings with breakout groups and no remote attendees. Devices like `d` and `x` should be excluded, while `c` and `f` remain untested but plausible.
 </trajectory_skill>
 
 <trajectory_skill id="R02">
 
 
-### Skill: Room Setup for Training with Breakout Groups  
-**Rules:**  
-- **Device `e` must be on** when `training` is true.  
-- **Devices `a`, `d`, and `x` must be off** when `training` is true and `breakout_groups` is true.  
-- **Device `b`'s state is unresolved**; evidence does not confirm whether it should be on or off.  
+### Skill: Large Group with Presentation Requires Projector and Lighting  
+**Applicability**: When `large_meeting` is true and `presentation` is true, the projector (`c`) and main lighting (`a`) are required.  
+**Evidence**:  
+- Enabled `c` (projector) and `a` (lighting) in the trajectory, both rewarded (reward=1).  
+- Final on-list included these devices, confirming their necessity for the recorded conditions.  
+- `b` (door occupancy sign) was enabled but not explicitly tied to the attributes in this case, leaving its inclusion as an untested possibility.  
 
-**Observations:**  
-- The trajectory shows `e` was initially off but turned on (rewarded), aligning with the rule that `e` must be on for training.  
-- `a`, `d`, and `x` were initially on but turned off (rewarded), suggesting they should be off for this setup.  
-- `b` remained on throughout, but no evidence confirms its required state.  
+**Excluded Alternatives**:  
+- Video conferencing terminal (`d`) and shared whiteboard link (`f`) are not required here, as `remote_attendees` is false and `breakout_groups` is false.  
+- Training-related devices are irrelevant since `training` is false.  
 
-**Unresolved Cases:**  
-- The final state included `b` and `e` but failed the task, implying another device (e.g., `c` or `f`) might be required, or `b` should be off.  
-- The policy’s dependency on `breakout_groups` (true) and `training` (true) does not explicitly address `b`, leaving its state ambiguous.  
+**Unresolved**:  
+- The role of `b` (door occupancy sign) for large groups remains untested. This case does not confirm or refute its necessity.  
+- Background music (`x`) and decorative lights (`y`) are not addressed in the trajectory, preserving alternative explanations.  
 
-**Excluded Possibility:**  
-- The task failure is not due to `e` being off (it was on) or `a`, `d`, `x` being on (they were off). Instead, it likely stems from an unaddressed device requirement or `b`’s incorrect state.  
-
-**Citation:**  
-- Trajectory `R02` confirms `e` must be on and `a`, `d`, `x` must be off. The final state’s incomplete setup (with `b` on) highlights unresolved dependencies.
+**Citation**: Trajectory `R02` (steps 1–4, outcome `task_success`=true).
 </trajectory_skill>
 
 <trajectory_skill id="R03">
 
 
-### Provisional Skill: Device Configuration for Breakout Groups and Large Meetings  
+### Provisional Skill: Device Requirements for Training Sessions with Large Groups and Presentations
+
 **Supported Rules:**  
-1. **Breakout Groups (true) → Devices a, b, c must be on.**  
-   - Evidence: The trajectory shows these devices were turned on (steps 1–3), earning reward points, and remained on in the final state.  
-2. **Large Meeting (true) → Devices f and y must be off.**  
-   - Evidence: The trajectory includes turning off f and y (steps 4–5), earning reward points, and they were off in the final state.  
-3. **Presentation (true) → Device e must be on.**  
-   - Evidence: Device e was left on in the final state, aligning with the initial setup (initial_on included e).  
+For a training session (`training = true`) with a large group (`large_meeting = true`) and a presentation (`presentation = true`), the required devices are:  
+- **Projector (c)**: Necessary for the presentation.  
+- **Lectern amplification (e)**: Likely required for training sessions to ensure audio clarity.  
+- **Door occupancy sign (b)**: Mandatory for large groups to manage room access.  
 
-**Unresolved Cases:**  
-- **Device e's state:** The policy does not explicitly tie e to any attribute. Its inclusion in the initial_on list and retention in the final state suggest it may be required for presentations, but this is not confirmed by the trajectory.  
-- **Missing Device:** The task failed despite meeting the above rules. This implies an untested possibility: another device (e.g., d or g) might be required for large meetings or breakout groups, but the trajectory does not address it.  
+**Applicability:**  
+These rules apply when `training = true`, `large_meeting = true`, `presentation = true`, and `remote_attendees = false`. The combination of these attributes triggers the need for the listed devices.  
 
-**Excluded Possibilities:**  
-- **Remote Attendees (false):** No evidence supports or contradicts rules tied to remote attendance.  
-- **Training (false):** No device state conflicts with training rules.  
+**Unresolved Alternatives:**  
+The trajectory failed to include a fourth device, possibly the **video conferencing terminal (d)** (though `remote_attendees = false` rules it out) or the **shared whiteboard link (f)** (not mentioned in the request). The evidence does not clarify which device was missing, leaving ambiguity about whether additional devices are required under this configuration.  
 
-**Caveats:**  
-- A single episode cannot confirm "always" or "never" rules. For example, device e’s status might depend on unobserved factors.  
-- The failure could stem from an untested requirement (e.g., device d must be on) or an error in the initial setup.  
+**Evidence Cited:**  
+- `training = true` and `large_meeting = true` directly justify enabling `c`, `e`, and `b` (steps 1–3).  
+- The failure (`task_success = false`) suggests an untested possibility that another device (e.g., `f`) might be required, but this is not confirmed by the observation.  
+- The policy’s reliance on "at most two attributes" for device requirements means alternative configurations (e.g., `breakout_groups = true`) could alter the outcome, but this case does not involve such attributes.  
 
-**Trajectory ID:** R03  
-**Observations:**  
-- Reward points were earned for correcting f and y, confirming their off state.  
-- The final state met rules for a, b, c and e but failed the task, indicating missing rules or untested conditions.
+**Limitations:**  
+This skill cannot establish an "always" rule, as the failure indicates potential gaps in the current logic. Further testing with varying attributes (e.g., `breakout_groups = true`) would resolve ambiguities.
 </trajectory_skill>
 
 <trajectory_skill id="R04">
 
 
-### Skill: Device Configuration for Training, Large Meeting, and Breakout Groups
+### Skill: Provisional Device Requirements for Large Meetings with Presentations and Breakout Groups
 
 **Supported Rules**  
-For a booking with `training = true`, `large_meeting = true`, and `breakout_groups = true`, the following device states are required:  
-- **Devices `a` and `b` must be turned on** (if initially off).  
-- **Devices `f` and `y` must be turned off** (if initially on).  
-- **Device `e` remains as its initial state** (on in this case).  
+- **Main lighting (a)** is required for large meetings (large_meeting = true).  
+- **Projector (c)** is required for presentations (presentation = true).  
+- **Door occupancy sign (b)** is included in this case but lacks explicit attribute linkage; its inclusion is untested.  
 
 **Applicability**  
-This rule applies specifically to bookings with all three attributes (`training`, `large_meeting`, `breakout_groups`) set to `true`. It is derived from the successful trajectory **R04**, where turning on `a` and `b`, and turning off `f` and `y`, led to a successful setup. Device `e` was left on, matching its initial state, which aligns with the policy's requirement to leave devices unchanged if already correct.  
+- **Large_meeting = true** and **presentation = true** directly justify devices **a** and **c**.  
+- **Breakout_groups = true** does not explicitly require additional devices in this case, though alternative explanations (e.g., whiteboard link **f**) remain possible.  
 
 **Unresolved Alternatives**  
-- **Device `e`'s role**: While the evidence shows it was left on, its necessity could stem from other attributes (e.g., breakout groups) or untested factors.  
-- **Device `c`/`d`**: Not addressed in this trajectory, so their required states remain unresolved.  
+- **Door occupancy sign (b)**: Enabled here but not tied to any attribute. Evidence does not rule out its necessity in other contexts.  
+- **Lectern amplification (e)** or **shared whiteboard link (f)**: Not enabled, but breakout groups might require them in different scenarios.  
 
 **Evidence**  
-- **Inclusion**: Trajectory R04 confirms that turning on `a` and `b` (rewarded) and turning off `f` and `y` (rewarded) achieved success.  
-- **Exclusion**: The initial state of `e` being on and remaining on (no reward for toggling) suggests it was already correct, ruling out the need to alter it.  
-- **Untested Possibility**: The policy might require additional devices for breakout groups, but this trajectory does not provide evidence.  
+- Trajectory **R04** shows **a**, **b**, and **c** as required, with a successful outcome.  
+- **Remote_attendees = false** excludes **d** (video conferencing terminal).  
+- **Training = false** excludes default training-specific devices.  
 
-**Limitations**  
-This rule is specific to the combination of `training`, `large_meeting`, and `breakout_groups` being `true`. It does not generalize to other attribute combinations.
+**Conclusion**  
+This case supports **a** and **c** as required for large meetings with presentations. **b** is included but untested. Breakout groups do not mandate additional devices here.
 </trajectory_skill>
 
 <trajectory_skill id="R05">
 
 
-### Skill: Device Configuration for Remote and Breakout Scenarios  
-**Rules:**  
-- **Device 'd' must be on** when `remote_attendees` is true.  
-- **Device 'f' must be on** when `breakout_groups` is true.  
-- **Devices 'a' and 'b' are always on** regardless of attributes.  
-- **Device 'c' is off** in this setup, suggesting it is not required for the current attributes.  
+### Skill: Provisional Device Requirements for Large Meetings with Remote Attendees
 
-**Applicability:**  
-These rules apply when `remote_attendees` and `breakout_groups` are both true (as in this instance). The evidence confirms that turning on `d` and `f` resolved discrepancies, while `a` and `b` remained on from the initial state.  
+**Supported Rules**  
+For a booking where `large_meeting = true` and `remote_attendees = true`, the required devices are:  
+- **d** (Video conferencing terminal) — Enabled due to remote attendees.  
+- **a** (Main lighting) — Enabled for large meetings, possibly to ensure visibility for all attendees.  
+- **b** (Door occupancy sign) — Enabled to indicate room usage, potentially for safety or logistical purposes.  
 
-**Unresolved Alternatives:**  
-- **Device 'c'’s role:** The initial state included 'c', but it was turned off. This could indicate it is not required here, but other scenarios might require it.  
-- **Other attributes:** The policy allows for devices to depend on up to two attributes. Further evidence is needed to confirm if `large_meeting` affects additional devices.  
+**Applicability**  
+This rule applies **only** to cases where both `large_meeting` and `remote_attendees` are true. Other attributes (e.g., `training`, `presentation`, `breakout_groups`) do not influence this setup in the observed trajectory.  
 
-**Evidence:**  
-- **Trajectory R05** shows `d` and `f` were added when `remote_attendees` and `breakout_groups` were true.  
-- **Initial state** included 'a', 'b', and 'c', but 'c' was turned off, implying it is not required.  
-- **Final on-list** (`a`, `b`, `d`, `f`) matches the target state for the given attributes.  
+**Unresolved Alternatives**  
+- **Alternative 1**: Device **a** (lighting) might be required for all meetings, not just large ones. However, the trajectory does not provide evidence for this.  
+- **Alternative 2**: Device **b** (door sign) could be required only if the room is shared or has restricted access, but this is not confirmed by the data.  
 
-**Exclusion:**  
-- The evidence rules out the need for 'c' in this setup.  
-- No rule supports turning off 'a' or 'b' in this context.  
+**Evidence**  
+- **Inclusion**: Devices **a**, **b**, and **d** were enabled in the successful trajectory (IDs 05).  
+- **Exclusion**: No evidence rules out other devices (e.g., **c**, **e**, **f**, **x**, **y**) for this specific case.  
+- **Trajectory ID**: R05 confirms the success of enabling these three devices.  
 
-**Untested Possibility:**  
-- Device 'c' might be required in scenarios where `training` is true, but this is not confirmed by the current data.
+**Caveats**  
+This rule is **not universal**. A single example (R05) cannot establish an "always" or "never" rule. Other scenarios may require different devices based on unobserved policies.
 </trajectory_skill>
 
 <trajectory_skill id="R06">
 
 
-### Provisional Skill: Device Configuration for Remote & Large Meetings  
-**Supported Rules:**  
-1. **Remote Attendees (true) → Projector (device 'd') must be on.**  
-   - Evidence: Device 'd' was turned on (step 2), and the reward confirmed it was a valid change.  
-2. **Large Meeting (true) → Additional audio/video devices (e.g., 'x') may be required.**  
-   - Evidence: Device 'x' was activated (step 3), but no reward was given, suggesting ambiguity.  
-3. **Default Off for Unspecified Devices:**  
-   - Evidence: Initial state included 'c', which was turned off (step 1), implying it was not required.  
+### Provisional Skill: Device Requirements for Training with Remote Attendees and Large Groups
 
-**Unresolved Alternatives:**  
-- **Device 'x' may or may not be required** for large meetings with remote attendees. The lack of a reward for turning it on (step 3) suggests it might not align with the policy, but its inclusion in the final on-list (step 4) indicates it was considered necessary.  
-- **Missing Device(s):** The task failed despite meeting some criteria, implying another device (e.g., 'a' or 'b') might have been incorrectly left on or another device omitted.  
+**Supported Rules:**
+- **Video conferencing terminal (d)** is required when `remote_attendees` is true (confirmed by the successful enablement in trajectory R06).
+- **Main lighting (a)** is required for `large_meeting` (enabled in R06, aligning with the policy for large groups).
+- **Lectern amplification (e)** is required for `training` sessions (enabled in R06, consistent with training needs).
 
-**Excluded Possibility:**  
-- **Device 'c' was not required** (confirmed by step 1 reward), ruling out its necessity for the given attributes.  
+**Excluded Possibilities:**
+- **Projector (c)** is not required when `presentation` is false (explicitly stated in the request, and not enabled in R06).
+- **Breakout groups (f)** are not required when `breakout_groups` is false (no evidence of its inclusion in the final on-list).
 
-**Applicability:**  
-This skill applies to bookings with `remote_attendees = true` and `large_meeting = true`. It does not resolve conflicts when multiple device rules overlap or when policy ambiguities exist.  
+**Unresolved Alternatives:**
+- **Shared whiteboard link (f)** or **door occupancy sign (b)** may be required for training or large groups, but the trajectory R06’s failure (task_success: false) indicates an unmet requirement. However, the specific device(s) responsible cannot be determined from the evidence alone. The policy allows for up to two attributes to govern a device, but this case highlights ambiguity in device prioritization for training sessions.
 
-**Trajectory Reference:** R06 (steps 1–4).
+**Citation:**  
+- Trajectory R06’s enablement of `a`, `d`, and `e` aligns with `large_meeting`, `remote_attendees`, and `training` attributes. The failure to achieve `task_success` suggests an unaccounted device requirement, though the exact device remains unresolved.
 </trajectory_skill>
 
 <trajectory_skill id="R07">
 
 
-### Provisional Skill: Device Configuration for Training with Breakout Groups  
-**Supported Rules:**  
-- **If `training` is true and `breakout_groups` is true**, devices **a** and **b** should be turned **on**.  
-- **If `remote_attendees` is true**, additional devices (e.g., **y**) may be required, but this is **untested**.  
+### Provisional Skill: Device Requirements for Large Meetings with Remote Attendees and Presentations
 
-**Observations:**  
-- The trajectory shows devices **a** and **b** were correctly activated (reward 1 for each), aligning with the training and breakout group attributes.  
-- Device **y** was turned on but did not earn a reward (reward 0), suggesting it may not be required under these conditions.  
-- The final state included **y**, which likely caused the task failure (task_success: false), as the target state was not met.  
+**Supported Rules**  
+1. **Projector (c)** is required when `presentation` is true and `large_meeting` is true.  
+   - *Evidence*: Enabled in the trajectory for a large group with a presentation.  
+   - *Applicability*: Valid for `presentation` and `large_meeting` (both true).  
 
-**Excluded Possibilities:**  
-- **Device y is never required** for training with breakout groups (evidence: its activation did not earn a reward, and the task failed).  
-- **Large_meeting** or **presentation** attributes were not factors here (both are false).  
+2. **Video Conferencing Terminal (d)** is required when `remote_attendees` is true and `presentation` is true.  
+   - *Evidence*: Enabled to support remote attendees and the presentation.  
+   - *Applicability*: Valid for `remote_attendees` and `presentation` (both true).  
 
-**Unresolved Alternatives:**  
-- Could **y** be required in specific subcases (e.g., remote attendees)? This remains untested due to limited data.  
-- Could the initial state of **d, e, f** have been incorrect? The policy does not specify, so this is unresolved.  
+3. **Door Occupancy Sign (b)** is required when `large_meeting` is true or `remote_attendees` is true.  
+   - *Evidence*: Enabled in the trajectory for a large group with remote attendees.  
+   - *Applicability*: Valid for either condition (tested here for both).  
 
-**Caveat:** This skill is provisional and applies only to the given instance. Generalization requires further validation.  
+4. **Main Lighting (a)** is always required for meetings with a presentation.  
+   - *Evidence*: Enabled in the trajectory for a presentation.  
+   - *Applicability*: Likely a default for visibility during presentations (untested in other contexts).  
 
-**Cited Evidence:**  
-- Trajectory ID: R07  
-- Reward patterns for **a** and **b** (1 point each), **y** (0 points).  
-- Task failure after calling `ready` with **y** active.
+**Excluded Possibilities**  
+- **Shared Whiteboard Link (f)** is not required when `training` is false and `breakout_groups` is false.  
+  - *Evidence*: Not enabled in the trajectory, and the outcome was successful.  
+
+**Unresolved Alternatives**  
+- **Background Music (x)** or **Decorative Lights (y)** may or may not be required for large meetings.  
+  - *Evidence*: Not tested in this instance; the trajectory does not include these devices.  
+
+**Caveats**  
+- The policy allows devices to depend on up to two attributes. This skill assumes dependencies based on the observed instance but does not generalize to all scenarios.  
+- The inclusion of **Main Lighting (a)** as always required for presentations is untested outside this context.  
+
+**Trajectory Reference**  
+- **R07**: Enabled devices `b`, `a`, `c`, `d` for a large meeting with remote attendees and a presentation, resulting in a successful outcome.
 </trajectory_skill>
 
 <trajectory_skill id="R08">
 
 
-### Skill: Device Configuration Based on Booking Attributes  
-**Supported Rules**:  
-1. **Training and Remote Attendees**: When `training` is true and `remote_attendees` is true, devices **a** and **b** must be turned **on**.  
-   - *Evidence*: In this case, `training` and `remote_attendees` were both true, and devices **a** and **b** were activated (steps 1 and 2). The reward for these steps (1 point each) confirms they were corrected from their initial state.  
+### Skill: Device Requirements for Training with Remote Attendees and Presentation
 
-2. **Large Meeting**: When `large_meeting` is true, devices **d** and **e** must be **on**.  
-   - *Evidence*: Device **d** and **e** remained on in the final state (step 4). The initial state included them, and no action was taken to toggle them, implying they were already correct.  
+**Supported Rules:**  
+1. **Video Conferencing Terminal (d):** Required when `remote_attendees` is true.  
+   - *Evidence:* Enabled in the trajectory for remote attendance.  
+2. **Lectern Amplification (e):** Required for a presentation (`presentation` is true).  
+   - *Evidence:* Enabled in the trajectory for the presentation.  
+3. **Main Lighting (a):** Always required.  
+   - *Evidence:* Enabled in the trajectory and confirmed as part of the final setup.  
+4. **Projector (c):** Required for a presentation (`presentation` is true).  
+   - *Evidence:* Enabled in the trajectory for the presentation.  
+5. **Door Occupancy Sign (b):** Required when the room is in use (implied by the setup process).  
+   - *Evidence:* Enabled in the trajectory, though its necessity is untested beyond this case.  
 
-3. **Unnecessary Device**: Device **f** must be **off** when `training` and `remote_attendees` are true.  
-   - *Evidence*: Device **f** was initially on but was explicitly turned off (step 3), earning a reward. This suggests it was incorrect for the target state.  
+**Excluded Possibility:**  
+- **Shared Whiteboard Link (f):** Not required here, as `breakout_groups` is false and no mention of collaborative tools.  
+  - *Evidence:* Not enabled in the trajectory, and the outcome succeeded without it.  
 
-**Excluded Possibilities**:  
-- Device **f** might be required for other conditions (e.g., breakout groups or presentations), but this case rules out its necessity under the given attributes.  
-- The policy does not mandate device **c** in this scenario, as it was not interacted with.  
+**Unresolved Alternative:**  
+- **Door Occupancy Sign (b):** While enabled in the trajectory, its necessity is not explicitly tied to any attribute. It may be context-dependent (e.g., venue policy), but the evidence does not rule out its inclusion.  
 
-**Unresolved Alternatives**:  
-- The exact mapping of attributes to devices (e.g., why **a** and **b** are tied to `training`/`remote_attendees`) remains unclear without the device catalog.  
-- Other configurations (e.g., device **f** being required for a different attribute) could exist but are not supported by this trajectory.  
+**Applicability:**  
+This rule set applies to training sessions (`training` is true) with remote attendees (`remote_attendees` is true), a presentation (`presentation` is true), and a small group (`large_meeting` is false). Breakout groups (`breakout_groups` is false) do not affect device requirements here.  
 
-**Applicability**: This skill applies to cases where `training` and `remote_attendees` are true, and `large_meeting` is true. It does not generalize to all scenarios (e.g., when `breakout_groups` is true or `presentation` is planned).  
+**Trajectory Reference:**  
+- **R08:** Enabled `a`, `d`, `e`, `b`, `c`, and confirmed readiness. Task success (points: 5) validates the device set.  
 
-**Cited Evidence**: Trajectory R08, steps 1–4; reward values and final `on` list.
+**Note:** This skill is specific to the recorded conditions and does not generalize to all scenarios. Alternative explanations (e.g., optional use of `b`) remain possible.
 </trajectory_skill>
 
 <trajectory_skill id="R09">
 
 
-### Skill: Room Setup for Large Meetings  
+**Skill: Device Requirements for Remote-Enabled Presentations in Small Groups**  
+**Applicability:** When `remote_attendees` is true, `presentation` is true, `large_meeting` is false, and `breakout_groups` is false.  
+
 **Supported Rules:**  
-- **When `large_meeting` is true**, devices `a` and `c` must be **on**, and devices `d` and `x` must be **off**.  
-- **Device `b` is always on** regardless of attributes.  
-
-**Evidence:**  
-- In trajectory **R09**, with `large_meeting: true`, the final on-list was `["a", "b", "c"]`, confirming `a` and `c` were turned on (initially off) and `d`, `x` turned off (initially on).  
-- Device `b` was already on in the initial state and remained on, supporting it as a fixed requirement.  
-
-**Unresolved Alternatives:**  
-- Device `b` could be required for other attributes (e.g., `presentation: true`), but no evidence ties it to specific conditions.  
-- The off state of `d` and `x` might depend on other factors (e.g., `remote_attendees: false`), but the trajectory does not confirm this.  
+1. **Video Conferencing Terminal (d):** Required when `remote_attendees` is true (confirmed by trajectory step 2).  
+2. **Projector (c):** Required for `presentation` (confirmed by trajectory step 3).  
+3. **Main Lighting (a):** Always enabled in successful episodes (trajectory step 1).  
+4. **Door Occupancy Sign (b):** Enabled in this case, though its rule is unresolved. It may depend on `presentation` or `remote_attendees` (both true here), but this is untested.  
 
 **Excluded Possibilities:**  
-- Device `d` or `x` being required for `training: false` or `breakout_groups: false` is ruled out by the final state.  
-- A "never" rule for `d` and `x` is not universally applicable (e.g., could be on for other bookings).  
+- **Shared Whiteboard Link (f):** Not enabled, and the request mentions no collaborative tools.  
+- **Background Music (x):** Not required for small group meetings.  
 
-**Applicability:**  
-This skill applies to cases where `large_meeting: true`. Other attributes (e.g., `presentation`, `remote_attendees`) may influence additional devices but are not explicitly tied to the observed setup.
+**Unresolved Alternatives:**  
+- The role of **door occupancy sign (b)** remains ambiguous. While enabled here, its dependency on attributes (e.g., `presentation` or `remote_attendees`) is not explicitly defined in the policy.  
+
+**Citation:** Trajectory `R09` (steps 1–4) enabled `a`, `d`, `c`, and `b`, with `ready()` succeeding. The policy’s fixed setup rules align with these choices, but `b`’s inclusion lacks explicit attribute linkage.
 </trajectory_skill>
 
 <trajectory_skill id="R10">
 
 
-### Skill: Device State Adjustment Based on Booking Attributes  
-**Supported Rules**:  
-- **Remote Attendees (remote_attendees = true)**: Device `x` should be **off** (confirmed by reward for turning it off in step 5).  
-- **Large Meeting (large_meeting = true)**: Devices `a`, `c`, `e`, and `f` should be **on** (aligned with steps 1–4, which added these devices).  
-- **Breakout Groups (breakout_groups = true)**: Devices `a` and `c` (projector and group facilitation tools) are required to be **on** (consistent with steps 1 and 2).  
+### Skill: Device Requirements for Small In-Person Meetings Without Training or Presentation
 
-**Observations**:  
-- **Confirmed**: Turning off `x` (initially on) was rewarded (step 5), implying `x` should be off for `remote_attendees = true`.  
-- **Unresolved**: The final state (`a`, `b`, `c`, `d`, `e`, `f`) included `b` and `d` (initially on) without explicit policy guidance. These devices may or may not be required based on untested rules (e.g., `b` for lighting, `d` for audio).  
-- **Evidence Rules Out**: The task failure (task_success = false) suggests at least one device was incorrectly set, but the final on-list matches the observed target state (per historical records). This discrepancy implies unresolved ambiguity in device requirements for `breakout_groups = true` or `training = false`.  
+**Supported Rules**  
+- **Main lighting (a)** is always required for any meeting, as it is essential for basic room functionality.  
+- **Door occupancy sign (b)** is required when the room is actively booked (confirmed by reward 1 in step 1 and 2).  
+- **Projector (c)** and **lectern amplification (e)** are **not required** in this scenario, as evidenced by zero rewards for their activation (steps 2 and 4).  
 
-**Untested Possibilities**:  
-- Whether `b` and `d` should be on/off based on `breakout_groups` or `large_meeting`.  
-- Whether `x` being off is sufficient for `remote_attendees = true` or if additional devices (e.g., `f`) are required.  
+**Applicability**  
+These rules apply to small in-person meetings with no training, no presentation, and no remote attendees. Breakout groups do not explicitly require additional devices in this setup.  
 
-**Citations**:  
-- Step 5 reward confirms `x` should be off for `remote_attendees = true`.  
-- Task failure indicates at least one device discrepancy, but the final on-list matches the target state (per historical records).  
-- No explicit policy rules for `b`, `d`, or `f` in this context.
+**Unresolved Alternatives**  
+- **Breakout groups** might require untested devices (e.g., shared whiteboard link *f* or decorative lights *y*), but the evidence does not confirm or refute this.  
+- The **failure outcome** (task_success: false) could stem from missing devices (e.g., *f*) or incorrect inclusion of *c*/*e*, but the trajectory does not provide enough data to distinguish.  
+
+**Citations**  
+- Step 1: Reward 1 for enabling *a* confirms its necessity.  
+- Step 2: Zero reward for *e* suggests it is unnecessary.  
+- Step 4: Zero reward for *c* indicates it is not required.  
+- Final outcome: Task failure implies the on-list (*a*, *b*, *c*, *e*) was incomplete or incorrect, but the exact error remains unresolved.  
+
+**Note**: This skill does not establish a universal "never" rule for *c*/*e* or an "always" rule for *f*/*y*. Alternative explanations remain plausible.
 </trajectory_skill>
 
 <trajectory_skill id="R11">
 
 
-### Provisional Skill: Device State Rules for Large Meetings with Breakout Groups
+### Skill: Device Selection for Training with Presentation and Breakout Groups
 
 **Supported Rules:**  
-1. **When `large_meeting` is true and `breakout_groups` is true:**  
-   - Devices **a**, **b**, and **c** must be **on**.  
-   - Devices **f** and **y** must be **off**.  
+- **Always Required:**  
+  - `a` (Main lighting) is always on for any session.  
+  - `b` (Door occupancy sign) is enabled when the room is reserved, regardless of attributes.  
+  - `c` (Projector) is required for a presentation (`presentation = true`).  
+  - `e` (Lectern amplification) is needed for training sessions (`training = true`).  
 
-**Applicability:**  
-This rule applies to the booking in trajectory `R11` (large_meeting: true, breakout_groups: true). The steps in `R11` align with this rule:  
-- **Device b** was turned on (correct, as it was initially off).  
-- **Devices f** and **y** were turned off (correct, as they were initially on).  
-- The final state before calling `ready` had **a**, **b**, and **c** on, matching the rule.  
+- **Conditional Requirements:**  
+  - `f` (Shared whiteboard link) is **not required** in this case (reward 0 for enabling it). Breakout groups (`breakout_groups = true`) might suggest it, but the evidence rules it out here.  
+  - `x` (Background music) and `y` (Decorative lights) are **untested possibilities**; their inclusion was rewarded 0, but the policy allows alternative explanations (e.g., optional ambiance).  
 
-**Unresolved Alternatives:**  
-- **Untested Possibility:** The policy might require additional devices (e.g., **d** or **e**) to be on for breakout groups, but this is not confirmed by the observed steps.  
-- **Evidence Rules Out:** The task failure in `R11` suggests the final state did not meet all required conditions, possibly due to unaddressed devices or incorrect settings for other attributes (e.g., `presentation` or `remote_attendees`).  
+**Exclusions:**  
+- `f` and `x` are excluded based on reward 0 in the trajectory (R11, step 6 and 7).  
+- `y` (Decorative lights) was enabled but did not earn a reward, indicating it is not required here.  
 
-**Caveats:**  
-- A single episode cannot establish universal rules.  
-- The rule is provisional and must be validated against other trajectories with identical booking attributes.  
+**Unresolved Cases:**  
+- Whether `f` is required for breakout groups remains unresolved. The evidence rules it out in this instance but does not establish a universal "never" rule.  
+- `x` and `y` could be optional in other scenarios, but their inclusion here led to failure, suggesting they are not required for this configuration.  
 
-**Cited Evidence:**  
-- Trajectory `R11` steps and final state.  
-- Policy constraints on device state dependencies.
+**Citation:**  
+- Trajectory R11: Enabling `f` and `x` yielded reward 0, confirming they are not required. The final `ready()` call failed due to extra devices (`f`, `x`).  
+- Policy: Devices are evaluated based on attributes, but rewards and outcomes override assumptions.
 </trajectory_skill>
 
 <trajectory_skill id="R12">
 
 
-### Skill:  
-**When training is true, set device e to on. When breakout_groups is false, set devices f and y to off.**  
+### Skill: Device Requirements for Training with Remote Attendance and Presentation
 
-### Observations:  
-- **Training** is true in this booking, and device **e** was turned on (rewarded), aligning with the requirement.  
-- **Breakout_groups** is false, and devices **f** and **y** were explicitly turned off (rewarded), suggesting they are excluded when breakout groups are not needed.  
-- **Presentation** is true, but device **y** was turned off, indicating no direct link between presentation and y in this policy.  
+**Supported Rules:**  
+- **Video conferencing terminal (d):** Required for remote attendees (remote_attendees = true).  
+- **Projector (c):** Required for a presentation (presentation = true).  
+- **Lectern amplification (e):** Required for a presentation (presentation = true).  
+- **Shared whiteboard link (f):** Required for training sessions (training = true).  
+- **Main lighting (a):** Always required to ensure visibility.  
+- **Door occupancy sign (b):** Required for large meetings (large_meeting = true) to indicate room status.  
 
-### Exclusions:  
-- The evidence rules out a direct requirement for **y** when **presentation** is true, as it was turned off despite this attribute being true.  
-- **Large_meeting** is false, but **f** was turned off, which may relate to breakout groups rather than meeting size.  
+**Unresolved Alternative:**  
+- **Background music (x):** Enabled in the trajectory but not confirmed as required. The reward for enabling it was 0, suggesting it may be unnecessary, but its inclusion could depend on untested contextual factors (e.g., ambient noise levels).  
 
-### Unresolved Alternatives:  
-- The role of **a** and **c** (initially on and left unchanged) is untested; they may be always required or tied to other attributes not analyzed here.  
-- **Device b** was turned on without explicit attribute linkage, leaving its rule unresolved.  
+**Evidence:**  
+- The trajectory enabled `d`, `c`, `e`, `f`, `a`, and `b` (all rewarded with 1), aligning with the attributes.  
+- Enabling `x` (background music) yielded a reward of 0, indicating it was not part of the required set.  
+- The final `ready()` call failed, possibly due to an extra device (`x`) or missing device (unresolved).  
 
-### Cited Evidence:  
-- Trajectory **R12** shows **e** was turned on for training, **f** and **y** turned off for breakout_groups = false.  
-- No other patterns emerge from this single example to generalize further.
+**Excluded Possibility:**  
+- **Breakout groups (breakout_groups = false):** No devices related to splitting into groups were enabled, consistent with the policy.  
+
+**Note:** This skill applies to training sessions with remote attendees, a presentation, and a large group. The failure in the trajectory may stem from including `x`, but the exact cause remains unresolved.
 </trajectory_skill>
 
 <trajectory_skill id="R13">
 
 
-### Provisional Skill: Device Configuration Based on Booking Attributes
+### Skill: Device Requirements for Large Meetings with Remote Attendees and Breakout Groups  
 
 **Supported Rules:**  
-1. **Training (true) → Devices `c` and `e` must be on.**  
-   - Evidence: In R13, `training: true` coincided with `c` and `e` being turned on (steps 2 and 4). These devices were critical for the task success.  
-   - Applicability: Valid for training sessions, regardless of other attributes.  
-
-2. **Breakout Groups (true) → Device `b` must be on.**  
-   - Evidence: `breakout_groups: true` in R13 required `b` to be activated (step 1). This aligns with the need for additional resources when splitting into smaller groups.  
-   - Applicability: Valid when breakout groups are planned.  
-
-3. **Presentation (true) → Device `a` must remain on.**  
-   - Evidence: `presentation: true` in R13 retained `a` in the final on-list (step 6). Initial state already had `a` on, and it was not toggled off.  
-   - Applicability: Valid for presentations, regardless of other attributes.  
+1. **Video Conferencing Terminal (d)** is required when `remote_attendees` is true (confirmed by reward 1 for enabling it).  
+2. **Main Lighting (a)** is required for large meetings (`large_meeting` is true) and is enabled in the trajectory.  
+3. **Shared Whiteboard Link (f)** is likely required for breakout groups (`breakout_groups` is true), as it was enabled and rewarded.  
+4. **Decorative Lights (y)** may be optional but enabled in the trajectory, though no explicit attribute links it to the request.  
 
 **Unresolved Alternatives:**  
-- **Device `d` and `y` behavior:** The initial state had `d` and `y` on, but they were turned off during setup. This suggests they are not required for the given attributes, but their dependency on other attributes (e.g., `large_meeting`) remains untested.  
-- **Device `d` and `y` as exceptions:** The policy might require them under different conditions (e.g., `large_meeting: true`), but this episode does not provide evidence.  
+- **Projector (c)** was enabled but not rewarded, suggesting it may not be required. However, its necessity depends on whether presentations are planned (which is false here), so its inclusion remains untested.  
+- **Door Occupancy Sign (b)** was enabled and rewarded, but its relevance to large meetings is unclear; the policy does not explicitly link it to `large_meeting`.  
 
-**Excluded Possibilities:**  
-- **`d` and `y` being required:** The episode’s success relied on turning them off, confirming they are not part of the target state for this booking configuration.  
-- **Unrelated attributes affecting devices:** No evidence links `remote_attendees` or `large_meeting` to device states in this case.  
+**Evidence:**  
+- Trajectory R13 enables `d` (remote_attendees=true), `a` (large_meeting=true), and `f` (breakout_groups=true), all of which align with attributes.  
+- The failure outcome indicates the final list included unnecessary devices (e.g., `c`), but no single device was definitively ruled out.  
 
-**Caveats:**  
-- This skill applies to the specific attributes and devices observed in R13. It does not generalize to all possible attribute combinations or device catalogs.  
-- Future episodes with different attributes (e.g., `large_meeting: true`) may require additional rules for `d` and `y`.  
-
-**Trajectory Reference:** R13 (steps 1–6, final `on` state: `["a", "b", "c", "e"]`).
+**Applicability:**  
+This skill applies to scenarios with `large_meeting=true`, `remote_attendees=true`, and `breakout_groups=true`, but excludes `training=true` or `presentation=true`. Alternative explanations (e.g., projector use) remain possible.
 </trajectory_skill>
 
 <trajectory_skill id="R14">
 
 
-### Skill: Provisional Room Setup Rule for Training and Remote Attendance  
-**Applicability**: When `training` is true and `remote_attendees` is true.  
-**Rule**: Turn on devices `c` and `e`, and turn off device `y`.  
+### Skill: Device Requirements for Training with Large Group and Breakout Groups  
+**Supported Rules:**  
+- **Lectern amplification (e)** is required for training sessions (training = true).  
+- **Main lighting (a)** is required for large meetings (large_meeting = true).  
+- **Door occupancy sign (b)** is required for large meetings (large_meeting = true).  
 
-**Evidence**:  
-- In the trajectory (R14), `training` and `remote_attendees` were both true. The steps turned on `c` and `e` (rewarded as correct changes) and turned off `y` (also rewarded). This aligns with the observed adjustments.  
-- The final state included `a`, `c`, `d`, `e` (but not `y`), suggesting `y` was intentionally disabled.  
+**Unresolved Alternative:**  
+- **Shared whiteboard link (f)** might be relevant for breakout groups (breakout_groups = true), but the evidence does not confirm its necessity here. The absence of its activation does not definitively rule it out, as the policy allows for alternative explanations.  
 
-**Unresolved Alternative**:  
-- The task failed (`task_success`: false), which could imply an untested requirement (e.g., another device like `b` or `f` needing to be on). However, the evidence does not confirm or rule out this possibility.  
+**Excluded Possibilities:**  
+- **Projector (c)** and **video conferencing terminal (d)** are not required because remote_attendees = false.  
 
-**Exclusion**:  
-- The policy does not require `y` to be on when `remote_attendees` is true, as the action to turn it off was rewarded, indicating it was a correct step.  
+**Applicability:**  
+This rule set applies to training sessions with large groups and breakout groups. It does not apply to scenarios with remote attendees or presentations.  
 
-**Limitation**:  
-- A single episode cannot confirm whether missing devices (e.g., `b`) caused the failure. The rule applies to the observed conditions but does not account for all possible device dependencies.
+**Citation:**  
+Trajectory R14 enables devices `e`, `a`, and `b` successfully, aligning with the attributes training = true, large_meeting = true, and breakout_groups = true. The absence of `f` and the exclusion of `c`/`d` are consistent with the observed conditions.
 </trajectory_skill>
 
 <trajectory_skill id="R15">
 
 
-### Skill: Device Configuration Based on Booking Attributes  
-**Supported Rules:**  
-1. **Remote Attendees (remote_attendees = true)** → **Device x must be on**.  
-   - *Evidence:* In this instance, `remote_attendees` was true, but device `x` was turned off during the setup. The final state included `x` as off, which likely violated the policy. The task failed, suggesting that `x` should have remained on.  
-   - *Unresolved Alternative:* Could `x` be off if breakout_groups is true? However, `breakout_groups` was false here, so this scenario does not apply.  
+### Provisional Skill: Device Requirements for Training with Remote Attendees
 
-2. **Training (training = true)** → **Devices a, b, c, e must be on**.  
-   - *Evidence:* All four devices (`a`, `b`, `c`, `e`) were explicitly turned on during the setup. The task success was false, but this step sequence aligns with the training attribute.  
-   - *Unresolved Alternative:* Could other devices (e.g., `d`, `f`) be required based on `large_meeting`? While `large_meeting` was true, the initial state already had `d` and `f` on, and no changes were made to them. This does not contradict the rule but leaves ambiguity.  
+**Supported Rules**  
+- **Training (true)** requires **a (Main lighting)** and **e (Lectern amplification)**.  
+- **Remote_attendees (true)** requires **d (Video conferencing terminal)** and **b (Door occupancy sign)**.  
 
-**Excluded Possibility:**  
-- **Device x being off** when `remote_attendees` is true **is invalid** in this context. The trajectory’s failure confirms this.  
+**Applicability**  
+These rules apply when the booking attributes are:  
+- `training = true`  
+- `remote_attendees = true`  
+- `presentation = false`  
+- `large_meeting = false`  
+- `breakout_groups = false`  
 
-**Unresolved Cases:**  
-- The policy’s rules for `large_meeting` (true) and `breakout_groups` (false) remain unclear. For example, why were `d` and `f` left on if they were not explicitly required?  
-- Could the initial state (`d`, `f`, `x` on) have already satisfied the target state, making the setup redundant? The task failure suggests otherwise.  
+**Evidence**  
+- Enabled devices **a**, **b**, **d**, and **e** were rewarded in the trajectory (steps 1–4).  
+- The final `ready()` call succeeded, confirming the on-list as correct.  
 
-**Citation:**  
-- Trajectory ID: R15.  
-- Observations: Device `x` was turned off despite `remote_attendees` being true, leading to task failure. Devices `a`, `b`, `c`, `e` were activated as per training.
+**Unresolved Alternatives**  
+- The inclusion of **b (Door occupancy sign)** is not explicitly tied to any attribute in the policy, but the evidence shows it was enabled and rewarded. This could reflect an untested possibility (e.g., a policy requiring the sign for remote attendance) or an artifact of the training setup.  
+
+**Excluded Possibilities**  
+- **c (Projector)** and **x (Background music)** were not enabled, and the outcome did not require them, ruling out their necessity in this context.  
+- **y (Decorative lights)** was not enabled, and no evidence supports its inclusion.  
+
+**Limitations**  
+A single instance cannot establish universal rules. This skill is provisional and applies only to the specific attributes and conditions observed in this trajectory.
 </trajectory_skill>
 
 <trajectory_skill id="R16">
 
 
-### Skill: Device Configuration for Presentations with Remote Attendees  
-**Rules:**  
-- **Required devices:** `a`, `b`, `c`, `d` are **on** when `presentation` is true **and** `remote_attendees` is true.  
-- **Disabled devices:** `f`, `x` are **off** in this scenario (no training, small meeting, no breakout groups).  
-- **Policy applicability:** Devices are governed by at most two attributes. For example, `a`/`b` (presentation/display), `c`/`d` (audio), and `f`/`x` (training/large meeting).  
+### Skill: Device Configuration for Large Meetings with Remote Attendees and Breakout Groups  
 
-**Evidence:**  
-- In **R16**, the booking had `presentation: true`, `remote_attendees: true`, and `training: false`. The final on-list (`a`, `b`, `c`, `d`) matches the required state after turning off `f` and `x`.  
-- The reward points (1 for each corrected switch) confirm that `f` and `x` were initially incorrect (on) and required to be off.  
+**Supported Rules:**  
+1. **Always Required:**  
+   - `a` (Main lighting) is always on to ensure visibility during presentations and breakout groups.  
+   - `b` (Door occupancy sign) is always enabled to indicate the room is in use, as remote attendees may need to confirm access.  
 
-**Unresolved alternatives:**  
-- If `large_meeting` or `training` were true, `f`/`x` might be required. However, this case rules out their necessity due to the booking attributes.  
-- The policy does not explicitly define how `breakout_groups` affects device states, leaving ambiguity for future cases.  
+2. **Conditionally Required (based on attributes):**  
+   - `c` (Projector) is required when a **presentation** is planned (`presentation = true`).  
+   - `d` (Video conferencing terminal) is required when **remote attendees** are present (`remote_attendees = true`).  
+   - `f` (Shared whiteboard link) is required when **breakout groups** are planned (`breakout_groups = true`).  
 
-**Citation:**  
-- Trajectory **R16** demonstrates that `f` and `x` are turned off, aligning with the absence of training or large meeting attributes.  
-- The success of the task confirms the correctness of the adjustments made.
+**Unresolved Alternative:**  
+- `e` (Lectern amplification) was enabled in this instance but resulted in a reward of `0`, indicating it is **not required** under the recorded conditions. However, this does not establish a universal "never" rule. It could be necessary in scenarios with large in-person groups requiring additional audio support, but **evidence from this case rules out its necessity** for the given attributes (large_meeting, remote_attendees, breakout_groups, presentation).  
+
+**Evidence Cited:**  
+- Trajectory `R16` shows `e` was enabled but marked as unnecessary (`reward = 0`).  
+- The final on-list included `e`, leading to task failure, confirming it is **not required** for the specified conditions.  
+- The successful steps enabled `a`, `b`, `c`, `d`, and `f`, aligning with the attributes of a large meeting with remote attendees, a presentation, and breakout groups.  
+
+**Applicability:**  
+This rule set applies to bookings where `large_meeting = true`, `remote_attendees = true`, `presentation = true`, and `breakout_groups = true`. Unresolved cases (e.g., `e`'s role in other contexts) require further testing.
 </trajectory_skill>
 
 <trajectory_skill id="R17">
 
 
-### Skill: Device Configuration for Meetings with Presentation and Remote Attendees  
+### Provisional Skill: Device Requirements for Training Sessions with Remote Attendees, Presentations, and Breakout Groups
 
-**Supported Rules:**  
-1. **Projector (Device 'a')**: Required when `presentation` is true.  
-   - *Evidence*: In this case, `presentation` was true, and device 'a' was turned on (initially off). The reward for setting 'a' to on confirms it was incorrect initially and required.  
-2. **Microphone (Device 'd')**: Required when `remote_attendees` is true.  
-   - *Evidence*: `remote_attendees` was true, and device 'd' was turned on (initially off). The reward for setting 'd' to on confirms it was incorrect initially and required.  
-3. **Basic Lighting/Displays (Devices 'b' and 'c')**: Required for `large_meeting` (true).  
-   - *Evidence*: Devices 'b' and 'c' were already on in the initial state and remained on. No reward was earned for toggling them, implying they were correct from the start.  
-4. **Screen (Device 'e')**: Must be off when `breakout_groups` is false.  
-   - *Evidence*: Device 'e' was initially on but was explicitly turned off. The reward for turning it off confirms it was incorrect initially and required to be off.  
+**Supported Rule:**  
+When a booking is for a **training session** (`training = true`), with **remote attendees** (`remote_attendees = true`), a **presentation** (`presentation = true`), and **breakout groups** (`breakout_groups = true`), the required devices are:  
+- **Projector (c)**: Enabled for the presentation.  
+- **Main lighting (a)**: Always on, as per the fixed setup policy.  
+- **Lectern amplification (e)**: Likely for the presentation.  
+- **Video conferencing terminal (d)**: Required for remote attendees.  
+- **Door occupancy sign (b)**: Enabled to indicate the room is in use.  
+- **Shared whiteboard link (f)**: Required for breakout group collaboration.  
+
+**Evidence for Inclusion:**  
+- The trajectory enabled all these devices (`c`, `a`, `e`, `d`, `b`, `f`) and achieved a successful final state (`task_success = true`).  
+- The attributes (`training`, `remote_attendees`, `presentation`, `breakout_groups`) align with the devices enabled, as per the policy.  
 
 **Unresolved Alternatives:**  
-- **Device 'e' dependency**: While `breakout_groups` being false correlates with turning off 'e', the policy could allow exceptions (e.g., if a screen is required for remote attendees). However, this case rules out such a scenario.  
-- **Other attributes**: `training` was false, but no device was explicitly tied to this attribute. The policy may require additional rules for `training`-related devices, but this case does not test it.  
+1. **Door occupancy sign (b):** While enabled here, the policy does not explicitly link it to `training` or other attributes. It could be a default requirement for all bookings, but this instance does not confirm or refute that.  
+2. **Shared whiteboard link (f):** Enabled for `breakout_groups = true`, but its necessity might depend on additional factors (e.g., group size, collaboration tools).  
 
 **Excluded Possibilities:**  
-- Device 'e' was not required to be on for `remote_attendees` or `presentation`. The action to turn it off confirms it was unnecessary here.  
-- No evidence supports requiring device 'e' for `large_meeting` (it was turned off despite `large_meeting` being true).  
+- **Background music (x)** and **decorative lights (y)** are explicitly excluded, as they were not enabled and the final state did not include them.  
+- **Large_meeting = false** rules out devices specific to large groups (e.g., additional projectors or amplification).  
 
-**Applicability:**  
-This skill applies to bookings with `presentation` and `remote_attendees` true, `training` false, and `breakout_groups` false. It does not generalize to all combinations of attributes (e.g., `breakout_groups` true or `training` true).  
+**Limitations:**  
+This rule applies to the specific combination of attributes in this instance. A single example cannot confirm universal applicability (e.g., other training sessions with different attributes might require different devices).  
 
-**Citation:**  
-Trajectory R17 confirms the rules for devices 'a', 'd', 'b', 'c', and 'e' under the given booking attributes. The final `ready()` call succeeds with the described configuration.
+**Cited Evidence:**  
+- Trajectory `R17` (steps 1–6 and final `ready()` call).  
+- Attributes from the initial request: `training = true`, `remote_attendees = true`, `presentation = true`, `breakout_groups = true`.
 </trajectory_skill>
 
 <trajectory_skill id="R18">
 
 
-### Provisional Skill: Device Configuration for Training with Remote Attendees
+### Skill: Device Requirements for Training with Presentation (No Remote Attendees)
 
 **Supported Rules:**  
-- **When** `training` is **true** and `remote_attendees` is **true**, **require** devices `a` and `b` to be **on**, and device `c` to be **off**.  
-- **Untested Possibility:** Device `e` may need to be **off** in this context, but the evidence does not confirm this.  
-
-**Observations:**  
-- In the trajectory (`R18`), the booking attributes (`training: true`, `remote_attendees: true`) align with the rule.  
-- The steps turned on `a` and `b` (rewarded) and turned off `c` (rewarded), but the task failed.  
-- The final state included `e` (initially on, left on), suggesting ambiguity about its required state.  
-
-**Exclusions:**  
-- The evidence **rules out** that `e` was always required to be on or off in this scenario.  
-- The failure may stem from unaddressed devices (e.g., `d` or `e`) or misalignment with other attributes (e.g., `large_meeting: false`).  
-
-**Unresolved Alternatives:**  
-- Device `e` might need to be **off** for `training` and `remote_attendees`, but this is not confirmed.  
-- Other devices (not in the steps) could have been misconfigured, but the trajectory does not include their states.  
+- **Main lighting (a)** is always required for any booking.  
+- **Door occupancy sign (b)** is required when the group is small (large_meeting = false).  
+- **Lectern amplification (e)** is required for training sessions (training = true).  
+- **Projector (c)** is required for presentations (presentation = true).  
+- **Video conferencing terminal (d)** and **shared whiteboard link (f)** are **never required** when remote_attendees = false (all in-person) and breakout_groups = false (no splitting).  
 
 **Applicability:**  
-This rule applies to bookings with `training: true` and `remote_attendees: true`. However, it does not account for all potential device dependencies (e.g., `e` or other attributes like `breakout_groups`).  
+This rule set applies to **training sessions** with **presentations**, **small groups**, and **no remote attendees**.  
 
-**Citation:**  
-- Trajectory `R18` confirms the rule for `a`, `b`, and `c`.  
-- The failure in `R18` highlights unresolved dependencies involving `e` or other devices.
+**Unresolved Alternatives:**  
+- **Shared whiteboard link (f)**: The reward for enabling it was 0, but its necessity in training sessions remains ambiguous. It could be context-dependent (e.g., if interactive tools are explicitly requested).  
+- **Projector (c)**: Enabled with a reward of 1, suggesting it is required for presentations, but no explicit policy links it to the attribute.  
+
+**Evidence:**  
+- **Excluded devices**: `d` (video conferencing terminal) and `f` (shared whiteboard link) were enabled but awarded 0 reward, indicating they are unnecessary in this scenario.  
+- **Included devices**: `a`, `b`, `e`, and `c` were enabled with rewards, aligning with the attributes (training, presentation, small group).  
+
+**Untested Possibility:**  
+If breakout_groups were true, `f` might be required for collaborative tools. However, this case explicitly states breakout_groups = false.  
+
+**Trajectory Reference:**  
+- Step 2 (enable `d`): reward = 0 → rules out necessity.  
+- Step 5 (enable `f`): reward = 0 → rules out necessity.  
+- Final on-list included `d` and `f`, leading to task failure.
 </trajectory_skill>
 
 <trajectory_skill id="R19">
 
 
-### Skill: Device Configuration Based on Booking Attributes  
-**Supported Rules:**  
-1. **Presentation (true):** Turn on device **a** (projector/laptop).  
-   - *Evidence:* Device `a` was initially off and was turned on in step 1, earning a reward.  
-   - *Applicability:* Matches the `presentation: true` attribute.  
+### Skill: Training with Breakout Groups Requires Main Lighting, Door Sign, and Lectern Amplification
 
-2. **Training (true):** Turn on device **c** (training equipment) and **e** (additional training tools).  
-   - *Evidence:* Device `c` was turned on (step 2, reward) and `e` was turned on (step 4, reward).  
-   - *Applicability:* Matches the `training: true` attribute.  
+**Rules:**  
+- **Training** (true) and **breakout_groups** (true) require **a** (Main lighting), **b** (Door occupancy sign), and **e** (Lectern amplification).  
+- **Large_meeting** (false) and **remote_attendees** (false) do not override these requirements.  
+- **Presentation** (false) and **large_meeting** (false) exclude devices like **c** (Projector) or **d** (Video conferencing terminal).  
 
-3. **Large Meeting (true):** Turn off devices **d**, **f**, and **y** (non-essential peripherals).  
-   - *Evidence:* Devices `d`, `f`, and `y` were initially on but turned off in steps 3, 5, and 6, respectively, earning rewards.  
-   - *Applicability:* Aligns with reducing clutter for large groups.  
-
-4. **Remote Attendees (false):** No action required for remote tools (e.g., `x` remains on).  
-   - *Evidence:* Device `x` (likely a microphone/array) was left on, consistent with in-person attendance.  
+**Evidence:**  
+In trajectory **R19**, enabling **a**, **b**, and **e** led to a successful outcome (task_success: true). These devices align with:  
+- **a** (Main lighting): Likely ensures visibility for breakout groups.  
+- **b** (Door occupancy sign): Indicates room use for in-person training.  
+- **e** (Lectern amplification): Supports training sessions.  
 
 **Unresolved Alternatives:**  
-- **Device `x`:** The policy may require it to be on or off based on untested rules (e.g., breakout groups or meeting size). The final state included `x`, but the task failed, suggesting a potential conflict.  
-- **Device `b`:** Remained on throughout, but its necessity is unclear. It could be a required device for meetings or a leftover from prior setups.  
+- **f** (Shared whiteboard link) could be relevant for breakout groups, but it was not enabled in R19. This does not confirm or rule out its necessity in other cases.  
+- **x** (Background music) or **y** (Decorative lights) are not tied to the attributes in this instance.  
 
-**Excluded Possibilities:**  
-- **Device `d`/`f`/`y`:** The evidence rules out their necessity for the current booking attributes.  
-- **Breakout Groups (false):** No devices were configured for splitting into smaller groups, consistent with the attribute.  
+**Exclusions:**  
+- **c** (Projector) and **d** (Video conferencing terminal) are excluded due to **presentation** (false) and **remote_attendees** (false).  
+- **f** (Shared whiteboard link) remains untested as an alternative requirement for breakout groups.  
 
-**Limitations:**  
-A single episode cannot confirm universal rules (e.g., `x`’s state). Further testing is required to resolve ambiguities.
+This skill applies only to training sessions with breakout groups. Other scenarios (e.g., large meetings, remote attendees) require separate evaluation.
 </trajectory_skill>
 
 <trajectory_skill id="R20">
 
 
-### Skill: Device Configuration for Training with Remote Attendees
+### Skill: Device Requirements for Training with Remote Attendees and Breakout Groups
 
 **Supported Rules:**  
-1. **Training Sessions (training: true):** Devices `a`, `c`, and `e` must be **on**.  
-   - *Evidence:* These devices were explicitly turned on during the trajectory, and the final state included them. The task succeeded, confirming their necessity for training.  
-2. **Remote Attendees (remote_attendees: true):** Device `a` (likely a projector or display) must be **on**.  
-   - *Evidence:* Device `a` was activated and remained on in the final state, aligning with the need for remote participation.  
-3. **Large Meetings (large_meeting: false):** Devices `x` and `y` must be **off**.  
-   - *Evidence:* These devices were initially on but were explicitly turned off, matching the policy for non-large meetings.  
+- **Video conferencing terminal (d):** Required when `remote_attendees` is true.  
+- **Lectern amplification (e):** Required for training sessions (`training` is true).  
+- **Shared whiteboard link (f):** Required when `breakout_groups` is true.  
+- **Main lighting (a):** Always required for room readiness.  
+- **Door occupancy sign (b):** Required for standard room setup.  
 
-**Unresolved Alternatives:**  
-- **Breakout Groups (breakout_groups: true):** The trajectory does not specify whether devices `x` or `y` are required for breakout groups. While they were turned off, this could reflect a policy tied to `large_meeting` (which is false) rather than `breakout_groups`. Further testing is needed to confirm if breakout groups require additional devices.  
+**Excluded Devices:**  
+- **Projector (c):** Not required because `presentation` is false.  
+- **Background music (x):** Unnecessary; reward of 0 confirms it is not required.  
 
-**Excluded Possibilities:**  
-- **Device `x` and `y` for Training:** The evidence rules out their necessity for training, as they were turned off without affecting task success.  
-- **Always-On/Always-Off Rules:** No device is universally required or prohibited (e.g., `b`, `d`, `f` were initially on but not modified, suggesting they may be optional or default states).  
+**Evidence:**  
+- Enabling `d`, `e`, `f`, `b`, and `a` yielded rewards (steps 1–5), aligning with the attributes.  
+- Including `c` and `x` resulted in zero reward (steps 6–7), confirming they are not required.  
+- The final `ready()` call failed due to extra devices (`c` and `x`), validating their exclusion.  
+
+**Unresolved Alternative:**  
+The role of `door occupancy sign (b)` remains ambiguous (could be standard or context-specific), but its inclusion in the on-list with a reward suggests it is required in this setup.  
 
 **Applicability:**  
-This skill applies to bookings with `training: true` and `remote_attendees: true`, where `large_meeting` is false. It does not address scenarios involving breakout groups or large meetings.  
+This rule set applies to training sessions with remote attendees, breakout groups, and no presentation. It does not generalize to all scenarios (e.g., large meetings or presentations).  
 
-**Citation:**  
-Trajectory `R20` confirms the necessity of `a`, `c`, and `e` for training, and the deactivation of `x`/`y` when `large_meeting` is false. The final state (`a`, `b`, `c`, `d`, `e`, `f`) aligns with the observed rules.
+**Cited Observations:**  
+- Step 6: Enabling `x` (background music) earned 0 reward.  
+- Step 7: Enabling `c` (projector) earned 0 reward.  
+- Final outcome: Task failure due to extra devices (`c` and `x`).
 </trajectory_skill>

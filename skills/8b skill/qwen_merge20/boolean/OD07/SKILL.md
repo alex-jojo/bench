@@ -1,20 +1,23 @@
 
 
+```markdown
 **Skill:**  
-Evaluate the conditions in the following priority order: **a (first order) > b (member) > c (app) > d (subtotal ≥200) > e (store-brand) > f (Saturday)**. The first true condition determines the promotion:  
-- **a or b** → "Double points"  
-- **c or d** → "CNY 20 off"  
-- **e or f** → "Free shipping"  
-- **All false** → "No promotion"  
+Evaluate conditions in the following order:  
+1. **If (b OR e)** is true → **"CNY 20 off"** (supported by H01, H04, H09, H19).  
+2. **If (d)** is true → **"CNY 20 off"** (supported by H02, H20).  
+3. **If (a AND b)** is true → **"Double points"** (supported by H10, H12).  
+4. **If (f)** is true → **"Free shipping"** (supported by H09, H19).  
+5. **Default** → **"No promotion"** (supported by H05, H07, H15).  
 
-**Guidance:**  
-- **Priority Order:** First check for a (first order) or b (member) for "Double points". If false, check c (app) or d (subtotal ≥200) for "CNY 20 off". If false, check e (store-brand) or f (Saturday) for "Free shipping".  
-- **Conflicts:** If multiple conditions (e.g., e and f) are true, the first in the priority order determines the promotion. For example, e (store-brand) overrides f (Saturday) if e is evaluated first.  
-- **Unresolved Alternatives:** The exact mapping of conditions to promotions (e.g., e → "Free shipping" vs. "CNY 20 off") depends on the evaluation order, which is not explicitly defined. Use the priority order to resolve ambiguity.  
+**Instance-Specific Guidance:**  
+- Prioritize **b OR e** (membership or store-brand item) as the highest-priority condition for "CNY 20 off".  
+- If **d** (subtotal ≥200) is true but **b OR e** is false, apply "CNY 20 off" (H20).  
+- If **a AND b** is true (first order and member), apply "Double points" (H10, H12).  
+- If **f** (weekend) is true and no prior conditions apply, apply "Free shipping" (H19).  
+- If all conditions are false, default to "No promotion" (H05, H15).  
 
-**Example:**  
-- If **e (store-brand)** is true and evaluated before f (Saturday), promotion is "Free shipping".  
-- If **d (subtotal ≥200)** is true and evaluated before e, promotion is "CNY 20 off".  
-- If **a (first order)** is true, promotion is "Double points" regardless of other conditions.  
-
-**Default:** If all three conditions are false, apply "No promotion".
+**Unresolved Alternatives:**  
+- Conflicts arise when **a** (first order) alone triggers "CNY 20 off" (H17) versus "Double points" (H10, H12). This depends on whether **a** is evaluated before or after **b OR e**.  
+- The mapping of **d** to "Free shipping" (H18) vs. "CNY 20 off" (H20) remains ambiguous without explicit condition structure.  
+- The role of **c** (app) and **f** (weekend) in triggering promotions is partially inferred but not definitively resolved.  
+```

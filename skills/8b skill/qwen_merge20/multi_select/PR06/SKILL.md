@@ -1,92 +1,95 @@
 
 
-```markdown
 # Supplier Application Review Skill (PR06)
 
-## **Applicability Rules**
-
-### **Check A (Entity Identity)**  
-- **Applicable Always** (no attribute dependency confirmed).  
-- **Evidence**: Reward 1 in multiple trajectories (R01, R02, R05, R07, R10, R13, R15, R19).  
-- **Unresolved**: May depend on `supplier_tier` or other attributes not tested.  
-
-### **Check B (Account Ownership)**  
-- **Applicable if** `applicant_entity_id == account_owner_entity_id`.  
-- **Evidence**: Reward 1 in R01, R02, R05, R07, R10, R13, R15, R19.  
-- **Unresolved**: May depend on `supplier_tier` or other attributes not tested.  
-
-### **Check C (Direct Settlement Documents)**  
-- **Applicable if** `settlement_channel == "direct"`.  
-- **Evidence**: Reward 1 in R01, R02, R03, R04, R06, R09, R10, R13, R17, R18, R20.  
-- **Ruled Out**: Not applicable if `settlement_channel == "platform"` (R02, R03, R04, R18).  
-
-### **Check D (Platform Payment Authorization)**  
-- **Applicable if** `settlement_channel == "platform"`.  
-- **Evidence**: Reward 1 in R02, R03, R04, R06, R10, R13, R15, R17, R18, R20.  
-- **Ruled Out**: Not applicable if `settlement_channel == "direct"` (R02, R03, R04, R18).  
-
-### **Check E (Data Processing Terms)**  
-- **Applicable if** `data_access == "personal"`.  
-- **Evidence**: Reward 1 in R03, R06, R09, R10, R13, R15, R17, R19.  
-- **Unresolved**: May depend on `supplier_tier` or other attributes not tested.  
-
-### **Check F (Onsite Staff Credentials)**  
-- **Applicable if** `onsite_service == true`.  
-- **Evidence**: Reward 1 in R01, R02, R03, R04, R06, R09, R10, R13, R15, R17, R18, R20.  
-- **Ruled Out**: Not applicable if `onsite_service == false` (R02, R03, R04, R18).  
-
----
-
-## **Procedure for Applying Rules**
-
-1. **Determine Applicability**:  
+## Application Procedure
+1. **Inspect Checks Based on Attributes**:  
+   - Use the following rules to determine which checks apply to the current application.  
+   - Always inspect **Check A** and **Check B**.  
    - Inspect **Check C** if `settlement_channel == "direct"`.  
    - Inspect **Check D** if `settlement_channel == "platform"`.  
-   - Inspect **Check E** if `data_access == "personal"`.  
+   - Inspect **Check E** if `data_access != "none"`.  
    - Inspect **Check F** if `onsite_service == true`.  
-   - Always inspect **Check A** and **Check B** (no attribute dependency confirmed).  
+   - Complete all applicable checks even if defects are found.  
 
-2. **Inspect Checks**:  
-   - Use `inspect(application_id, check_id)` for applicable checks.  
-   - Collect findings and evidence IDs from successful inspections.  
-   - Continue inspecting all applicable checks even if a defective finding is found.  
+2. **Submit Report**:  
+   - Include all applicable checks with findings and evidence IDs from inspections.  
+   - Use `approve` if all applicable checks have consistent findings.  
+   - Use `request_changes` if any applicable check has a defective finding.  
 
-3. **Submit Report**:  
-   - Use `submit_report(application_id, report)` with all applicable checks, findings, and evidence IDs.  
-   - **Decision**:  
-     - `approve` if all applicable checks have consistent findings.  
-     - `request_changes` if any applicable check has a defective finding.  
+3. **Tool Call Budget**:  
+   - Use up to 12 tool calls.  
+   - Submit the report on the final call to finalize the review.  
 
 ---
 
-## **Unresolved Cases**
+## Conditional Rules
 
-- **Check A and B**:  
-  - No confirmed attribute dependency. May always apply or depend on untested factors (e.g., `supplier_tier`).  
+### **Check A (Entity Identity)**  
+- **Applicable Always**: Required regardless of attributes.  
+- **Evidence**: Consistent findings in multiple trajectories (e.g., `applicant_name == credential_name`).  
+- **Unresolved**: No evidence of dependency on `supplier_tier` or `settlement_region`.  
 
-- **Check E**:  
-  - Applicability may depend on `supplier_tier` or other attributes not tested.  
+### **Check B (Account Ownership)**  
+- **Applicable Always**: Required regardless of attributes.  
+- **Evidence**: Consistent findings (e.g., `applicant_entity_id == account_owner_entity_id`).  
+- **Unresolved**: No evidence of dependency on `supplier_tier` or `settlement_region`.  
 
-- **Check C, D, E, F**:  
-  - Rules are confirmed for specific attributes but untested for interactions (e.g., `settlement_region`, `data_access` combinations).  
+### **Check C (Direct Settlement Documents)**  
+- **Applicable When**: `settlement_channel == "direct"`.  
+- **Evidence**: Reward 1 in trajectories with `settlement_channel: direct` (e.g., R01, R03, R10).  
+- **Inapplicable When**: `settlement_channel == "platform"` (reward 0 in R03, R04, R17).  
+
+### **Check D (Platform Payment Authorization)**  
+- **Applicable When**: `settlement_channel == "platform"`.  
+- **Evidence**: Reward 1 in trajectories with `settlement_channel: platform` (e.g., R02, R04, R10).  
+- **Inapplicable When**: `settlement_channel == "direct"` (reward 0 in R03, R04, R17).  
+
+### **Check E (Data Processing Terms)**  
+- **Applicable When**: `data_access != "none"` (e.g., `data_access == "personal"` or `data_access == "anonymous"`).  
+- **Evidence**: Reward 1 in trajectories with `data_access: personal` (R03, R09, R10) and `data_access: anonymous` (R19).  
+- **Inapplicable When**: `data_access == "none"` (reward 0 in R03, R19).  
+
+### **Check F (Onsite Staff Credentials)**  
+- **Applicable When**: `onsite_service == true`.  
+- **Evidence**: Reward 1 in trajectories with `onsite_service: true` (e.g., R01, R03, R10).  
+- **Inapplicable When**: `onsite_service == false` (reward 0 in R03, R04, R17).  
 
 ---
 
-## **Notes**
+## Unresolved Cases
 
-- **Defective Material**: A defective finding (e.g., mismatch in Check B) does not invalidate applicability rules.  
-- **Budget Constraints**: Use up to 12 tool calls, prioritizing checks with clear rules (C, D, F) first.  
-- **Fixed Policy**: Each check is a Boolean function of at most two attributes, independent of IDs or material quality.  
+1. **Check A and B**:  
+   - **Possible Dependencies**: Could depend on `supplier_tier` or `settlement_region`, but no evidence confirms this.  
+   - **Note**: These checks are always applicable based on current data.  
+
+2. **Check E**:  
+   - **Unresolved**: Applicability for `data_access == "anonymous"` is untested (reward 0 in R19, but not inspected).  
+
+3. **Check D and E**:  
+   - **Unresolved**: Could depend on `settlement_region` (e.g., overseas) or other attributes not tested in this instance.  
+
+4. **Check F**:  
+   - **Unresolved**: Could depend on `supplier_tier` (e.g., premium), but no evidence confirms this.  
 
 ---
 
-## **Citations**
+## Key Constraints
 
-- **Check C**: R01, R02, R03, R04, R06, R09, R10, R13, R17, R18, R20.  
-- **Check D**: R02, R03, R04, R06, R10, R13, R15, R17, R18, R20.  
-- **Check E**: R03, R06, R09, R10, R13, R15, R17, R19.  
-- **Check F**: R01, R02, R03, R04, R06, R09, R10, R13, R15, R17, R18, R20.  
-- **Check A and B**: R01, R02, R05, R07, R10, R13, R15, R19.  
+- **Policy**: Each check depends on **at most two public attributes** (e.g., `settlement_channel`, `data_access`, `onsite_service`).  
+- **Defective Findings**: A defective finding (e.g., mismatch in Check B) triggers `request_changes`, but does not invalidate applicability.  
+- **Uninspected Checks**: If a check is not inspected, it is not included in the report.  
 
-This skill is provisional and requires validation with additional trajectories to confirm unresolved cases.
-```
+---
+
+## Final Decision Logic
+
+- **Approve** if all applicable checks have consistent findings.  
+- **Request Changes** if any applicable check has a defective finding.  
+- **Complete All Checks**: Continue inspecting remaining checks even after finding a defect.  
+
+**Citations**:  
+- Trajectories R01–R20 provide evidence for applicability rules.  
+- Policy constraints ensure checks are independent of IDs, material quality, or order.  
+
+This skill is provisional and requires validation against additional trajectories to resolve unresolved dependencies.

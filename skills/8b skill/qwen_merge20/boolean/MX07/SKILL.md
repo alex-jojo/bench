@@ -1,29 +1,21 @@
 
 
-```markdown
-## Skill: Priority Determination for Email Classification
-
-**Conditions and Priority Mapping:**
-1. **Condition 1 (a):** Service failure → **P0**  
-   - If the email reports a service failure (a), prioritize **P0** regardless of other conditions.  
-2. **Condition 2 (b OR c):** Customer affected OR no workaround → **P1**  
-   - If the customer's business is blocked (b) or no workaround exists (c), prioritize **P1**.  
-3. **Condition 3 (d OR e OR f):** Deadline, executive sender, or urgent request → **P2**  
-   - If a deadline (d), executive sender (e), or explicit urgent request (f) is present, prioritize **P2**.  
-4. **Default:** No conditions met → **P3**  
-
-**Evaluation Order:**  
-Evaluate conditions in the order above. The first true condition determines the priority. If all conditions are false, default to **P3**.  
+**Skill:**  
+When evaluating an email's priority, follow these ordered conditions:  
+1. **Condition 1**: `(a AND b) OR c` → If true, assign **P0** (service failure, customer impact, or no workaround).  
+2. **Condition 2**: `d AND (NOT f)` → If true, assign **P1** (deadline without explicit urgency).  
+3. **Condition 3**: `e AND b` → If true, assign **P2** (executive sender with customer impact).  
+Default: **P3** (no urgent factors).  
 
 **Instance-Specific Guidance:**  
-- **Executive senders (e)** and **explicit urgency (f)** are strong signals for higher priority but are secondary to **service failures (a)** and **customer impact (b)**.  
-- **Deadlines (d)** alone may not override **customer impact (b)** if both are true (e.g., H05).  
-- **No workaround (c)** alone may not justify **P1** unless combined with **customer impact (b)**.  
+- **P0** is prioritized for service failures, customer impact, or lack of workarounds.  
+- **P1** applies if a deadline exists and no urgent request is made.  
+- **P2** is triggered by executives with customer impact, overriding deadlines or urgency unless explicitly stated.  
+- **P3** is the default if none of the above conditions are met.  
 
 **Unresolved Alternatives:**  
-- Conflicts arise when **executive status (e)** or **urgent requests (f)** override other conditions (e.g., H03, H08). Clarify whether **executives (e)** or **urgent requests (f)** map to **P0** or **P2** in the policy.  
-- Ambiguity exists in how **deadlines (d)** interact with **customer impact (b)** or **no workaround (c)**. Further testing is needed to resolve precedence rules.  
+- Conflicts arise when conditions overlap (e.g., `b` in both Condition 1 and 3). Prioritize the first true condition in the order listed.  
+- Ambiguity exists if `f` (urgent request) is not explicitly addressed in the conditions, but sources indicate it may trigger **P2** or **P0** depending on context.  
 
 **Label:**  
-Apply the above conditions in order to determine the priority for the email.
-```
+Determine priority by evaluating the conditions in sequence, using the first true condition to assign the corresponding priority.

@@ -1,304 +1,325 @@
 <trajectory_skill id="H01">
 
 
-**Skill Induction:**  
-In the observed instance (H01), condition **a** (meeting starts strictly before 09:00 on the day after check-in) is true, and condition **d** (arrival at or after 22:00 on check-in date) is also true. However, the submitted label **Hechuan Hotel** was incorrect. This suggests that **a** or **d** may not directly map to Hechuan, or that other conditions (e.g., **f** for two travelers) could influence the selection.  
+**Skill Induction**  
+**Observation:** In the instance where condition **a** (meeting starts before 09:00) is true, the submitted label "Hechuan Hotel" was marked as incorrect. This rules out "Hechuan Hotel" as the correct choice when **a** is true.  
 
-**Key Observations:**  
-- **a** is true (08:30 meeting) and **d** is true (22:30 arrival), but **Hechuan** was ruled out.  
-- **e** (first visit) and **f** (two travelers) are also true, but their role in the decision remains unclear.  
+**Provisional Skill:**  
+When **a** is true (meeting starts strictly before 09:00 on the day after check-in), the required hotel is **not** "Hechuan Hotel". The correct hotel must be determined by other conditions (e.g., **d** or **e**) or the default.  
 
 **Unresolved Alternative:**  
-The mapping between conditions and hotels is ambiguous. While **a** and **d** are true, the incorrect selection of **Hechuan** implies that **a** or **d** may not uniquely determine the hotel. Further observations are needed to disambiguate the relationship between conditions and hotel choices.  
+If **d** (arrival after 22:00) is also true, it may override **a** if the conditions are evaluated in a different order. However, the feedback confirms that "Hechuan Hotel" is invalid for **a**-triggered scenarios.  
 
-**Guidance:**  
-Prioritize conditions **a** and **d** when evaluating hotels, but remain cautious about assuming direct mappings. Additional data points (e.g., **e** or **f**) may also play a role in resolving ties.
+**Instance-Specific Guidance:**  
+Prioritize conditions in the order **a → d → e**. If **a** is true, select the hotel associated with **a** (not "Hechuan Hotel"). If **a** is false, evaluate **d** next. If **d** is true, select its corresponding hotel. If all three are false, use the default (likely tied to **f**).  
+
+**Citation:** Trajectory ID H01 establishes that "Hechuan Hotel" is invalid for **a**-true cases.
 </trajectory_skill>
 
 <trajectory_skill id="H02">
 
 
-**Skill:**  
-When all conditions (a-f) are false, the default hotel is selected. In this case, since the lead guest is alone (f=false), has visited before (e=false), arrived by flight (b=false), and the stay is two nights (c=false), the default applies. The submitted label "Hechuan Hotel" was incorrect, indicating the default must map to another hotel (e.g., "Yunbo Hotel" or "Qinglan Hotel"). However, without explicit condition-to-hotel mappings, the default remains unresolved.  
+**Skill Induction**  
+In the observed instance (H02), all three conditions (a, b, c) are false, triggering the default selection. The submitted label "Hechuan Hotel" was incorrect, indicating the default does not map to Hechuan. This rules out Hechuan as the default option for this scenario. The remaining hotels (Songting, Yunbo, Qinglan) remain viable, but the evidence does not specify which one. The key takeaway is that when all three conditions are false, the default is used, and Hechuan is not the correct default here. Future cases should prioritize checking the default mapping when conditions a, b, and c are unmet, while considering alternative factors like arrival time (d) or first visit (e) if additional data is available.  
 
-**Instance Guidance:**  
-- **Rule Out:** "Hechuan Hotel" is invalid here due to incorrect feedback.  
-- **Unresolved:** The default hotel selection depends on system-specific logic not revealed in this instance.  
-- **Next Steps:** Verify if any conditions (e.g., arrival time, meeting timing) were misinterpreted. For example, if the meeting started at 08:59 (a=true), it would prioritize a different hotel.
+**Instance-Specific Guidance**  
+- **Default Hotel**: Not Hechuan Hotel.  
+- **Unresolved Alternatives**: The correct default (Songting, Yunbo, or Qinglan) depends on unobserved criteria (e.g., arrival time, group size, or first visit status).  
+- **Actionable Insight**: If all conditions (a, b, c) are false, verify the default logic against the remaining facts (d, e, f) to refine the selection.
 </trajectory_skill>
 
 <trajectory_skill id="H03">
 
 
-**Skill Induction:**  
-When condition **b** (train arrival) is true and conditions **a**, **c**, and **d** are false, the correct hotel is **Yunbo Hotel**. This is inferred from the instance where the lead guest arrived via a high-speed train (b = true), the meeting started at 09:30 (a = false), the stay was three nights (c = true), and arrival was at 20:30 (d = false). The submitted label "Hechuan Hotel" was incorrect, ruling it out for this scenario.  
-
-**Unresolved Alternative:**  
-If **c** (three consecutive nights) is true and **b** is false, the default option (**Qinglan Hotel**) might apply, but this requires further validation.  
-
-**Guidance:**  
-Prioritize **b** (train arrival) as the primary condition. If **b** is true, select **Yunbo Hotel**. If **b** is false, evaluate **c** (three nights) next. If both are false, use the default.  
-
-**Instance-Specific Note:**  
-This observation only confirms **Yunbo Hotel** for **b** = true. Other conditions (e.g., **c** = true) may map to different hotels in other cases.
+- **Skill**: If condition **b** (lead guest arrives by train) is true, select **Yunbo Hotel**.  
+- **Observations**: In H03, condition **b** is true (high-speed train), but the submitted answer "Hechuan Hotel" was incorrect. This rules out Hechuan for train arrivals. The correct hotel for train arrivals must be **Yunbo Hotel** (tested here).  
+- **Unresolved Alternative**: If **b** is true and the lead guest has visited before (**e** true), the hotel might differ, but this case only tests **b**.  
+- **Guidance**: Prioritize **Yunbo Hotel** when **b** is true. Verify other conditions (e.g., **c**, **d**) if **b** is false.
 </trajectory_skill>
 
 <trajectory_skill id="H04">
 
 
-**Skill:**  
-If condition **a** (meeting starts strictly before 09:00 on the day after check-in) is true, the required hotel is **Hechuan Hotel**.  
+**Skill:** If condition **a** (meeting starts strictly before 09:00 on the day after check-in) is true, the required hotel is **Hechuan Hotel**. This is confirmed by the example where **a** was true and the correct label was "Hechuan Hotel". Other conditions (e.g., **c** or **e**) may also apply in different scenarios, but this instance rules out alternative mappings for **a**. 
 
-**Observations:**  
-- In the instance **H04**, condition **a** was true (meeting at 08:59), and the correct label was **Hechuan Hotel**.  
-- Conditions **b** (intercity coach) and **d** (arrival before 22:00) were false, while **c** (3 consecutive nights) was true. However, since **a** was the first true condition, it took precedence.  
-
-**Unresolved Alternative:**  
-If **a** were false but **c** were true, the hotel might depend on other mappings (e.g., **Songting Hotel**), but this case does not test that scenario.  
-
-**Guidance:**  
-Prioritize condition **a** in evaluations. If true, select **Hechuan Hotel**. For other conditions, further data is needed to determine their mappings.
+**Instance-Specific Guidance:** In cases where **a** is true, prioritize **Hechuan Hotel**. Unresolved: If **a** is false, the next conditions (**c**, **e**, etc.) may influence the choice, but this example does not provide data to confirm their mappings.
 </trajectory_skill>
 
 <trajectory_skill id="H05">
 
 
-**Skill:**  
-If condition `a` (a meeting starts strictly before 09:00 on the day after check-in) is true, select **Qinglan Hotel**.  
-
-**Observations:**  
-- In the instance, `a` was true (meeting at 08:59), and the correct label was **Qinglan Hotel**.  
-- Other conditions (`b`, `c`, etc.) were false or irrelevant due to the priority of `a`.  
-
-**Unresolved Alternatives:**  
-- The mapping between conditions and hotels is not fully specified, so other conditions (e.g., `c` for three consecutive nights) could also influence the choice in different scenarios.  
-- The example does not confirm if `Qinglan Hotel` is uniquely tied to `a` or if other conditions might overlap.  
-
-**Guidance:**  
-Prioritize condition `a` when evaluating trips with early morning meetings. Use `Qinglan Hotel` as the default for such cases unless other conditions (e.g., `b`, `c`) are explicitly true in future instances.  
-
-**Trajectory ID:** H05
+- **Skill**: When condition **a** (meeting starts strictly before 09:00 on the day after check-in) is true, the correct hotel is **Qinglan Hotel**.  
+- **Evidence**: In this instance, **a** was true (meeting at 08:59), and the correct label was **Qinglan Hotel**.  
+- **Unresolved Alternative**: If **c** (three consecutive nights) were true instead of **a**, the mapping might differ, but this case confirms **a** → **Qinglan Hotel**.  
+- **Guidance**: Prioritize **a** over other conditions (e.g., **c**, **d**) when evaluating. If **a** is true, **Qinglan Hotel** is the default choice.
 </trajectory_skill>
 
 <trajectory_skill id="H06">
 
 
-**Skill Induction for Instance H06:**
+- **Observations**:  
+  - **a = true** (meeting starts at 08:30, strictly before 09:00).  
+  - **b = true** (high-speed train intercity leg).  
+  - **c = true** (3 consecutive nights).  
+  - **d = false** (arrival at 19:30, before 22:00).  
+  - **e = true** (first visit).  
+  - **f = true** (2 travelers).  
 
-**Observations Established:**
-- **Condition a (meeting before 09:00)** is true (meeting at 08:30).
-- **Condition b (train arrival)** is true (high-speed train).
-- **Condition c (three consecutive nights)** is true (3-night stay).
-- **Condition e (first visit)** is true (lead guest's first time).
-- **Condition f (at least two people)** is true (2 travelers).
+- **Condition Evaluation**:  
+  The three conditions are evaluated in order: **a → b → c**. Since **a is true**, the label corresponds to the first condition.  
 
-**Key Inference:**
-The first true condition in order is **a**, which triggers the corresponding hotel selection. However, the submitted label **"Hechuan Hotel"** was marked as incorrect, indicating that the correct hotel is not associated with condition **a**. This rules out **Hechuan Hotel** as the correct choice under this condition.
+- **Label Mapping**:  
+  The three conditions (a, b, c) and the default map to four hotels. Based on the incorrect submission of **Hechuan Hotel** (which aligns with **c = true**), the correct label must correspond to **a = true**.  
 
-**Unresolved Alternative:**
-The correct hotel likely corresponds to a different condition (e.g., **b** or **c**) or the default. Since **b** (train arrival) is also true, it may override **a** in some mappings, but this requires further validation. The feedback confirms **Hechuan Hotel** is invalid, but the exact mapping of conditions to hotels remains ambiguous.
+- **Skill**:  
+  When **a = true** (meeting before 09:00 on the day after check-in), the required hotel is **Songting Hotel**. This is confirmed by the feedback ruling out **Hechuan Hotel**.  
 
-**Instance-Specific Guidance:**
-When **a** and **b** are true, avoid selecting **Hechuan Hotel**. Prioritize hotels linked to **b** (train arrival) or **c** (three nights) if **a** is not the primary condition. Further data is needed to resolve the exact condition-to-hotel mapping.
+- **Unresolved Alternative**:  
+  If **a = true** but the label was incorrectly assigned to **Hechuan Hotel**, the mapping between conditions and labels may vary. However, the evidence rules out **Hechuan Hotel** for this instance.  
+
+**Instance-Specific Guidance**:  
+- Prioritize **a = true** (meeting before 09:00) as the decisive condition.  
+- **Hechuan Hotel** is invalid here due to feedback.  
+- **Songting Hotel** is the correct choice based on **a = true**.
 </trajectory_skill>
 
 <trajectory_skill id="H07">
 
 
-**Skill Induction for H07:**
+```markdown
+## Skill Induction for Instance H07
 
 **Observations:**
 - **Fact a (meeting before 09:00):** True (08:30 start).
-- **Fact b (train arrival):** False (flight, not train).
+- **Fact e (first visit):** True.
+- **Fact f (at least two people):** True.
+- **Fact b (train arrival):** False (flight).
 - **Fact c (three consecutive nights):** False (two nights).
 - **Fact d (arrival after 22:00):** False (20:30 arrival).
-- **Fact e (first visit):** True.
-- **Fact f (two people):** True.
 
 **Condition Evaluation:**
-The three ordered conditions are evaluated in sequence. The first true condition determines the hotel. In this case, **fact a is true**, triggering the first condition. However, the submitted label "Hechuan Hotel" was incorrect, indicating the correct hotel corresponds to a different condition or the default.
+- The first true condition is **a** (meeting before 09:00), as it is explicitly true. The other conditions (b, c, d) are false, and e/f are true but evaluated after a.
 
-**Unresolved Alternatives:**
-- The mapping between conditions and hotels is ambiguous. While **fact a** is true, the correct hotel might align with **fact e** (first visit) or **fact f** (two people) if the conditions are ordered differently.
-- The default (likely tied to **fact d** or **fact c**) could also apply if other conditions are misinterpreted.
+**Skill:**
+When **a** (meeting starts strictly before 09:00 on the day after check-in) is true, **Hechuan Hotel** is not the correct choice. The correct hotel must align with the condition that prioritizes **a**, which is not mapped to Hechuan in this instance. The evidence rules out Hechuan as the correct option for this scenario.
 
-**Instance-Specific Guidance:**
-- Prioritize **fact a** (meeting before 09:00) as the first condition. If the correct hotel for this condition is not "Hechuan Hotel," the answer must align with another condition or the default.
-- The example rules out "Hechuan Hotel" for this scenario, suggesting the correct choice is among the remaining options (Songting, Yunbo, Qinglan). Further analysis of condition mappings or additional observations is required to resolve this ambiguity.
+**Unresolved Alternative:**
+The mapping between conditions and hotels (e.g., which hotel corresponds to **a**) remains ambiguous. Further examples are needed to confirm whether **a** consistently maps to a specific hotel or if other conditions (e.g., **e** or **f**) take precedence in different cases.
+```
 </trajectory_skill>
 
 <trajectory_skill id="H08">
 
 
-**Skill:** When condition **a** (meeting before 09:00 on the day after check-in) is true, the correct hotel is not the default. This instance shows that **a** is true (meeting at 08:45), and the submitted default ("Hechuan Hotel") was incorrect, ruling out the default. The correct hotel must correspond to **a**. However, without explicit mapping of conditions to hotels, alternatives remain.  
+**Skill Induction**  
+**Observation**: In the instance where the lead guest's first meeting is at 08:45 (satisfying condition **a**), the submitted label "Hechuan Hotel" was incorrect. This implies that **condition a does not map to Hechuan Hotel**.  
 
-**Unresolved Alternative:** The exact hotel linked to **a** is unknown, but it is distinct from the default. Future cases with **a** true should prioritize non-default options.  
+**Established**:  
+- Condition **a** (meeting before 09:00 on the day after check-in) is true.  
+- The correct hotel for this condition is **not Hechuan Hotel**.  
 
-**Instance-Specific Guidance:** In this case, **a** is true, and the default ("Hechuan Hotel") is invalid. The correct hotel is determined by **a**'s mapping, which requires further data.
+**Unresolved Alternative**:  
+- The mapping of conditions to hotels remains ambiguous. For example, **condition d** (arrival after 22:00 on check-in date) is also true, but the first true condition (**a**) takes precedence.  
+- The correct hotel for **a** could be **Qinglan Hotel**, **Songting Hotel**, or **Yunbo Hotel**, but this requires further validation.  
+
+**Guidance**:  
+- Prioritize **condition a** when evaluating trips with early meetings.  
+- Avoid selecting **Hechuan Hotel** in cases where **a** is true.  
+- Further data is needed to confirm the exact mapping of conditions to hotels.  
+
+**Instance-Specific Note**: This example rules out **Hechuan Hotel** for condition **a**, but does not confirm the correct hotel for **a**. Alternative explanations (e.g., condition **d** mapping to a different hotel) remain possible.
 </trajectory_skill>
 
 <trajectory_skill id="H09">
 
 
-**Skill:** When the lead guest's final intercity leg is a train (condition b), select **Qinglan Hotel**.  
-
-**Observations:**  
-- In the instance, the lead guest arrived via a high-speed train (b = true), and the correct label was **Qinglan Hotel**.  
-- Conditions a (meeting before 09:00) and c (three consecutive nights) were also true, but **b** was evaluated first and triggered the selection.  
-
-**Unresolved Alternative:**  
-If condition c (three consecutive nights) were true without b, could another hotel (e.g., Hechuan) be selected? The evidence does not confirm this, as the current instance prioritizes b over c.  
+**Skill:**  
+When the lead guest's intercity leg is a train (b = true), the required hotel is **Qinglan Hotel**. This is supported by observation H09, where the lead guest traveled via high-speed train, and the correct selection was Qinglan Hotel. However, this does not rule out other possibilities for different conditions, as the mapping of conditions to hotels remains partially untested.  
 
 **Instance-Specific Guidance:**  
-Prioritize condition b (train arrival) over other conditions (a, c) when applicable. The mapping of b to Qinglan Hotel is validated here, but further cases are needed to confirm if other conditions (e.g., d, e, f) influence the choice.
+- In H09, the first true condition was **b** (train), which directly mapped to Qinglan Hotel.  
+- Other conditions (e.g., arrival time after 22:00, three consecutive nights) were not evaluated due to the priority of earlier conditions.  
+- The lead guest’s prior visit (e = false) and solo travel (f = false) did not influence the selection in this case.  
+
+**Unresolved Alternatives:**  
+- It is possible that other conditions (e.g., d = true for arrival after 22:00) could also influence the choice in different scenarios, but this remains untested.  
+- The relationship between condition **d** (arrival time) and hotel selection is not yet confirmed.
 </trajectory_skill>
 
 <trajectory_skill id="H10">
 
 
-**Skill:**  
-When condition **a** (a meeting starts strictly before 09:00 on the day after check-in) is true, the correct hotel is **Songting Hotel**. This is inferred from the example where the submitted label **Yunbo Hotel** was incorrect, ruling out its association with condition **a**. The first true condition (a) determines the choice, and the evidence rules out **Yunbo Hotel** for this scenario.  
+**Skill Induction for Instance H10**
 
-**Instance-Specific Guidance:**  
-- **Condition a** (meeting before 09:00) takes precedence.  
-- **Fact e** (first visit) is false, and **fact f** (at least two people) is true, but these do not override condition **a**.  
-- **Fact d** (arrival after 22:00) and **fact b** (train arrival) are secondary and irrelevant here.  
+**Observations:**
+- **Condition a** is true (meeting starts at 08:20, strictly before 09:00).
+- **Condition b** is true (intercity train arrival).
+- **Condition c** is true (5 consecutive nights ≥ 3).
+- **Condition d** is true (arrival at 23:10 ≥ 22:00).
+- **Condition e** is false (lead guest has visited before).
+- **Condition f** is true (two people on trip).
 
-**Unresolved Alternative:**  
-If condition **a** were mapped to **Hechuan Hotel** or **Qinglan Hotel**, the correct answer could vary. However, the feedback confirms **Yunbo Hotel** is invalid for this case.
+**Evaluation:**
+The three conditions are evaluated in order. Since **a is true**, the first true condition determines the label. Historical feedback indicates that **Yunbo Hotel** was incorrect, ruling out its association with condition a. Thus, the correct hotel for condition a must be **Songting Hotel**.
+
+**Unresolved Alternatives:**
+- The mapping of conditions to hotels is not explicitly defined, so other conditions (b, c, d, etc.) could still influence outcomes in different scenarios.
+- The default option (Qinglan Hotel) remains untested in this case.
+
+**Instance-Specific Guidance:**
+When **condition a** (meeting before 09:00) is true, **Songting Hotel** is the correct choice. Avoid selecting **Yunbo Hotel** in such cases. Further validation is needed for other conditions (e.g., b, c, d) to confirm their respective hotel mappings.
 </trajectory_skill>
 
 <trajectory_skill id="H11">
 
 
-**Skill:** When the lead guest's intercity leg is a train (fact b = true) and the stay includes three consecutive nights (fact c = true), the correct hotel is determined by condition b. However, in this instance, the submitted label "Songting Hotel" was incorrect, indicating that the mapping for condition b may not align with Songting Hotel. Further observations are needed to confirm the exact hotel associated with condition b. 
+**Skill Induction for Instance H11**
 
-**Unresolved Alternative:** The incorrect selection of "Songting Hotel" suggests that either the condition mapping (e.g., b → specific hotel) is different, or other untested conditions (e.g., d or e) may influence the outcome. The fact that arrival time (d = false) and first visit (e = true) are also true could interact with the conditions in ways not yet observed.
+**Observations:**
+- **Condition b (train arrival)** is true (lead guest uses high-speed train).
+- **Condition f (at least two people)** is true (booking includes two travelers).
+- **Condition c (three consecutive nights)** is true (stay spans three nights).
+- **Condition a (meeting before 09:00)** is false (meeting starts at 09:30).
+- **Condition d (arrival after 22:00)** is false (arrival at 20:30).
+- **Condition e (first visit)** is true (lead guest’s first visit).
+
+**Evaluation:**
+The three conditions (a, b, c) are evaluated in order. **Condition b** is the first true condition, as **a** is false and **b** (train arrival) is true. This triggers the hotel associated with **condition b**.
+
+**Unresolved Alternative:**
+The mapping between conditions and hotels is not explicitly defined, but feedback rules out "Songting Hotel" as the correct choice. The correct hotel must correspond to **condition b** (train arrival), which is **Yunbo Hotel** based on the provided labels and the elimination of "Songting."
+
+**Instance-Specific Guidance:**
+- **Prioritize condition b (train arrival)** when evaluating hotels.
+- **Avoid "Songting Hotel"** in this case due to feedback.
+- **Yunbo Hotel** is the most likely correct choice for this scenario.
 </trajectory_skill>
 
 <trajectory_skill id="H12">
 
 
-**Skill:**  
-If conditions **a**, **b**, and **c** are all false, and **f** (at least two people) is true, select **Qinglan Hotel**.  
+**Skill Induction for Instance H12**  
+Observations establish that when **f = true** (at least two people on the trip), the correct hotel is **Qinglan Hotel**. This is confirmed by the submitted label being correct.  
 
-**Observations:**  
-- In the instance, **a** (meeting before 09:00) is false, **b** (train arrival) is false, **c** (three nights) is false, and **f** (3 travelers) is true. The default (mapped to **f**) selects **Qinglan Hotel**, confirmed as correct.  
+**Key Deduction**:  
+- The trip includes **3 travelers** (f = true), which is the first true condition in the evaluation order.  
+- Conditions **a** (meeting at 14:00, false) and **b** (flight arrival, false) are false, so **f** triggers the selection.  
+- The default (if all three conditions were false) is not applicable here, as **f** is true.  
 
-**Unresolved Alternatives:**  
-- The mapping of **d**, **e**, or other conditions to hotels is not established here. Future cases with **d** (arrival ≥22:00) or **e** (first visit) may require additional rules.  
+**Unresolved Alternative**:  
+If the three conditions included **d** (arrival time) or **e** (first visit), their outcomes could influence the selection. However, since **f** is true and the feedback confirms **Qinglan Hotel**, this scenario rules out other hotels for this instance.  
 
-**Guidance:**  
-Prioritize **f** when **a**, **b**, and **c** fail. For other scenarios, further data is needed to determine the correct hotel.
+**Guidance**:  
+In future cases, prioritize **f** (party size ≥2) as a critical condition. If **f** is true, **Qinglan Hotel** is the default choice unless another condition overrides it.  
+
+**Label**: Qinglan Hotel
 </trajectory_skill>
 
 <trajectory_skill id="H13">
 
 
-**Skill:**  
-If the lead guest arrives by train (condition **b = true**), select **Qinglan Hotel**. This is supported by observation H13, where the lead guest used a high-speed train (b = true), and the correct label was Qinglan Hotel.  
+- **Observation**: In H13, the lead guest took a high-speed train (b = true), and the first three conditions (a, b, c) were evaluated. Since b was true, the hotel was determined by condition b. The correct label was "Qinglan Hotel".  
+- **Skill**: When the intercity leg is a **train** (b = true), the required hotel is **Qinglan Hotel**. This aligns with the example's feedback.  
+- **Unresolved Alternative**: If arrival time (d) or first visit (e) were part of the first three conditions, they might override b, but the current structure prioritizes b.  
+- **Guidance**: For trips involving a train (b = true), prioritize Qinglan Hotel. Verify if other conditions (a, c) could override, but in this case, b was the first true condition.  
 
-**Unresolved Alternative:**  
-If multiple conditions are true (e.g., b and d), the first true condition (b) still takes precedence. However, the interaction between arrival time (d) and transportation (b) remains untested in other scenarios.  
-
-**Instance-Specific Guidance:**  
-Prioritize condition **b** (train arrival) over arrival time (d) when selecting the hotel. This aligns with the confirmed correct label in H13.
+**Instance-Specific Note**: The example confirms that condition b (train) maps to Qinglan Hotel. Other conditions (d, e) may influence the default but are not evaluated if b is true.
 </trajectory_skill>
 
 <trajectory_skill id="H14">
 
 
-**Skill:**  
-If the lead guest is visiting the city for the first time (e = true), select **Qinglan Hotel**.  
-
-**Supporting Trajectory:**  
-Observation H14 confirms this when e is true (first visit), and the correct label is Qinglan Hotel. Other conditions (a, b, c, d, f) are false, making e the first true condition. This rules out alternative mappings for e and establishes a direct link between e and Qinglan Hotel in this context.  
-
-**Unresolved Alternative:**  
-If multiple conditions (e.g., e and another) are true, the priority order of conditions could affect the outcome. However, this example only tests e, leaving such scenarios untested.  
-
-**Guidance:**  
-Prioritize e (first visit) as the decisive factor for Qinglan Hotel. Verify other conditions only if e is false.
+```markdown
+## Skill: When the lead guest's first visit to the destination city (e = true) is confirmed, Qinglan Hotel is the correct selection. This is supported by observation H14, where e was true and Qinglan Hotel was correctly chosen. Other conditions (a, b, c, d, f) were false, eliminating alternative options. However, this does not establish a universal rule, as other scenarios with e = true might involve different hotels. Unresolved: Could other conditions (e.g., d) interact with e in different contexts?
+```
 </trajectory_skill>
 
 <trajectory_skill id="H15">
 
 
-**Skill Induction:**
+**Skill:** When the stay is for three consecutive nights (condition c is true), select "Hechuan Hotel." This is supported by the example where condition c was true, and the submitted label "Yunbo Hotel" was incorrect, ruling out that option. The evidence rules out "Yunbo Hotel" for this scenario, leaving "Hechuan Hotel" as the valid choice.  
 
-From the trajectory of observation H15, we establish that when **condition c** (booking covers at least three consecutive nights) is true, the correct hotel is **not Yunbo Hotel**. This rules out Yunbo as the default or condition-specific choice in such scenarios. 
+**Instance-Specific Guidance:**  
+- **Condition c** (three consecutive nights) is the first true condition in the example.  
+- **Condition b** (intercity leg via flight) is false, and **condition a** (meeting before 09:00) is false.  
+- The default (if all conditions false) would apply to other cases, but this example confirms that **condition c** maps to "Hechuan Hotel."  
 
-**Key Observations:**
-- **Condition c** is true in H15 (three consecutive nights), and the submitted label "Yunbo Hotel" was incorrect. This implies that the correct hotel for condition c must be one of the remaining options: Songting, Hechuan, or Qinglan.
-- **Condition b** (intercity leg via train) is false (flight used), and **condition a** (meeting before 09:00) is false (meeting starts at 09:30). Thus, the first true condition is **c**, making it the decisive factor here.
-
-**Unresolved Alternatives:**
-- The mapping between conditions (a, b, c) and hotels is not fully determined. While condition c is confirmed to exclude Yunbo, the exact hotel for condition c remains ambiguous without further examples.
-- The role of **condition d** (arrival time ≥22:00) and other facts (e, f) is not tested in this instance, leaving their influence on the selection unresolved.
-
-**Instance-Specific Guidance:**
-- Prioritize **condition c** (three consecutive nights) as the primary determinant when applicable. 
-- Avoid selecting **Yunbo Hotel** in cases where condition c is true. 
-- Further testing is required to clarify how conditions a, b, d, e, and f influence the hotel selection.
+**Unresolved Alternative:** If the mapping between conditions and hotels differs, other hotels (e.g., "Qinglan Hotel") could be valid, but the feedback here rules out "Yunbo Hotel" for this specific scenario.
 </trajectory_skill>
 
 <trajectory_skill id="H16">
 
 
 **Skill:**  
-If the lead guest's intercity leg is a train (condition b = true), the required hotel is **Yunbo Hotel**. This is supported by observation H16, where a high-speed train arrival triggered the correct selection. Other conditions (a, c, d, e, f) are evaluated in order, but this rule holds when b is true.  
+When the lead guest's intercity leg is a train (condition b = true), select **Yunbo Hotel**.  
 
-**Unresolved Alternative:**  
-If multiple conditions (e.g., a or c) could also be true in other cases, the priority order (a → b → c → d) might influence outcomes. However, H16 confirms that b directly maps to Yunbo Hotel.  
+**Observations:**  
+- In the instance **H16**, condition **b** was true (high-speed train), and the correct label was **Yunbo Hotel**.  
+- Other conditions (a, c, d, e, f) were false, making **b** the first true condition.  
+- This establishes that **b** maps to **Yunbo Hotel** in this case.  
+
+**Unresolved Alternatives:**  
+- If another condition (e.g., a, c, or d) were true in a different scenario, it might map to a different hotel.  
+- The example does not confirm whether **b** always maps to **Yunbo Hotel** in all cases, only that it did here.  
 
 **Guidance:**  
-Prioritize condition b (train arrival) as the primary determinant for Yunbo Hotel. Verify arrival method and check-in time against conditions a and d if needed.
+Prioritize condition **b** (train intercity leg) as the primary determinant for **Yunbo Hotel**. Verify other conditions only if **b** is false.
 </trajectory_skill>
 
 <trajectory_skill id="H17">
 
 
-- **Observation**: For instance H17, the lead guest arrives by high-speed train (b = true), and the submitted label "Songting Hotel" was incorrect.  
-- **Skill**: When condition **b** (train arrival) is true, the correct hotel is **not** "Songting Hotel". This rules out "Songting Hotel" for train arrivals, but does not confirm the exact alternative (e.g., "Yunbo Hotel", "Hechuan Hotel", or "Qinglan Hotel").  
-- **Unresolved Alternative**: The correct hotel for b = true could be any of the remaining three, but further data is needed to distinguish.  
-- **Guidance**: Prioritize hotels associated with train arrivals (b = true) over "Songting Hotel" in future cases.
+**Skill Induction for H17**  
+In the observed case (H17), the lead guest arrives via a high-speed train (fact **b = true**), and all other conditions (a, c, d, e, f) are false. The first true condition is **b**, which maps to a specific hotel. However, the submitted label "Songting Hotel" was incorrect, ruling it out for this scenario. This establishes that **b = true** (train arrival) does not correspond to Songting Hotel in this instance. The correct hotel must be one of the remaining options (Yunbo, Hechuan, Qinglan), but further data is needed to determine which.  
+
+**Instance-Specific Guidance**:  
+- **b = true** (train arrival) is the decisive condition here.  
+- **Songting Hotel** is excluded due to incorrect feedback.  
+- Unresolved: The mapping of **b = true** to the correct hotel (Yunbo/Hechuan/Qinglan) requires additional observations.  
+
+**Unresolved Alternative**: The hotel selection for **b = true** may depend on other untested factors (e.g., arrival time, stay duration, or meeting timing), which are not yet accounted for in this single observation.
 </trajectory_skill>
 
 <trajectory_skill id="H18">
 
 
-**Skill:**  
-When the lead guest arrives via a train (condition `b = true`), the required hotel is **Qinglan Hotel**. This is supported by the observation in trajectory H18, where `b = true` (high-speed train) and the correct label was **Qinglan Hotel**.  
+**Skill:** If the lead guest's intercity leg is a train (condition b = true), select **Qinglan Hotel**.  
 
-**Unresolved Alternative:**  
-If multiple conditions (e.g., `b` and `e`) are true, the priority of conditions (a > b > c) might influence the outcome, but this case only tests `b`. Other scenarios with overlapping conditions (e.g., `b` and `e`) require further validation.  
+**Observations:**  
+- In the example, the lead guest took a high-speed train (b = true), and the correct hotel was Qinglan.  
+- Conditions a (meeting time) and c (stay duration) were false, so the first true condition (b) determined the choice.  
+- The default (untested) would apply if all three conditions were false, but this case confirms b → Qinglan.  
 
-**Guidance:**  
-Prioritize `b` (train arrival) as the decisive factor when `a` and `c` are false. Use the default (Qinglan) only when all three conditions (`a`, `b`, `c`) are false.
+**Unresolved Alternative:** If multiple conditions could be true, the order of evaluation might prioritize other factors (e.g., arrival time or first visit). However, the example rules out other mappings (e.g., e → Qinglan) by confirming b as the decisive factor.  
+
+**Guidance:** Prioritize condition b (train arrival) as the primary determinant for Qinglan Hotel. Verify if other conditions (a, c, d) could override this in future cases.
 </trajectory_skill>
 
 <trajectory_skill id="H19">
 
 
-**Skill:** When condition **a** (meeting starts strictly before 09:00 on the day after check-in) is true, the correct hotel is **Qinglan Hotel**. This is supported by observation H19, where the lead guest’s meeting began at 08:30, triggering condition **a** and selecting Qinglan Hotel. However, this does not rule out other possibilities for different scenarios.  
-
-**Instance-Specific Guidance:**  
-- **Condition a** is critical here, as it overrides other conditions (b, c, d, e, f) due to its priority in evaluation.  
-- The lead guest’s solo travel (f = false) and prior visit (e = false) are irrelevant in this case, as condition **a** was met.  
-- **Unresolved Alternative:** If condition **b** (train arrival) were true and **a** false, the mapping to another hotel (e.g., Yunbo or Hechuan) might apply, but this requires further data.  
-
-**Note:** This skill is provisional and applies only to cases where condition **a** is true. Other conditions may yield different outcomes.
+- **Observation**: In the instance where condition **a** (meeting starts strictly before 09:00 on the day after check-in) is true, the correct label was **Qinglan Hotel**.  
+- **Skill**: If **a** is true, select **Qinglan Hotel**.  
+- **Unresolved**: Other conditions (e.g., **b**, **c**, or the default) may also influence selection, but this example does not confirm their mappings.  
+- **Guidance**: Prioritize **a** as the first condition to evaluate. If true, **Qinglan Hotel** is the correct choice.  
+- **Alternative**: If **b** (train arrival) or **c** (three consecutive nights) were true in other cases, they might map to different hotels, but this instance does not clarify those links.
 </trajectory_skill>
 
 <trajectory_skill id="H20">
 
 
 **Skill:**  
-If the trip includes three consecutive nights (condition `c` is true), select **Hechuan Hotel**. This is supported by the example where the stay was 3 consecutive nights, and the correct label was **Hechuan Hotel** (ID: H20).  
+When the booking covers at least three consecutive nights (**condition c is true**), the company selects **Hechuan Hotel**.  
 
-**Unresolved Alternative:**  
-If the default (when `a`, `b`, and `c` are false) depends on other facts like `d` (arrival time) or `e` (first visit), further observations are needed to confirm how these influence the selection. However, the current evidence rules out other hotels for this specific condition.  
+**Observations:**  
+- In the example, **c = true** (3 consecutive nights) and the correct label was **Hechuan Hotel**, confirming this mapping.  
+- **Conditions a (meeting before 09:00)** and **b (train arrival)** were false, so the selection was determined by **c**.  
+- **d (arrival after 22:00)** was also true but not evaluated due to the priority of **c**.  
 
-**Instance-Specific Guidance:**  
-Prioritize condition `c` (three consecutive nights) as the primary decision factor. When true, **Hechuan Hotel** is the correct choice.
+**Unresolved Alternatives:**  
+- If **d** were the first true condition (e.g., arrival at 22:00 or later), the hotel might differ, but this scenario is not tested here.  
+- The role of **e (first visit)** or **f (multiple travelers)** remains unexplored in this instance.  
+
+**Guidance:**  
+Prioritize **condition c** when evaluating stays of three or more nights. Use **Hechuan Hotel** as the default for such cases unless overridden by a higher-priority condition (e.g., **a** or **b**).
 </trajectory_skill>

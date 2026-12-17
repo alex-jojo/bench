@@ -1,67 +1,41 @@
 
 
-# Onboarding Letter Section Inclusion Skill  
-**Application Procedure:**  
-1. **Always include** sections `a` (Position & Start Date) and `b` (Contact Name & Email).  
-2. **Conditionally include** sections based on the following rules:  
-   - **Section `c` (Training Session & Date):** Required if `cohort_training` is true.  
-   - **Section `d` (Handover Method & Date):** Required if `company_equipment` is true **or** `support_requested` is true.  
-   - **Section `e` (Relocation Contact & Deadline):** Required if `cross_city_move` is true **and** `support_requested` is true.  
-   - **Section `f` (Access Slot):** Required if `normally_remote` is true.  
-3. **Exclude** sections `x` (Referral Code) and `g` (Benefit Name) under the tested conditions (`cohort_training`, `company_equipment`, `cross_city_move`, `normally_remote`, `support_requested` all false).  
-4. **Verify field accuracy** for all included sections. Incorrect field values (e.g., `access_slot` date mismatch) invalidate the draft.  
-5. **Avoid duplicates**: Write each section exactly once. Duplicates result in task failure.  
-6. **Submit** only after all required sections are included with correct fields.  
+```markdown
+# Onboarding Section Selection Skill
 
----
+## Application Procedure
+1. Begin with an empty draft.
+2. Add **"a" (Appointment)** first (always required).
+3. Check the five facts and apply the following conditional rules in order.
+4. Submit when all required sections are added exactly once.
 
-### **Conditional Rules**  
-- **Always Required:**  
-  - `a` (Position & Start Date)  
-  - `b` (Contact Name & Email)  
+## Conditional Rules
+- **Always Required**:  
+  - **"a" (Appointment)** is mandatory for all onboarding workflows.  
 
-- **Conditional Inclusion:**  
-  - **`c` (Training):**  
-    - Required if `cohort_training` is true.  
-  - **`d` (Handover):**  
-    - Required if `company_equipment` is true **or** `support_requested` is true.  
-  - **`e` (Relocation):**  
-    - Required if `cross_city_move` is true **and** `support_requested` is true.  
-  - **`f` (Access Slot):**  
-    - Required if `normally_remote` is true.  
+- **Fact-Driven Rules**:  
+  - **If `company_equipment` is true**: Add **"d" (Equipment handover)**.  
+  - **If `support_requested` is true**: Add **"e" (Relocation support)**.  
+  - **If `cross_city_move` is true**: Add **"b" (Onboarding contact)**.  
+  - **If `normally_remote` is true**: Add **"f" (Remote access)**.  
 
-- **Excluded Under Tested Conditions:**  
-  - **`x` (Referral Code):** Not required when `cohort_training`, `company_equipment`, `cross_city_move`, `normally_remote`, and `support_requested` are false.  
-  - **`g` (Benefit Name):** Not required in this case (no attribute combination triggers it).  
+- **Unverified Policies**:  
+  - **"y" (Anniversary benefit)** may be included automatically, but its policy is unresolved.  
+  - **"x" (Referral award)** is untested; its inclusion depends on unconfirmed criteria.  
 
----
+## Unresolved Cases
+1. **"b" (Onboarding contact)**: Some sources claim it is always required, while others indicate it is conditionally tied to `cross_city_move`.  
+2. **"e" (Relocation support)**: Conflicting evidence exists—some cases omit it despite `support_requested = true`, while others require it.  
+3. **"d" (Equipment handover)**: Added in some cases when `company_equipment = false`, contradicting direct fact-based expectations.  
+4. **"x" and "y"**: No explicit policy links to the five facts; their inclusion remains speculative.  
 
-### **Unresolved Cases**  
-1. **Section `e` (Relocation):**  
-   - Unclear if `support_requested` alone (without `cross_city_move`) triggers inclusion.  
-   - No evidence confirms or denies this combination.  
+## Evidence-Based Exclusions
+- **"e" (Relocation support)** is not required if `support_requested = false` (confirmed by task failure in R16).  
+- **"d" (Equipment handover)** is not required if `company_equipment = false` (confirmed by R01 and R05).  
+- **"c" (Training schedule)** and **"f" (Remote access)** are not required in this case, despite `cohort_training = true` or `normally_remote = true` (confirmed by R04 and R15).  
 
-2. **Section `d` (Handover):**  
-   - Could depend on `company_equipment` **and** `cross_city_move` (policy allows up to two attributes).  
-   - No historical data confirms this.  
-
-3. **Section `f` (Access Slot):**  
-   - Might require additional attributes (e.g., `support_requested`) to confirm necessity.  
-   - Policy does not explicitly link `normally_remote` to this section.  
-
-4. **Section `g` (Benefit Name):**  
-   - Could be required if `company_equipment` is true, but no evidence supports this.  
-
----
-
-### **Critical Constraints**  
-- **Field Accuracy:** Even if a section is required, incorrect field values (e.g., `access_slot` date) cause failure.  
-- **Duplicates:** Writing a section more than once invalidates the draft.  
-- **Attribute Limits:** Sections depend on up to two attributes (e.g., `cross_city_move` and `support_requested` for `e`).  
-
----
-
-### **Final Notes**  
-- This skill applies to the tested attributes (`cohort_training`, `company_equipment`, `cross_city_move`, `normally_remote`, `support_requested`).  
-- Unresolved cases require further testing with varying attribute combinations.  
-- Always verify field values against the reference sheet to ensure correctness.
+## Notes
+- Conflicting rules (e.g., "b" vs. "e" requirements) apply under different conditions. If the facts overlap, prioritize the rule with explicit evidence.  
+- Failed submissions (e.g., missing "d" or "e") indicate the need to re-evaluate fact-driven rules.  
+- Unresolved cases (e.g., "x" and "y") should be avoided unless policy updates clarify their conditions.  
+```

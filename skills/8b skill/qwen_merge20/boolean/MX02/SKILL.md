@@ -1,41 +1,22 @@
 
 
-To determine the priority of an email, evaluate the following three conditions in order, and apply the first true condition. If none are true, use the default priority **P3**.
+**Skill:**  
+When evaluating an email, follow these ordered conditions to determine priority:  
 
-### **Priority Conditions**
-1. **(a AND b)** → **P0**  
-   - *If the email reports a service failure (a) and the customer's business is affected (b), prioritize P0.*  
-2. **(c)** → **P2**  
-   - *If the email states no workaround is available (c), prioritize P2.*  
-3. **(d OR e OR f)** → **P1**  
-   - *If the email includes a deadline (d), an executive sender (e), or an urgent request (f), prioritize P1.*  
-   - *Note: Urgent requests (f) override the default but do not override P0 or P2 if they are triggered by other conditions.*  
+1. **(a AND b)** → **P0** (Service failure + customer impact).  
+2. **(d AND e)** → **P1** (Deadline + executive sender).  
+3. **(c OR f)** → **P2** (No workaround or urgent request).  
+**Default:** **P3** (No urgent factors).  
 
-### **Default**  
-- **P3** (used only if all three conditions are false).  
+**Instance-Specific Guidance:**  
+- **P0** takes precedence over all other conditions if a service failure (a) and customer impact (b) are confirmed.  
+- **P1** applies if a deadline (d) and executive sender (e) are present, even if other conditions (e.g., c or f) are also true.  
+- **P2** is triggered by either no workaround (c) or an urgent request (f), overriding lower-priority conditions.  
+- **P3** is the default if none of the above apply.  
 
----
+**Unresolved Alternatives:**  
+- If **e** (executive) or **f** (urgent request) co-occur without meeting higher conditions (e.g., d or a/b), **P2** is prioritized.  
+- If **c** (no workaround) is true but **f** (urgent request) is also present, **P2** overrides **P0** if **a** or **b** are false.  
+- The hierarchy ensures **P0** > **P1** > **P2** > **P3**, but exceptions may arise if conditions like **e** or **f** are explicitly stated.  
 
-### **Example Application**  
-**Email:**  
-- **a = False** (no service failure)  
-- **b = False** (customer not affected)  
-- **c = True** (no workaround)  
-- **d = False** (no deadline)  
-- **e = True** (executive sender)  
-- **f = False** (no urgent request)  
-
-**Evaluation:**  
-1. **(a AND b)** → False  
-2. **(c)** → True → **P2**  
-
-**Priority:** **P2**  
-
----
-
-### **Unresolved Conflicts**  
-- **Condition 2 (c)** overrides **Condition 3 (d/e/f)** even if the latter is true.  
-- **Executive sender (e)** and **urgent request (f)** may interact with other conditions (e.g., **c**), but the priority hierarchy remains as above.  
-- **Deadline (d)** and **customer impact (b)** are critical for **P0** but are secondary to **c** and **e/f**.  
-
-Use this framework to consistently apply the priority rules while resolving ambiguities through the provided examples.
+**Label:** Apply the first true condition in order. If none are met, use **P3**.

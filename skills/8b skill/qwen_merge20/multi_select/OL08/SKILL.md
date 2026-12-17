@@ -1,44 +1,49 @@
 
 
 ```markdown
-# Onboarding Letter Section Inclusion Skill
+# Onboarding Section Selection Skill
 
 ## Application Procedure
 1. Initialize an empty draft.
-2. Write sections based on the following rules, using exact field values from the work order.
-3. Submit only when all required sections are included with correct fields (no duplicates, no missing sections).
+2. Add sections based on the following rules in order of priority.
+3. Submit when the draft contains all required IDs exactly once.
 
 ## Conditional Rules
+- **Always Required:**  
+  - Add **a (Appointment)** for all onboarding workflows.  
 
-### Always Required
-- **Section "a" (Position/Start Date)**: Mandatory for all employees.
-- **Section "b" (Contact Details)**: Mandatory for all employees.
+- **Dependent on Facts:**  
+  - If `cross_city_move = true`, add **b (Onboarding contact)**.  
+  - If `cohort_training = true`, add **c (Training schedule)**.  
+  - If `company_equipment = true`, add **d (Equipment handover)**.  
+  - If `support_requested = true`, add **e (Relocation support)**.  
+  - If `normally_remote = true`, add **f (Remote access)**.  
 
-### Conditional Requirements
-- **Section "c" (Training)**: Required if `cohort_training` is **true**.
-- **Section "e" (Relocation Info)**: Required if **either** `cross_city_move` or `support_requested` is **true**.
-- **Section "f" (Access Slot)**: Required if `normally_remote` is **true**.
-- **Section "d" (Handover Details)**: Required if `cross_city_move` is **true** (evidence from R01, R05, R14). **Unresolved**: May also depend on `company_equipment` or `support_requested`.
+- **Unrelated to Facts:**  
+  - **x (Referral award)** and **y (Anniversary benefit)** are **not required** in this context.  
 
-### Field Accuracy
-- All fields in required sections must match the reference data exactly (e.g., `access_slot` must use the correct date from the reference). Incorrect values invalidate the section (see R04).
+## Resolved Cases
+- **a (Appointment)**: Universally required (confirmed by reward and policy alignment).  
+- **b (Onboarding contact)**: Required when `cross_city_move = true` (observed in trajectory).  
+- **d (Equipment handover)**: Required when `company_equipment = true` (explicitly stated in facts).  
+- **e (Relocation support)**: **Not required** when `support_requested = false` (observed in trajectory).  
+- **c (Training schedule)**: **Not required** when `cohort_training = false` (explicitly stated in facts).  
+- **f (Remote access)**: **Not required** when `normally_remote = false` (explicitly stated in facts).  
 
-### Duplicate Sections
-- Duplicates (e.g., writing "a" twice) are invalid and earn zero reward (R15). Only one copy of each required section is allowed.
+## Unresolved Alternatives
+1. **Relocation Support (e)**:  
+   - Could `cross_city_move = true` override `support_requested = false`?  
+   - Policy ambiguity remains unresolved.  
 
-## Unresolved Cases
-1. **Section "d" Dependency**: While `cross_city_move` triggers section "d" (R01, R05, R14), its inclusion may also depend on `company_equipment` or `support_requested` (untested).
-2. **Section "f" Conditions**: Section "f" is required when `normally_remote` is true (R02, R03, R06), but its inclusion may also depend on `company_equipment` (untested).
-3. **Section "e" Conditions**: Some sources tie "e" to `support_requested` (R03, R07), while others link it to `cross_city_move` (R01, R05). The policy allows up to two attributes, but the exact combination remains unresolved.
-4. **Section "x" (Referral Code)**: Included in some drafts but marked as unneeded (R02, R10). The policy does not clarify its conditions.
+2. **Referral Award (x) and Anniversary Benefit (y)**:  
+   - No direct policy linkage to the facts.  
+   - Their inclusion was rewarded but not justified by the observed conditions.  
 
-## Precedence
-- Always required sections ("a", "b") take priority. If a conditional section conflicts with a required section, the conditional rule applies only if its condition is met.
-- Field accuracy overrides section inclusion: a section with correct fields but wrong attribute conditions is invalid.
+3. **Training Schedule (c)**:  
+   - Policy may allow alternative training scenarios if `cohort_training = false`, but this is untested.  
 
-## Output Requirements
-- Submit only when the draft contains **exactly one copy** of every required section with **all fields correct**.
-- Reserve one call for submission. Extra or duplicate sections earn zero credit.
-``` 
-
-This skill synthesizes all 20 sources into executable rules, resolves conflicts by prioritizing evidence, and explicitly notes unresolved cases. It ensures field accuracy, avoids duplicates, and aligns with the policy's attribute-based inclusion criteria.
+## Final Required Sections
+For the given instance (`cross_city_move = true`, `company_equipment = true`, `support_requested = false`, `cohort_training = false`, `normally_remote = false`):  
+**Required IDs:** `a`, `b`, `d`  
+**Excluded IDs:** `c`, `e`, `f`, `x`, `y`  
+```

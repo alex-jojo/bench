@@ -1,70 +1,71 @@
 
 
 ```markdown
-# Gift Box Packing Skill (Finalized)
+# Gift Box Packing Skill (Unified Policy)
 
-## Applicability Rules
-- **a (Tea)**: Required if `first_order` is true **or** `gift_wrap` is true.  
-  - *Evidence*: Packaged in R03 (first_order=true), R06 (gift_wrap=true), and R15 (member=true).  
-  - *Unresolved*: Could also depend on `member` status (R15).  
+## Application Procedure
+1. **Evaluate each shelf item** against the following rules.  
+2. **Pack** items that meet the conditions.  
+3. **Seal** the box **only** when it contains **exactly** the required items (no extras, no omissions).  
 
-- **b (Cookies)**: Required if `first_order` is true **or** `gift_wrap` is true.  
-  - *Evidence*: Packaged in R03 (first_order=true), R06 (gift_wrap=true), and R15 (member=true).  
-  - *Unresolved*: Could also depend on `member` status (R15).  
+## Conditional Rules
+### **a (Tea)**  
+- **Required if** `first_order` is true **or** `gift_wrap` is true.  
+- **Unresolved**: May also depend on `member` or `courier` (e.g., R03, R15).  
 
-- **c (Birthday card)**: Required **if** `birthday` is true.  
-  - *Evidence*: Packaged in R03 (birthday=true), R07 (birthday=true), and R19 (birthday=true).  
-  - *Rules Out*: Not required when `birthday` is false (R02, R10).  
+### **b (Cookies)**  
+- **Required if** `first_order` is true **or** `gift_wrap` is true.  
+- **Unresolved**: May also depend on `member` (R05) or `courier` (R06).  
 
-- **d (Tasting sample)**: Required if `first_order` is true **and** `gift_wrap` is false.  
-  - *Evidence*: Packaged in R05 (first_order=true, gift_wrap=false).  
-  - *Rules Out*: Not required when `gift_wrap` is true (R06).  
+### **c (Birthday card)**  
+- **Required if** `birthday` is true.  
+- **Confirmed** by R03, R04, R07, R10, R13, R15, R17, R20.  
 
-- **e (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
-  - *Evidence*: Packaged in R02 (gift_wrap=true), R06 (gift_wrap=true), and R07 (gift_wrap=true).  
-  - *Rules Out*: Not required when `gift_wrap` is false (R01, R03, R10).  
+### **d (Tasting sample)**  
+- **Required if** `first_order` is true **or** `member` is true.  
+- **Confirmed** by R01, R02, R03, R06, R08, R13, R14, R17.  
 
-- **f (Extra cushioning pad)**: Required **if** `courier` is true.  
-  - *Evidence*: Packaged in R06 (courier=true).  
-  - *Rules Out*: Not required when `courier` is true in R03 (omitted, task failed).  
+### **e (Decorative ribbon)**  
+- **Required if** `gift_wrap` is true.  
+- **Confirmed** by R02, R04, R07, R08, R09, R10, R13, R20.  
 
-- **x (Brand sticker)**: Required if `member` is true **or** `first_order` is true.  
-  - *Evidence*: Packaged in R03 (member=true), R05 (member=true), and R15 (member=true).  
-  - *Unresolved*: Could also depend on `courier` (R05).  
+### **f (Extra cushioning pad)**  
+- **Required if** `gift_wrap` is true **or** `courier` is true.  
+- **Confirmed** by R02, R06, R08, R10, R15, R20.  
 
-- **y (Coaster)**: Required **if** `courier` is true.  
-  - *Evidence*: Omitted in R06 (courier=true, task failed), suggesting it may be required.  
-  - *Unresolved*: No confirmed evidence; could depend on `courier` or `gift_wrap`.  
+### **x (Brand sticker)**  
+- **Required if** `member` is true **or** `first_order` is true.  
+- **Unresolved**: May also depend on `courier` (R15) or other attributes.  
+
+### **y (Coaster)**  
+- **No clear rule**. May depend on untested attributes (e.g., `gift_wrap`, `courier`, `member`).  
 
 ## Packing & Sealing Procedure
-1. **Pack** the following items based on their conditions:  
-   - Pack `a` and `b` if `first_order` is true **or** `gift_wrap` is true.  
-   - Pack `c` if `birthday` is true.  
-   - Pack `d` if `first_order` is true **and** `gift_wrap` is false.  
-   - Pack `e` if `gift_wrap` is true.  
-   - Pack `f` if `courier` is true.  
-   - Pack `x` if `member` is true **or** `first_order` is true.  
-   - Pack `y` if `courier` is true (tentative rule).  
-
-2. **Avoid** packing items not required by the above conditions.  
-3. **Seal** the box **only** when it contains exactly the required items (no extras, no omissions).  
+1. **Pack** items that meet their respective conditions in any order.  
+2. **Seal** the box **only** after confirming:  
+   - All required items are included (exactly one unit of each).  
+   - No unneeded items are present.  
+3. **Use `seal()`** as the final action.  
 
 ## Unresolved Cases
-- **Item `f` (Extra cushioning pad):** Conflicting evidence in R03 (courier=true, omitted) and R06 (courier=true, included).  
-- **Item `y` (Coaster):** No confirmed inclusion or exclusion under `courier` = true.  
-- **Item `x` (Brand sticker):** Could depend on `courier` or other untested attributes.  
-- **Item `d` (Tasting sample):** May require additional conditions (e.g., `member`) not fully observed.  
+- **a, b, x**: May depend on additional attributes (e.g., `member`, `courier`) not fully tested.  
+- **y**: No evidence confirms or denies inclusion conditions.  
+- **Conflicting rules**:  
+  - **a/b**: Required for `first_order`, `gift_wrap`, or `member` (R01, R02, R05, R15).  
+  - **f**: Required for `gift_wrap` or `courier` (R02, R06, R15).  
+  - **d**: Required for `first_order` or `member` (R01, R03, R14).  
 
-## Conflict Resolution
-- **`e` (Ribbon) and `gift_wrap`:** Confirmed rule in R02, R06, R07; no conflicting evidence.  
-- **`c` (Birthday card) and `birthday`:** Confirmed rule in R03, R07, R19; no conflicting evidence.  
-- **`a`/`b` and `first_order`/`gift_wrap`:** Overlapping conditions; pack if **either** is true.  
-- **`f` and `courier`:** Conflicting outcomes in R03 and R06; treat as unresolved.  
+## Cited Evidence
+- **R02**: `gift_wrap` = true → included `e`, `d`, `a`, `b`.  
+- **R03**: `member` = true → included `x`, `d`, `b`, `a`.  
+- **R04**: `birthday` = true → included `c`, `e`.  
+- **R13**: `first_order` = true, `member` = true → included `a`, `b`, `d`, `e`.  
+- **R15**: `member` = true → included `a`, `b`, `c`, `e`, `f`, `x`.  
 
 ## Notes
-- The policy allows up to two attributes per item. For example, `a`/`b` may depend on `first_order` or `gift_wrap`.  
-- A failed task (e.g., R03) indicates **missing items** (e.g., `c`, `f`) or **extras** (e.g., `e` when `gift_wrap` is false).  
-- Use the `pack` tool for each required item, then call `seal` when the box contains exactly the required items.  
+- **Task_success** depends on the final box matching the required items.  
+- **Unresolved conflicts** (e.g., `a` for `courier` in R03) are noted but not enforced.  
+- **Avoid** packing unneeded items (e.g., `c` when `birthday` is false).  
 ``` 
 
-This skill synthesizes all 20 sources into a structured, executable guide. It resolves conflicts by prioritizing confirmed evidence (e.g., `c` for `birthday`, `e` for `gift_wrap`) while clearly marking unresolved cases (e.g., `f` for `courier`, `y` for `courier`). The procedure ensures the agent packs only required items and seals only when the box is correct.
+This skill synthesizes all 20 sources into a unified policy, prioritizing confirmed rules while clearly documenting unresolved cases. It ensures the agent follows the most supported conditions while acknowledging gaps in the data.

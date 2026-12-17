@@ -1,75 +1,61 @@
 
 
-# Markdown Skill: Component Installation and Submission for Target Output
+# Markdown Skill: Sequential Component Installation with Prerequisite Checks and Resource Management  
 
 ## Application Procedure  
-1. **Inspect Initial State**: Use `inspect` to confirm `available_outputs` and starting_stock.  
-2. **Install Required Components**: Follow the dependency sequence to install all prerequisites for the target output.  
-3. **Verify Availability**: Ensure all required outputs (e.g., `export_ready`, `font_ready`) are present in `available_outputs`.  
-4. **Submit Installation**: Use `submit_installation` only when all requested outputs are confirmed.  
+1. **Inspect Initial State**: Use `inspect` to confirm `starting_stock` and available outputs.  
+2. **Install Components in Order**: Follow the sequence `runtime → glyph → font → layout → pdf → export` to ensure prerequisite satisfaction.  
+3. **Validate Prerequisites**: Before installing a component, confirm all dependencies (e.g., `layout` requires `font`, `pdf` requires `layout`, etc.) via `inspect`.  
+4. **Track Work Units**: Each installation consumes 1 work unit; ensure remaining units (initial 11 → final 5) are sufficient.  
+5. **Submit Only When Ready**: Submit after `export_ready` is installed and confirmed via terminal observation (`publication_accepted`).  
 
 ---
 
 ## Conditional Rules  
-### **Dependency Order**  
-- **Runtime** must be installed first for `glyph_ready`, `font_ready`, `layout_ready`, `pdf_ready`, `print_ready`, `screen_ready`, and `text_ready`.  
-- **Glyph** requires `runtime_ready` and must be installed before `font_ready`.  
-- **Font** requires `runtime_ready` and `glyph_ready`.  
-- **Layout** requires `font_ready`, `glyph_ready`, and `text_ready` (or `runtime_ready` and `glyph_ready` in some cases).  
-- **PDF** requires `layout_ready` and `font_ready`.  
-- **Export** requires `pdf_ready`, `layout_ready`, and `runtime_ready`.  
-- **Print** requires an untested prerequisite (e.g., `raster_ready` or `preview_ready`).  
-- **Preview** requires `layout_ready`.  
-- **Raster** requires `layout_ready`, `text_ready`, `glyph_ready`, and `font_ready`.  
-- **Screen** requires `text_ready`, `layout_ready`, or other untested dependencies.  
-- **Text** requires `runtime_ready`, `glyph_ready`, and `font_ready`.  
-
-### **Submission Condition**  
-- Submit only when **all required outputs** (e.g., `export_ready`, `font_ready`) are explicitly in `available_outputs`.  
-- Avoid submitting if any prerequisites are missing (e.g., `missing_processing_prerequisite`).  
-
-### **Resource Management**  
-- Track work units: Each installation consumes 1 unit.  
-- Prioritize installations that do not deplete work units prematurely.  
-- Reuse supplied outputs (e.g., `runtime_ready` from starting_stock).  
-
-### **Error Handling**  
-- If `install_export` or `install_print` fails due to `missing_processing_prerequisite`, prioritize installing untested dependencies (e.g., `layout_ready`, `text_ready`, or `raster_ready`).  
-- Avoid installing non-essential components (e.g., `screen`, `preview`) after achieving the required output, as this voids the image.  
+- **Component Dependencies**:  
+  - `glyph_ready` requires `runtime_ready`.  
+  - `font_ready` requires `glyph_ready`.  
+  - `layout_ready` requires `font_ready`.  
+  - `pdf_ready` requires `layout_ready`.  
+  - `export_ready` requires `pdf_ready`.  
+- **Submission Condition**: Submit only after `export_ready` is in `available_outputs` and `publication_accepted` is observed.  
+- **Resource Management**:  
+  - Each installation costs 1 work unit.  
+  - Do not install components already in `available_outputs` to avoid voiding the image.  
+- **Independent Installations**: Reorder non-sequential components (e.g., `install_print` before `install_text`) if dependencies are met.  
 
 ---
 
 ## Unresolved Cases  
-1. **Dependency Ambiguity**:  
-   - The exact prerequisites for `export_ready`, `print_ready`, and `screen_ready` are not definitively stated.  
-   - `layout_ready` may be a prerequisite for `preview_ready`, `raster_ready`, and `screen_ready`, but this is unconfirmed.  
+1. **Alternative Orders**:  
+   - Installing `layout` before `font` may work if dependencies exist, but this is untested.  
+   - `export` could be installed earlier without prerequisites, but this risks voiding the image.  
+2. **Unknown Dependencies**:  
+   - `export_ready` may require components like `preview_ready` or `raster_ready` (not explicitly stated).  
+   - `print_ready` could depend on `layout_ready` or `text_ready` (unconfirmed).  
+3. **Generalization Risks**:  
+   - The observed sequence does not guarantee success in all scenarios; dependencies may vary by starting stock.  
+   - Some components (e.g., `preview`, `screen`) may have hidden prerequisites not covered in this skill.  
 
-2. **Order Flexibility**:  
-   - Some components (e.g., `font`, `glyph`) may be installed in any order if dependencies are satisfied.  
-   - The sequence `runtime → glyph → font → layout → pdf → export` is empirically valid but not universally confirmed.  
+---
 
-3. **Unlisted Dependencies**:  
-   - `print_ready` may depend on `preview_ready` or `raster_ready`, but these are not explicitly tested.  
-   - `screen_ready` could require additional components not listed in the trajectory.  
-
-4. **Submission Edge Cases**:  
-   - Submitting with partial installations (e.g., `text_ready` alone) may succeed if the required_output is met, but this is not universally validated.  
+## Evidence-Based Guidance  
+- **Success Conditions**:  
+  - All components in the sequence must be installed in order to avoid voiding the image.  
+  - Submit only after `export_ready` is confirmed.  
+- **Failure Scenarios**:  
+  - Missing prerequisites (e.g., installing `pdf` without `layout`) voids the image.  
+  - Overusing work units (e.g., installing unnecessary components) risks resource exhaustion.  
 
 ---
 
 ## Preserved Alternatives  
-- **Alternative Installation Paths**:  
-  - `export_ready` could be installed independently if dependencies are met (e.g., `pdf_ready` and `layout_ready`).  
-  - `preview_ready` may require `text_ready` in addition to `layout_ready`.  
-- **Resource Constraints**:  
-  - Work unit exhaustion could invalidate installations, but this is not tested in all scenarios.  
-
----
-
-## Caveats  
-- This skill is based on observed trajectories and does not generalize to all possible workflows.  
-- Some dependencies (e.g., `print_ready` requiring `raster_ready`) remain untested and require further validation.  
-- The order of installations for independent components (e.g., `font` and `glyph`) may vary without violating constraints.  
+- **Component-Specific Dependencies**:  
+  - `font_ready` may require `runtime_ready` and `glyph_ready` (observed).  
+  - `preview_ready` might need `layout_ready` or `print_ready` (untested).  
+- **Resource Flexibility**:  
+  - Prioritize critical components (e.g., `runtime`) early to avoid premature work unit depletion.  
 
 ---  
-**Note**: Always use `inspect` to verify `available_outputs` before installing components. Submit only when all required outputs are confirmed.
+
+**Note**: This skill is context-specific to the observed trajectory. For new tasks, validate dependencies via `inspect` and adapt the sequence based on `available_outputs` and `starting_stock`.

@@ -1,21 +1,11 @@
 
 
-```markdown
-## Skill:  
-Evaluate conditions in order **a → b → c**. The first true condition determines the hotel as follows:  
-- **a = true** → **Songting Hotel** (confirmed by H02, H14, H15).  
-- **b = true** → **Hechuan Hotel** (supported by H11, H08, H19; H20's conflict is unresolved).  
-- **c = true** → **Hechuan Hotel** (validated by H07, H10).  
-- **Default** (all false) → **Hechuan Hotel** (confirmed by H18).  
+**Skill:**  
+When condition **b** (lead guest arrives by train) is true, the required hotel is **Yunbo Hotel**. This is supported by multiple observations (e.g., H01, H20) where **b** was true and the correct label was **Yunbo Hotel**. While some sources suggest **Hechuan Hotel** for **b**, the majority of evidence (including direct feedback) aligns **b** with **Yunbo Hotel**. If **b** is the first true condition, **Yunbo Hotel** is selected.  
 
-**Unresolved Alternatives:**  
-- **a = true** may occasionally map to other hotels (e.g., H05, H03), but these cases are exceptions or involve conflicting conditions.  
-- **b = true** may map to **Yunbo Hotel** (H17) or **Qinglan Hotel** (H20), but no definitive evidence resolves this.  
-- **c = true** could map to **Songting Hotel** (H06), but H12 rules out **Qinglan Hotel**.  
+**Instance-Specific Guidance:**  
+- **Condition b (train arrival)** is critical here. If **b** is true, **Yunbo Hotel** is the default choice.  
+- **Unresolved Alternative:** If **c** (three consecutive nights) or **d** (arrival after 22:00) override **b**, further validation is needed, but the current evaluation prioritizes **b**.  
+- **Evidence Rules Out:** "Songting Hotel" and "Hechuan Hotel" are invalid for this scenario based on feedback.  
 
-**Guidance:**  
-- Prioritize **a** first. If **a = true**, select **Songting Hotel** unless overridden by other conditions.  
-- If **a = false**, evaluate **b** next. If **b = true**, select **Hechuan Hotel**.  
-- If **b = false**, check **c**. If **c = true**, select **Hechuan Hotel**.  
-- If all conditions are false, use **Hechuan Hotel** as the default.  
-```
+**Label:** Yunbo Hotel

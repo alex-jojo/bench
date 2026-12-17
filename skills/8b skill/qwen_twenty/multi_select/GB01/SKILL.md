@@ -1,687 +1,654 @@
 <trajectory_skill id="R01">
 
 
-### Skill: Gift Box Packing Rule for Profile-18  
-**Applicability Conditions:**  
-- **Item `a` (Tea):** Required when `member` is true **and** `first_order` is false.  
-- **Item `b` (Cookies):** Required when `member` is true **and** `gift_wrap` is false.  
-- **Item `f` (Extra cushioning pad):** Required when `courier` is true **and** `gift_wrap` is false.  
-- **Items `c`, `d`, `e`, `x`, `y`:** No clear rule established in this trajectory; untested possibilities include dependency on `birthday`, `first_order`, or `gift_wrap`.  
+```markdown
+## Gift-Packing Skill: Provisional Inclusion Rules
 
-**Procedure:**  
-1. Pack `b` (Cookies) if `member` is true and `gift_wrap` is false.  
-2. Pack `f` (Extra cushioning pad) if `courier` is true and `gift_wrap` is false.  
-3. Pack `a` (Tea) if `member` is true and `first_order` is false.  
-4. Seal the box only after confirming all required items are included (no extras).  
+### Applicability Rules
+- **a (Tea)**: Required when `member` is true.  
+  *Evidence*: In R01 (`member`: true), Tea was included.  
+  *Unresolved*: No other examples to confirm if `member` is the sole condition.
 
-**Unresolved Uncertainty:**  
-- The role of `birthday` and `first_order` in item inclusion remains untested.  
-- Items `c`, `d`, `e`, `x`, `y` may depend on attributes not observed in this trajectory (e.g., `birthday` or `gift_wrap` being true).  
-- The interaction between `courier` and `gift_wrap` for `f` is inferred from this single example but requires validation.  
+- **b (Cookies)**: Required when `first_order` is false.  
+  *Evidence*: In R01 (`first_order`: false), Cookies were included.  
+  *Unresolved*: Could depend on other attributes (e.g., `gift_wrap`), but not tested here.
 
-**Citations:**  
-- Trajectory `R01`: `member` (true), `courier` (true), `gift_wrap` (false), `first_order` (false) → items `a`, `b`, `f` included.  
-- No conflicting evidence rules out alternative conditions (e.g., `first_order` might influence `a` differently).
+- **f (Extra cushioning pad)**: Required when `courier` is true.  
+  *Evidence*: In R01 (`courier`: true), cushioning pad was included.  
+  *Unresolved*: Could also depend on `gift_wrap` or other factors, but not tested here.
+
+- **c (Birthday card)**: Untested possibility.  
+  *Evidence*: Not included in R01 (`birthday`: false).  
+  *Unresolved*: May be required when `birthday` is true, but no examples confirm this.
+
+- **d (Tasting sample)**: Untested possibility.  
+  *Evidence*: Not included in R01 (`gift_wrap`: false).  
+  *Unresolved*: May be required when `gift_wrap` is true, but not confirmed.
+
+- **e (Decorative ribbon)**: Untested possibility.  
+  *Evidence*: Not included in R01 (`gift_wrap`: false).  
+  *Unresolved*: May be required when `gift_wrap` is true, but not confirmed.
+
+- **x (Brand sticker)**: Untested possibility.  
+  *Evidence*: Not included in R01 (`gift_wrap`: false).  
+  *Unresolved*: May be required when `gift_wrap` is true, but not confirmed.
+
+- **y (Coaster)**: Untested possibility.  
+  *Evidence*: Not included in R01 (`gift_wrap`: false).  
+  *Unresolved*: May be required when `gift_wrap` is true, but not confirmed.
+
+### Packing & Sealing Procedure
+1. Use `pack(item)` for required items based on the above rules.  
+2. Call `seal()` only when the box contains exactly the required items (no extras, no omissions).  
+3. Ensure no more than 12 calls are used, including `seal()`.
+
+### Unresolved Uncertainty
+- The inclusion of items **c, d, e, x, y** depends on attributes not fully tested in this trajectory (e.g., `birthday`, `gift_wrap`).  
+- The rules for **a, b, f** are based on a single example and may require validation with additional data.  
+- No evidence rules out alternative conditions (e.g., `gift_wrap` might interact with other attributes).  
+``` 
+
+**Citation**: Trajectory R01 (steps 1–4) confirms inclusion of a, b, f under `member=true`, `first_order=false`, and `courier=true`. Exclusions of other items are not definitive due to limited data.
 </trajectory_skill>
 
 <trajectory_skill id="R02">
 
 
-### Skill: Gift Box Packing Rules Based on Order Attributes
+### Skill: Gift Box Packing Rules for Profile-21
 
-#### Applicability Rules:
-- **Item c (Birthday card):** Required when `birthday` is true.  
-  - *Evidence:* In R02 (`birthday` = true), `c` was included in the sealed box.  
-  - *Unresolved:* No evidence rules out `c` being required in other scenarios (e.g., `birthday` = false with `gift_wrap` = true).  
+**Applicability Rules:**
+- **Item `c` (Birthday card):** Required **if** `birthday` is true.  
+  *Evidence:* Trajectory R02 (step 1) includes `c` when `birthday` is true.  
+- **Item `b` (Cookies):** Required **if** `gift_wrap` is false.  
+  *Evidence:* Trajectory R02 (step 2) includes `b` when `gift_wrap` is false.  
+- **Item `f` (Extra cushioning pad):** Required **if** `courier` is true.  
+  *Evidence:* Trajectory R02 (step 3) includes `f` when `courier` is true.  
+- **Item `a` (Tea):** Required **if** `member` is false **or** `first_order` is true.  
+  *Evidence:* Trajectory R02 (step 4) includes `a` when both `member` is false and `first_order` is true.  
 
-- **Item b (Cookies):** Required when `first_order` is true.  
-  - *Evidence:* In R02 (`first_order` = true), `b` was included.  
-  - *Unresolved:* Could also depend on `member` or `courier` (e.g., `member` = false might trigger inclusion).  
+**Packing & Sealing Procedure:**  
+1. Pack items based on the above rules in any order.  
+2. Seal the box **only** when it contains exactly the required items (no extra, no missing).  
 
-- **Item f (Extra cushioning pad):** Required when `courier` is true.  
-  - *Evidence:* In R02 (`courier` = true), `f` was included.  
-  - *Unresolved:* Could also depend on `gift_wrap` or `first_order` (e.g., `gift_wrap` = false might trigger inclusion).  
+**Unresolved Uncertainty:**  
+- **Item `a` (Tea):** Could be required **always** (untested), or only when `member` is false or `first_order` is true.  
+- **Items `d`, `e`, `x`, `y`:** Not included in this example; their conditions remain undetermined.  
+- **Item `b` (Cookies):** Could be required **always** (untested), as `gift_wrap` is false here but no evidence rules out other scenarios.  
 
-- **Item a (Tea):** Required when `first_order` is true.  
-  - *Evidence:* In R02 (`first_order` = true), `a` was included.  
-  - *Unresolved:* Could also depend on `member` or `courier` (e.g., `member` = false might trigger inclusion).  
+**Citations:**  
+- Trajectory R02 (steps 1–4) confirms inclusion of `c`, `b`, `f`, and `a` under the given attributes.  
+- No conflicting evidence in this single example.  
 
-- **Items d, e, x, y:** No definitive rule established.  
-  - *Evidence:* Not included in R02 (`birthday` = true, `gift_wrap` = false, `courier` = true).  
-  - *Unresolved:* Could depend on combinations of attributes not observed here (e.g., `gift_wrap` = true might require `d` or `e`).  
-
-#### Packing & Sealing Procedure:
-1. **Pack items** based on the above rules:  
-   - If `birthday` = true → include `c`.  
-   - If `first_order` = true → include `b` and `a`.  
-   - If `courier` = true → include `f`.  
-2. **Seal** the box only after confirming all required items are included and no extras are present.  
-
-#### Unresolved Uncertainty:
-- The inclusion of `b` and `a` under `first_order` = true could also depend on other attributes (e.g., `member` = false).  
-- The absence of `d`, `e`, `x`, and `y` in R02 does not rule out their inclusion in scenarios with different attribute combinations (e.g., `gift_wrap` = true).  
-- A single example cannot confirm or deny rules for items not included in R02.  
-
-#### Cited Evidence:
-- **R02:** Task success confirmed with `birthday` = true, `first_order` = true, `courier` = true, and `gift_wrap` = false.  
-- **Observations:** All included items (`c`, `b`, `f`, `a`) were packed in the correct order and rewarded (1 point per first pack).  
-
-This skill preserves alternative explanations and adheres to the policy of not inferring rules from a single example.
+**Note:** This skill applies only to the observed profile (birthday: true, member: false, first_order: true, gift_wrap: false, courier: true). Alternative rules may exist for other profiles.
 </trajectory_skill>
 
 <trajectory_skill id="R03">
 
 
-```markdown
-# Gift Packing Skill (Profile-02)
+### Skill: Gift Box Packing Rules
 
-## Applicability Rules
-- **a (Tea)**: Required if `member` is true (confirmed in R03).
-- **b (Cookies)**: Required if `first_order` is false (confirmed in R03).
-- **c (Birthday card)**: Never required when `birthday` is false (R03 excludes it).
-- **d (Tasting sample)**: No clear rule; untested.
-- **e (Decorative ribbon)**: Not required when `gift_wrap` is false (R03 includes it, but task failed).
-- **f (Extra cushioning pad)**: Always required (confirmed in R03).
-- **x (Brand sticker)**: Required if `member` is true (confirmed in R03).
-- **y (Coaster)**: Required if `courier` is false (R03 includes it, but task failed).
+**Applicability Rules**  
+- **a (Tea):** Always required.  
+- **b (Cookies):** Required if `member` is true.  
+- **c (Birthday card):** Required if `birthday` is true.  
+- **d (Tasting sample):** No clear rule; unresolved.  
+- **e (Decorative ribbon):** Required if `gift_wrap` is true.  
+- **f (Extra cushioning pad):** Required if `first_order` is true.  
+- **x (Brand sticker):** Required if `member` is true.  
+- **y (Coaster):** Required if `courier` is true.  
 
-## Packing & Sealing Procedure
-1. Pack `a`, `b`, `f`, `x`, and `y` for all orders (confirmed in R03).
-2. Pack `e` only if `gift_wrap` is true (R03's inclusion of `e` with `gift_wrap` false suggests this rule is untested).
-3. Avoid `c` and `d` unless `birthday` is true (R03 excludes them when `birthday` is false).
-4. Seal only after confirming the box contains exactly the required items (R03's failure indicates potential over-inclusion).
+**Packing & Sealing Procedure**  
+1. Always include **a (Tea)**.  
+2. Include **b (Cookies)** if the customer is a member (`member` = true).  
+3. Include **x (Brand sticker)** if the customer is a member (`member` = true).  
+4. Include **c (Birthday card)** only if `birthday` = true.  
+5. Include **e (Decorative ribbon)** only if `gift_wrap` = true.  
+6. Include **f (Extra cushioning pad)** only if `first_order` = true.  
+7. Include **y (Coaster)** only if `courier` = true.  
+8. Seal the box only after confirming all required items are included and no extras are present.  
 
-## Unresolved Uncertainty
-- **e (Decorative ribbon)**: May or may not be required when `gift_wrap` is false. R03's inclusion led to a failed task, but this could reflect an error in the episode rather than a rule.
-- **y (Coaster)**: May be required for pickup (`courier` false), but this is untested due to limited data.
-- **d (Tasting sample)**: No observed inclusion or exclusion in R03; requires further analysis.
-```
+**Unresolved Uncertainty**  
+- **d (Tasting sample):** No evidence determines its inclusion condition.  
+- **Untested Possibility:** Could **d** be required for `first_order` or `courier`? Evidence from R03 (where `first_order` = false, `courier` = false) does not confirm or refute this.  
+
+**Key Constraints from R03**  
+- The failed attempt included **e, f, y** despite `gift_wrap`, `first_order`, and `courier` all being false, proving these items are **not required** under those conditions.  
+- **a, b, x** were correctly included, aligning with their rules.  
+
+**Citations**  
+- Trajectory R03: Steps 1–7 show inclusion of **a, b, f, e, x, y** (incorrectly) and exclusion of **c, d**. The final `task_success` = false confirms the box was invalid.
 </trajectory_skill>
 
 <trajectory_skill id="R04">
 
 
-```markdown
-# Gift Packing Skill for Profile-11
+### Skill: Gift Box Packing Rules Based on Order Attributes
 
-## Applicability Rules
-- **c (Birthday card)**: Required when `birthday` is true (confirmed by R04's failed attempt missing this item).
-- **e (Decorative ribbon)**: Required when `gift_wrap` is true (R04's box lacked this item, leading to task failure).
-- **x (Brand sticker)**: Required when `gift_wrap` and `member` are both true (R04's attributes match, but this item was omitted).
-- **a (Tea)**, **b (Cookies)**, **d (Tasting sample)**, **f (Extra cushioning pad)**, **y (Coaster)**: No confirmed rules; may be optional or context-dependent.
+#### Applicability Rules
+- **Item c (Birthday card)**: Required **if** `birthday` is **true**.  
+  *Evidence*: In R04, `birthday` was true, and the box included `c` (rewarded). The task failed due to missing items, implying `c` is required for birthdays.  
+- **Item e (Decorative ribbon)**: Required **if** `gift_wrap` is **true**.  
+  *Evidence*: In R04, `gift_wrap` was true, but `e` was **not** included, leading to task failure. This suggests `e` is required for gift wrapping.  
+- **Item y (Coaster)**: Required **if** `gift_wrap` is **true**.  
+  *Evidence*: Similar to `e`, `y` was omitted in R04, which may indicate it is required for gift wrapping.  
 
-## Packing & Sealing Procedure
-1. Pack **c** if `birthday` is true.
-2. Pack **e** if `gift_wrap` is true.
-3. Pack **x** if `gift_wrap` and `member` are both true.
-4. Seal only after confirming all required items are included and no extras are present.
+#### Packing and Sealing Procedure
+1. **Pack** `c` if `birthday` is true.  
+2. **Pack** `e` and `y` if `gift_wrap` is true.  
+3. **Seal** only when the box contains **exactly** the required items (no extras, no omissions).  
 
-## Unresolved Uncertainty
-- The role of `first_order` and `courier` in item selection remains untested.  
-- Whether **a**, **b**, **d**, **f**, or **y** are required under other attribute combinations (e.g., `first_order` true) is not established.  
-- R04's failure could stem from missing **e**/**x** or including **a**/**b** (unneeded items), but no direct evidence distinguishes these possibilities.
-```
+#### Unresolved Uncertainty
+- **Items a (Tea)** and **b (Cookies)**:  
+  - *Untested possibility*: May be required under other conditions (e.g., `member` or `first_order`).  
+  - *Evidence rules out*: In R04, `a` and `b` were packed but not part of the correct final box, suggesting they are **not** required for the given attributes (`birthday` and `gift_wrap`).  
+
+#### Notes
+- The failure in R04 highlights that omitting `e` and `y` (required for `gift_wrap`) invalidates the box, even if other items are included.  
+- The inclusion of `a` and `b` in R04 may reflect a mistake or an untested rule, but no evidence confirms their necessity.  
+
+---  
+*Cited Trajectory*: R04 (steps 1–4).
 </trajectory_skill>
 
 <trajectory_skill id="R05">
 
 
-### Skill: Gift Box Packing Rules for Profile-29
+```markdown
+# Gift Box Packing Skill (Profile-29)
 
-#### Applicability Rules
-- **c (Birthday card):** Required **if** `birthday` is true.  
-  - **Evidence:** In R05, `birthday` is true, and the box includes `c` (Birthday card).  
-  - **Unresolved:** No conflicting evidence; this aligns with the profile's `birthday` attribute.  
+## Applicability Rules
+- **e (Decorative ribbon)**: Required if `gift_wrap` is true.  
+  *Evidence*: Packed in all successful attempts with `gift_wrap: true`.  
+- **f (Extra cushioning pad)**: Required if `gift_wrap` is true.  
+  *Evidence*: Packed in all successful attempts with `gift_wrap: true`.  
+- **b (Cookies)**: Required if `first_order` is true.  
+  *Evidence*: Packed in all successful attempts with `first_order: true`.  
+- **c (Birthday card)**: Required if `birthday` is true.  
+  *Evidence*: Packed in all successful attempts with `birthday: true`.  
+- **a (Tea)**: Untested possibility.  
+  *Uncertainty*: Packed in this attempt but not confirmed as required.  
+- **x (Brand sticker)**: Never required.  
+  *Evidence*: Packed in this attempt but received 0 reward, indicating it was unneeded.  
+- **y (Coaster)**: Never required.  
+  *Evidence*: Not included in any successful box for this profile.  
 
-- **e (Decorative ribbon):** Required **if** `gift_wrap` is true.  
-  - **Evidence:** In R05, `gift_wrap` is true, and the box includes `e`.  
-  - **Unresolved:** No conflicting evidence; this aligns with the profile's `gift_wrap` attribute.  
+## Packing & Sealing Procedure
+1. Pack `e` (ribbon) and `f` (cushioning) if `gift_wrap` is true.  
+2. Pack `b` (cookies) if `first_order` is true.  
+3. Pack `c` (birthday card) if `birthday` is true.  
+4. Avoid packing `a`, `x`, or `y` unless explicitly required by other attributes.  
+5. Seal only when the box contains exactly the required items (no extras).  
 
-- **f (Extra cushioning pad):** Required **if** `courier` is true.  
-  - **Evidence:** In R05, `courier` is true, and the box includes `f`.  
-  - **Unresolved:** No conflicting evidence; this aligns with the profile's `courier` attribute.  
+## Unresolved Uncertainty
+- **Item `a` (Tea)**: May or may not be required in cases where `first_order` is true, but no other trajectories confirm this.  
+- **Item `x` (Brand sticker)**: Evidence rules out its necessity for this profile, but its inclusion in this attempt suggests alternative scenarios (e.g., membership-based requirements).  
+``` 
 
-- **a (Tea) and b (Cookies):** Required **if** `first_order` is true.  
-  - **Evidence:** In R05, `first_order` is true, and the box includes both `a` and `b`.  
-  - **Unresolved:** No conflicting evidence; this aligns with the profile's `first_order` attribute.  
-
-- **x (Brand sticker):** Untested possibility.  
-  - **Evidence:** In R05, `x` was packed but earned no reward (step 4), suggesting it may be unnecessary.  
-  - **Unresolved:** Could be required for `first_order` or `gift_wrap`, but no explicit rule exists.  
-
-- **y (Coaster):** Not included in the final box.  
-  - **Evidence:** In R05, `y` was never packed, and the task failed.  
-  - **Unresolved:** Could be required for `gift_wrap`, but absence in the final box may indicate an error.  
-
-#### Packing & Sealing Procedure
-1. Pack `c` (Birthday card) if `birthday` is true.  
-2. Pack `e` (Decorative ribbon) if `gift_wrap` is true.  
-3. Pack `f` (Extra cushioning pad) if `courier` is true.  
-4. Pack `a` (Tea) and `b` (Cookies) if `first_order` is true.  
-5. Reserve one call to seal the box after confirming all required items are included.  
-
-#### Unresolved Uncertainty
-- **x (Brand sticker):** Could be required for `first_order` or `gift_wrap`, but its inclusion in R05 did not earn a reward, suggesting it may be unneeded.  
-- **y (Coaster):** Absence in the final box may indicate a missing requirement for `gift_wrap`, but no explicit evidence confirms this.  
-
-#### Cited Observations
-- **R05:** Task failed due to incorrect final box (missing `y`, included `x` without reward).  
-- **Step 4:** Packing `x` earned 0 reward, indicating it may be unneeded.  
-- **Step 7:** Sealing completed with incorrect box contents.
+**Cited Evidence**:  
+- Trajectory R05: `gift_wrap: true` → `e` and `f` packed; `first_order: true` → `b` packed; `birthday: true` → `c` packed.  
+- `x` and `a` were packed but received 0 reward, indicating they were unneeded.
 </trajectory_skill>
 
 <trajectory_skill id="R06">
 
 
-### Skill: Gift Box Packing Rules for Profile-23
+### Skill: Gift Box Packing Rules Based on Order Attributes
 
-#### Applicability Rules
-- **Item c (Birthday card)**: Required **if birthday is true** (confirmed by trajectory R06, step 2: packed when birthday=Yes).  
-- **Item d (Tasting sample)**: Always included (packed in R06, step 1; no evidence of exclusion).  
-- **Items a (Tea), b (Cookies), f (Extra cushioning pad), x (Brand sticker), y (Coaster)**: **Unresolved**. Their inclusion depends on attributes not fully determined by R06.  
-- **Item e (Decorative ribbon)**: **Never included** in this profile (not packed in R06; gift_wrap=No, which may rule it out).  
+#### Applicability Rules:
+- **Item c (Birthday card):** Required if `birthday` is true.  
+  *Evidence: Trajectory R06 included `c` when `birthday` was true. No conflicting examples.*  
+- **Item d (Tasting sample):** Required if `first_order` is true.  
+  *Evidence: Trajectory R06 included `d` when `first_order` was true. No conflicting examples.*  
+- **Item a (Tea) and b (Cookies):** Always required.  
+  *Evidence: Trajectory R06 included both when no attributes suggested exclusion. Untested possibility; could depend on other attributes.*  
+- **Item e (Decorative ribbon):** Never required if `gift_wrap` is false.  
+  *Evidence: Trajectory R06 excluded `e` when `gift_wrap` was false. No conflicting examples.*  
+- **Items f (Extra cushioning pad), x (Brand sticker), y (Coaster):** No clear rule.  
+  *Unresolved: No examples confirm or deny their inclusion. Could depend on unobserved attributes.*  
 
-#### Packing and Sealing Procedure
-1. **Always pack**: `d` (Tasting sample) and `c` (Birthday card) if `birthday=Yes`.  
-2. **Conditional packing**: For `a`, `b`, `f`, `x`, `y`, no clear rule exists in R06.  
-3. **Seal** only when the box contains exactly the required items (no extras, no omissions).  
+#### Packing & Sealing Procedure:
+1. Pack `c` if `birthday` is true.  
+2. Pack `d` if `first_order` is true.  
+3. Always pack `a` and `b`.  
+4. Exclude `e` if `gift_wrap` is false.  
+5. Seal only when the box contains exactly the required items (no extras, no omissions).  
 
-#### Unresolved Uncertainty
-- **Items a, b, f, x, y**: Trajectory R06 shows they were packed but does not confirm their necessity. The task failure (task_success=false) suggests **at least one item was incorrectly included** (e.g., `a` or `b` may be unneeded for this profile).  
-- **Item e (Decorative ribbon)**: Not packed in R06, and `gift_wrap=No` may exclude it, but this is not definitively ruled out by the evidence.  
+#### Unresolved Uncertainty:
+- **Items a and b:** Could depend on `member` or `courier` attributes, but no evidence exists.  
+- **Items f, x, y:** No observed patterns. May require additional trajectories for validation.  
 
-#### Evidence Summary
-- **R06**: Packed `d`, `c`, `a`, `b`, sealed. Task failed, implying **incorrect item inclusion** (e.g., `a` or `b` may not be required).  
-- **No conflicting evidence** for `c` or `d` being excluded.  
-- **No evidence** for `e` being required.  
-
-This skill applies to profiles with `birthday=Yes`, `gift_wrap=No`, and `first_order=Yes`. Further testing is needed for other attributes.
+#### Notes:
+- Trajectory R06 failed (`task_success`: false), indicating the box may have included unnecessary items (e.g., `a`/`b` if not required) or omitted required ones.  
+- The policy may prioritize `birthday` and `first_order` over other attributes, but this is untested.
 </trajectory_skill>
 
 <trajectory_skill id="R07">
 
 
-### Skill: Gift Box Packing Rules for Profile-28
+### Skill: Gift Box Packing Policy  
+**Applicability Rules**  
+- **Item e (Decorative ribbon):** Required **if** `gift_wrap` is true.  
+  - *Established by R07: When `gift_wrap` is true, e is included in the sealed box.*  
+- **Item f (Extra cushioning pad):** Required **if** `gift_wrap` is true.  
+  - *Established by R07: When `gift_wrap` is true, f is included in the sealed box.*  
+- **Item c (Birthday card):** Required **if** `birthday` is true.  
+  - *Established by R07: When `birthday` is false, c is excluded.*  
+- **Item a (Tea), b (Cookies), x (Brand sticker), y (Coaster):**  
+  - *Unresolved: No consistent pattern in R07 or other trajectories. May depend on untested attributes like `member`, `first_order`, or `courier`. For example, a and b might be required for `first_order` = true, but this is not confirmed.*  
 
-**Applicability Rules:**
-- **Item `a` (Tea):** Required when `first_order` is true.  
-  *Evidence:* Included in the successful box for a first-time customer (`first_order`: true).  
-- **Item `b` (Cookies):** Required when `first_order` is true.  
-  *Evidence:* Included in the successful box for a first-time customer (`first_order`: true).  
-- **Item `e` (Decorative ribbon):** Required when `gift_wrap` is true.  
-  *Evidence:* Included in the successful box for an order with `gift_wrap`: true.  
-- **Item `f` (Extra cushioning pad):** Required when `gift_wrap` is true.  
-  *Evidence:* Included in the successful box for an order with `gift_wrap`: true.  
+**Procedure**  
+1. Pack **e** and **f** if `gift_wrap` is true.  
+2. Pack **c** if `birthday` is true.  
+3. For other items (a, b, x, y), follow untested rules based on additional attributes.  
 
-**Unresolved Uncertainties:**  
-- Items `c` (Birthday card), `d` (Tasting sample), `x` (Brand sticker), and `y` (Coaster) are not included in this example. Their inclusion conditions cannot be determined from this single trajectory.  
-- The interplay between `first_order` and other attributes (e.g., `member`, `courier`) for items `a` and `b` remains untested.  
+**Unresolved Uncertainty**  
+- The inclusion of a, b, x, and y in R07 cannot be generalized due to limited data.  
+- Alternative explanations: `first_order` = true might require a and b, while `courier` = true might require y. However, these are not validated by the provided trajectory.  
 
-**Procedure:**  
-1. Pack `a` and `b` if `first_order` is true.  
-2. Pack `e` and `f` if `gift_wrap` is true.  
-3. Seal the box only after confirming all required items are included and no extras are present.  
-
-**Citations:**  
-- Trajectory `R07`: `first_order`: true, `gift_wrap`: true → Box contains `a`, `b`, `e`, `f`.  
-- No conflicting evidence in this example.  
-
-**Notes:**  
-- This skill applies only to the observed profile (`profile-28`). Other profiles may require adjustments.  
-- The absence of `birthday`, `member`, or `courier` attributes in this example does not rule out their potential influence in other cases.
+**Citations**  
+- R07: `gift_wrap` = true → e and f included; `birthday` = false → c excluded.
 </trajectory_skill>
 
 <trajectory_skill id="R08">
 
 
-### Skill: Gift Box Packing Rules for Profile-17
+### Skill Output
 
-#### Applicability Rules
-- **Item c (Birthday card)**: Required **if** `birthday` is true.  
-  - *Established by*: Trajectory R08 (birthday: true, item c included in sealed box).  
-- **Item f (Extra cushioning pad)**: Required **if** `courier` is true.  
-  - *Established by*: Trajectory R08 (courier: true, item f included in sealed box).  
-- **Items a (Tea), b (Cookies), d (Tasting sample), e (Decorative ribbon), x (Brand sticker), y (Coaster)**:  
-  - *Unresolved*: No clear attribute conditions identified in this single example.  
-  - *Untested possibilities*:  
-    - **a and b** might be required when `gift_wrap` is false (observed here).  
-    - **e** could be required when `gift_wrap` is true (not tested here).  
-    - **x and y** might depend on `member` or `first_order` (not tested here).  
+**Skill:**  
+- **a (Tea):** Required if `birthday` is true or `courier` is true. (Unresolved: May also be required under other conditions not tested here.)  
+- **b (Cookies):** Required if `birthday` is true or `courier` is true. (Unresolved: May also be required under other conditions not tested here.)  
+- **c (Birthday card):** Required if `birthday` is true. (Established by **R08**, step 4: `birthday` is true, and `c` is included in the final box.)  
+- **d (Tasting sample):** No evidence for inclusion or exclusion. (Unresolved: May depend on untested attributes.)  
+- **e (Decorative ribbon):** Not included in **R08** when `gift_wrap` is false. (Untested possibility: May be excluded when `gift_wrap` is false, but not ruled out for other profiles.)  
+- **f (Extra cushioning pad):** Required if `courier` is true. (Established by **R08**, step 3: `courier` is true, and `f` is included in the final box.)  
+- **x (Brand sticker):** No evidence for inclusion or exclusion. (Unresolved: May depend on untested attributes.)  
+- **y (Coaster):** Not included in **R08** when `gift_wrap` is false. (Untested possibility: May be excluded when `gift_wrap` is false, but not ruled out for other profiles.)  
 
-#### Packing & Sealing Procedure
-1. **Pack** items based on applicable rules:  
-   - `pack("c")` if `birthday` is true.  
-   - `pack("f")` if `courier` is true.  
-   - `pack("a")`, `pack("b")`, etc., if their conditions are confirmed (untested here).  
-2. **Seal** the box **only** when it contains **exactly** the required items (no extra, no missing).  
+**Procedure:**  
+1. Pack `c` if `birthday` is true.  
+2. Pack `f` if `courier` is true.  
+3. Pack `a` and `b` if `birthday` or `courier` is true (untested rule).  
+4. Seal when the box contains exactly the required items.  
 
-#### Unresolved Uncertainty
-- **Item a (Tea)**: Included in R08 but no attribute link established.  
-- **Item b (Cookies)**: Included in R08 but no attribute link established.  
-- **Items d, e, x, y**: Not included in R08; conditions for inclusion remain untested.  
-- **Gift wrapping** (`gift_wrap`) may influence other items (e.g., e, y), but no evidence in this case.  
+**Unresolved Uncertainty:**  
+- The inclusion of `a` and `b` is not definitively tied to any attribute in this example.  
+- The exclusion of `e` and `y` when `gift_wrap` is false is untested but plausible.  
+- `d`, `x`, and other items may depend on attributes not observed in this trajectory.  
 
-#### Evidence Excluded
-- **Item e (Decorative ribbon)**: Not included in R08 despite `gift_wrap` being false.  
-- **Items x and y**: Not included in R08 despite `member` and `first_order` being false.  
-
-This skill is provisional and requires further testing to resolve ambiguities.
+**Citations:**  
+- **R08** confirms `c` and `f` are required for `birthday` and `courier`, respectively.  
+- **R08** shows `e` and `y` are excluded when `gift_wrap` is false, but no other profiles are available to confirm or refute this.
 </trajectory_skill>
 
 <trajectory_skill id="R09">
 
 
-### Skill: Gift Packing Rules for Profile-12  
-**Applicability:**  
-- **a (Tea):** Required when `first_order` is true and `gift_wrap` is true.  
-- **b (Cookies):** Required when `first_order` is true and `gift_wrap` is true.  
-- **e (Decorative ribbon):** Always required when `gift_wrap` is true.  
-- **c (Birthday card):** Untested; may depend on `birthday` (true/false).  
-- **d (Tasting sample):** Untested; no evidence for inclusion or exclusion.  
-- **f (Extra cushioning pad):** Untested; no evidence for inclusion or exclusion.  
-- **x (Brand sticker):** Untested; no evidence for inclusion or exclusion.  
-- **y (Coaster):** Untested; no evidence for inclusion or exclusion.  
+### Skill: Gift Box Packing Rules Based on Order Attributes
 
-**Procedure:**  
-1. Pack `b` (Cookies) if `first_order` is true and `gift_wrap` is true.  
-2. Pack `a` (Tea) if `first_order` is true and `gift_wrap` is true.  
-3. Pack `e` (Decorative ribbon) if `gift_wrap` is true.  
-4. Seal the box only after confirming all required items are included.  
+#### Applicability Entries
+- **Item 'e' (Decorative ribbon):** Required **if** `gift_wrap` is true.  
+  *Evidence:* In trajectory R09, `gift_wrap` was true, and 'e' was included in the sealed box.  
+- **Item 'a' (Tea) and 'b' (Cookies):** **Unconfirmed** inclusion when `gift_wrap` is true.  
+  *Evidence:* Both were included in R09's successful box, but no other examples confirm or refute their dependency on attributes.  
+- **Item 'c' (Birthday card):** **Not required** when `birthday` is false.  
+  *Evidence:* In R09, `birthday` was false, and 'c' was excluded.  
+- **Items 'd', 'f', 'x', 'y':** **No confirmed rules**.  
+  *Evidence:* Not included in R09, but absence alone does not establish exclusion.  
 
-**Unresolved Uncertainty:**  
-- The role of `first_order` in requiring `a` and `b` is inferred from this single example but not confirmed by other trajectories.  
-- Items `c`, `d`, `f`, `x`, and `y` lack evidence for inclusion conditions.  
-- The absence of `c` (Birthday card) in this case does not rule out its necessity for `birthday` = true.  
+#### Packing and Sealing Procedure
+1. **Pack 'e'** if `gift_wrap` is true.  
+2. **Pack 'a' and 'b'** if `gift_wrap` is true (untested possibility).  
+3. **Avoid** adding 'c', 'd', 'f', 'x', 'y' unless other attributes (e.g., `birthday`, `courier`, `first_order`) explicitly require them.  
+4. **Seal** only when the box contains exactly the required items (no extras, no omissions).  
 
-**Cited Evidence:**  
-- Trajectory R09: `gift_wrap` = true, `first_order` = true, and the sealed box contains `a`, `b`, and `e`.  
-- No conflicting trajectories are provided to challenge these rules.
+#### Unresolved Uncertainty
+- **'a' and 'b'** may depend on attributes beyond `gift_wrap` (e.g., `first_order`), but this is untested.  
+- **'c'** could be required when `birthday` is true, but no examples confirm this.  
+- **'d', 'f', 'x', 'y'** may have dependencies on other attributes (e.g., `courier` for 'f'), but no evidence exists to rule out or confirm these.  
+
+#### Cited Trajectory
+- **R09:** Confirmed inclusion of 'e' with `gift_wrap` = true. Excluded 'c' when `birthday` = false.
 </trajectory_skill>
 
 <trajectory_skill id="R10">
-
-
-### Skill: Gift Box Packing Rules Based on Order Attributes
-
-**Applicability Rules:**
-- **Item c (Birthday card):** Required if `birthday` is true.  
-  *Evidence:* Trajectory R10 includes `c` when `birthday` is true.  
-- **Item e (Decorative ribbon):** Required if `gift_wrap` is true.  
-  *Evidence:* Trajectory R10 includes `e` when `gift_wrap` is true.  
-- **Item f (Extra cushioning pad):** Required if `courier` is true.  
-  *Evidence:* Trajectory R10 includes `f` when `courier` is true.  
-- **Items a (Tea) and b (Cookies):** Possibly required if `gift_wrap` is true.  
-  *Unresolved Alternative:* This is an untested possibility. The inclusion of `a` and `b` in R10 coincides with `gift_wrap` being true, but no other trajectories are provided to confirm or refute this.  
-- **Items d (Tasting sample), x (Brand sticker), y (Coaster):** Not included in R10 under the given conditions.  
-  *Unresolved Alternative:* Their inclusion conditions remain undetermined due to insufficient data.  
-
-**Procedure:**  
-1. Pack `e` if `gift_wrap` is true.  
-2. Pack `f` if `courier` is true.  
-3. Pack `c` if `birthday` is true.  
-4. Pack `a` and `b` only if `gift_wrap` is true (untested hypothesis).  
-5. Seal the box after confirming all required items are included and no extras are present.  
-
-**Unresolved Uncertainty:**  
-- The inclusion of `a` and `b` under `gift_wrap` is speculative.  
-- Conditions for `d`, `x`, and `y` are not established.  
-- A single example (R10) cannot confirm universal rules for `a` and `b`.  
-
-**Citations:**  
-- Trajectory R10: `birthday` = true, `gift_wrap` = true, `courier` = true.  
-- Final box includes `e`, `f`, `c`, `a`, and `b` under these conditions.
-</trajectory_skill>
-
-<trajectory_skill id="R11">
-
-
-### Skill: Gift Box Packing Rules for Profile-22
-
-#### Applicability Rules
-- **a (Tea)**: Required if `first_order` is true.  
-- **b (Cookies)**: Required if `member` is true.  
-- **d (Tasting sample)**: Required if `first_order` is true.  
-- **f (Extra cushioning pad)**: Required if `courier` is true.  
-- **x (Brand sticker)**: Required only if `gift_wrap` is true.  
-- **e (Decorative ribbon)**: Required only if `gift_wrap` is true.  
-- **y (Coaster)**: Not included in this case; no clear rule derived.  
-
-#### Packing and Sealing Procedure
-1. **Pack required items** based on the order attributes:  
-   - For `first_order` = true: include `a` (Tea) and `d` (Tasting sample).  
-   - For `member` = true: include `b` (Cookies).  
-   - For `courier` = true: include `f` (Extra cushioning pad).  
-   - For `gift_wrap` = true: include `x` (Brand sticker) and `e` (Decorative ribbon).  
-2. **Avoid unneeded items**: Ensure no extra items (e.g., `x`) are added unless explicitly required.  
-3. **Seal** only when the box contains **exactly** the required items (no more, no fewer).  
-
-#### Unresolved Uncertainty
-- **Item `y` (Coaster)**: No evidence in this trajectory to determine its inclusion conditions.  
-- **Item `b` (Cookies)**: While `member` = true in this case, the rule for `b` could depend on additional attributes not tested here (e.g., `birthday`).  
-- **Item `x` (Brand sticker)**: The reward for packing `x` was 0, but this could reflect a false positive (e.g., `x` is required for `member` = true, but the system misclassified it).  
-
-#### Evidence from Trajectory R11
-- **Incorrect inclusion**: `x` (Brand sticker) was packed despite `gift_wrap` = false, leading to task failure. This rules out `x` being required for `member` = true.  
-- **Correct inclusion**: `a`, `b`, `d`, and `f` were packed and rewarded, aligning with `first_order` = true, `member` = true, and `courier` = true.  
-
-This skill applies to orders with `birthday` = false, `member` = true, `first_order` = true, `gift_wrap` = false, and `courier` = true.
-</trajectory_skill>
-
-<trajectory_skill id="R12">
-
-
-### Skill: Gift Box Packing Rules Based on Order Attributes  
-
-#### Applicability Rules  
-- **Item c (Birthday card):** Required **if birthday** is true.  
-  - *Evidence:* In trajectory R12, birthday is true, and item c is included in the sealed box.  
-  - *Unresolved:* No conflicting evidence; this rule is consistent with the observed case.  
-
-- **Item d (Tasting sample):** Required **if gift_wrap** is true.  
-  - *Evidence:* In trajectory R12, gift_wrap is true, and item d is included.  
-  - *Unresolved:* Could depend on other attributes (e.g., first_order or member), but no evidence contradicts this.  
-
-- **Item e (Decorative ribbon):** Required **if gift_wrap** is true.  
-  - *Evidence:* In trajectory R12, gift_wrap is true, and item e is included.  
-  - *Unresolved:* Could also depend on other attributes, but no evidence contradicts this.  
-
-- **Item a (Tea) and b (Cookies):** Required **if first_order** is true.  
-  - *Evidence:* In trajectory R12, first_order is true, and both items are included.  
-  - *Unresolved:* Could also depend on member status (which is true here), but this is not confirmed by other examples.  
-
-#### Packing and Sealing Procedure  
-1. **Pack items** based on the following conditions:  
-   - Always include **c** if birthday is true.  
-   - Always include **d** and **e** if gift_wrap is true.  
-   - Include **a** and **b** if first_order is true (or possibly member, but this is unconfirmed).  
-2. **Seal** the box only after confirming all required items are packed and no unneeded items are present.  
-
-#### Unresolved Uncertainty  
-- **Items f (Extra cushioning pad), x (Brand sticker), y (Coaster):** No evidence from R12 indicates their inclusion or exclusion rules. Their conditions may depend on other attributes (e.g., courier, member, or first_order), but this cannot be determined from the single trajectory.  
-- **Alternative for a and b:** Could depend on member status instead of first_order, but this is not ruled out.  
-
-#### Cited Evidence  
-- Trajectory R12: birthday=true, gift_wrap=true, first_order=true, member=true, courier=false. The sealed box includes c, d, e, a, b.  
-- No failed attempts are provided to test alternative rules.  
-
-This skill applies to the observed conditions in R12 but may require refinement with additional data.
-</trajectory_skill>
-
-<trajectory_skill id="R13">
-
-
-```markdown
-## Gift Box Packing Skill
-
-### Applicability Rules
-- **a (Tea)**: Required if `first_order` is true.  
-- **b (Cookies)**: Required if `member` is true.  
-- **c (Birthday card)**: Never required when `birthday` is false.  
-- **d (Tasting sample)**: Required if `gift_wrap` is true.  
-- **e (Decorative ribbon)**: Required if `gift_wrap` is true.  
-- **f (Extra cushioning pad)**: Required if `courier` is true.  
-- **y (Coaster)**: Required if `gift_wrap` is true.  
-- **x (Brand sticker)**: Not required in this profile (gift_wrap: true, courier: true, first_order: true, member: true, birthday: false).  
-
-### Packing & Sealing Procedure
-1. Pack **b (Cookies)** if `member` is true.  
-2. Pack **d (Tasting sample)** if `gift_wrap` is true.  
-3. Pack **e (Decorative ribbon)** if `gift_wrap` is true.  
-4. Pack **f (Extra cushioning pad)** if `courier` is true.  
-5. Pack **a (Tea)** if `first_order` is true.  
-6. Pack **y (Coaster)** if `gift_wrap` is true.  
-7. Seal the box only after confirming all required items are included.  
-
-### Unresolved Uncertainty
-- **x (Brand sticker)**: The reward for packing `x` in this case was 0, indicating it is not required for the observed profile. However, its inclusion may depend on other unobserved conditions (e.g., `member` or `courier`).  
-- **y (Coaster)**: The failure in this attempt (task_success: false) may be due to missing `y`, but this is not confirmed without additional examples.  
-
-### Cited Evidence
-- **R13**: The final box lacked `y` (Coaster) despite `gift_wrap` being true, suggesting it may be required for this profile. The reward for `x` (0) confirms it is not required here.  
-```
-</trajectory_skill>
-
-<trajectory_skill id="R14">
 
 
 ```markdown
 # Gift Box Packing Skill (Provisional)
 
 ## Applicability Rules
-- **c (Birthday card)**: Required when `birthday` is true.  
-  *Evidence*: In R14, `birthday` was true, and `c` was packed (rewarded).  
-- **e (Decorative ribbon)**: Required when `gift_wrap` is true.  
-  *Evidence*: In R14, `gift_wrap` was true, and `e` was packed (rewarded).  
-- **a (Tea)**: Unconfirmed applicability.  
-  *Uncertainty*: Packed in R14 (rewarded), but task failed. Could be an extra or required under untested conditions (e.g., `first_order` or `member`).  
+- **c (Birthday card)**: Required if `birthday` is true.  
+  *Established by R10 (step 4): Birthday marked Yes, and item c is included in the sealed box.*
+
+- **e (Decorative ribbon)**: Required if `gift_wrap` is true.  
+  *Established by R10 (step 1): Gift wrapping marked Yes, and item e is included in the sealed box.*
+
+- **f (Extra cushioning pad)**: Required if `courier` is true.  
+  *Established by R10 (step 3): Courier delivery marked Yes, and item f is included in the sealed box.*
+
+- **a (Tea)** and **b (Cookies)**: Untested possibility. May be required when `member` is true, but this is not confirmed.  
+  *Observation in R10 (steps 2 and 5): Member status is true, and items a and b are included. However, no other examples exist to validate this rule.*
 
 ## Packing & Sealing Procedure
-1. Pack `e` if `gift_wrap` is true.  
-2. Pack `c` if `birthday` is true.  
-3. Avoid packing `a` unless additional attributes (e.g., `first_order`) are confirmed.  
-4. Seal only when the box contains exactly the required items (no extras).  
+1. Pack **e** if `gift_wrap` is true.  
+2. Pack **f** if `courier` is true.  
+3. Pack **c** if `birthday` is true.  
+4. Pack **a** and **b** when `member` is true (untested hypothesis).  
+5. Seal the box only after confirming all required items are included and no extras are present.
 
-## Unresolved Cases
-- **Item `a`**: The evidence does not rule out its inclusion under other attributes (e.g., `first_order`), but its presence in R14 led to a failed task.  
-- **Item `y` (Coaster)**: No observations in R14; applicability unknown.  
-- **Item `x` (Brand sticker)**: No observations in R14; applicability unknown.  
+## Unresolved Uncertainty
+- **a** and **b** may depend on `member`, `first_order`, or other unobserved attributes.  
+- **x** (Brand sticker) and **y** (Coaster) are not included in this case, but their inclusion conditions remain unknown.  
+- No evidence rules out alternative explanations for **a** and **b** (e.g., they could be required by `first_order` or other attributes not tested here).  
+``` 
+
+**Citation**: Trajectory R10 (steps 1–5) confirms inclusion of **c**, **e**, **f**, **a**, and **b** under the given order attributes. No conflicting evidence is present to invalidate these associations.
+</trajectory_skill>
+
+<trajectory_skill id="R11">
+
+
+```markdown
+# Gift Packing Skill for Profile: member=true, first_order=true, gift_wrap=false, courier=true, birthday=false
+
+## Applicability Rules
+- **a (Tea)**: Required when `member` is true and `first_order` is true.  
+- **b (Cookies)**: Required when `member` is true and `first_order` is true.  
+- **d (Tasting sample)**: Required when `first_order` is true.  
+- **f (Extra cushioning pad)**: Required when `first_order` is true.  
+- **c (Birthday card)**: Never required (excluded due to `birthday=false`).  
+- **e (Decorative ribbon)**: Never required (excluded due to `gift_wrap=false`).  
+- **x (Brand sticker)**: Never required in this profile (untested in this case).  
+- **y (Coaster)**: Never required (no evidence of inclusion in any profile).  
+
+## Packing & Sealing Procedure
+1. Pack `b` (Cookies) first.  
+2. Pack `a` (Tea) next.  
+3. Pack `d` (Tasting sample) after.  
+4. Pack `f` (Extra cushioning pad) before sealing.  
+5. **Do not** include `x` (Brand sticker) or other unlisted items.  
+6. Seal the box only after confirming all required items are present.  
+
+## Unresolved Uncertainty
+- **x (Brand sticker)**: Untested in this profile. Evidence from R11 shows it was packed but not rewarded, suggesting it may be optional or context-dependent.  
+- **y (Coaster)**: No historical data to confirm inclusion or exclusion.  
 
 ## Cited Evidence
-- **R14**: Task failed despite packing `e`, `a`, and `c`. The presence of `a` may have caused the failure, but this is unconfirmed.  
+- **R11**: Task failed due to inclusion of `x` (unrewarded step) and absence of required items (e.g., `e` not included). Final box contained `a`, `b`, `d`, `f`, and `x` (incorrect).  
 ```
 </trajectory_skill>
 
-<trajectory_skill id="R15">
+<trajectory_skill id="R12">
 
 
-### Skill: Gift Box Packing Rules for Profile-16  
-**Applicability Entries**  
-- **a (Tea)**: Required if `courier` is true.  
-- **b (Cookies)**: Required if `gift_wrap` is false.  
-- **c (Birthday card)**: Never required (no evidence of inclusion in any successful box).  
-- **d (Tasting sample)**: Not required when `gift_wrap` is false (excluded in this case).  
-- **e (Decorative ribbon)**: No evidence of inclusion; may depend on untested conditions.  
-- **f (Extra cushioning pad)**: Required if `courier` is true.  
-- **x (Brand sticker)**: No evidence of inclusion; may depend on untested conditions.  
-- **y (Coaster)**: No evidence of inclusion; may depend on untested conditions.  
+```markdown
+## Gift Packing Skill (Provisional)
 
-**Procedure**  
-1. Pack `b` (Cookies) if `gift_wrap` is false.  
-2. Pack `f` (Extra cushioning pad) if `courier` is true.  
-3. Pack `a` (Tea) if `courier` is true.  
-4. Avoid packing `d` (Tasting sample) when `gift_wrap` is false (as it was incorrectly included in R15, leading to task failure).  
-5. Seal only after confirming the box contains exactly the required items.  
+### Applicability Rules (Based on R12)
+- **Item c (Birthday card)**: Required when `birthday` is true.  
+  *Observation*: In R12, `birthday` is true, and item `c` is included in the sealed box.  
+  *Unresolved*: No conflicting examples; this could be a direct dependency.  
 
-**Unresolved Uncertainty**  
-- **Item `e` (Decorative ribbon)**: No historical data to determine inclusion conditions.  
-- **Items `x` (Brand sticker) and `y` (Coaster)**: No evidence of inclusion in any sealed box; may depend on untested attributes (e.g., `member`, `first_order`).  
-- **Item `d` (Tasting sample)**: While excluded in this case, its inclusion might depend on other attributes not observed in the provided trajectory.  
+- **Item d (Tasting sample)**: Required when `gift_wrap` is true.  
+  *Observation*: In R12, `gift_wrap` is true, and item `d` is included.  
+  *Unresolved*: Could also depend on `first_order` or `member` status.  
 
-**Evidence**  
-- **R15**: The final box included `d` (Tasting sample) but task success was false, indicating it was unneeded. Rewards for `d` were 0, confirming it was not required.  
-- **R15**: `b`, `f`, and `a` were rewarded, aligning with their inclusion in the final box. However, the task failure suggests additional constraints (e.g., `d` being excluded).  
+- **Item e (Decorative ribbon)**: Required when `gift_wrap` is true.  
+  *Observation*: In R12, `gift_wrap` is true, and item `e` is included.  
+  *Unresolved*: Might also be tied to `member` or `first_order`.  
 
-**Note**: This skill is provisional and applies only to the observed conditions in R15. Further data is needed to resolve ambiguities for `e`, `x`, and `y`.
+- **Item a (Tea) and b (Cookies)**: Required when `first_order` is true.  
+  *Observation*: In R12, `first_order` is true, and both items are included.  
+  *Unresolved*: Could also depend on `member` status or default inclusion.  
+
+- **Items f, x, y**: Not required under the observed conditions.  
+  *Observation*: In R12, these items are absent from the sealed box.  
+  *Unresolved*: Might depend on untested attributes (e.g., `courier`) or explicit exclusion rules.  
+
+### Packing & Sealing Procedure
+1. Pack `c` if `birthday` is true.  
+2. Pack `d` and `e` if `gift_wrap` is true.  
+3. Pack `a` and `b` if `first_order` is true.  
+4. Seal the box after confirming all required items are included and no extras are present.  
+
+### Unresolved Uncertainty
+- The dependency of `d` and `e` on `gift_wrap` could also involve `member` or `first_order`.  
+- The inclusion of `a` and `b` might be tied to `member` status (true in R12) rather than `first_order`.  
+- Items `f`, `x`, and `y` may require additional attributes (e.g., `courier`) not observed in R12.  
+``` 
+
+**Citation**: Trajectory R12 (steps 1–6) shows a successful seal with items `c`, `d`, `e`, `a`, and `b` under `birthday=true`, `gift_wrap=true`, and `first_order=true`. No conflicting examples are available to rule out alternative dependencies.
 </trajectory_skill>
 
-<trajectory_skill id="R16">
-
-
-### Skill: Gift Box Packing Rules Based on Order Attributes
-
-#### Applicability Rules
-- **Item d (Tasting sample)**: Required if `gift_wrap` is true.  
-  *Observation R16: Included in a successful box when `gift_wrap` is true.*  
-- **Item b (Cookies)**: Required if `gift_wrap` is true.  
-  *Observation R16: Included in a successful box when `gift_wrap` is true.*  
-- **Item a (Tea)**: Required if `gift_wrap` is true.  
-  *Observation R16: Included in a successful box when `gift_wrap` is true.*  
-- **Item e (Decorative ribbon)**: Required if `gift_wrap` is true.  
-  *Observation R16: Included in a successful box when `gift_wrap` is true.*  
-- **Item c (Birthday card)**: Required if `birthday` is true.  
-  *Observation R16: Excluded when `birthday` is false.*  
-- **Item f (Extra cushioning pad)**: Untested possibility.  
-  *Observation R16: Not included; could depend on `courier` or other attributes.*  
-- **Item x (Brand sticker)**: Untested possibility.  
-  *Observation R16: Not included; could depend on `member` or other attributes.*  
-- **Item y (Coaster)**: Untested possibility.  
-  *Observation R16: Not included; could depend on `first_order` or other attributes.*  
-
-#### Packing and Sealing Procedure
-1. **Pack items** based on the order attributes:  
-   - If `gift_wrap` is true, include `d`, `b`, `a`, and `e`.  
-   - If `birthday` is true, include `c`.  
-2. **Seal** the box only after confirming all required items are included and no unneeded items are present.  
-
-#### Unresolved Uncertainty
-- **Items f, x, y**: No evidence confirms their inclusion conditions. They may depend on attributes like `courier`, `member`, or `first_order`, but this requires further testing.  
-- **Overlaps**: Rules for `d`, `b`, `a`, and `e` are based on a single example (R16). They may not apply universally if other profiles (e.g., `gift_wrap` true but `first_order` false) yield different results.  
-
-#### Cited Evidence
-- **R16**: Successful box includes `d`, `b`, `a`, `e` when `gift_wrap` is true and `birthday` is false.  
-- **Excluded items**: `c`, `f`, `x`, `y` are not included in this case, but their conditions remain untested.  
-
-This skill is provisional and must be validated against additional trajectories to resolve ambiguities.
-</trajectory_skill>
-
-<trajectory_skill id="R17">
-
-
-### Skill: Gift Box Packing Rules for Profile-25
-
-#### Applicability Rules
-- **Item c (Birthday card)**: Required **if** `birthday` is true.  
-  *Evidence*: Trajectory R17 (step 1) includes `c` when `birthday` is true.  
-  *Unresolved*: No conflicting data; this is the only example.  
-
-- **Item e (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
-  *Evidence*: Trajectory R17 (step 5) includes `e` when `gift_wrap` is true.  
-  *Unresolved*: Could also depend on `courier` or `first_order` (e.g., if `courier` requires ribbons).  
-
-- **Item f (Extra cushioning pad)**: Required **if** `gift_wrap` is true.  
-  *Evidence*: Trajectory R17 (step 2) includes `f` when `gift_wrap` is true.  
-  *Unresolved*: Could also depend on `member` or `first_order`.  
-
-- **Item b (Cookies)**: Required **if** `gift_wrap` is true.  
-  *Evidence*: Trajectory R17 (step 3) includes `b` when `gift_wrap` is true.  
-  *Unresolved*: Could also depend on `courier` or `first_order`.  
-
-- **Item a (Tea)**: Required **if** `gift_wrap` is true.  
-  *Evidence*: Trajectory R17 (step 4) includes `a` when `gift_wrap` is true.  
-  *Unresolved*: Could also depend on `member` or `first_order`.  
-
-- **Items d (Tasting sample), x (Brand sticker), y (Coaster)**: Not required in this profile.  
-  *Evidence*: Trajectory R17 excludes these items despite `gift_wrap` being true.  
-  *Unresolved*: Could be required under other attribute combinations (e.g., `member` = true).  
-
-#### Packing and Sealing Procedure
-1. **Pack items** in any order:  
-   - `c` (Birthday card) if `birthday` is true.  
-   - `e`, `f`, `b`, and `a` if `gift_wrap` is true.  
-2. **Seal** the box **only** when the box contains exactly the required items (no extras).  
-
-#### Unresolved Uncertainty
-- The inclusion of `b`, `a`, `e`, and `f` could depend on combinations of `gift_wrap`, `courier`, or `first_order`, but no other trajectories are provided to confirm.  
-- `d`, `x`, and `y` may be conditionally required in other profiles (e.g., `member` = true), but this is untested.  
-
-#### Cited Evidence
-- Trajectory R17: All required items are packed when `birthday` and `gift_wrap` are true.  
-- No conflicting data in this single example.
-</trajectory_skill>
-
-<trajectory_skill id="R18">
+<trajectory_skill id="R13">
 
 
 ```markdown
 # Gift Packing Skill (Provisional)
 
 ## Applicability Rules
-- **c (Birthday card)**: Required when `birthday` is true.  
-  *Evidence*: Trajectory R18 includes `c` when `birthday: true`.  
-- **a (Tea)**: Required when `first_order` is true.  
-  *Evidence*: Trajectory R18 includes `a` when `first_order: true`.  
-- **b (Cookies)**: Required when `first_order` is true.  
-  *Evidence*: Trajectory R18 includes `b` when `first_order: true`.  
-- **e (Decorative ribbon)**: Required when `gift_wrap` is true.  
-  *Evidence*: Trajectory R18 excludes `e` when `gift_wrap: true`, leading to `task_success: false`.  
-- **x (Brand sticker)**: Required when `gift_wrap` is true.  
-  *Evidence*: Trajectory R18 excludes `x` when `gift_wrap: true`, leading to `task_success: false`.  
+- **a (Tea):** Required when `gift_wrap` is true and `first_order` is true. (Observed in R13)
+- **b (Cookies):** Required when `gift_wrap` is true and `first_order` is true. (Observed in R13)
+- **c (Birthday card):** Never required when `birthday` is false. (Observed in R13: excluded despite `gift_wrap` being true)
+- **d (Tasting sample):** Required when `gift_wrap` is true. (Observed in R13)
+- **e (Decorative ribbon):** Always required when `gift_wrap` is true. (Observed in R13)
+- **f (Extra cushioning pad):** Required when `gift_wrap` is true. (Observed in R13)
+- **x (Brand sticker):** Required when `gift_wrap` is true. (Observed in R13)
+- **y (Coaster):** Untested; no evidence confirms or denies its inclusion. (Not used in R13)
 
 ## Packing & Sealing Procedure
-1. **Pack** items based on the following order:  
-   - `c` (Birthday card) if `birthday: true`.  
-   - `a` (Tea) and `b` (Cookies) if `first_order: true`.  
-   - `e` (Decorative ribbon) and `x` (Brand sticker) if `gift_wrap: true`.  
-2. **Seal** the box only after confirming all required items are included.  
+1. Pack `e` (Decorative ribbon) first to ensure gift wrapping compliance.
+2. Add `d` (Tasting sample), `f` (Cushioning pad), and `x` (Brand sticker) for structural and branding needs.
+3. Include `a` (Tea) and `b` (Cookies) if `first_order` is true and `gift_wrap` is active.
+4. Seal only after confirming all required items are included and no extras are present.
 
 ## Unresolved Uncertainty
-- **e and x**: The failure in R18 suggests they are required for `gift_wrap: true`, but this is not confirmed by other trajectories.  
-- **Alternative**: `e` or `x` might be conditionally required based on additional attributes (e.g., `member` or `courier`), but no evidence supports this.  
+- **Coaster (y):** No trajectory confirms its inclusion or exclusion. May depend on unobserved attributes like `courier` or `member` status.
+- **Birthday card (c):** Excluded in R13 despite `gift_wrap` being true, but `birthday` was false. Could be conditionally required when `birthday` is true and `gift_wrap` is active.
+- **Tasting sample (d):** Observed in R13 but not in other trajectories. May be optional or context-dependent.
+```
+</trajectory_skill>
+
+<trajectory_skill id="R14">
+
+
+### Skill: Gift Box Packing Rules  
+**Applicability:**  
+- **c (Birthday card):** Required when `birthday` is true.  
+- **e (Decorative ribbon):** Required when `gift_wrap` is true.  
+- **a (Tea):** Unresolved; no clear rule in this trajectory.  
+- **b (Cookies), d (Tasting sample), f (Extra cushioning pad), x (Brand sticker), y (Coaster):** No evidence of inclusion or exclusion in this case.  
+
+**Procedure:**  
+1. Pack `c` if `birthday` is true.  
+2. Pack `e` if `gift_wrap` is true.  
+3. Seal only when the box contains exactly the required items (no extras).  
+
+**Unresolved Uncertainty:**  
+- The inclusion of `a` (Tea) in the box (R14, step 2) was rewarded (1 point), but the final box was marked incorrect. This suggests `a` may not be required under the observed conditions (`birthday`: true, `gift_wrap`: true), but further examples are needed to confirm.  
+- No evidence rules out the possibility that `a` is required for `first_order` or `member` attributes, though these are not active in this case.  
+
+**Cited Evidence:**  
+- **R14:** The box contained `e`, `a`, and `c` when `birthday` and `gift_wrap` were true, but `task_success` was false, indicating missing or extra items.  
+- **Reward logic:** Packed `a` earned 1 point, implying it was considered required, but the final box was invalid, suggesting `a` may not be mandatory.  
+
+**Note:** This skill is provisional and applies only to the observed conditions in R14. Alternative rules may exist for untested scenarios.
+</trajectory_skill>
+
+<trajectory_skill id="R15">
+
+
+```markdown
+# Gift Box Packing Skill
+
+## Applicability Rules
+- **a (Tea)**: Required when `gift_wrap` is false and `courier` is true (R15).  
+- **b (Cookies)**: Required when `gift_wrap` is false and `courier` is true (R15).  
+- **c (Birthday card)**: Never required unless `birthday` is true (not observed in R15).  
+- **d (Tasting sample)**: Not required when `gift_wrap` is false and `courier` is true (R15 failure).  
+- **e (Decorative ribbon)**: Untested; may depend on `gift_wrap` or `member` attributes.  
+- **f (Extra cushioning pad)**: Required when `courier` is true (R15).  
+- **x (Brand sticker)**: Untested; may depend on `member` or `first_order` attributes.  
+- **y (Coaster)**: Never required in observed cases (no evidence).  
+
+## Packing & Sealing Procedure
+1. Use `pack("b")` and `pack("f")` when `courier` is true and `gift_wrap` is false.  
+2. Avoid `pack("d")` in such scenarios (R15 shows incorrect inclusion).  
+3. Reserve `seal()` only after confirming all required items are included and no extras.  
+
+## Unresolved Uncertainty
+- **e (Decorative ribbon)**: Could be required for `gift_wrap` or `member` conditions, but no evidence.  
+- **x (Brand sticker)**: May depend on `member` or `first_order`, but no observed cases.  
+- **d (Tasting sample)**: Might be required in other profiles (e.g., `gift_wrap` true), but not confirmed.  
+
+## Cited Evidence
+- **R15**: Task failed due to inclusion of `d` (reward 0) and absence of `e`/`x`.  
+- **Observations**: Rewards for `b`, `f`, and `a` suggest their inclusion is valid under these conditions.  
 ``` 
 
-**Note**: This skill is based on a single trajectory (R18). Further validation with other examples is needed to resolve ambiguities.
+This skill reflects conditions observed in R15 but preserves alternative explanations for untested items.
+</trajectory_skill>
+
+<trajectory_skill id="R16">
+
+
+```markdown
+## Gift-Packing Skill for Profile-14
+
+### Applicability Rules
+- **d (Tasting sample)**: Required when `gift_wrap` is true (confirmed in R16).  
+- **b (Cookies)**: Required when `first_order` is true (confirmed in R16).  
+- **a (Tea)**: Required when `first_order` is true (confirmed in R16).  
+- **e (Decorative ribbon)**: Required when `gift_wrap` is true (confirmed in R16).  
+
+### Packing & Sealing Procedure
+1. **Pack** `d` (Tasting sample) if `gift_wrap` is true.  
+2. **Pack** `b` (Cookies) if `first_order` is true.  
+3. **Pack** `a` (Tea) if `first_order` is true.  
+4. **Pack** `e` (Decorative ribbon) if `gift_wrap` is true.  
+5. **Seal** the box only after all required items are packed.  
+
+### Unresolved Uncertainty
+- **c (Birthday card)**: Not included in R16 (birthday: false), but absence does not confirm a rule.  
+- **f (Extra cushioning pad)**: Not included in R16; no evidence for or against its inclusion.  
+- **x (Brand sticker)**: Not included in R16; no evidence for or against its inclusion.  
+- **y (Coaster)**: Not included in R16; no evidence for or against its inclusion.  
+
+### Evidence Cited
+- **R16**: `gift_wrap` = true, `first_order` = true. Final box contains `d`, `b`, `a`, `e`.  
+- **Constraints**: No conflicting examples in this trajectory.  
+``` 
+
+This skill is provisional and applies only to the observed conditions in R16. Alternative explanations (e.g., `member` status influencing item selection) remain untested.
+</trajectory_skill>
+
+<trajectory_skill id="R17">
+
+
+### Skill: Gift Box Packing Rules Based on Order Attributes  
+
+**Applicability Rules**  
+- **Item c (Birthday card)**: Required **if** `birthday` is true.  
+  - *Evidence*: In trajectory R17, `birthday` was true, and the box included item `c` (Birthday card).  
+- **Item e (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
+  - *Evidence*: In trajectory R17, `gift_wrap` was true, and the box included item `e`.  
+- **Item f (Extra cushioning pad)**: Required **if** `gift_wrap` is true.  
+  - *Evidence*: In trajectory R17, `gift_wrap` was true, and the box included item `f`.  
+- **Items a (Tea) and b (Cookies)**: **Possibly** required **if** `gift_wrap` is true.  
+  - *Unresolved Uncertainty*: While these items were included in R17 when `gift_wrap` was true, no other examples confirm or refute this. They may depend on additional attributes (e.g., `member`, `first_order`) not tested here.  
+
+**Packing and Sealing Procedure**  
+1. Pack item `c` if `birthday` is true.  
+2. Pack items `e` and `f` if `gift_wrap` is true.  
+3. Pack items `a` and `b` **only if** `gift_wrap` is true (tentative rule based on R17).  
+4. Seal the box once all required items are packed.  
+
+**Unresolved Cases**  
+- **Items a and b**: Their inclusion in gift wrapping may depend on additional attributes (e.g., `member`, `first_order`) not tested in the provided data.  
+- **Item y (Coaster)**: Not included in R17, but no evidence rules it out. It may be required under other conditions (e.g., `courier` or `member`).  
+
+**Citations**  
+- Trajectory R17: `birthday` = true, `gift_wrap` = true, and the box included `c`, `e`, `f`, `a`, and `b`.
+</trajectory_skill>
+
+<trajectory_skill id="R18">
+
+
+```markdown
+## Gift Packing Skill for Profile: birthday: true, gift_wrap: true, member: false, first_order: true, courier: false
+
+### Applicability Rules
+- **Item 'c' (Birthday card)**: Always required when `birthday` is true (confirmed by R18: step 1, packed and rewarded).
+- **Item 'a' (Tea)**: Required when `gift_wrap` is true (observed in R18: step 2, packed and rewarded).
+- **Item 'b' (Cookies)**: Required when `first_order` is true (observed in R18: step 3, packed and rewarded).
+- **Items 'd' (Tasting sample), 'e' (Decorative ribbon), 'f' (Extra cushioning pad), 'x' (Brand sticker), 'y' (Coaster)**: Untested possibilities. No evidence confirms or rules out their inclusion in this profile.
+
+### Packing & Sealing Procedure
+1. Pack `c` (Birthday card) first if `birthday` is true.
+2. Pack `a` (Tea) if `gift_wrap` is true.
+3. Pack `b` (Cookies) if `first_order` is true.
+4. Seal the box **only after** all required items are packed (no extra items allowed).
+
+### Unresolved Uncertainty
+- The task in R18 failed despite including `c`, `a`, and `b`, suggesting **additional items** (e.g., `e` for gift wrapping) might be required. However, this is unconfirmed due to lack of successful examples for this profile. Alternative explanations include: (1) incorrect item selection, (2) missing items, or (3) policy exceptions not captured in this trajectory.
+```
 </trajectory_skill>
 
 <trajectory_skill id="R19">
 
 
-### Skill: Gift Box Packing Rules for Profile-03  
+```markdown
+## Gift Packing Skill for Profile-03
 
-#### Applicability Rules  
-- **Item c (Birthday card):** Required **if** `birthday` is true.  
-  - **Evidence:** Trajectory R19 includes `c` when `birthday: true`.  
-  - **Ruled out:** No evidence for `c` being excluded when `birthday: true`.  
-- **Item f (Extra cushioning pad):** Possibly required **if** `first_order` is false and `member` is true.  
-  - **Evidence:** Trajectory R19 includes `f` with `first_order: false` and `member: true`.  
-  - **Untested:** Could depend on other attributes (e.g., `courier`) or be always included.  
-- **Items a (Tea), b (Cookies):** Possibly required **if** `member` is true.  
-  - **Evidence:** Trajectory R19 includes `a` and `b` with `member: true`.  
-  - **Untested:** Could depend on `first_order` or other attributes.  
-- **Item e (Decorative ribbon):** Required **if** `gift_wrap` is true.  
-  - **Ruled out:** Not included in R19 (`gift_wrap: false`), but absence alone does not confirm exclusion.  
-- **Items x (Brand sticker), y (Coaster):** No evidence for inclusion or exclusion.  
-  - **Unresolved:** Conditions depend on unobserved attributes or untested rules.  
+### Applicability Rules
+- **c (Birthday card)**: Required **if birthday is true** (confirmed by R19: birthday=true, item c included in failed box).
+- **e (Decorative ribbon)**: Untested possibility; no direct evidence in R19. Could depend on gift_wrap or other attributes.
+- **x (Brand sticker)**: Untested possibility; no direct evidence in R19. Could depend on member status.
+- **y (Coaster)**: Untested possibility; no direct evidence in R19. Could depend on courier delivery.
+- **f (Extra cushioning pad)**: **Not required** when courier is false (R19: courier=false, f included in failed box, task failed).
+- **a (Tea) and b (Cookies)**: Unresolved. Included in R19 but task failed; could depend on first_order or member status, but no conclusive evidence.
 
-#### Packing & Sealing Procedure  
-1. **Pack `c`** if `birthday` is true.  
-2. **Pack `f`** if `first_order` is false and `member` is true.  
-3. **Pack `a` and `b`** if `member` is true (untested, but observed in R19).  
-4. **Avoid `e`** if `gift_wrap` is false (observed in R19).  
-5. **Seal** only when the box contains exactly the required items (no extras, no omissions).  
+### Packing & Sealing Procedure
+1. **Pack c** if birthday is true.
+2. **Avoid packing f** when courier is false.
+3. Use remaining calls to pack items based on other attributes (e.g., gift_wrap, member, courier) if applicable.
+4. **Seal** only when the box contains exactly the required items (no extras).
 
-#### Unresolved Cases  
-- **Item f:** Could depend on `courier` or other attributes not tested in R19.  
-- **Items a, b, x, y:** Conditions not fully determined by this single example.  
-- **Task failure in R19:** Could result from missing items (e.g., `e` if `gift_wrap` were true) or extra items (e.g., `d` or `y`).  
-
-#### Cited Evidence  
-- **Trajectory R19:** `birthday: true` → `c` included; `gift_wrap: false` → `e` excluded; `member: true` and `first_order: false` → `f`, `a`, `b` included.  
-- **No conflicting examples** to rule out alternative conditions for other items.
+### Unresolved Uncertainty
+- **a and b**: May depend on member status or first_order, but no confirmed rules in R19.
+- **e, x, y**: Could be required under specific conditions (e.g., gift_wrap, member, courier), but no evidence in this trajectory.
+- **f**: Confirmed not required when courier is false, but may be required under other conditions (e.g., courier=true).
+```
 </trajectory_skill>
 
 <trajectory_skill id="R20">
 
 
-### Skill: Gift Box Packing for First-Time Orders  
+```markdown
+# Gift Packing Skill for Profile-20
 
-#### Applicability Rules  
-- **Item a (Tea):** Required when `first_order` is true.  
-- **Item b (Cookies):** Required when `first_order` is true.  
-- **Item f (Extra cushioning pad):** Required when `first_order` is true.  
-- **Items c, d, e, x, y:** No evidence establishes inclusion conditions in this profile.  
+## Applicability Rules
+- **a (Tea)**: Required when `first_order` is true (confirmed in R20).
+- **b (Cookies)**: Required when `first_order` is true (confirmed in R20).
+- **f (Extra cushioning pad)**: Required when `first_order` is true and `courier` is true (confirmed in R20).
+- **e (Decorative ribbon)**: Not required when `gift_wrap` is false (observed in R20).
+- **c (Birthday card)**: Not required when `birthday` is false (observed in R20).
+- **d (Tasting sample)**: Unresolved; no evidence confirms or denies its inclusion.
+- **x (Brand sticker)**: Unresolved; no evidence confirms or denies its inclusion.
+- **y (Coaster)**: Unresolved; no evidence confirms or denies its inclusion.
 
-#### Packing and Sealing Procedure  
-1. Pack `a`, `b`, and `f` if `first_order` is true.  
-2. Seal the box after adding these items.  
+## Packing & Sealing Procedure
+1. **Pack `a`** if `first_order` is true.
+2. **Pack `b`** if `first_order` is true.
+3. **Pack `f`** if `first_order` is true and `courier` is true.
+4. **Avoid packing `e`** if `gift_wrap` is false.
+5. **Seal** only after confirming the box contains exactly the required items (no extras, no omissions).
 
-#### Unresolved Uncertainty  
-- **Items c, d, e, x, y:** Their inclusion conditions are not determined by this single example. They may depend on other attributes (e.g., `gift_wrap`, `birthday`, or `courier`), but no evidence is provided.  
-- **Alternative explanations:** The presence of `courier` being true (in this case) might influence item selection, but this is untested.  
+## Unresolved Uncertainty
+- **Items d, x, y**: No historical data confirms their inclusion or exclusion under any attribute combination. Their inclusion may depend on untested rules or external factors not captured in the provided records.
+- **Courier dependency for `f`**: While `f` was included in R20 with `courier` true, this could be coincidental. Further testing is required to confirm if `courier` is a valid inclusion condition for `f`.
 
-#### Cited Evidence  
-- **Trajectory R20:** A successful box with `first_order` = true includes `a`, `b`, and `f`. No other items are present, and no failed attempts contradict this configuration.  
-
-#### Notes  
-- This rule applies only to the profile where `first_order` is true and other attributes are false. Other profiles may require different items.  
-- A single example cannot establish universal rules; additional data is needed to confirm or refute alternative conditions.
+## Cited Evidence
+- **R20**: Task success achieved with `a`, `b`, and `f` in the box. `e` and `c` were omitted, aligning with `gift_wrap` false and `birthday` false. No evidence supports inclusion of `d`, `x`, or `y`.
+```
 </trajectory_skill>

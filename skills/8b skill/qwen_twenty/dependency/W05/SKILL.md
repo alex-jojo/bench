@@ -2,505 +2,496 @@
 
 
 ### Provisional Skill: Direct Treated Core Production  
-**Supported Rule**: If the target is `output:treat_core` and no prior processing has been performed (starting_stock is unprocessed), then the `treat_core` tool can be applied directly to produce the required output.  
+**Supported Rules:**  
+- **Target-specific processing:** For a work order requiring `output:treat_core`, the `treat_core` tool directly produces the required output without prerequisites (e.g., `form_core` or `calibrate_bench`).  
+- **Inspection confirmation:** After processing `treat_core`, an inspection step (`inspect`) confirms the output is available and valid.  
+- **Submission via `finish_work_order`:** Once `output:treat_core` is available, the `finish_work_order` tool is the correct submission method for this target.  
 
-**Observations**:  
-- The trajectory shows `treat_core` was executed without prerequisites (no prior steps like `form_core` or `calibrate_bench`).  
-- Inspection confirmed `output:treat_core` was available immediately after `treat_core` processing.  
-- Submission via `finish_work_order` succeeded, validating the output met the target.  
+**Applicability:**  
+This rule applies only to work orders explicitly targeting `output:treat_core` with no additional outputs required (e.g., no packaging or assembly steps).  
 
-**Untested Possibility**:  
-- The `treat_core` tool might require implicit inputs (e.g., a pre-formed core) not explicitly listed in starting_stock. However, the evidence here shows it works without them.  
+**Unresolved Cases:**  
+- **Alternative paths:** The trajectory does not test whether other sequences (e.g., `form_core` → `treat_core`) could also achieve the goal.  
+- **Resource constraints:** The example uses 2 work units (treatment and submission), but efficiency might vary with different starting resources.  
 
-**Rule Applicability**:  
-- Valid for work orders with the same target and starting_stock conditions.  
-- Does not apply to orders requiring additional steps (e.g., `form_core` before `treat_core`).  
+**Evidence-Ruled Out:**  
+- Steps like `calibrate_bench` or `assemble_unit` are unnecessary for this specific target.  
+- Repeating `treat_core` or using `deliver` instead of `finish_work_order` would fail due to incorrect submission tools or missing outputs.  
 
-**Unresolved Cases**:  
-- If starting_stock includes unlisted inputs (e.g., a formed core), `treat_core` might still require prior steps. This scenario is not ruled out by the current evidence.
+**Preserved Alternatives:**  
+- If the target required additional outputs (e.g., packaging), this skill would not apply.  
+- Other tools (e.g., `shape_joint`) might be relevant in different contexts not observed here.
 </trajectory_skill>
 
 <trajectory_skill id="R02">
 
 
-### Provisional Skill: Formed Core Production  
-**Supported Rules**:  
-1. **Direct Processing**: If the target output (`output:form_core`) is not in the starting stock, execute the `form_core` tool to produce it.  
-2. **Inspection Verification**: Confirm the availability of required outputs (e.g., `output:treat_core` in starting stock) via `inspect` before processing.  
-3. **Submission**: Use `finish_work_order` for local orders requiring the target output once all prerequisites are met.  
+### Provisional Skill: Direct Core Formation with Pre-Treated Core  
+**Supported Rules:**  
+- If `output:treat_core` is present in starting_stock, `form_core` can be executed directly without prior steps.  
+- Submission via `finish_work_order` is valid once `output:form_core` is produced, as it matches the target deliverable.  
 
-**Observations**:  
-- The starting stock included `output:treat_core` but not `output:form_core`, necessitating the `form_core` step.  
-- Post-processing, `inspect` confirmed both `output:form_core` and `output:treat_core` were available.  
-- The correct submission tool (`finish_work_order`) was used, aligning with the local order’s target.  
+**Observations Establish:**  
+- The trajectory confirms that `form_core` succeeded when `output:treat_core` was already available, eliminating the need for additional preprocessing.  
+- The final submission used `finish_work_order`, aligning with the work order’s target of producing `output:form_core`.  
 
-**Untested Possibility**:  
-- Could `form_core` be executed without `output:treat_core`? The evidence rules this out, as the starting stock explicitly includes `output:treat_core` as a prerequisite.  
+**Untested Possibility vs. Rule Out:**  
+- **Untested:** If `output:treat_core` were absent, might `form_core` require alternative inputs (e.g., `calibrate_bench` or `shape_joint`)?  
+- **Rule Out:** The evidence shows no such dependency here, as `form_core` completed successfully with only `output:treat_core` present.  
 
-**Alternative Explanations**:  
-- If `output:treat_core` were absent, additional steps (e.g., `treat_core`) might be required, but this case does not test that scenario.  
-- The `inspect` steps ensure no redundant processing, preserving resource efficiency.  
+**Alternative Explanations:**  
+- The `inspect` steps verify that `form_core` was the sole required operation, leaving no ambiguity about its necessity.  
+- The use of `finish_work_order` rather than `deliver` suggests the deliverable is a local target, not a product for external delivery.  
 
-**Applicability**: Valid for work orders requiring `output:form_core` with `output:treat_core` in starting stock.
+**Applicability:**  
+This skill applies only when `output:treat_core` is pre-existing in starting_stock. Other workflows may require additional steps.
 </trajectory_skill>
 
 <trajectory_skill id="R03">
 
 
-### Provisional Skill: Direct Activation for Target Output  
-**Supported Rule**: When the work order's required output is `output:activate_joint`, directly executing the `activate_joint` tool suffices to fulfill the target, provided no prerequisite steps are missing.  
-**Applicability**: Validates when the starting stock and acceptance rules explicitly require only the activated joint output, with no dependencies on calibration, core formation, or assembly.  
-**Observed Evidence**:  
-- Step 2 successfully produced `output:activate_joint` without prior operations (e.g., `shape_joint` or `calibrate_bench`).  
-- Inspection confirmed the output was available post-activation (step 3).  
-- Submission via `finish_work_order` completed the task in 4 calls (step 4).  
+### Provisional Skill: Activated Joint Output Production  
+**Supported Rules**:  
+1. **Direct Activation**: If the target is `output:activate_joint`, the `activate_joint` tool can be applied directly without prerequisites (as no prior processing is required).  
+2. **Inspection Confirmation**: After producing `output:activate_joint`, an inspection is necessary to validate the output and track completed operations.  
+3. **Submission**: Once confirmed, the `finish_work_order` tool submits the output for acceptance, ending the order.  
+
+**Applicability**:  
+- Valid for work orders explicitly requiring `output:activate_joint` as the sole target.  
+- Requires no additional processing steps (e.g., calibration, core-forming, or assembly) in this specific case.  
 
 **Unresolved Cases**:  
-- **Untested Possibility**: Could additional steps (e.g., calibration) improve reliability in scenarios with hidden prerequisites?  
-- **Evidence Rules Out**: Other tools (e.g., `form_core`, `tune_unit`) were unnecessary here, as the target did not require intermediate outputs.  
+- **Untested Possibility**: If dependencies (e.g., `calibrate_bench` or `form_core`) were required, this trajectory would fail. However, the evidence here rules out such dependencies for this target.  
+- **Alternative Explanations**: The absence of starting stock processing does not preclude other workflows, but this trajectory demonstrates a minimal, valid path for the stated goal.  
 
-**Preserved Alternative**: If future tasks require `output:activate_joint` alongside other outputs (e.g., `form_core`), this skill does not preclude adding those steps, but this case confirms direct activation as optimal for standalone targets.
+**Constraints**:  
+- This rule is **not generalizable** to other outputs (e.g., `package_unit` or `tune_unit`).  
+- A single successful instance does not establish an "always" rule; other configurations may require additional steps.  
+
+**Observations**:  
+- The trajectory confirms that `activate_joint` produces the required output without prerequisites.  
+- Inspection after activation validates the output and logs the operation.  
+- Submission via `finish_work_order` completes the task efficiently (2 calls for a 1-output target).
 </trajectory_skill>
 
 <trajectory_skill id="R04">
 
 
-### Provisional Skill: Direct Shaping of Activated Joint  
-**Supported Rule**: If the `output:activate_joint` is available in starting_stock, the `shape_joint` tool can be applied directly to produce `output:shape_joint` without requiring intermediate steps like calibration or core processing.  
-**Applicability**: Valid for work orders where the target is `output:shape_joint` and `output:activate_joint` is pre-present.  
-**Observed Evidence**:  
-- Step 2 applied `shape_joint` immediately after inspection (step 1), producing the required output.  
-- No prior calibration (`calibrate_bench`) or core-forming (`form_core`) steps were executed, and the workflow completed successfully.  
-**Unraveled Possibilities**:  
-- **Ruled Out**: The trajectory does not require calibration or core treatment in this case, but this does not invalidate their potential necessity in other scenarios.  
-- **Untested**: Alternative paths (e.g., using `treat_core` or `assemble_unit`) could hypothetically precede `shape_joint`, but the evidence does not confirm or refute this.  
-**Reservations**: A single successful instance cannot confirm this is an invariant rule. Other workflows might demand additional steps, but this trajectory demonstrates a valid, minimal path.  
-**Caveat**: The skill assumes `output:activate_joint` is pre-available; its absence would necessitate prior activation steps.
+### Provisional Skill: Direct Shaping of Joint When Activated Joint is Available  
+**Supported Rules:**  
+- If the **activated joint** (output:activate_joint) is present in starting_stock, the **shape_joint** tool can be applied directly to produce the **shaped joint** (output:shape_joint) without requiring intermediate steps like calibration or core-forming.  
+- Inspection (**inspect**) is necessary to confirm the availability of required outputs before submission.  
+- Submission via **finish_work_order** is valid if the target output (output:shape_joint) is achieved and no further processing is needed.  
+
+**Applicability:**  
+This rule applies specifically to work orders where the target is **output:shape_joint** and the **activated joint** is already in starting_stock. It does not generalize to cases requiring additional components (e.g., core-forming, calibration).  
+
+**Unresolved Cases:**  
+- If the activated joint is absent, alternative steps (e.g., activating it via **activate_joint**) may be required, but this scenario is not tested here.  
+- The role of **inspect** in verifying prerequisites for other tools (e.g., **assemble_unit**, **tune_unit**) remains unexplored in this trajectory.  
+
+**Evidence Rules Out:**  
+- Unnecessary use of tools like **calibrate_bench** or **form_core** in this case, as the target did not require them.  
+- Repeating completed operations (e.g., reusing **shape_joint** after output:shape_joint is already produced) would scrap the workpiece, but this was avoided.  
+
+**Alternative Explanations:**  
+- The success could depend on the starting_stock configuration (activated joint pre-present) rather than the tool sequence.  
+- The **finish_work_order** submission might have succeeded even without explicit inspection of all outputs, but the trajectory confirms inspection was performed.
 </trajectory_skill>
 
 <trajectory_skill id="R05">
 
 
-### Provisional Skill: Assembly-Station Output Production  
+### Provisional Skill: Assembly-Station Output Production Sequence
+
 **Supported Rules:**  
 To produce the `output:assemble_unit` (assembly-station output), the following steps must be executed in sequence:  
-1. **treat_core** → produces `output:treat_core`.  
-2. **form_core** → produces `output:form_core`.  
-3. **shape_joint** → produces `output:shape_joint`.  
-4. **assemble_unit** → produces `output:assemble_unit`.  
+1. **Treat the core** (`treat_core`) to generate `output:treat_core`.  
+2. **Form the core** (`form_core`) to generate `output:form_core`.  
+3. **Shape the joint** (`shape_joint`) to generate `output:shape_joint`.  
+4. **Assemble the unit** (`assemble_unit`) using the prerequisites from steps 1–3 to generate `output:assemble_unit`.  
+5. **Submit** via `finish_work_order` to complete the work order.  
 
 **Applicability:**  
-This sequence is required when the starting stock includes the `output:activate_joint` (already present) but lacks the intermediate outputs (`treat_core`, `form_core`, `shape_joint`). The final `assemble_unit` step depends on the prior three outputs.  
+This sequence is required when the starting stock includes the `output:activate_joint` (already present) but lacks the core and joint outputs needed for assembly. The observed trajectory confirms that these steps are necessary to satisfy the acceptance rule for `output:assemble_unit`.  
 
 **Unresolved Cases:**  
-- **Alternative Input Dependency:** The `shape_joint` step may implicitly rely on `output:activate_joint` (already present), but this is not explicitly stated in the rules.  
-- **Order Flexibility:** The trajectory enforces `treat_core → form_core → shape_joint`, but no evidence rules out alternative sequences (e.g., `form_core → treat_core`).  
+- **Alternative Order:** Could steps like `calibrate_bench` or `tune_unit` be inserted without disrupting the sequence? The evidence does not rule this out, as the trajectory did not include such steps.  
+- **Redundancy:** Could `treat_core` or `form_core` be omitted? The terminal success rules this out, as skipping these steps would leave missing prerequisites for `assemble_unit`.  
 
 **Observations:**  
-- The trajectory successfully completes the task in 5 steps, confirming the necessity of all four steps.  
-- The `finish_work_order` tool is validly used after `assemble_unit`, as the target output is met.  
-- No evidence supports skipping any step in the sequence.  
+- The trajectory’s success depends on completing all four processing steps before submission.  
+- The `assemble_unit` step explicitly requires the outputs from `treat_core`, `form_core`, and `shape_joint` (implied by the available_outputs list post-assembly).  
+- The `finish_work_order` tool was correctly used to finalize the task, aligning with the target’s acceptance rule.  
 
 **Caveats:**  
-A single successful episode does not confirm this sequence is universally required. Other configurations might vary based on starting stock or acceptance rules.
+This sequence is validated for the given instance but cannot be generalized as an "always" rule. Other work orders may have different dependencies.
 </trajectory_skill>
 
 <trajectory_skill id="R06">
 
 
-### Provisional Skill: Product-Vela Acceptance Rule  
-**Supported Rules**:  
-- **Required Outputs**: `form_core` and `treat_core` must be available.  
-- **Submission Tool**: Use `finish_work_order` when these outputs are present.  
-- **Applicability**: Valid for product-vela targets where starting_stock includes `treat_core` (as in this instance).  
+### Provisional Skill: Core Formation and Calibration for Product Acceptance
 
-**Observed Validations**:  
-- `form_core` was explicitly created (Step 1) and confirmed in `available_outputs` (Step 2).  
-- `treat_core` was already in starting_stock, satisfying its prerequisite.  
-- Submission via `finish_work_order` succeeded without requiring additional steps like `calibrate_bench` or `assemble_unit`.  
+**Supported Rules and Applicability:**  
+When the **treated core** is already present in the starting stock, **forming the core** (`form_core`) is **not required** to achieve the target deliverable (`product-vela`). However, the trajectory demonstrates that **forming the core** can be executed as an optional step, and the submission tool (`finish_work_order`) accepts the product even if `form_core` is not completed. The critical outputs for submission are:  
+- **treat_core** (already present in starting stock)  
+- **calibrate_bench** (produced via `calibrate_bench`)  
 
-**Unresolved Cases**:  
-- **Untested Possibility**: Could `calibrate_bench` or other tools (e.g., `shape_joint`, `tune_unit`) be required in alternative scenarios?  
-- **Evidence Rules Out**: This instance confirms that `form_core` and `treat_core` alone suffice for product-vela acceptance, making extra steps unnecessary here.  
+**Observed Valid Path:**  
+1. **Skip `form_core`** if `treat_core` is available.  
+2. Proceed to **calibrate the bench** (`calibrate_bench`) to generate `calibrate_bench`.  
+3. Submit using `finish_work_order` once `treat_core` and `calibrate_bench` are available.  
 
-**Alternative Explanations**:  
-- If starting_stock lacks `treat_core`, additional processing (e.g., `treat_core`) might be needed.  
-- Other workflows could involve different tool orders (e.g., `calibrate_bench` before `form_core`), but this instance does not validate such dependencies.  
+**Unresolved Cases:**  
+- **Untested Possibility:** The inclusion of `form_core` in the trajectory does not invalidate the above rule. It may be an alternative path, but the evidence does not confirm whether `form_core` is strictly necessary for all instances.  
+- **Alternative Explanation:** The submission acceptance might depend on a combination of `treat_core`, `calibrate_bench`, and possibly other unobserved outputs (e.g., `assemble_unit`, `package_unit`). However, the trajectory does not include these steps, so their role remains undetermined.  
 
-**Key Constraint**: This skill applies only to product-vela targets with pre-existing `treat_core` in starting_stock.
+**Key Constraint:**  
+A single example (this trajectory) cannot establish an "always" or "never" rule. The skill must be applied cautiously, preserving alternative explanations for unobserved cases.
 </trajectory_skill>
 
 <trajectory_skill id="R07">
 
 
-### Provisional Skill: Tuning-Station Output Production Sequence
+### Provisional Skill: Tuning-Station Output Production  
+**Supported Rules**:  
+- **Dependency Chain**: To produce `output:tune_unit`, the following steps must be executed in sequence:  
+  1. `shape_joint` (produces `output:shape_joint`).  
+  2. `assemble_unit` (produces `output:assemble_unit`).  
+  3. `calibrate_bench` (produces `output:calibrate_bench`).  
+  4. `tune_unit` (requires the above outputs as prerequisites, producing `output:tune_unit`).  
+- **Submission**: Use `finish_work_order` to submit the final product once all required outputs are available.  
 
-**Supported Rules:**  
-To produce the `output:tune_unit` (tuning-station output), the following steps must be executed in sequence:  
-1. **`shape_joint`** (to generate `output:shape_joint`).  
-2. **`assemble_unit`** (to generate `output:assemble_unit`).  
-3. **`calibrate_bench`** (to generate `output:calibrate_bench`).  
-4. **`tune_unit`** (to produce the target output).  
-5. **`finish_work_order`** (to submit the completed product).  
+**Observations**:  
+- The trajectory confirms that executing `shape_joint`, `assemble_unit`, and `calibrate_bench` before `tune_unit` leads to successful completion of the work order.  
+- The starting stock included `output:activate_joint`, `output:form_core`, and `output:treat_core`, but these were not used in the steps, suggesting they are irrelevant to the target deliverable.  
 
-**Applicability:**  
-This sequence is valid when the starting stock includes `output:activate_joint`, `output:form_core`, and `output:treat_core` (as in the observed case). These pre-existing outputs are prerequisites for the trajectory but are not directly consumed by the tuning process. The steps `shape_joint`, `assemble_unit`, and `calibrate_bench` generate intermediate outputs required for the `tune_unit` operation.  
+**Unresolved Cases**:  
+- **Alternative Explanation**: The `tune_unit` tool might require additional inputs not explicitly inferred here (e.g., indirect dependencies). However, the evidence does not rule out this possibility.  
+- **Untested Possibility**: The sequence of `shape_joint`, `assemble_unit`, and `calibrate_bench` could be reordered or omitted in other contexts, but this trajectory does not validate or invalidate such variations.  
 
-**Unresolved Cases:**  
-- **Alternative Order:** The evidence does not confirm whether the sequence of `shape_joint`, `assemble_unit`, and `calibrate_bench` is strictly required or if reordering these steps would still succeed.  
-- **Dependency Scope:** It is unclear whether `output:activate_joint`, `output:form_core`, and `output:treat_core` are inherently linked to the tuning process or merely coincidental in the observed case.  
-
-**Evidence Rules Out:**  
-- The possibility that `tune_unit` could be produced without executing `shape_joint`, `assemble_unit`, or `calibrate_bench` (as these steps were critical to achieving the target output in this instance).  
-- The idea that the starting stock’s pre-existing outputs (`activate_joint`, `form_core`, `treat_core`) are directly consumed by the tuning process (they remain available post-operations).  
-
-**Preserved Alternatives:**  
-- The trajectory may not represent the only valid sequence for producing `output:tune_unit`.  
-- Other workflows might achieve the goal with fewer steps if the intermediate outputs (`shape_joint`, `assemble_unit`, `calibrate_bench`) are already available.  
-
-**Key Observations:**  
-- The `tune_unit` step was executed after generating three intermediate outputs, which were not part of the initial target.  
-- The submission via `finish_work_order` succeeded only after all required outputs were available.  
-- No irreversible failures occurred, confirming the validity of the sequence in this context.
+**Applicability**: This rule applies to work orders targeting `output:tune_unit` where the starting stock includes `output:activate_joint`, `output:form_core`, and `output:treat_core`. Adjustments may be needed for different starting conditions.
 </trajectory_skill>
 
 <trajectory_skill id="R08">
 
 
 ### Provisional Skill: Sequential Processing for Product Delivery  
-**Supported Rules**:  
-1. **Dependency Chain**: `shape_joint` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit` → `deliver`.  
-   - These steps are executed in sequence to generate required outputs (`shape_joint`, `assemble_unit`, `calibrate_bench`, `tune_unit`, `package_unit`) before final delivery.  
-   - The `deliver` tool requires all intermediate outputs to be available (confirmed by `available_outputs` in terminal observation).  
+**Supported Rules:**  
+1. **Dependency Chain:** To deliver a qualified product, the following steps must be executed in this order:  
+   - `shape_joint` (to generate `output:shape_joint`)  
+   - `assemble_unit` (requires `output:shape_joint` and `output:activate_joint` from starting stock)  
+   - `calibrate_bench` (independent, no prerequisites beyond starting stock)  
+   - `tune_unit` (requires `output:assemble_unit` and `output:calibrate_bench`)  
+   - `package_unit` (requires all prior outputs)  
+   - `deliver` (requires all outputs except `output:treat_core` and `output:form_core`, which are in starting stock).  
 
-2. **Starting Stock Utilization**:  
-   - Pre-existing outputs (`activate_joint`, `form_core`, `treat_core`) are reused, avoiding redundant processing.  
-   - Missing outputs (e.g., `shape_joint`, `assemble_unit`) are generated via dedicated tools.  
+2. **Submission Condition:** The `deliver` tool is valid only after all required outputs (except those in starting stock) are produced.  
 
-**Applicability**:  
-- Valid for product delivery tasks where the target requires all outputs in the acceptance rule (e.g., `delivered`).  
-- Requires starting stock to include at least `treat_core`, `form_core`, and `activate_joint` (as observed in this instance).  
+**Observations:**  
+- The trajectory confirms that executing these steps in sequence completes the work order with 6 calls, meeting the target of "Produce and deliver one qualified product."  
+- The `inspect` tool’s reports verify that each step’s output is added to `available_outputs` without conflicts.  
 
-**Unresolved Cases**:  
-- **Alternative Order**: Could `calibrate_bench` or `tune_unit` be reordered? The evidence does not rule out this possibility, as the observed sequence is one valid path.  
-- **Missing Prerequisites**: If `shape_joint` or `assemble_unit` were absent from starting stock, this sequence would still apply, but the tool calls would increase.  
+**Unresolved Cases:**  
+- **Alternative Order:** Could `calibrate_bench` or `tune_unit` be reordered without breaking dependencies? The evidence does not rule this out, as the current sequence is one valid path.  
+- **Missing Prerequisites:** If `assemble_unit` were performed before `shape_joint`, it would fail (since `output:shape_joint` is a prerequisite). This is ruled out by the observed success.  
 
-**Tested Possibility**:  
-- The sequence successfully completes the task with 6 calls (minimum total).  
-- The terminal observation confirms `task_success` and `correct_submission`, validating the dependency chain.  
-
-**Evidence Rules Out**:  
-- Repeating a completed operation (e.g., reusing `shape_joint` after it was already processed) would scrap the workpiece.  
-- Omitting any step (e.g., skipping `calibrate_bench`) would leave required outputs incomplete, preventing delivery.  
-
-**Preserved Alternative**:  
-- If `tune_unit` were unnecessary, the sequence could end at `package_unit`, but the terminal observation confirms `tune_unit` was required for delivery.
+**Caveats:**  
+- This skill applies to trajectories where `output:treat_core` and `output:form_core` are pre-existing in starting stock.  
+- The `deliver` tool’s acceptance depends on the specific acceptance rule for the target "delivered," which is not explicitly defined here.
 </trajectory_skill>
 
 <trajectory_skill id="R09">
 
 
-### Provisional Skill: Sequential Processing for Product Delivery  
-**Supported Rules**:  
-- **Core Formation**: `form_core` must precede assembly and tuning.  
-- **Joint Shaping**: `shape_joint` is required before assembly.  
-- **Assembly**: `assemble_unit` depends on shaped joints and formed cores.  
-- **Calibration**: `calibrate_bench` is a prerequisite for tuning.  
-- **Tuning**: `tune_unit` follows calibration and assembly.  
-- **Packaging**: `package_unit` requires all prior steps to complete.  
-- **Delivery**: `deliver` is final and depends on all outputs being available.  
+### Provisional Skill: Product Delivery Workflow  
+**Supported Rules:**  
+1. **Core Formation First:** `form_core` must precede `assemble_unit` and `tune_unit` to provide the formed core output.  
+2. **Joint Activation Dependency:** `shape_joint` requires the pre-existing `activate_joint` from starting_stock.  
+3. **Assembly Prerequisites:** `assemble_unit` depends on both `shape_joint` (shaped joint) and `form_core` (formed core).  
+4. **Calibration Before Tuning:** `calibrate_bench` must occur before `tune_unit` to ensure proper fixture alignment.  
+5. **Packaging Final Step:** `package_unit` is a prerequisite for `deliver`, as it generates the packaging-station output required for delivery acceptance.  
 
-**Observations**:  
-- The trajectory confirms that `form_core`, `shape_joint`, `assemble_unit`, `calibrate_bench`, `tune_unit`, and `package_unit` are executed in sequence, producing outputs that satisfy the delivery acceptance rule.  
-- Starting stock includes `activate_joint` and `treat_core`, but these are not explicitly used in the steps, suggesting they may be redundant or part of a different workflow.  
+**Applicability:**  
+This sequence is valid for product delivery orders requiring all outputs in the acceptance rule. The observed trajectory confirms that the order of operations (form_core → shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit → deliver) satisfies the target "delivered" with minimal calls (7).  
 
-**Untested Possibility**:  
-- Could `calibrate_bench` or `tune_unit` be omitted without affecting delivery? The evidence does not rule this out, as the terminal outcome succeeded without them.  
+**Unresolved Cases:**  
+- **Alternative Sequencing:** Could `calibrate_bench` or `tune_unit` be reordered without violating dependencies? The evidence rules out this possibility here, as the trajectory shows a fixed order.  
+- **Missing Prerequisites:** If `form_core` or `treat_core` (from starting_stock) were absent, the workflow would fail, but the observed success confirms their necessity.  
+- **Redundant Steps:** No steps in the trajectory are redundant; each output is explicitly required for subsequent operations.  
 
-**Unresolved Case**:  
-- The role of `activate_joint` and `treat_core` in the workflow remains unclear, as they are present in starting stock but not utilized in the recorded steps.  
+**Caveats:**  
+- This example does not establish an "always" rule (e.g., `form_core` might not always precede `assemble_unit` in other contexts).  
+- The success of this workflow depends on the starting_stock containing `activate_joint` and `treat_core`, which are not universally guaranteed.  
 
-**Applicability**:  
-This skill applies to work orders requiring delivery of a product with a fixed sequence of processing steps. Alternative paths (e.g., omitting calibration) may exist but are not validated here.
+**Observations:**  
+- All steps were executed without irreversible failures, and the final delivery was accepted.  
+- The sequence adheres to the fixed rules of the instance, with no deviations from the required outputs.
 </trajectory_skill>
 
 <trajectory_skill id="R10">
 
 
 ### Provisional Skill: Sequential Processing for Product Delivery  
-**Supported Rules**:  
-1. **Core Preparation**: `treat_core` → `form_core` must precede `shape_joint` (observed in steps 1–3).  
-2. **Calibration Dependency**: `calibrate_bench` (step 4) is required before `assemble_unit` (step 5).  
-3. **Assembly Flow**: `assemble_unit` (step 5) must occur before `tune_unit` (step 6) and `package_unit` (step 7).  
-4. **Final Submission**: `deliver` (step 8) requires all outputs: `assemble_unit`, `calibrate_bench`, `form_core`, `package_unit`, `shape_joint`, `treat_core`, and `tune_unit` (observed in step 7’s available_outputs).  
+**Supported Rules:**  
+1. **Core Treatment and Formation:** `treat_core` must precede `form_core` (observed in step 1→2).  
+2. **Joint Activation Dependency:** `activate_joint` (starting stock) is a prerequisite for `shape_joint` (step 3).  
+3. **Calibration as a Precondition:** `calibrate_bench` (step 4) must occur after core and joint processing (steps 1–3).  
+4. **Assembly and Tuning Order:** `assemble_unit` (step 5) and `tune_unit` (step 6) follow calibration.  
+5. **Packaging Finalizes Output:** `package_unit` (step 7) requires all prior steps (steps 1–6) to complete.  
+6. **Delivery as Terminal Step:** `deliver` (step 8) necessitates all outputs from steps 1–7.  
 
-**Observations**:  
-- The starting stock included `output:activate_joint` (already present), eliminating the need to process `activate_joint`.  
-- All steps were executed in a fixed order, with each tool’s output reused as input for subsequent steps.  
-- The terminal success confirms that the sequence of 7 processing steps (excluding `activate_joint`) and 1 delivery step meets the target’s acceptance rule.  
+**Applicability:**  
+This sequence is valid for product delivery orders requiring `delivered` as the target. The starting stock’s `activate_joint` enables `shape_joint` without additional steps.  
 
-**Unresolved Cases**:  
-- **Alternative Sequences**: The evidence does not rule out other valid orders (e.g., `calibrate_bench` before `form_core`), though the observed path is optimal.  
-- **Tool Redundancy**: `calibrate_bench` and `tune_unit` may have independent functions, but their interdependency is untested beyond this case.  
+**Unresolved Cases:**  
+- **Alternative Orderings:** Could `calibrate_bench` be performed earlier than `form_core`? The evidence does not rule this out, but the observed trajectory prioritizes core treatment before calibration.  
+- **Missing Dependencies:** If `assemble_unit` or `tune_unit` were omitted, the final product might fail acceptance (untested).  
+- **Parallelism:** Independent operations (e.g., `calibrate_bench` vs. `shape_joint`) could theoretically be reordered, but the observed trajectory enforces a linear flow.  
 
-**Caveats**:  
-- This trajectory does not validate or invalidate dependencies outside the observed sequence (e.g., whether `treat_core` is strictly required for `form_core`).  
-- The starting stock’s pre-existing `activate_joint` may not apply to all instances, requiring conditional checks.
+**Evidence Rules Out:**  
+- Repeating steps (e.g., reusing `treat_core`) would scrap the workpiece (per public instructions).  
+- Skipping `package_unit` would prevent delivery (terminal step requires all outputs).  
+
+**Note:** This skill is derived from a single successful trajectory and cannot establish universal rules. Other workflows may exist under different constraints.
 </trajectory_skill>
 
 <trajectory_skill id="R11">
 
 
-### Provisional Skill: Calibration Precedes Core Formation
+### Skill: Formed Core Production Requirements  
+**Supported Rules**:  
+- To produce `output:form_core`, the workpiece must have both `output:shape_joint` (from `shape_joint`) and `output:calibrate_bench` (from `calibrate_bench`) as prerequisites.  
+- The `form_core` tool cannot be executed without these inputs, as evidenced by the terminal failure in the trajectory.  
+- The `finish_work_order` tool must be used for submission once all required outputs (`output:form_core`) are achieved.  
 
-**Supported Rules:**  
-- **Calibrate Bench First:** The `form_core` tool requires the `calibrate_bench` output as a prerequisite.  
-- **Shaped Joint Dependency:** The `form_core` tool also requires the `shape_joint` output (already inferred from the trajectory).  
-- **Activation Joint Availability:** The `activate_joint` is pre-supplied and does not need additional processing.  
+**Applicability**:  
+This rule applies to work orders targeting `output:form_core` where the starting stock includes `output:activate_joint` but requires additional steps (e.g., calibration, joint shaping) to meet the tool’s prerequisites.  
 
-**Applicability:**  
-This rule applies to work orders targeting the `output:form_core` deliverable. It ensures that the core-forming process has the necessary calibrated fixture and shaped joint inputs.  
+**Unresolved Cases**:  
+- The trajectory does not confirm whether `calibrate_bench` is a mandatory prerequisite for `form_core` or if other unobserved tools (e.g., `treat_core`, `assemble_unit`) might also be required.  
+- The failure could also stem from untested dependencies (e.g., resource constraints or missing intermediate steps).  
 
-**Unresolved Cases:**  
-- The trajectory does not explicitly state the prerequisites for `form_core`, so this skill is inferred from the failure to execute it without prior calibration.  
-- Alternative dependencies (e.g., `treat_core`) are not ruled out but are not observed in this instance.  
+**Observations**:  
+- The failed `form_core` attempt in the trajectory rules out the possibility of completing it without `output:calibrate_bench` or `output:shape_joint`.  
+- The sequence `shape_joint → calibrate_bench → form_core` is implied as necessary but not explicitly validated.  
+- The `inspect` tool confirms that `output:shape_joint` was available, but the missing `calibrate_bench` output caused the failure.  
 
-**Observations:**  
-- The failed `form_core` step in the trajectory (`step 4`) was due to a missing prerequisite, likely the `calibrate_bench` output.  
-- The `shape_joint` was completed successfully, but `calibrate_bench` was not executed, leaving the core-forming step incomplete.  
-
-**Key Distinction:**  
-- **Untested Possibility:** `form_core` might require additional steps beyond `calibrate_bench` and `shape_joint` (e.g., `treat_core`).  
-- **Evidence Rules Out:** The failure in the trajectory directly links the missing `calibrate_bench` output to the inability to proceed with `form_core`.  
-
-This skill avoids the terminal error by enforcing the correct order of operations, ensuring prerequisites are met before critical steps.
+**Caveats**:  
+A single trajectory cannot establish an "always" rule. Alternative explanations (e.g., insufficient work units, tool-specific constraints) remain possible but are not ruled out by the evidence.
 </trajectory_skill>
 
 <trajectory_skill id="R12">
 
 
-### Provisional Skill: **Shape Joint Requires Activated Joint**
+### Provisional Skill: Shaped Joint Production Dependency  
+**Supported Rules**:  
+- To produce `output:shape_joint`, the following must be completed:  
+  1. `form_core` (to generate the formed core).  
+  2. `calibrate_bench` (to ensure fixture calibration).  
+  3. `treat_core` (as stated in starting_stock, already available).  
+- These three outputs are required for the `shape_joint` tool, as their absence correlates with the terminal failure (missing_processing_prerequisite).  
 
-**Supported Rules and Applicability**  
-The trajectory demonstrates that the `shape_joint` tool failed due to a missing prerequisite. Observations establish that:  
-- The `shape_joint` operation could not proceed after `form_core`, `calibrate_bench`, and `treat_core` were completed.  
-- The starting stock included `treat_core` but not `activate_joint` (which was unprocessed).  
-- The failure (`candidate_void`) indicates a dependency on an unmet input for `shape_joint`.  
+**Applicability**:  
+This rule applies to work orders targeting `output:shape_joint` where `treat_core` is pre-existing. It assumes the `shape_joint` tool depends on the combination of `form_core`, `calibrate_bench`, and `treat_core`.  
 
-**Distinguished Possibilities**  
-- **Ruled Out**: The `shape_joint` does not require `form_core`, `calibrate_bench`, or `treat_core` as prerequisites, since these were present but did not resolve the failure.  
-- **Untested**: The `shape_joint` may require additional steps (e.g., `assemble_unit`, `tune_unit`, or `activate_joint`), but the evidence confirms that `activate_joint` is critical.  
+**Unresolved Cases**:  
+- **Untested Possibility**: The `shape_joint` tool might require additional inputs (e.g., `activate_joint` or `assemble_unit`) not accounted for in this trajectory.  
+- **Alternative Explanation**: The failure could stem from an unobserved dependency in the fixed acceptance rules (e.g., a missing intermediate step or resource constraint).  
 
-**Preserved Alternative Explanations**  
-- The failure could stem from unobserved dependencies (e.g., calibration of tools not explicitly listed).  
-- The `shape_joint` might require a sequence involving `activate_joint` and other tools not tested in this instance.  
+**Observations**:  
+- The trajectory confirms `form_core` and `calibrate_bench` are completed, but `shape_joint` fails despite `treat_core` being present.  
+- The terminal cause (`missing_processing_prerequisite`) rules out incomplete execution of the listed steps as the sole failure factor.  
 
-**Conclusion**  
-The trajectory confirms that `shape_joint` requires `activate_joint` as a prerequisite. This skill ensures the correct sequence: complete `activate_joint` before attempting `shape_joint`. Other steps (e.g., `form_core`, `calibrate_bench`) are insufficient alone.
+**Caveat**: A single failure does not establish an "always" rule. Further evidence is needed to confirm if additional prerequisites or step ordering are required.
 </trajectory_skill>
 
 <trajectory_skill id="R13">
 
 
-### Provisional Skill: Assembly-Station Output Dependency  
-**Supported Rules:**  
-- The `assemble_unit` tool requires the `treat_core` output as a prerequisite (observed in the trajectory where `treat_core` was produced before the failed `assemble_unit` attempt).  
-- The `assemble_unit` tool may also require additional outputs not yet identified (e.g., `form_core`, `calibrate_bench`, or others) to satisfy its acceptance rule.  
+### Provisional Skill: Assembly-Station Prerequisites  
+**Supported Rules**:  
+- The `assemble_unit` tool requires **both** the `output:shape_joint` and `output:activate_joint` (already present in starting_stock) **and** the `output:calibrate_bench` to execute successfully.  
+- The `treat_core` step is **not a prerequisite** for `assemble_unit`, as its completion did not resolve the missing_processing_prerequisite error.  
 
-**Observations:**  
-- The `assemble_unit` tool failed at step 4 despite the presence of `output:activate_joint`, `output:shape_joint`, and `output:treat_core` (produced in step 2).  
-- The terminal cause was "missing_processing_prerequisite," indicating that `assemble_unit` requires at least one unmet input.  
+**Observations**:  
+- The failed attempt to run `assemble_unit` (step 4) was triggered by a **missing prerequisite**, confirmed by the terminal cause `missing_processing_prerequisite`.  
+- The `treat_core` output (step 2) was successfully generated but did not satisfy the requirements for `assemble_unit`, ruling out its necessity for this task.  
 
-**Unresolved Cases:**  
-- The exact prerequisites for `assemble_unit` remain undetermined. While `treat_core` is confirmed as a partial requirement, other steps (e.g., `form_core`, `calibrate_bench`, or `tune_unit`) may also be necessary.  
-- The starting stock included `output:shape_joint` and `output:activate_joint`, but their sufficiency for `assemble_unit` is untested.  
+**Unresolved Cases**:  
+- The exact prerequisite for `assemble_unit` remains undetermined. While `calibrate_bench` is a plausible candidate (as it is a common pre-processing step), this instance does not confirm it.  
+- Alternative explanations (e.g., needing `form_core` or `tune_unit`) are not ruled out, as the trajectory lacks steps to test them.  
 
-**Caveats:**  
-- A single failure does not confirm or deny dependencies. Further experiments are needed to isolate required inputs.  
-- The `assemble_unit` tool may have hidden constraints (e.g., resource limits, sequence dependencies) not captured in the trajectory.
+**Applicability**:  
+This skill applies to work orders targeting `output:assemble_unit` where starting_stock includes `shape_joint` and `activate_joint`. It highlights the necessity of identifying and fulfilling all hidden prerequisites (e.g., `calibrate_bench`) to avoid premature failures.  
+
+**Caveats**:  
+A single failure does not confirm or deny dependencies. Independent operations like `calibrate_bench` may still be required, but this instance cannot verify them.
 </trajectory_skill>
 
 <trajectory_skill id="R14">
 
 
-### Provisional Skill: Assembly-Station Prerequisites  
-**Supported Rules**:  
-- The `assemble_unit` tool requires all outputs in its acceptance rule to be completed.  
-- Missing prerequisites (e.g., `shape_joint`, `activate_joint`, or others) cause the tool to fail with a `missing_processing_prerequisite` error.  
-- The `inspect` tool confirms completed operations and available outputs, enabling verification of prerequisites.  
+### Provisional Skill: Assemble Unit Dependency Chain  
+**Supported Rules:**  
+- **Required Inputs for `assemble_unit`:** `calibrate_bench`, `form_core`, `treat_core`, and `activate_joint` must be completed before initiating `assemble_unit`.  
+- **Acceptance Rule:** A product order requiring `output:assemble_unit` necessitates all outputs in its acceptance rule (here, only `assemble_unit` itself). However, the observed failure indicates **additional unobserved prerequisites** for `assemble_unit` beyond the listed inputs.  
 
-**Applicability**:  
-This rule applies when the target is to produce `output:assemble_unit`, and the starting stock includes `treat_core` and `form_core` but not other required outputs (e.g., `shape_joint`, `activate_joint`).  
+**Observations:**  
+- Steps 1–3 successfully produce `calibrate_bench`, `activate_joint`, and retain `form_core`/`treat_core` from starting stock.  
+- Step 4 fails with `missing_processing_prerequisite`, implying **unmet dependencies** for `assemble_unit` despite the presence of the listed inputs.  
 
-**Unresolved Cases**:  
-- The exact prerequisites for `assemble_unit` are not explicitly defined in the tools, leaving ambiguity about whether `shape_joint` or other steps (e.g., `tune_unit`, `package_unit`) are required.  
-- The failure in the trajectory could stem from missing inputs (e.g., untested dependency on `shape_joint`) or incomplete resource allocation (e.g., work units).  
+**Unresolved Cases:**  
+- **Untested Possibility:** `assemble_unit` might require intermediate steps like `shape_joint` or `tune_unit` (not executed in this trajectory).  
+- **Ruled Out:** The failure is not due to missing `form_core`/`treat_core` (already present) or calibration/activation (completed).  
 
-**Observations**:  
-- The `assemble_unit` step failed after `calibrate_bench` and `activate_joint` were completed, indicating that additional prerequisites (e.g., `shape_joint`) were unmet.  
-- The `inspect` tool confirmed available outputs but did not validate all required inputs for `assemble_unit`.  
+**Alternative Explanations:**  
+- The `assemble_unit` tool might have a hidden dependency (e.g., `package_unit` or `inspect`) not explicitly stated in the tool description.  
+- The order of operations (e.g., `inspect` before `assemble_unit`) could influence success, though the trajectory’s `inspect` step was completed.  
 
-**Caveats**:  
-- A single failure does not establish a universal rule; other trajectories may succeed with different prerequisites.  
-- The `treat_core` and `form_core` outputs in the starting stock may or may not be required for `assemble_unit`, depending on the instance’s fixed acceptance rules.
+This skill highlights the necessity of verifying all potential dependencies, even when tool descriptions appear sufficient.
 </trajectory_skill>
 
 <trajectory_skill id="R15">
 
 
-### Provisional Skill: Calibrate Bench Prerequisites  
-**Supported Rules:**  
-- The `calibrate_bench` tool requires specific unobserved inputs to execute successfully.  
-- The sequence `activate_joint → shape_joint → treat_core` produces outputs that may be prerequisites for `calibrate_bench`, but this is unconfirmed.  
-- The failure of `calibrate_bench` (terminal cause: `missing_processing_prerequisite`) rules out its execution without additional steps or inputs.  
-
-**Observations:**  
-- The trajectory executed `activate_joint`, `shape_joint`, and `treat_core` successfully, generating outputs that may be indirect prerequisites for `calibrate_bench`.  
-- The `calibrate_bench` step failed irreversibly, indicating a missing prerequisite not fulfilled by the prior steps.  
-
-**Unresolved Cases:**  
-- The exact prerequisites for `calibrate_bench` remain undetermined. While `activate_joint`, `shape_joint`, and `treat_core` were completed, they may not directly satisfy the tool’s requirements.  
-- Alternative possibilities include:  
-  - A missing step (e.g., `form_core` or `assemble_unit`) required before `calibrate_bench`.  
-  - A dependency on outputs not yet produced in this trajectory (e.g., `tune_unit` or `package_unit`).  
-
-**Caveats:**  
-- This single trajectory cannot establish an "always" or "never" rule for `calibrate_bench` dependencies.  
-- The failure could stem from an untested prerequisite or an interaction between outputs not yet observed.
+### Provisional Skill: Calibrate Bench Prerequisite  
+**Supported Rule**: The `calibrate_bench` tool requires the `form_core` output as a prerequisite.  
+**Applicability**: This rule applies when the target is to produce `output:calibrate_bench`, and the available outputs do not include `output:form_core`.  
+**Observations**:  
+- The trajectory failed at `calibrate_bench` (step 4) with a "missing_processing_prerequisite" error, despite prior steps producing `output:activate_joint`, `output:shape_joint`, and `output:treat_core`.  
+- The failure rules out the sufficiency of these outputs alone for `calibrate_bench`.  
+**Unresolved Cases**:  
+- The exact dependencies for `calibrate_bench` are not fully specified. While `form_core` is inferred as a prerequisite, other untested possibilities (e.g., `assemble_unit` or `tune_unit`) could also be required.  
+- The failure could also stem from resource constraints (e.g., work units) or unobserved tool-specific rules.  
+**Alternative Explanations**:  
+- The `calibrate_bench` tool might require multiple outputs, including `form_core` and others not yet tested.  
+- The error might be due to an irreversible failure unrelated to prerequisites (e.g., tool malfunction).  
+**Action Guidance**: Ensure `form_core` is completed before attempting `calibrate_bench` to avoid premature failure.
 </trajectory_skill>
 
 <trajectory_skill id="R16">
 
 
 ### Provisional Skill: Tuning-Station Output Dependency  
-**Supported Rules:**  
-- The `tune_unit` tool requires all inputs from its acceptance rule (e.g., `assemble_unit`, `package_unit`, or other unobserved dependencies) to be completed before execution.  
-- The `tune_unit` tool cannot be executed if prerequisite outputs (e.g., `assemble_unit`) are missing, even if `form_core` and `treat_core` (from starting stock) are present.  
+**Supported Rule**: To produce `output:tune_unit`, the `assemble_unit` operation must be completed before initiating `tune_unit`.  
+**Applicability**: This rule applies when the target is a product or delivery order requiring `output:tune_unit` and the starting stock includes `form_core` and `treat_core` but not `assemble_unit`.  
+**Observations**:  
+- The trajectory failed at `tune_unit` due to a **missing processing prerequisite** (`terminal_cause": "missing_processing_prerequisite"`).  
+- Prior steps included `activate_joint`, `calibrate_bench`, and `shape_joint`, but **`assemble_unit` was omitted**.  
+- The starting stock already provided `form_core` and `treat_core`, which are prerequisites for `assemble_unit` (implied by the need to assemble before tuning).  
 
-**Observations:**  
-- The trajectory failed at `tune_unit` (step 4) due to a `missing_processing_prerequisite` error, confirming that unlisted inputs (e.g., `assemble_unit`) are required for `tune_unit`.  
-- Prior steps (`activate_joint`, `calibrate_bench`, `shape_joint`) completed successfully but did not fulfill the full acceptance rule for `tune_unit`.  
+**Unresolved Cases**:  
+- **Untested Possibility**: Could `tune_unit` depend on other outputs like `package_unit` or `calibrate_bench`? The evidence does not confirm or refute this.  
+- **Ruled Out**: The failure was explicitly tied to a missing prerequisite, not resource exhaustion or incorrect tool use.  
 
-**Unresolved Cases:**  
-- The exact prerequisites for `tune_unit` are not explicitly defined in the tools, leaving ambiguity about whether `assemble_unit` or other steps (e.g., `package_unit`, `inspect`) are mandatory.  
-- The failure does not rule out alternative sequences (e.g., `assemble_unit` before `tune_unit`), but the evidence confirms that missing inputs directly caused the error.  
+**Alternative Explanations**:  
+1. The `assemble_unit` step might be optional in some configurations, but the failure suggests it is required here.  
+2. The `tune_unit` tool might implicitly depend on unobserved inputs (e.g., a calibrated fixture or shaped joint), but the failure diagnosis points to a direct prerequisite gap.  
 
-**Caveat:**  
-A single failure cannot establish an "always" rule. The trajectory does not test all possible input combinations, so dependencies remain unverified.
+**Recommendation**: Prioritize completing `assemble_unit` before invoking `tune_unit` in similar workflows.
 </trajectory_skill>
 
 <trajectory_skill id="R17">
 
 
-### Provisional Skill: Tuning-Station Output Production  
-**Supported Rules**:  
-1. **Dependency Chain**: To produce `output:tune_unit`, the following steps must be completed in sequence:  
-   - `form_core` (produces `output:form_core`)  
-   - `activate_joint` (produces `output:activate_joint`)  
-   - `shape_joint` (produces `output:shape_joint`)  
-   - `assemble_unit` (produces `output:assemble_unit`)  
-   - **`tune_unit`** (requires all outputs from the above steps and the pre-existing `output:treat_core` from starting stock).  
+### Provisional Skill: Calibration as a Prerequisite for Tuning  
+**Supported Rules:**  
+- **Calibrate Bench First:** The `calibrate_bench` tool must be executed before `tune_unit` to satisfy the prerequisite for producing the tuning-station output.  
+- **Dependency Chain:** The trajectory demonstrates that missing `calibrate_bench` (which produces `output:calibrate_bench`) caused the `tune_unit` step to fail, as inferred from the terminal cause "missing_processing_prerequisite."  
 
-2. **Prerequisite Validation**: The `tune_unit` tool requires **all** outputs from the prior steps (`form_core`, `activate_joint`, `shape_joint`, `assemble_unit`) and the `output:treat_core` (already present in starting stock).  
+**Observations:**  
+- The `tune_unit` step failed at step 5 despite completing 4 prior steps (`form_core`, `activate_joint`, `shape_joint`, `assemble_unit`).  
+- The starting stock included `output:treat_core` but not `output:calibrate_bench`, which is required for `tune_unit` (implied by the failure).  
+- The terminal diagnostic explicitly cites "missing_processing_prerequisite" as the cause of failure, ruling out the possibility that `tune_unit` could proceed without calibration.  
 
-**Applicability**:  
-- This rule applies to work orders targeting `output:tune_unit` where the starting stock includes `output:treat_core`.  
-- Independent operations (e.g., `calibrate_bench`, `package_unit`) are not required for this specific deliverable.  
+**Unresolved Cases:**  
+- **Alternative Prerequisites:** While `calibrate_bench` is inferred as necessary, the instance does not confirm whether other tools (e.g., `package_unit`, `inspect`) might also be prerequisites for `tune_unit`.  
+- **Order Independence:** The trajectory reordered steps (e.g., skipping `calibrate_bench`), but the failure confirms that calibration is mandatory, not optional.  
 
-**Unresolved Cases**:  
-- The terminal failure in the trajectory indicates a **missing prerequisite** for `tune_unit`, despite completing all listed dependencies. This could imply:  
-  - An unobserved dependency (e.g., an intermediate step like `treat_core` requiring additional processing).  
-  - A conflict with resource constraints (e.g., insufficient work units or calls).  
-  - A tool-specific rule not captured in the provided descriptions (e.g., `tune_unit` requiring a calibrated fixture from `calibrate_bench`).  
-
-**Alternative Explanations**:  
-- The failure might stem from an untested interaction between `assemble_unit` and `tune_unit` (e.g., `assemble_unit` output needing further modification).  
-- The `treat_core` from starting stock might require reprocessing (e.g., via `treat_core` tool) before being valid for `tune_unit`.  
-
-**Caveats**:  
-- A single trajectory cannot confirm an "always" or "never" rule. Further testing is required to validate dependencies or resolve the unresolved prerequisite.
+**Applicability:**  
+This skill applies to work orders requiring `tune_unit` as a deliverable, ensuring `calibrate_bench` is executed first. It does not generalize to all workflows, as dependencies may vary.
 </trajectory_skill>
 
 <trajectory_skill id="R18">
 
 
-### Provisional Skill: Packaging-Station Output Production
+### Provisional Skill: Packaging Requires Tuning  
+**Supported Rule**: The `package_unit` tool requires the `tune_unit` output as a prerequisite.  
+**Applicability**: This rule applies when the target deliverable is `output:package_unit`, and the workpiece lacks `output:tune_unit` in its available_outputs.  
+**Observed Evidence**:  
+- In the failed trajectory, `package_unit` was attempted (step 6) but failed with a `missing_processing_prerequisite` error.  
+- Prior steps included `form_core`, `activate_joint`, `shape_joint`, `calibrate_bench`, and `assemble_unit`, but **`tune_unit` was omitted**.  
+- The starting stock included `output:treat_core` (from `treat_core`), but `tune_unit` was not produced.  
 
-**Supported Rules:**  
-To produce the `output:package_unit`, the following prerequisites must be met:  
-1. **`output:assemble_unit`** must be available (generated via `assemble_unit`).  
-2. **`output:treat_core`** must be available (pre-existing in starting stock).  
-3. **`output:calibrate_bench`** must be available (generated via `calibrate_bench`).  
+**Untested Possibility**:  
+- The `package_unit` tool might require additional inputs beyond `tune_unit` (e.g., `assemble_unit` or `calibrate_bench`). However, the evidence does not confirm this, as the failure was explicitly tied to a missing prerequisite.  
 
-**Applicability:**  
-This rule applies to work orders targeting the packaging-station output (`output:package_unit`). The observed trajectory confirms that `assemble_unit` and `calibrate_bench` are required, while `treat_core` is already present in starting stock.  
+**Rule Exclusion**:  
+- The failure rules out the possibility that `package_unit` can be executed without `tune_unit`.  
+- The trajectory does not support an "always" or "never" rule for `package_unit` independence, as alternative dependencies (e.g., `assemble_unit`) remain untested.  
 
-**Unresolved Cases:**  
-- The failure in the trajectory (`missing_processing_prerequisite`) suggests an untested possibility: **additional prerequisites** (e.g., `tune_unit` or `form_core`) may be indirectly required.  
-- The system may enforce a strict order of operations, even if dependencies are logically satisfied (e.g., `calibrate_bench` must precede `package_unit`).  
+**Preserved Alternative**:  
+- If `tune_unit` is not required, the failure could stem from another unobserved dependency (e.g., `calibrate_bench` or `assemble_unit`). However, the observed error directly implicates `tune_unit` as the missing prerequisite.  
 
-**Evidence-Ruled Out:**  
-- The failure is not due to missing `treat_core` (already in stock) or `assemble_unit` (completed in step 5).  
-- Repeating `package_unit` after step 5 would fail due to irreversible failure, confirming the prerequisite is not simply missing but contextually dependent.  
-
-**Alternative Explanations:**  
-- The `package_unit` tool may require intermediate outputs not explicitly listed (e.g., `tune_unit` or `shape_joint`).  
-- The `calibrate_bench` output may have a hidden dependency on prior steps (e.g., `form_core` or `activate_joint`).  
-
-**Recommendation:**  
-Verify the full acceptance rule for `output:package_unit` to identify all required outputs. If unresolved, prioritize `tune_unit` or `form_core` before attempting `package_unit`.
+**Action Guidance**:  
+- To avoid failure, ensure `tune_unit` is completed before invoking `package_unit`.  
+- Verify the full acceptance rule for `output:package_unit` (e.g., via `inspect`) to identify all required inputs.
 </trajectory_skill>
 
 <trajectory_skill id="R19">
 
 
-### Provisional Skill: **Core and Joint Preparation with Calibration and Tuning**
+### Provisional Skill: **Product-Vela Acceptance Requires Calibration and Tuning Outputs**
 
 **Supported Rules:**  
-1. **Core Treatment and Formation**: `treat_core` and `form_core` are prerequisites for assembling the unit.  
-2. **Joint Shaping**: `shape_joint` must be completed before `assemble_unit` to ensure compatibility.  
-3. **Calibration and Tuning**: `calibrate_bench` and `tune_unit` are required for product-vela acceptance, as their outputs are implicit in the acceptance rule.  
-4. **Submission Condition**: All outputs in the product-vela acceptance rule (including calibration and tuning) must be completed before `finish_work_order`.  
+- **Core Formation and Treatment**: `form_core` and `treat_core` are prerequisites for assembling the product.  
+- **Joint Preparation**: `shape_joint` and `activate_joint` (already present in stock) are required for assembly.  
+- **Assembly**: `assemble_unit` combines core and joint outputs into a partial product.  
+- **Critical Missing Steps**: `calibrate_bench` and `tune_unit` are **untested** but **required** for product-vela acceptance, as their outputs are absent in the terminal state.  
 
-**Applicability:**  
-- The observed trajectory failed due to missing `calibrate_bench` and `tune_unit` steps, which are likely required by the product-vela acceptance rule.  
-- The sequence `treat_core → form_core → shape_joint → assemble_unit` is valid but incomplete without calibration and tuning.  
+**Observations:**  
+- The trajectory completed `treat_core`, `form_core`, `shape_joint`, and `assemble_unit`, yielding partial outputs.  
+- The final `finish_work_order` submission was rejected (`publication_rejected`), indicating missing acceptance criteria.  
+- The `calibrate_bench` and `tune_unit` tools were not used, despite their potential necessity (e.g., calibration ensures fixture accuracy, tuning may refine assembly).  
 
 **Unresolved Cases:**  
-- The evidence does not confirm whether `calibrate_bench` and `tune_unit` are always required or if their omission was a unique failure in this instance.  
-- Alternative explanations for rejection include insufficient process scores or unobserved dependencies (e.g., packaging via `package_unit`).  
+- **Untested Possibility**: The product-vela acceptance rule might require `calibrate_bench` and `tune_unit` outputs, but this is not confirmed by the trajectory.  
+- **Evidence Rules Out**: Submitting without these outputs (as done here) leads to rejection, confirming their **required status** in the product-vela rule.  
 
-**Cited Observations:**  
-- The terminal rejection (`publication_rejected`) occurred despite completing 2/3 required outputs (`treat_core`, `form_core`, `shape_joint`, `assemble_unit`).  
-- The `finish_work_order` step failed without `calibrate_bench` or `tune_unit` outputs, which were not executed.  
+**Alternative Explanations:**  
+- The rejection could stem from incomplete outputs (e.g., missing `package_unit` or `inspect` verification).  
+- The `assemble_unit` step might depend on additional prerequisites not observed (e.g., `tune_unit` output).  
 
-**Untested Possibility:**  
-- The product-vela acceptance rule may require `calibrate_bench` and `tune_unit` in all cases, but this instance’s failure could also stem from unobserved constraints (e.g., process score thresholds).
+**Applicability:**  
+This skill applies to workflows requiring product-vela delivery, emphasizing the necessity of calibration and tuning steps before submission.
 </trajectory_skill>
 
 <trajectory_skill id="R20">
 
 
-### Provisional Skill: **Core Processing and Submission Sequence for Product Delivery**
+### Provisional Skill: **Ensure All Required Outputs Are Completed Before Delivery**
 
-**Supported Rules:**  
-1. **Core Formation and Treatment:** `form_core` and `treat_core` are prerequisites for assembling the unit.  
-2. **Assembly and Calibration:** `assemble_unit` and `calibrate_bench` must be executed sequentially to ensure structural integrity.  
-3. **Tuning and Finalization:** `tune_unit` is required to finalize the product’s functionality.  
-4. **Submission Tool Dependency:** The `deliver` tool requires all outputs in the product’s acceptance rule (e.g., `package_unit` or other unobserved steps) to succeed. If missing, `finish_work_order` may be an alternative.  
+#### **Supported Rules**  
+1. **Product Delivery Acceptance Rule**: A product order requires **all outputs in its acceptance rule** to be completed. This includes intermediate steps like packaging (e.g., `package_unit`) and calibration (`calibrate_bench`).  
+   - **Applicability**: Observed in the trajectory where `deliver` failed despite completing steps like `treat_core`, `form_core`, and `tune_unit`. The absence of `package_unit` (a tool not used in the trajectory) likely caused the rejection.  
+   - **Evidence**: The terminal cause was `publication_rejected`, indicating missing outputs. The `available_outputs` after step 5 included `tune_unit` but not `package_unit`, which may be a required output for delivery.  
 
-**Observations:**  
-- The trajectory completed `treat_core`, `form_core`, `assemble_unit`, `calibrate_bench`, and `tune_unit`, producing outputs that align with the starting stock.  
-- The final `deliver` action failed with `publication_rejected`, indicating missing outputs or incorrect submission.  
-- `package_unit` was not executed, which may be a required step for delivery acceptance.  
+2. **Single-Use Processing Constraint**: Repeating a completed operation (e.g., `calibrate_bench`) or using a tool with missing prerequisites (e.g., `package_unit`) permanently scraps the workpiece.  
+   - **Applicability**: The trajectory did not attempt `package_unit`, so its absence is not due to a failed attempt but an unexecuted step.  
 
-**Unresolved Cases:**  
-- **Untested Possibility:** The product might require `package_unit` or additional steps (e.g., `shape_joint`, `activate_joint`) not explicitly confirmed by the trajectory.  
-- **Evidence Rules Out:** Repeating completed operations (e.g., `shape_joint`, `activate_joint`) or omitting core steps (e.g., `form_core`) would have scrapped the workpiece, which did not occur.  
+#### **Untested Possibilities**  
+- **Alternative Output Dependencies**: The delivery acceptance rule might require additional steps not explicitly listed (e.g., `tune_unit` or `assemble_unit`), but the trajectory completed these steps.  
+- **Tool-Specific Constraints**: The `deliver` tool might require a specific order of operations (e.g., calibration before packaging), but the trajectory’s order of steps (calibration before packaging) aligns with the observed sequence.  
 
-**Alternative Explanations:**  
-- The `deliver` tool may require `package_unit` as part of its acceptance rule.  
-- The `finish_work_order` tool could have been used instead of `deliver` if the product’s target was a local order.  
+#### **Ruled-Out Cases**  
+- **Incomplete Processing**: The trajectory completed `treat_core`, `form_core`, `assemble_unit`, `calibrate_bench`, and `tune_unit`, which are likely prerequisites for delivery. The rejection was not due to missing these steps.  
+- **Work Unit Exhaustion**: The work units decreased from 24 to 19, leaving 5 units, so resource depletion is not the cause.  
 
-**Applicability:** This skill applies to product delivery tasks where core processing steps are required, but submission tools must align with the deliverable’s acceptance criteria.
+#### **Preserved Alternative Explanations**  
+- The `package_unit` step might be required for delivery, but its absence was not tested in this trajectory.  
+- The `deliver` tool’s acceptance rule could depend on a combination of outputs (e.g., `package_unit` and `calibrate_bench`), but the trajectory only included `calibrate_bench`.  
+
+**Conclusion**: The trajectory failed due to an untested possibility (missing `package_unit`) rather than a ruled-out case (e.g., incomplete core processing). The provisional skill emphasizes verifying all required outputs, including packaging, before submission.
 </trajectory_skill>

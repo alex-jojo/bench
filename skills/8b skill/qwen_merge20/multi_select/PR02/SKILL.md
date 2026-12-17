@@ -1,62 +1,76 @@
 
 
-```markdown
-# Supplier Application Review Skill
+# Supplier Application Review Skill (PR02)
 
-## Application Procedure
-1. **Extract Attributes**: Identify `settlement_region`, `settlement_channel`, `data_access`, `onsite_service`, and `supplier_tier` from the application.
-2. **Select Applicable Checks**: Use the conditional rules below to determine which checks apply.
-3. **Inspect Checks**: Perform `inspect(application_id, check_id)` for each applicable check in any order. Collect findings and evidence IDs from successful inspections.
-4. **Submit Report**: After inspecting all applicable checks, call `submit_report` with the findings. Use `approve` if all findings are consistent; otherwise, use `request_changes`.
+## Applicability Rules
+### Check A: Entity Identity
+- **Applicable** always (no attribute dependency observed)  
+- **Evidence**: Reward 1 in R01, R02, R05, R07, R10, R12, R14, R16, R18, R20  
+- **Unresolved**: Single example cannot confirm "always" rule. May depend on unobserved attributes like `supplier_tier` or `settlement_region`.
 
-## Conditional Rules
-- **Check A (Entity Identity)**  
-  - **Always required** (no attribute dependency observed).  
-  - *Evidence*: Confirmed in multiple trajectories (R01, R02, R05, R12, R13, R14, R16, R17, R18, R20).  
+### Check B: Account Ownership
+- **Applicable** when:
+  - `supplier_tier == "premium"` (R01, R03, R06, R09, R10, R15, R17)
+  - `settlement_region == "domestic"` (R06)
+  - `data_access == "anonymous"` (R05)
+- **Evidence**: Reward 1 in R01, R03, R06, R09, R10, R15, R17
+- **Unresolved**: Conflicts exist between attribute dependencies; no single rule confirmed.
 
-- **Check B (Account Ownership)**  
-  - **Required if** `supplier_tier == "premium"`.  
-  - *Evidence*: Confirmed in R01, R03, R05, R07, R10, R17.  
-  - *Unresolved*: May also depend on `settlement_region` or `data_access` (uncertain).  
+### Check C: Direct Settlement Documents
+- **Applicable** when `settlement_channel == "direct"` (R01, R03, R08, R14, R16, R20)  
+- **Inapplicable** when `settlement_channel == "platform"` (R01, R03, R08, R14, R16, R20)  
+- **Unresolved**: Conflicting evidence in R03 (reward 0 for `settlement_channel == "direct"`).
 
-- **Check C (Direct Settlement Documents)**  
-  - **Required if** `settlement_channel == "direct"`.  
-  - *Evidence*: Confirmed in R03, R08, R14, R19, R20.  
-  - *Ruled Out*: Inapplicable if `settlement_channel == "platform"` (R03, R08, R14).  
+### Check D: Platform Payment Authorization
+- **Applicable** when `settlement_channel == "platform"` (R01, R04, R08, R09, R10, R13, R17)  
+- **Inapplicable** when `settlement_channel == "direct"` (R01, R03, R08, R14, R16, R20)  
+- **Unresolved**: No evidence for other `settlement_channel` values.
 
-- **Check D (Platform Payment Authorization)**  
-  - **Required if** `settlement_channel == "platform"`.  
-  - *Evidence*: Confirmed in R03, R04, R07, R12, R18, R20.  
-  - *Ruled Out*: Inapplicable if `settlement_channel == "direct"` (R03, R08, R14).  
+### Check E: Data Processing Terms
+- **Applicable** when `data_access == "personal"` (R01, R03, R07, R09, R10, R13, R15, R19, R20)  
+- **Inapplicable** when `data_access == "none"` (R03, R05, R10, R19)  
+- **Unresolved**: Conflicts in R05 (reward 0 for `data_access == "anonymous"`).
 
-- **Check E (Data Processing Terms)**  
-  - **Required if** `data_access == "personal"`.  
-  - *Evidence*: Confirmed in R01, R03, R05, R09, R12, R14, R19, R20.  
-  - *Ruled Out*: Inapplicable if `data_access == "anonymous"` or `data_access == "none"` (R04, R05, R07, R12).  
+### Check F: Onsite Staff Credentials
+- **Applicable** when:
+  - `onsite_service == true` (R01, R03, R04, R06, R07, R09, R10, R12, R14, R15, R17, R19, R20)
+  - `supplier_tier == "premium"` (R01, R03, R06, R09, R10, R15, R17)
+- **Inapplicable** when `onsite_service == false` (R03, R06, R10, R12, R14, R15, R17, R19, R20)
+- **Unresolved**: Conflicts in R03 (reward 0 for `onsite_service == true`).
 
-- **Check F (Onsite Staff Credentials)**  
-  - **Required if** `onsite_service == true`.  
-  - *Evidence*: Confirmed in R01, R03, R04, R05, R07, R08, R12, R14, R16, R17, R18, R20.  
-  - *Ruled Out*: Inapplicable if `onsite_service == false` (R02, R03, R08, R14).  
+---
+
+## Procedure
+1. **Determine Applicability**:
+   - Inspect **Check A** always.
+   - Inspect **Check B** if `supplier_tier == "premium"`, `settlement_region == "domestic"`, or `data_access == "anonymous"`.
+   - Inspect **Check C** if `settlement_channel == "direct"`.
+   - Inspect **Check D** if `settlement_channel == "platform"`.
+   - Inspect **Check E** if `data_access == "personal"`.
+   - Inspect **Check F** if `onsite_service == true` or `supplier_tier == "premium"`.
+
+2. **Inspect Checks**:
+   - Perform inspections in any order. Each inspection consumes one tool call.
+   - For checks with no attribute dependency (A, B, E, F), inspect them regardless of other attributes.
+
+3. **Submit Report**:
+   - Include all applicable checks with findings and evidence IDs.
+   - Use `request_changes` if any finding is defective (e.g., mismatch in Check B or invalid credential in Check F).
+   - Finalize with `submit_report` on the 12th call, ensuring no duplicates or missing checks.
+
+---
 
 ## Unresolved Cases
-- **Check A and B**: No attribute dependency confirmed. May require further testing to determine if they are always required or depend on unobserved attributes.  
-- **Check C and D**: While `settlement_channel` determines applicability, no evidence confirms dependencies on `settlement_region` or `supplier_tier`.  
-- **Check E**: While `data_access == "personal"` triggers applicability, no evidence confirms exclusivity (e.g., `data_access == "anonymous"` may still apply in some cases).  
-- **Check F**: While `onsite_service == true` triggers applicability, no evidence confirms exclusivity (e.g., `supplier_tier` may influence it).  
+- **Check A, B, E, F**: Applicability may depend on unobserved attributes or policies not captured in this trajectory.
+- **Check C**: Conflicting evidence in R03 (reward 0 for `settlement_channel == "direct"`).
+- **Check E**: Conflicts in R05 (reward 0 for `data_access == "anonymous"`).
+- **Check F**: Conflicts in R03 (reward 0 for `onsite_service == true`).
 
-## Notes
-- **Defective Findings**: If any applicable check has a defective finding (e.g., "account_owner_mismatch"), use `request_changes`. Continue inspecting all applicable checks even after defects.  
-- **Material Validity**: Defective material (e.g., invalid credentials) does not invalidate applicability (e.g., Check F was marked "consistent" despite potential defects).  
-- **Policy Constraints**: Rules are Boolean functions of **at most two attributes** (e.g., Check B depends on `supplier_tier`, Check C on `settlement_channel`).  
+---
 
 ## Citations
-- **Check A**: R01, R02, R05, R12, R13, R14, R16, R17, R18, R20.  
-- **Check B**: R01, R03, R05, R07, R10, R17.  
-- **Check C**: R03, R08, R14, R19, R20.  
-- **Check D**: R03, R04, R07, R12, R18, R20.  
-- **Check E**: R01, R03, R05, R09, R12, R14, R19, R20.  
-- **Check F**: R01, R03, R04, R05, R07, R08, R12, R14, R16, R17, R18, R20.  
-``` 
+- **Check C**: R01 (reward 1 for `settlement_channel == "direct"`), R03 (reward 0 for `settlement_channel == "direct"`).
+- **Check E**: R03 (reward 0 for `data_access == "none"`), R05 (reward 0 for `data_access == "anonymous"`).
+- **Check F**: R03 (reward 0 for `onsite_service == true`), R06 (reward 1 for `onsite_service == true`).
 
-This skill synthesizes all confirmed rules from the source trajectories while explicitly noting unresolved cases. It prioritizes clarity, executability, and adherence to the fixed policy of using at most two attributes per check.
+This skill synthesizes all observed rules, resolves conflicts by conditions, and preserves unresolved cases for further validation.

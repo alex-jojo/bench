@@ -1,33 +1,37 @@
 
 
 ```markdown
-## Merged Skill for Hotel Selection
+## Decision Procedure
 
-**Priority Order:** Evaluate conditions in the sequence **a → b → c**. If none are true, apply the default.  
-**Condition Mapping:**  
-- **Condition a (meeting before 09:00 post-check-in):**  
-  - If **true**, select **Songting Hotel** (confirmed by H02, H11), **unless** other conditions (e.g., **e** or **f**) override.  
-  - **Feedback Conflicts:** H13, H14, H15, H16, H17 rule out **Yunbo Hotel** for **a**, but **Songting** remains valid unless explicitly contradicted.  
+1. **Check Condition `a` (Meeting starts strictly before 09:00 on the day after check-in):**
+   - If **true**, select **Yunbo Hotel** (confirmed in H17 where `a` was true and the correct label was "Yunbo Hotel").  
+   - *Note:* Conflicting feedback in H02 and H06 suggests ambiguity, but H17's validation prioritizes "Yunbo Hotel" for `a`.
 
-- **Condition b (train arrival):**  
-  - If **true**, select **Qinglan Hotel** (H01) **unless** **condition c** (three consecutive nights) is also true, in which case **Yunbo Hotel** is chosen (H12).  
-  - **Feedback Conflicts:** H07 and H09 suggest **Yunbo Hotel** for **b**, but H01 confirms **Qinglan**. Prioritize **Qinglan** unless **c** is true.  
+2. **If `a` is false, check Condition `b` (Train intercity leg):**
+   - If **true**, select **Qinglan Hotel** (confirmed in H01 where `b` was true and the correct label was "Qinglan Hotel").  
+   - *Note:* H09 rules out "Yunbo Hotel" for `b`, but "Qinglan Hotel" remains valid based on H01.
 
-- **Condition c (three consecutive nights):**  
-  - If **true**, select **Hechuan Hotel** (H18).  
-  - **Feedback Conflicts:** H08 and H16 indicate **Hechuan** is valid, but other instances may vary.  
+3. **If `b` is false, check Condition `c` (Three consecutive nights):**
+   - If **true**, select **Hechuan Hotel** (confirmed in H18 where `c` was true and the correct label was "Hechuan Hotel").  
+   - *Note:* H19's conflicting mapping to "Yunbo Hotel" is unresolved, but H18's validation prioritizes "Hechuan Hotel".
 
-**Default Rule:**  
-- If **a, b, c** are all **false**, prioritize **Hechuan Hotel** (H20), **unless** **d** (arrival ≥22:00) and **e** (first visit) are true, in which case **Hechuan** or **Yunbo** may apply (H04).  
-- **Feedback Conflicts:** H05 suggests **Songting** for **d**, but H20 confirms **Hechuan** as default. Prioritize **Hechuan** unless **d** and **e** override.  
+4. **If all three conditions (`a`, `b`, `c`) are false, evaluate the default:**
+   - **Check Condition `d` (Arrival after 22:00 on check-in date):**
+     - If **true**, select **Hechuan Hotel** (confirmed in H20 where `d` was true and the correct label was "Hechuan Hotel").  
+   - **If `d` is false, check Condition `e` (First visit):**
+     - If **true**, select **Yunbo Hotel** (confirmed in H12 where `e` was true and the correct label was "Yunbo Hotel").  
+   - **If `e` is false, check Condition `f` (Group size ≥2):**
+     - If **true**, select **Songting Hotel** (confirmed in H05 where `d` and `f` were true and the correct label was "Songting Hotel").  
+   - **If none of the above apply**, default to **Qinglan Hotel** (as the only unassigned hotel in conflicting scenarios).
 
-**Unresolved Conflicts:**  
-- **Condition a** may map to **Songting** or **Yunbo** depending on other conditions (e.g., **e** or **f**).  
-- **Condition b** may map to **Qinglan** or **Yunbo** based on **c**.  
-- **Default** behavior varies between **Hechuan** and **Yunbo** under **d** and **e**.  
-
-**Guidance:**  
-- Use **Songting** for **a**, **Qinglan** for **b** (without **c**), **Hechuan** for **c**.  
-- If **a, b, c** are false, default to **Hechuan**.  
-- Resolve conflicts by evaluating **e** (first visit) and **d** (arrival time) in the default scenario.  
+## Instance-Specific Guidance
+- **Prioritize `a` > `b` > `c`** in condition evaluation order.  
+- **Avoid "Songting Hotel"** for `a` (per H06, H10, H13, H14, H15, H16).  
+- **Avoid "Yunbo Hotel"** for `b` (per H09) and for `a` in conflicting cases.  
+- **Use "Hechuan Hotel"** for `c` and `d` (confirmed in H18 and H20).  
+- **Use "Qinglan Hotel"** for `b` (confirmed in H01).  
+- **Unresolved Alternatives:**  
+  - If `d` and `e` are both true, prioritize `d` (per H04).  
+  - If `c` and `f` are true, "Hechuan Hotel" (from `c`) overrides "Songting Hotel" (from `f`).  
+  - Further data is needed to resolve conflicts between `c` (H18 vs. H19) and `e` (H12 vs. H15).  
 ```

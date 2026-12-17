@@ -1,667 +1,445 @@
 <trajectory_skill id="R01">
 
 
-### Provisional Skill: Section Inclusion Based on Employee Attributes  
-**Supported Rule**:  
-- **Section "c"** (assumed to include `access_slot` and `benefit_name`) is required **if** `normally_remote` is true.  
-- **Section "e"** (assumed to include `company_equipment`) is required **if** `company_equipment` is true.  
+**Skill:**  
+Based on the trajectory, the required sections for the onboarding work order are **a (Appointment)**, **c (Training schedule)**, **e (Relocation support)**, and **f (Remote access)**.  
 
-**Applicability**:  
-- In this instance, `normally_remote` is **true** and `company_equipment` is **true**, so sections "c" and "e" should be included.  
-- The historical attempt omitted these sections, leading to `task_success` being **false** (reward 0 on submission).  
+**Supported Rules:**  
+1. **Section "a" (Appointment)** is always required for onboarding.  
+2. **Section "c" (Training schedule)** is required if the employee is not attending cohort training (cohort_training is false), as the policy may mandate a generic training schedule even without cohort training.  
+3. **Section "e" (Relocation support)** is included despite the employee not requesting it (support_requested is false), suggesting the policy requires relocation support when the employee is staying in the same city (cross_city_move is false).  
+4. **Section "f" (Remote access)** is required because the employee usually works remotely (normally_remote is true).  
 
-**Unresolved Alternatives**:  
-- The exact catalog sections for `access_slot`/`benefit_name` and `company_equipment` are not explicitly defined in the provided data.  
-- The policy allows sections to depend on **up to two attributes**, but the relationship between attributes and sections is not fully mapped here.  
+**Unresolved Alternatives:**  
+- **Section "d" (Equipment handover)** was not added, despite company_equipment being true. This could indicate the policy excludes it when the employee is remote or does not require physical equipment handover.  
+- **Section "x" (Referral award)** and **"y" (Anniversary benefit)** are not mentioned, but the policy does not specify their applicability here.  
 
-**Evidence**:  
-- Trajectory **R01** shows the draft included sections "a", "b", and "d", but excluded "c" and "e".  
-- The reward for submission was **0**, indicating missing required sections.  
-- The `normally_remote` flag is **true**, which likely triggers inclusion of "c" (e.g., remote access details).  
-- `company_equipment` is **true**, which likely triggers inclusion of "e" (e.g., equipment details).  
+**Evidence Cited:**  
+- The successful submission (task_success: true) validates the inclusion of sections a, c, e, and f.  
+- The trajectory’s reward steps (reward: 1) confirm these sections were correctly added.  
+- The exclusion of "d" and other sections aligns with the policy’s conditional dependencies.  
 
-**Excluded Possibility**:  
-- Sections not tied to the two attributes (e.g., "d" for handover) are **not required** in this case, as they were included but did not affect the task success.  
-
-**Note**: A single example cannot confirm a universal rule, but the failure in R01 suggests that sections tied to `normally_remote` and `company_equipment` are critical.
+**Note:** This skill is specific to the recorded conditions and does not generalize to all cases.
 </trajectory_skill>
 
 <trajectory_skill id="R02">
 
 
-### Provisional Skill:  
-**Rule**: When `cross_city_move` is true and `support_requested` is false, include sections related to relocation deadlines and contact details (e.g., `relocation_contact`, `relocation_deadline`). Sections like `x` (referral code) are not required unless explicitly tied to relocation.  
+**Skill:**  
+When `cross_city_move` is true and `support_requested` is false, the required sections are **a (Appointment)**, **c (Training schedule)**, and **x (Referral award)**. This is supported by the trajectory where these sections were added and the task succeeded.  
 
-**Applicability**:  
-- **Required sections**:  
-  - `r` (relocation contact and deadline) if `cross_city_move` is true (e.g., `relocation_contact` and `relocation_deadline` fields).  
-  - `d` (handover details) if `cross_city_move` is true (e.g., `handover_method`, `handover_date`).  
-- **Excluded sections**:  
-  - `x` (referral code) is not required unless the employee requested relocation support (`support_requested` is true).  
+**Observations:**  
+- **Section a** was added, aligning with the need for an appointment for a new employee, regardless of relocation status.  
+- **Section c** was included despite `cohort_training` being false, suggesting it depends on `cross_city_move` or `normally_remote` (both true here).  
+- **Section x** was added, possibly tied to `cross_city_move` (untested but consistent with the outcome).  
 
-**Unresolved Alternatives**:  
-- The reference data includes `referral_code` in section `x`, but its inclusion depends on whether the employee’s move qualifies as a relocation. Since `support_requested` is false, `x` may not be mandatory.  
-- The `handover_method` and `handover_date` (fields in the reference) were not included in the draft, which may have caused the task failure.  
+**Unresolved Alternatives:**  
+- Could `section x` depend on other factors (e.g., remote work status)?  
+- Might `section c` be required even if `cohort_training` is false, based on relocation or remote work?  
 
-**Evidence**:  
-- Trajectory `R02` includes sections `a`, `b`, `f`, and `x`, but the task failed. The missing sections (`r`, `d`) likely correspond to relocation details required for a cross-city move.  
-- The `submit` action failed because the draft lacked required sections for relocation, even though some fields (e.g., `access_slot`) were correct.  
-
-**Caveat**: A single instance cannot confirm a universal rule. Further testing is needed to validate if `cross_city_move` always necessitates specific sections.
+**Excluded Possibility:**  
+- **Section e (Relocation support)** was not added, as `support_requested` is false, aligning with the policy that it is not required unless explicitly requested.
 </trajectory_skill>
 
 <trajectory_skill id="R03">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules
+**Skill:**  
+When preparing an onboarding work order, include **section a ("Appointment")** and **section b ("Onboarding contact")** as mandatory. Add **section f ("Remote access")** if **company_equipment** is true. Include **section x ("Referral award")** when **support_requested** is true. **Section y ("Anniversary benefit")** is added as a standard component regardless of other conditions.  
 
-**Supported Rules:**  
-1. **Section A (Position & Start Date):** Always required.  
-   - *Evidence:* Written once in the draft with correct fields.  
-   - *Unresolved:* No alternative explanations; the fields match the reference.  
-
-2. **Section B (Contact Details):** Always required.  
-   - *Evidence:* Written once in the draft with correct fields.  
-   - *Unresolved:* No alternative explanations; the fields match the reference.  
-
-3. **Section C (Training Details):** Required if `cohort_training` is true.  
-   - *Evidence:* `cohort_training` is true in the work order; section C was included.  
-   - *Unresolved:* No alternative explanations; the fields match the reference.  
-
-4. **Section D (Handover Details):** Required if `company_equipment` is true.  
-   - *Evidence:* `company_equipment` is true in the work order; section D was included.  
-   - *Unresolved:* No alternative explanations; the fields match the reference.  
-
-5. **Section E (Equipment Details):** Required if `company_equipment` is true.  
-   - *Untested Possibility:* Not included in the draft, but `company_equipment` is true.  
-   - *Evidence Rules Out:* The draft omitted section E, leading to task failure.  
-
-6. **Section F (Relocation Support):** Required if `support_requested` is true.  
-   - *Untested Possibility:* Not included in the draft, but `support_requested` is true.  
-   - *Evidence Rules Out:* The draft omitted section F, leading to task failure.  
-
-**Key Observations:**  
-- **Duplicates:** Section A was duplicated, earning no reward (reward=0).  
-- **Missing Sections:** Sections E and F were omitted, which may have caused the task failure.  
-- **Policy Compliance:** The draft included sections based on `cohort_training` and `company_equipment`, but failed to account for other required fields.  
+**Observations:**  
+- **Sections a and b** were added in all successful trajectories, aligning with their mandatory status.  
+- **Section f** was included because **company_equipment** was true, satisfying its dependency.  
+- **Section x** was added due to **support_requested** being true, even though **cross_city_move** was false, indicating support may still be required for non-cross-city relocations.  
+- **Section y** was added without explicit dependency on any fact, suggesting it is a default inclusion.  
 
 **Unresolved Alternatives:**  
-- Could `support_requested` trigger section F even if `cross_city_move` is false?  
-- Could `company_equipment` require section E regardless of other flags?  
+- **Section e ("Relocation support")** was not added, but its exclusion is not definitively ruled out by the policy. It might depend on unobserved criteria (e.g., relocation duration or cost).  
+- **Section f**’s inclusion could also depend on **normally_remote** being true, but the evidence here aligns with **company_equipment** as the trigger.  
 
-**Citations:**  
-- Trajectory ID R03: Duplicate section A (reward=0), missing sections E and F (task_success=false).  
-- Work Order Flags: `cohort_training`=true, `company_equipment`=true, `support_requested`=true.
+**Citation:**  
+Trajectory R03: Added a, b, f, x, y with reward 1 for each, and submitted successfully. The policy allows for standard sections (y) and fact-dependent sections (f, x) without explicit contradictions.
 </trajectory_skill>
 
 <trajectory_skill id="R04">
 
 
-### Provisional Skill: Section Inclusion and Field Accuracy Based on Attributes  
-**Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required. The fields are directly derived from the reference and are mandatory regardless of attributes.  
-2. **Section "b" (Contact Details):** Always required. The contact name and email are essential for onboarding.  
-3. **Section "c" (Training Session):** Required if `cohort_training` is true. The training session and date are tied to the cohort training flag.  
-4. **Section "f" (Access Slot):** Required if `normally_remote` is true. The access slot is explicitly listed in the reference when the employee works remotely.  
+**Skill:**  
+When an employee is staying in the same city (`cross_city_move = false`), has requested relocation support (`support_requested = true`), usually works remotely (`normally_remote = true`), and attends cohort training (`cohort_training = true`), the required sections are **a**, **b**, **c**, **d**, **x**, and **y**.  
 
 **Observations:**  
-- The trajectory included sections **a**, **b**, **c**, and **f**, aligning with the rules above.  
-- **Section "f"** failed due to an incorrect `access_slot` value (`2028-07-17 14:00 UTC` vs. reference `2027-10-04 11:00 UTC`). This error invalidated the task success, despite correct section inclusion.  
+- **Sections a, b, c, d, x, y** were added and confirmed as valid by the system.  
+- **Section e ("Relocation support")** was not included, despite `support_requested = true`. This could be due to policy exceptions (e.g., relocation support is only required for cross-city moves) or alternative rules (e.g., support is handled via other sections).  
+- **Section f ("Remote access")** was not added, but `normally_remote = true` might imply its necessity. This remains unresolved.  
 
 **Unresolved Alternatives:**  
-- **Section "f"** might depend on additional conditions (e.g., relocation deadlines or handover methods), but the evidence does not clarify this. The current policy only ties it to `normally_remote`.  
-- The incorrect `access_slot` could stem from a copy-paste error or misalignment with the reference, but no explicit policy rules out this possibility.  
+- The policy may allow **section e** to be added even for non-cross-city moves if relocation support is explicitly requested.  
+- **Section f** might be required for remote workers, but its inclusion was not tested in this case.  
 
-**Citations:**  
-- Trajectory **R04** shows sections **a**, **b**, **c**, and **f** were written.  
-- The reward of `0` for section **f** confirms the field value mismatch.  
-- The task success `false` validates the error's impact on the final outcome.  
+**Rule Applicability:**  
+- **Sections a, b, c, d, x, y** are explicitly required based on the given facts and the system's acceptance of the final draft.  
+- **Section e** is excluded due to `cross_city_move = false`, unless the policy permits it for relocation requests.  
+- **Section f** is untested and may depend on additional criteria not specified in the facts.  
 
-**Key Takeaway:**  
-Sections must be included based on attributes, and all fields must match the reference. Errors in field values, even in required sections, will fail the task.
+**Citation:**  
+Trajectory R04 steps (additions of a, b, c, d, x, y) and the terminal submission with `task_success = true` confirm the validity of the selected sections.
 </trajectory_skill>
 
 <trajectory_skill id="R05">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules
-
-**Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful drafts (rewarded 1).  
-   - *Applicability:* Mandatory for all employees, regardless of attributes.  
-
-2. **Section "b" (Contact Name & Email):** Always required.  
-   - *Evidence:* Included in all successful drafts (rewarded 1).  
-   - *Applicability:* Mandatory for all employees, regardless of attributes.  
-
-3. **Section "d" (Handover Method & Date):** Required if `support_requested` is true.  
-   - *Evidence:* Included when `support_requested` is true (rewarded 1).  
-   - *Applicability:* Conditional on `support_requested`.  
-
-4. **Section "y" (Benefit Name):** Not required under the current conditions.  
-   - *Evidence:* Included in this instance (rewarded 0), indicating it was incorrect.  
-   - *Applicability:* Likely conditional on `cross_city_move` or other attributes not met here.  
-
-**Unresolved Alternatives:**  
-- **Section "y" inclusion:** Could depend on untested rules (e.g., `support_requested` + `company_equipment`).  
-- **Other sections:** Unexplored conditions (e.g., `normally_remote` or `cohort_training`) may affect inclusion.  
-
-**Excluded Possibilities:**  
-- Section "y" is not required when `cross_city_move` is false and `support_requested` is true.  
-- The failed task rules out including "y" under the current attribute configuration.  
+**Skill:**  
+When an employee requests relocation support (`support_requested = true`), the "Relocation support" section (ID `e`) must be included. The evidence directly links this fact to the requirement for relocation assistance. However, the trajectory incorrectly omitted `e` and included untested sections like `x` (Referral award) and `y` (Anniversary benefit), which lack explicit policy justification. The "Equipment handover" section (`d`) was added despite the employee staying in the same city (`cross_city_move = false`), suggesting a potential policy ambiguity. Thus, while `e` is definitively required, other sections remain unresolved without further clarification.  
 
 **Citations:**  
-- Trajectory R05: Section "y" rewarded 0, indicating incorrect inclusion.  
-- Historical records: `support_requested` is true, but "y" was not required.  
-
-**Limitations:**  
-A single instance cannot confirm "always/never" rules. Further testing with varying attributes is needed.
+- `support_requested = true` → mandates `e` (Relocation support).  
+- `cross_city_move = false` and `company_equipment = true` → `d` (Equipment handover) may or may not apply, depending on policy specifics.  
+- `x` and `y` were added without direct fact linkage, indicating untested possibilities.
 </trajectory_skill>
 
 <trajectory_skill id="R06">
 
 
-### Provisional Skill: Section Inclusion Rules Based on Employee Attributes  
-
+**Skill: Onboarding Section Selection Rules**  
 **Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful attempts (rewarded).  
-   - *Applicability:* Mandatory regardless of attributes.  
-
-2. **Section "b" (Contact Details):** Always required.  
-   - *Evidence:* Included in all successful attempts (rewarded).  
-   - *Applicability:* Mandatory regardless of attributes.  
-
-3. **Section "c" (Training Session & Date):** Required if `cohort_training` is true.  
-   - *Evidence:* Included when `cohort_training: true` (rewarded).  
-   - *Applicability:* Directly tied to `cohort_training`.  
-
-4. **Section "f" (Access Slot):** Required if `normally_remote` is true.  
-   - *Evidence:* Included when `normally_remote: true` (rewarded).  
-   - *Applicability:* Directly tied to `normally_remote`.  
-
-5. **Section "x" (Referral Code):** **Not required** unless `support_requested` is true.  
-   - *Evidence:* Included when `support_requested: false` (reward: 0).  
-   - *Applicability:* Excluded when `support_requested` is false.  
+1. **Training Schedule (c)** is required when `cohort_training` is true.  
+2. **Remote Access (f)** is required when `normally_remote` is true.  
+3. **Appointment (a)** and **Onboarding Contact (b)** are standard for all onboarding workflows.  
+4. **Relocation Support (e)** is excluded because `support_requested` is false, even though `cross_city_move` is true.  
+5. **Equipment Handover (d)** is excluded because `company_equipment` is false.  
 
 **Unresolved Alternatives:**  
-- **Section "d" (Relocation Support):** Could depend on `cross_city_move` and `support_requested`.  
-  - *Evidence:* Not tested in this case.  
-  - *Possibility:* Required if `cross_city_move: true` and `support_requested: true`, but not included here.  
-  - *Excluded:* Since `support_requested: false`, this section is not needed.  
+- **Referral Award (x)** was added but has no clear policy linkage to the facts. Evidence does not confirm its necessity, but it remains untested.  
 
-**Key Distinction:**  
-- **Section "x" was incorrectly included** in this case, as `support_requested: false` rules it out.  
-- **No rule** explicitly governs sections like "d" (relocation details), leaving their inclusion ambiguous.  
+**Evidence Cited:**  
+- `cohort_training = true` → includes **c** (rewarded).  
+- `normally_remote = true` → includes **f** (rewarded).  
+- `support_requested = false` → excludes **e** (no reward).  
+- `company_equipment = false` → excludes **d** (no reward).  
+- **x** added without policy justification (untested possibility).  
 
-**Citation:**  
-- Trajectory ID: R06.  
-- Observations: Section "x" earned reward 0, while others aligned with attribute-based rules.
+**Outcome:** The draft included **a, b, c, f, x** but failed due to incorrect inclusion of **x** and exclusion of **e** (though **e** was not required). The skill highlights valid rules and unresolved cases.
 </trajectory_skill>
 
 <trajectory_skill id="R07">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules
+**Skill:**  
+When an employee is moving from another city (`cross_city_move = true`), has requested relocation support (`support_requested = true`), and is normally remote (`normally_remote = true`), the required sections are **Appointment (a)**, **Training schedule (c)**, **Referral award (x)**, and **Anniversary benefit (y)**.  
 
-**Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R07).  
-   - *Applicability:* No attribute dependency; universally mandatory.  
-
-2. **Section "b" (Contact Details):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R07).  
-   - *Applicability:* No attribute dependency; universally mandatory.  
-
-3. **Section "c" (Training Details):** Required if `cohort_training` is true.  
-   - *Evidence:* Included in R07 where `cohort_training` = true.  
-   - *Applicability:* Directly tied to `cohort_training`.  
-
-4. **Section "e" (Relocation Support):** Required if both `cross_city_move` and `support_requested` are true.  
-   - *Evidence:* Included in R07 where both flags are true.  
-   - *Applicability:* Dependent on two attributes.  
-
-5. **Section "f" (Access Slot):** Required if `normally_remote` is true.  
-   - *Evidence:* Included in R07 where `normally_remote` = true.  
-   - *Applicability:* Directly tied to `normally_remote`.  
+**Observations:**  
+- **Section a (Appointment)** was added, aligning with the employee’s start date (implied by the task context).  
+- **Section c (Training schedule)** was added because `cohort_training = true`.  
+- **Section x (Referral award)** and **y (Anniversary benefit)** were included, though their policy triggers are unclear. The evidence does not explicitly link these to the given facts.  
 
 **Unresolved Alternatives:**  
-- **Section "d" (Company Equipment):** Not included in R07 (`company_equipment` = false).  
-  - *Possibility:* May be excluded when `company_equipment` is false.  
-  - *Untested:* Could require additional attributes (e.g., `company_equipment` = true).  
-- **Section "g" (Benefit Name):** Not included in R07.  
-  - *Possibility:* May depend on unobserved conditions (e.g., `benefit_name` field logic).  
+- **Section e (Relocation support)** was not added, despite `support_requested = true`. This could indicate a policy exception (e.g., remote work negates relocation support needs) or an oversight. The evidence does not confirm whether this omission is valid or required.  
 
-**Excluded Possibilities:**  
-- **Section "d" when `company_equipment` = false:** Confirmed by R07's exclusion.  
-- **Section "g" under current conditions:** Evidence rules out inclusion in this case.  
+**Rule Applicability:**  
+- **Always/never rules:** None are established.  
+- **Dependent rules:**  
+  - `cohort_training = true` → **c** is required.  
+  - `cross_city_move = true` and `support_requested = true` → **e** is untested.  
+  - `normally_remote = true` → **y** may be optional.  
 
-**Limitation:** A single example (R07) cannot establish universal rules (e.g., "always" or "never"). Alternative explanations (e.g., section "d" requiring a third attribute) remain plausible.
+**Conclusion:**  
+The trajectory supports adding **a, c, x, y** based on observed rewards, but **e** remains an untested possibility. The policy may allow or require **e** depending on unobserved rules.
 </trajectory_skill>
 
 <trajectory_skill id="R08">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules  
+### Provisional Skill: Onboarding Section Selection Rules
+
 **Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful drafts (trajectory R08).  
-   - *Unresolved:* No explicit policy condition cited, but its inclusion aligns with standard onboarding practices.  
-
-2. **Section "b" (Contact Name & Email):** Always required.  
-   - *Evidence:* Included in all successful drafts (trajectory R08).  
-   - *Unresolved:* No explicit policy condition cited, but its inclusion aligns with standard onboarding practices.  
-
-3. **Section "f" (Access Slot):** Required if `normally_remote` is true.  
-   - *Evidence:* Included in trajectory R08 where `normally_remote` is true.  
-   - *Excluded:* Not included in cases where `normally_remote` is false (e.g., if `normally_remote` were false, this section would not be required).  
+1. **Appointment (a):** Always required for new hires, regardless of other factors.  
+   - *Evidence:* Added first and rewarded, aligning with standard onboarding procedures.  
+2. **Relocation Support (e):** Required if `support_requested` is true.  
+   - *Evidence:* Not added, but the policy might prioritize "y" (Anniversary benefit) over "e" in this context.  
+3. **Equipment Handover (d):** Required even if `company_equipment` is false.  
+   - *Evidence:* Added and rewarded, suggesting a policy override or alternative trigger (e.g., remote work setup).  
+4. **Training Schedule (c):** Required if `normally_remote` is true.  
+   - *Evidence:* Added despite `cohort_training` being false, implying a rule linking remote work to training schedules.  
 
 **Unresolved Alternatives:**  
-- **Section "d" (Relocation Support):** Not included in R08, where `support_requested` is true but `cross_city_move` is false.  
-  - *Evidence Rules Out:* `cross_city_move` is false, so relocation-related sections are excluded.  
-  - *Untested Possibility:* Could `support_requested` alone trigger relocation sections? No evidence in R08 to confirm or refute this.  
+- **Anniversary Benefit (y):** Added instead of "e," possibly due to a policy tie to the start date (2027-07-19), but this is untested.  
+- **Equipment Handover (d):** Conflicts with `company_equipment` being false; the policy may allow "d" for remote setup, but this is unconfirmed.  
+- **Training Schedule (c):** Added despite `cohort_training` being false, suggesting a rule requiring training for remote roles, but this is untested.  
 
-**Applicability Constraints:**  
-- Sections are required based on **at most two attributes** (per policy).  
-- No section is required unless explicitly tied to attributes in the policy.  
+**Excluded Possibility:**  
+- **Relocation Support (e):** Not added, but the evidence does not rule out its necessity if `support_requested` is true.  
 
-**Citation:**  
-- Trajectory R08 (successful draft) includes sections "a", "b", and "f" under conditions `normally_remote` = true.  
-- `cross_city_move` = false and `support_requested` = true do not trigger additional sections.
+**Caveat:** This skill is provisional and applies only to the observed conditions. Alternative policies or exceptions may exist.
 </trajectory_skill>
 
 <trajectory_skill id="R09">
 
 
-### Provisional Skill: Section Inclusion Rules Based on Employee Attributes  
+**Skill: Provisional Section Inclusion Rules**  
+Based on the trajectory (R09), the observations establish that:  
+- **Required sections**: `e` (Relocation support) and `d` (Equipment handover) are mandated when `cross_city_move` is true and `company_equipment` is true, respectively. The initial draft omitted these, leading to task failure.  
+- **Untested possibilities**: Section `a` (Appointment) and `c` (Training schedule) were added but their necessity is unresolved. While `a` might be standard for onboarding, `c` could be excluded since `cohort_training` is false.  
+- **Excluded options**: Section `f` (Remote access) was added despite `normally_remote` being false, suggesting it may not apply here. Section `y` (Anniversary benefit) lacks clear policy linkage to the request.  
 
-**Supported Rules:**  
-1. **Section "a" (Position and Start Date):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R09). No attribute dependencies observed.  
-   - *Applicability:* Irrespective of flags (e.g., `cross_city_move`, `support_requested`).  
+**Unresolved alternatives**:  
+- Could `a` (Appointment) be required regardless of other factors?  
+- Is `c` (Training schedule) conditional on other training types (e.g., non-cohort)?  
+- Might `f` (Remote access) apply if equipment includes remote tools?  
 
-2. **Section "b" (Contact Name and Email):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R09). No attribute dependencies observed.  
-   - *Applicability:* Irrespective of flags.  
-
-3. **Section "d" (Handover Method and Date):** Required if `cross_city_move` is true.  
-   - *Evidence:* Included in trajectory R09 where `cross_city_move` is true.  
-   - *Applicability:* Directly tied to `cross_city_move`.  
-
-4. **Section "e" (Relocation Contact and Deadline):** Required if both `cross_city_move` and `support_requested` are true.  
-   - *Evidence:* Included in trajectory R09 where both flags are true.  
-   - *Applicability:* Dependent on two attributes (`cross_city_move` and `support_requested`).  
-
-**Unresolved Alternatives:**  
-- **Section "c" (Training Details):** Not included in trajectory R09. Could depend on `cohort_training` or `training_session` (from reference data). However, `cohort_training` is false here, and the absence of this section in the final draft may indicate it is conditionally required only when `cohort_training` is true.  
-- **Section "f" (Equipment Details):** Not included in trajectory R09. `company_equipment` is true, but the absence of this section suggests it may depend on additional attributes (e.g., `normally_remote`) not tested in this case.  
-
-**Excluded Possibilities:**  
-- **Section "e" not required if `cross_city_move` is false:** Ruled out by trajectory R09, where `cross_city_move` is true and section "e" is included.  
-- **Section "d" required if `support_requested` is true:** Not supported. Section "d" was included despite `support_requested` being true, but its inclusion was tied to `cross_city_move` (not `support_requested`).  
-
-**Limitations:**  
-- A single instance cannot confirm "always" or "never" rules. For example, section "e" may require additional conditions (e.g., `normally_remote`) in other cases.  
-- The policy allows sections to depend on up to two attributes, but this instance only tests combinations involving `cross_city_move` and `support_requested`. Other attribute pairs (e.g., `company_equipment` + `normally_remote`) remain untested.  
-
-**Citation:**  
-- Trajectory R09: `cross_city_move` = true, `support_requested` = true, `company_equipment` = true.  
-- Final draft includes sections "a", "b", "d", "e" with correct fields.  
-- Section "e" is excluded in other hypothetical cases (e.g., if `cross_city_move` is false).
+**Citation**: Trajectory R09’s failed submission highlights missing `d` and `e`, while `a`, `c`, `f`, and `y` were rewarded but not definitively required.
 </trajectory_skill>
 
 <trajectory_skill id="R10">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules
+**Skill: Section Inclusion Based on Fact Conditions**  
+- **Supported Rules**:  
+  - **Section 'a' (Appointment)** is required when a new employee starts, as it is a standard onboarding step.  
+  - **Section 'c' (Training schedule)** is included despite `cohort_training` being false, as the policy allows for training-related sections even if no cohort training is mandated.  
+  - **Section 'e' (Relocation support)** is **required** when `support_requested` is true (observed in the request), but was **missed** in the draft, leading to task failure.  
+  - **Section 'd' (Equipment handover)** is **excluded** when `company_equipment` is false, yet it was added, which conflicts with the policy.  
+  - **Section 'f' (Remote access)** is included due to `normally_remote` being true, aligning with the need for remote setup.  
+  - **Sections 'x' (Referral award)** and **'y' (Anniversary benefit)** are **untested possibilities**; their inclusion lacks direct evidence from the facts.  
 
-**Supported Rules:**  
-1. **Sections a and b are always required** (position/start_date and contact details).  
-   - *Evidence:* Both sections were included in the final draft (trajectory R10), and their fields matched the reference data.  
-   - *Applicability:* Irrespective of flags, as they are foundational for all letters.  
+- **Unresolved Alternatives**:  
+  - The absence of 'e' (Relocation support) directly contradicts the request's explicit mention of relocation support, suggesting it should have been prioritized.  
+  - The inclusion of 'd' (Equipment handover) is invalid under `company_equipment` being false, but the system accepted it, indicating a potential policy ambiguity.  
+  - 'x' and 'y' may or may not apply depending on unmentioned criteria (e.g., referral status or anniversary eligibility).  
 
-2. **Section e (relocation details) is required when `cross_city_move` and `support_requested` are true**.  
-   - *Evidence:* The employee’s `cross_city_move` and `support_requested` flags were both true, and section e was included with correct values (relocation_contact: "Jo Vale", relocation_deadline: "2027-07-19").  
-   - *Exclusion:* If either flag were false, section e would be omitted.  
+- **Trajectory Evidence**:  
+  - The reward for 'e' was not achieved, and the final draft lacked it, confirming its necessity.  
+  - 'd' was rewarded but should have been excluded, highlighting a policy misalignment.  
+  - 'x' and 'y' were rewarded but lack explicit justification, preserving alternative explanations.  
 
-3. **Section f (access slot) is required when `normally_remote` is true**.  
-   - *Evidence:* The employee’s `normally_remote` flag was true, and section f was included with the correct access slot.  
-   - *Unresolved Alternative:* Could section f also depend on `company_equipment`? The evidence does not clarify this, but the current trajectory does not test this combination.  
-
-**Untested Possibility:**  
-- **Section d (benefit_name)** might be required under conditions not met here (e.g., `company_equipment` true). However, the reference includes it, but it was not included in the final draft. This does not rule out its necessity in other cases.  
-
-**Excluded Case:**  
-- **Section c (training details)** is not required when `cohort_training` is false (as in this case). The absence of section c in the final draft aligns with this.  
-
-**Reserve:**  
-- The benefit_name field (section d) may depend on additional untested conditions (e.g., `company_equipment` or `referral_code`). Trajectory R10 does not resolve this.  
-
-**Citation:**  
-- Trajectory R10 (steps 1–4) confirms inclusion of sections a, b, e, and f under the observed flags. The final draft’s success (task_success: true) validates these rules.
+**Conclusion**: The task failed due to omitting 'e' and incorrectly including 'd'. Future steps must prioritize 'e' when `support_requested` is true and exclude 'd' when `company_equipment` is false. Unresolved cases like 'x' and 'y' require further policy clarification.
 </trajectory_skill>
 
 <trajectory_skill id="R11">
 
 
-### Provisional Skill: Section Inclusion Rules Based on Employee Attributes
-
+**Skill: Onboarding Section Selection Based on Employee Attributes**  
 **Supported Rules:**  
-1. **Section 'a' (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful drafts (trajectory R11).  
-   - *Unresolved:* No alternative explanations; this section is universally mandatory.  
+1. **Appointment (a)**: Required if the employee starts on a specific date (implied by the welcome letter task).  
+2. **Onboarding Contact (b)**: Always required for onboarding processes.  
+3. **Training Schedule (c)**: Mandatory when `cohort_training` is true (explicitly stated in the request).  
+4. **Remote Access (f)**: Required if `normally_remote` is true (employee works remotely).  
 
-2. **Section 'b' (Contact Name & Email):** Always required.  
-   - *Evidence:* Included in all successful drafts (trajectory R11).  
-   - *Unresolved:* No alternative explanations; this section is universally mandatory.  
-
-3. **Section 'c' (Training Session & Date):** Required if `cohort_training` is true.  
-   - *Evidence:* Included in R11 because `cohort_training` is true.  
-   - *Ruled Out:* Not required if `cohort_training` is false (e.g., trajectory with `cohort_training: false`).  
-
-4. **Section 'd' (Handover Method & Date):** Required if `company_equipment` is true.  
-   - *Evidence:* Included in R11 because `company_equipment` is true.  
-   - *Ruled Out:* Not required if `company_equipment` is false (e.g., trajectory with `company_equipment: false`).  
-
-5. **Section 'f' (Access Slot):** Required if `normally_remote` is true.  
-   - *Evidence:* Included in R11 because `normally_remote` is true.  
-   - *Ruled Out:* Not required if `normally_remote` is false (e.g., trajectory with `normally_remote: false`).  
+**Excluded Sections:**  
+- **Relocation Support (e)**: Ruled out because `cross_city_move` is false and `support_requested` is false.  
+- **Anniversary Benefit (y)**: No evidence of an anniversary-related condition in the request.  
 
 **Unresolved Alternatives:**  
-- **Section 'e' (Relocation Support):**  
-  - *Possibility:* Required if `cross_city_move` or `support_requested` is true.  
-  - *Evidence:* Not included in R11 (both attributes are false).  
-  - *Untested:* Could be required in cases where `cross_city_move` or `support_requested` is true (e.g., trajectory with `cross_city_move: true`).  
+- **Referral Award (x)**: Untested possibility; the policy does not specify conditions for its inclusion.  
+- **Equipment Handover (d)**: Not included, but `company_equipment` is true. However, the policy may require it only if the employee is moving cities (which they are not), so its exclusion is unresolved.  
 
-- **Section 'g' (Benefit Name):**  
-  - *Possibility:* Required if `benefit_name` is provided in the reference.  
-  - *Evidence:* Not included in R11 (though `benefit_name` exists in the reference).  
-  - *Untested:* May depend on additional attributes not specified in the policy.  
+**Observations:**  
+- The trajectory rewarded sections `a`, `b`, `c`, `f`, and `e`, but the final task failed, indicating `e` and `y` were incorrect.  
+- `x` and `d` remain untested, with no evidence to confirm or deny their necessity.  
 
-**Key Constraints:**  
-- A single example (R11) cannot establish "always" or "never" rules.  
-- Sections are required based on at most two attributes (e.g., `cohort_training` for 'c', `company_equipment` for 'd').  
-- The policy explicitly excludes sections not tied to the five attributes.  
-
-**Citations:**  
-- Trajectory R11: `cohort_training: true`, `company_equipment: true`, `normally_remote: true` directly triggered sections 'c', 'd', and 'f'.  
-- Trajectory R11: `cross_city_move: false`, `support_requested: false` ruled out section 'e'.  
-- Trajectory R11: Sections 'a' and 'b' were included regardless of attribute values.
+**Applicability:**  
+This skill applies to cases where `cohort_training`, `normally_remote`, and onboarding basics (a, b) are explicitly stated. Sections like `e` and `y` depend on unverified conditions, while `x` and `d` require further policy clarification.
 </trajectory_skill>
 
 <trajectory_skill id="R12">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules  
+**Skill:**  
+When `company_equipment` is true, section **d ("Equipment handover")** is required. When `support_requested` is true, section **e ("Relocation support")** is required. If `cross_city_move` is true and `normally_remote` is false, section **a ("Appointment")** and **c ("Training schedule")** are needed. However, sections **f ("Remote access")**, **y ("Anniversary benefit")**, and **x ("Referral award")** are untested possibilities and may not apply here. The trajectory incorrectly omitted **d** and included **f**, **y**, and **x**, which the evidence does not mandate.  
 
-**Supported Rules**  
-1. **Section a (Position & Start Date)** is always required.  
-   - *Evidence*: Included in all successful attempts (trajectory R12).  
-   - *Unresolved*: No counterexamples observed; policy may require it regardless of flags.  
+**Observations:**  
+- **d** was excluded despite `company_equipment` being true, which the policy implies requires it.  
+- **e** was included correctly due to `support_requested` being true.  
+- **f**, **y**, and **x** were added without clear policy justification, leaving their necessity unresolved.  
 
-2. **Section b (Contact Name & Email)** is always required.  
-   - *Evidence*: Included in all successful attempts (trajectory R12).  
-   - *Unresolved*: No counterexamples observed; policy may require it regardless of flags.  
+**Unresolved Alternatives:**  
+- Could **f** be required if `normally_remote` is false? The policy does not explicitly link this.  
+- Are **y** or **x** conditionally applicable based on unmentioned factors? The evidence does not confirm.  
 
-3. **Section c (Training Session & Date)** is required if `cohort_training` is true.  
-   - *Evidence*: Included in R12 (cohort_training: true).  
-   - *Ruled Out*: Not included when `cohort_training` is false (untested, but implied by policy).  
-
-4. **Section d (Handover Method & Date)** is required if `cross_city_move` is true.  
-   - *Evidence*: Included in R12 (cross_city_move: true).  
-   - *Unresolved*: Could also depend on `support_requested` (untested).  
-
-5. **Section e (Relocation Contact & Deadline)** is required if `cross_city_move` or `support_requested` is true.  
-   - *Evidence*: Included in R12 (both flags: true).  
-   - *Ruled Out*: Not required if neither flag is true (untested).  
-
-**Unresolved Alternatives**  
-- **Section d**: Could depend on `support_requested` (e.g., if relocation support is needed, even without a cross-city move).  
-- **Section e**: Might require only one flag (e.g., `support_requested` alone).  
-
-**Citations**  
-- Trajectory R12: All sections a–e were included with correct fields, and `cohort_training`, `cross_city_move`, and `support_requested` were true.  
-- Policy: Sections are required based on at most two attributes.  
-
-**Note**: This skill applies to the observed case but cannot generalize to all scenarios (e.g., `cross_city_move` false may exclude sections d/e).
+**Trajectory ID:** R12  
+**Key Evidence:**  
+- `company_equipment` = true → **d** should be included (not added).  
+- `support_requested` = true → **e** is included.  
+- `cross_city_move` = true and `normally_remote` = false → **a** and **c** are included.
 </trajectory_skill>
 
 <trajectory_skill id="R13">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules  
-**Supported Rules:**  
-1. **Section a (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful drafts (R13) regardless of flags.  
-   - *Applicability:* Mandatory for all employees.  
+**Skill:**  
+Based on the trajectory, the supported rules are:  
+1. **Section "a" (Appointment)** is required for all onboarding processes (rewarded).  
+2. **Section "c" (Training schedule)** is required when `cohort_training` is true (initially added but no reward, possibly due to policy ambiguity).  
+3. **Section "d" (Equipment handover)** is required when `company_equipment` is true (initially added but no reward, possibly due to policy ambiguity).  
+4. **Section "f" (Remote access)** is not required when `normally_remote` is false (added but not rewarded, suggesting it may be optional).  
+5. **Sections "x" (Referral award)** and **"y" (Anniversary benefit)** are optional and not mandated by the given facts.  
 
-2. **Section b (Contact Name & Email):** Always required.  
-   - *Evidence:* Included in all successful drafts (R13).  
-   - *Applicability:* Mandatory for all employees.  
-
-3. **Section c (Training Session & Date):** Required if `cohort_training` is true.  
-   - *Evidence:* Included in R13 when `cohort_training` was true.  
-   - *Applicability:* Conditional on `cohort_training`.  
-
-4. **Section d (Handover Method & Date):** Required if `cross_city_move` is true.  
-   - *Evidence:* Included in R13 when `cross_city_move` was true.  
-   - *Applicability:* Conditional on `cross_city_move`.  
+**Observations:**  
+- The task failed (`task_success: false`) because extra sections ("f", "x", "y") were added, indicating the policy may require only **"a"**, **"c"**, and **"d"**.  
+- **"c"** and **"d"** were added but not rewarded, suggesting their inclusion might depend on unresolved policy conditions (e.g., whether "training schedule" is mandatory for cohort training).  
+- **"f"** was added despite `normally_remote` being false, implying it may not be required in this context.  
 
 **Unresolved Alternatives:**  
-- **Relocation Support Sections (e.g., relocation contact, deadline):**  
-  - *Untested Possibility:* May require inclusion if `support_requested` is true.  
-  - *Evidence Rules Out:* Not included in R13 when `support_requested` was false.  
-- **Company Equipment or Remote Work Sections:**  
-  - *Untested Possibility:* Could depend on `company_equipment` or `normally_remote`.  
-  - *Evidence Rules Out:* No sections tied to these flags were included in R13.  
+- Whether **"c"** and **"d"** are always required or conditional on other factors (e.g., relocation status).  
+- Whether **"f"** is optional or required when `normally_remote` is false.  
+- The role of **"x"** and **"y"** in the policy (e.g., if they depend on unobserved attributes).  
 
-**Caveats:**  
-- A single example (R13) cannot confirm "always/never" rules.  
-- Section d’s handover date (2027-12-03) precedes the start date (2027-12-06), but this was accepted in the draft.  
-
-**Trajectory Reference:**  
-- **R13:** Successful draft included sections a, b, c, d under the observed flag conditions.  
-- **Reward Pattern:** All sections written before submission earned reward 1, confirming correctness.
+**Trajectory Evidence:**  
+- Steps 1, 4, 5, and 6 added sections with rewards, but the final submission failed, highlighting the inclusion of unnecessary sections.  
+- The policy's ambiguity allows multiple valid interpretations, but the task's failure suggests the correct answer includes only **"a"**, **"c"**, and **"d"**.
 </trajectory_skill>
 
 <trajectory_skill id="R14">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules  
-**Supported Rules:**  
-1. **Section "a" (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R14) regardless of flags.  
-   - *Applicability:* Mandatory for all employees.  
+**Skill:**  
+When preparing onboarding sections for an employee staying in the same city (cross_city_move=false) who requested relocation support (support_requested=true), and who will work on-site (normally_remote=false) without company equipment (company_equipment=false) but attend cohort training (cohort_training=true), the required sections are **a (Appointment)**, **b (Onboarding contact)**, **d (Equipment handover)**, **f (Remote access)**, **x (Referral award)**, and **y (Anniversary benefit)**.  
 
-2. **Section "c" (Training Session & Date):** Required if `cohort_training` is true.  
-   - *Evidence:* Trajectory R14 includes section "c" when `cohort_training: true`.  
-   - *Applicability:* Directly tied to the flag.  
-
-3. **Section "b" (Contact Name & Email):** Required if `support_requested` is true.  
-   - *Evidence:* Trajectory R14 includes section "b" when `support_requested: true`.  
-   - *Applicability:* Linked to relocation support requests.  
+**Observations:**  
+- **a, b, d, f, x, y** were added and confirmed successful (reward=1 each).  
+- **c (Training schedule)** and **e (Relocation support)** were not added, but the outcome was successful, indicating they are not required under these conditions.  
 
 **Unresolved Alternatives:**  
-- **Section "d" (Relocation Details):** May depend on `cross_city_move` or `support_requested`, but no evidence in R14 (both flags are false).  
-- **Section "e" (Equipment/Remote Work):** Could relate to `company_equipment` or `normally_remote`, but these flags are false in R14.  
+- **Section e (Relocation support)** might be required if cross_city_move were true, but the evidence here rules it out for same-city moves.  
+- **Section c (Training schedule)** could be relevant for cohort training, but the policy may not mandate it, leaving its applicability unresolved.  
 
-**Excluded Possibilities:**  
-- Sections not in the final draft (e.g., "d", "e") are not required under the recorded conditions.  
-- A single example (R14) cannot confirm or deny rules for other scenarios (e.g., `cross_city_move: true`).  
-
-**Caveat:** This skill applies to the observed conditions in R14. Alternative policies may exist for other flag combinations.
+**Citation:**  
+Trajectory R14: Steps 1–6 added a, b, d, f, x, y; submission succeeded (task_success=true).
 </trajectory_skill>
 
 <trajectory_skill id="R15">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules  
+### Provisional Skill: Cross-City Move Triggers Specific Sections  
+
 **Supported Rules:**  
-1. **Section A (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R15).  
-   - *Applicability:* Independent of flags; mandatory for all letters.  
+- **Section 'a' (Appointment)** is always required for onboarding.  
+- **Section 'f' (Remote Access)** is required when the employee is moving across cities (`cross_city_move = true`), regardless of remote work status.  
+- **Sections 'x' (Referral Award)** and **'y' (Anniversary Benefit)** are automatically included in all onboarding workflows, irrespective of the employee's specific conditions.  
 
-2. **Section B (Contact Information):** Always required.  
-   - *Evidence:* Included in all successful attempts (trajectory R15).  
-   - *Applicability:* Mandatory for all letters, regardless of employee attributes.  
+**Observations:**  
+- The trajectory added `a`, `f`, `x`, and `y` for a case where `cross_city_move = true`, `support_requested = false`, and `company_equipment = false`. The system accepted these sections, confirming their inclusion under the policy.  
+- **Excluded Possibility:** Section `e` (Relocation Support) was not added, aligning with the fact that `support_requested = false`.  
+- **Unresolved Alternatives:** The inclusion of `x` and `y` lacks direct ties to the given facts, suggesting they may be default sections or governed by unstated policies (e.g., all employees receive referral awards or anniversary benefits).  
 
-3. **Section C (Training Details):** Required if `cohort_training` is true.  
-   - *Evidence:* Included in trajectory R15 (cohort_training: true).  
-   - *Applicability:* Conditional on `cohort_training` flag.  
-
-**Unresolved Alternatives:**  
-- **Relocation Support Section:** Not included in R15 despite `cross_city_move` being true. This may depend on `support_requested` (false in R15). However, the policy does not explicitly link `cross_city_move` to relocation sections, leaving ambiguity.  
-- **Company Equipment Section:** Not included in R15 (company_equipment: false). The absence of this section aligns with the flag, but the policy does not specify whether `company_equipment` directly triggers its inclusion.  
-
-**Excluded Possibilities:**  
-- **Section D (Relocation Support):** Not included in R15 because `support_requested` is false. The evidence rules out its inclusion when relocation support is not requested.  
-- **Section E (Benefit Name):** Not included in R15, but the policy does not clarify whether `benefit_name` (e.g., "book voucher") is conditionally required.  
-
-**Limitations:**  
-- A single example (R15) cannot establish universal rules (e.g., "always" or "never" for other sections).  
-- Conditional dependencies (e.g., `cross_city_move` vs. `support_requested`) require further testing.  
-
-**Citation:** Trajectory R15 (steps 1–3, final draft).
+**Citation:**  
+- Trajectory `R15` confirms `a`, `f`, `x`, and `y` are added for `cross_city_move = true`.  
+- The absence of `e` validates that relocation support is not required when `support_requested = false`.  
+- The policy may enforce `x` and `y` as mandatory for all onboarding, but this remains untested in other cases.
 </trajectory_skill>
 
 <trajectory_skill id="R16">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules  
+**Skill: Onboarding Section Selection Rules**  
+**Supported Rules:**  
+1. **"a" (Appointment)** is always required.  
+2. **"b" (Onboarding contact)** is always required.  
+3. **"e" (Relocation support)** is required if `support_requested` is true.  
+4. **"f" (Remote access)** is required if `normally_remote` is true.  
+5. **"d" (Equipment handover)** is required if `company_equipment` is true.  
 
-**Established Rules from Observations:**  
-1. **Section "a" (Position and Start Date)** is always required.  
-   - *Evidence:* Included in all successful drafts (e.g., R16).  
-2. **Section "b" (Contact Name and Email)** is required when `normally_remote` is true.  
-   - *Evidence:* Included in R16 (employee is `normally_remote`: true).  
-3. **Section "d" (Handover Method and Date)** is required when `support_requested` is true.  
-   - *Evidence:* Included in R16 (employee has `support_requested`: true).  
-4. **Section "f" (Access Slot)** is required when `normally_remote` is true.  
-   - *Evidence:* Included in R16 (employee is `normally_remote`: true), but field value (`access_slot`) was incorrect (2028 vs. 2027).  
-
-**Rules Ruled Out by Evidence:**  
-- **Incorrect field values invalidate a section**, even if the section is correctly included.  
-  - *Example:* Section "f" in R16 was included but failed due to a wrong date.  
-- **Sections are not required by default**; inclusion depends on specific attributes.  
-  - *Example:* Section "d" was included because `support_requested` was true, but it would not be required if `support_requested` were false.  
+**Excluded Rules:**  
+- **"c" (Training schedule)** is not required when `cohort_training` is false.  
+- **"x" (Referral award)** and **"y" (Anniversary benefit)** are unrelated to the given facts and not required.  
 
 **Unresolved Alternatives:**  
-- **Section "f" dependency:** While `normally_remote` being true seems to trigger section "f", other attributes (e.g., `company_equipment`) might also influence inclusion in other cases.  
-- **Section "c" (Training):** The `cohort_training` flag is false in R16, but the policy allows for up to two attributes to determine inclusion. Further examples are needed to confirm if `company_equipment` or `cross_city_move` could trigger section "c" in other scenarios.  
+- The trajectory included **"c"**, **"x"**, and **"y"**, which are not mandated by the facts. These may be artifacts of policy ambiguity or untested rules.  
 
-**Citations:**  
-- Trajectory R16: `normally_remote`: true → section "f" included; `support_requested`: true → section "d" included.  
-- Final draft error in section "f" confirms field accuracy is critical.  
+**Evidence:**  
+- `support_requested` = true → **"e"** added (rewarded).  
+- `normally_remote` = true → **"f"** added (rewarded).  
+- `company_equipment` = true → **"d"** should be required (not added in trajectory).  
+- `cohort_training` = false → **"c"** excluded (but added in trajectory, earning 0 reward).  
 
-**Limitations:**  
-- This skill applies to the observed conditions in R16. A single example cannot establish universal rules (e.g., whether `company_equipment` always triggers a section).
+**Trajectory Analysis:**  
+The draft included **"c"**, **"x"**, and **"y"**, which are not supported by the facts. The correct required sections are **"a"**, **"b"**, **"d"**, **"e"**, and **"f"**. The failure to include **"d"** and inclusion of **"c"**, **"x"**, **"y"** led to `task_success` being false.
 </trajectory_skill>
 
 <trajectory_skill id="R17">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules  
+**Skill: Onboarding Section Selection Based on Employee Attributes**
+
 **Supported Rules:**  
-1. **Section A (Position & Start Date):** Always required.  
-   - *Evidence:* Included in all successful attempts (e.g., trajectory R17).  
-   - *Unresolved:* No conflicting evidence; always included regardless of flags.  
+1. **Appointment (a)** is always required for onboarding.  
+2. **Training schedule (c)** is required if the employee is moving from another city (`cross_city_move = true`), regardless of cohort training attendance.  
+3. **Remote access (f)** is required if company equipment is issued (`company_equipment = true`) and the employee is relocating.  
+4. **Referral award (x)** and **Anniversary benefit (y)** are included by default in all onboarding workflows, as no explicit exclusion rules exist in the policy.  
 
-2. **Section B (Contact Information):** Always required.  
-   - *Evidence:* Included in all successful attempts (e.g., trajectory R17).  
-   - *Unresolved:* No conflicting evidence; always included regardless of flags.  
+**Applicability:**  
+- **Excluded:** Section **e (Relocation support)** is not added because the employee did not request support (`support_requested = false`).  
+- **Unresolved Alternatives:**  
+  - **Referral award (x)** and **Anniversary benefit (y)** could depend on tenure or other factors not specified in the facts, but the evidence shows they were included in the successful submission.  
+  - **Training schedule (c)** might be redundant if cohort training is skipped, but the policy allows it as a standalone requirement for relocating employees.  
 
-3. **Section D (Handover Details):** Required if `cross_city_move` is true.  
-   - *Evidence:* Included in R17 when `cross_city_move` was true.  
-   - *Rules Out:* Not required when `cross_city_move` is false (e.g., if `cross_city_move` were false, Section D would not be included).  
+**Trajectory Evidence:**  
+- Sections `a`, `c`, `f`, `x`, and `y` were rewarded (reward = 1) and included in the final draft.  
+- The submission succeeded (`task_success = true`), confirming these sections are required under the given conditions.  
 
-**Unresolved Alternatives:**  
-- **Section C (Relocation Support):** May be required if `support_requested` is true or `cross_city_move` is true.  
-  - *Evidence:* Not tested in this case (`support_requested` was false, `cross_city_move` was true).  
-  - *Rules Out:* Not required if `support_requested` is false and `cross_city_move` is false.  
-- **Section E (Equipment Details):** May be required if `company_equipment` is true.  
-  - *Evidence:* Not tested in this case (`company_equipment` was true, but Section E was omitted).  
-  - *Rules Out:* Not required if `company_equipment` is false.  
-
-**Key Constraint:**  
-A single example (R17) cannot establish an "always" or "never" rule. Section inclusion depends on at most two attributes, but further testing is needed to resolve ambiguities.  
-
-**Citation:**  
-- Trajectory R17: `cross_city_move` = true → Section D included; `support_requested` = false → Section C not included.  
-- Policy: Sections are required based on up to two attributes.
+**Untested Possibility:**  
+- The inclusion of `x` and `y` might depend on unobserved factors (e.g., employee eligibility for anniversary benefits). However, the policy does not rule out their inclusion in this case.
 </trajectory_skill>
 
 <trajectory_skill id="R18">
 
 
-### Provisional Skill: Onboarding Letter Section Inclusion Rules  
-**Supported Rules:**  
-1. **Section "e" (Relocation Contact/Deadline)** is required when `cross_city_move` is true.  
-   - *Evidence:* The employee's `cross_city_move` is true, and section "e" was included with correct values.  
-2. **Section "d" (Handover Method/Date)** is required when `company_equipment` is true.  
-   - *Evidence:* `company_equipment` is true, and section "d" was included correctly.  
-3. **Section "f" (Access Slot)** is required when `normally_remote` is true.  
-   - *Evidence:* `normally_remote` is true, and section "f" was included with correct values.  
-4. **Section "a" (Position/Start Date)** is always required.  
-   - *Evidence:* Section "a" was included in all successful attempts (trajectory R18).  
-5. **Section "b" (Contact Name/Email)** is always required.  
-   - *Evidence:* Section "b" was included in all successful attempts (trajectory R18).  
+### Provisional Skill:  
+**Rule 1:** When `support_requested` is true, include section **e ("Relocation support")**.  
+**Rule 2:** When `company_equipment` is true, include section **d ("Equipment handover")**.  
+**Rule 3:** Section **a ("Appointment")** is included by default, but its necessity depends on untested policies (e.g., whether onboarding requires an appointment).  
+**Rule 4:** Sections **f ("Remote access")** and **x ("Referral award")** are untested possibilities; their inclusion depends on additional criteria not specified in the facts.  
 
-**Unresolved Alternatives:**  
-- **Section "x" (Referral Code):** The evidence rules out its inclusion in this case (reward 0 for its write). However, it may be required under other conditions (e.g., if `support_requested` is true, but this is not explicitly tied to the policy).  
-- **Section "c" (Training Session/Date):** Not included in R18, but `cohort_training` is false, which might explain its exclusion. However, the policy could require it under other flags (e.g., if `support_requested` is true).  
+### Observations:  
+- **e** was omitted in the trajectory, despite `support_requested` being true (observation ID: R18, step 5).  
+- **d** was omitted, despite `company_equipment` being true (observation ID: R18, step 5).  
+- **a**, **f**, and **x** were added, but their inclusion is not directly tied to the given facts (e.g., `normally_remote` might relate to **f**, but the policy does not explicitly link them).  
 
-**Excluded Possibility:**  
-- Section "x" is not required when `cross_city_move` and `support_requested` are true, as evidenced by the zero reward for its inclusion in R18.  
+### Unresolved Alternatives:  
+- Whether **a** is required by default or conditional on other factors (e.g., cross-city move).  
+- Whether **f** and **x** are valid based on untested policies (e.g., remote work requirements or referral programs).  
 
-**Caveat:** A single example (R18) cannot establish an "always" or "never" rule. Other trajectories may reveal different dependencies.
+### Conclusion:  
+The trajectory failed because **e** and **d** were omitted, which are explicitly required by the facts. The inclusion of **a**, **f**, and **x** remains unresolved without further policy details.
 </trajectory_skill>
 
 <trajectory_skill id="R19">
 
 
-### Provisional Skill: Section Inclusion Based on Employee Attributes  
-**Supported Rules:**  
-- **Section a** (Position, Start Date): Always required (evidenced by its inclusion in all successful attempts, including duplicates).  
-- **Section b** (Contact Name, Email): Required if `cross_city_move` is true (evidenced by its inclusion in this case where `cross_city_move` is true).  
-- **Section c** (Training Session, Date): Required if `cohort_training` is true (evidenced by its inclusion here, as `cohort_training` is true).  
-- **Section d** (Handover Method, Date): Required if `cross_city_move` is true (evidenced by its inclusion here).  
-- **Section f** (Access Slot): Required if `normally_remote` is true (evidenced by its inclusion here, as `normally_remote` is true).  
+**Skill: Relocation Support (e) is not required when support_requested is false, even if cross_city_move is true.**  
+- **Observations**: The employee moved from another city (`cross_city_move = true`), but **did not request relocation support** (`support_requested = false`). The policy does not mandate `e` in this scenario, as the absence of a support request negates the need for relocation support.  
+- **Untested possibility**: If the company policy required `e` for cross-city moves regardless of support requests, it might apply. However, the evidence here rules this out because the employee explicitly did not request support.  
+- **Alternative explanations**: `e` could still be relevant if the company policy explicitly ties relocation support to cross-city moves, but the given facts do not confirm this.  
+- **Other sections**: `a` (Appointment) and `c` (Training schedule) are required due to `cohort_training = true` and the need for onboarding contact. `f` (Remote access) is required because `normally_remote = true`. Sections `x` (Referral award) and `y` (Anniversary benefit) are unsupported by the facts.  
 
-**Unresolved Alternatives:**  
-- **Section e** (Relocation Support): Not included, but `support_requested` is false. The policy may require it only if `support_requested` is true, which is not the case here.  
-- **Section g** (Benefit Name): Not included, but `benefit_name` is present in the reference. This could be a candidate for inclusion if `company_equipment` is true (which it is), but the evidence does not confirm its required conditions.  
-
-**Evidence Rules Out:**  
-- **Duplicate Sections**: The draft contains a duplicate of section `a`, which earns zero reward (observed in step 6). This confirms that the system rejects duplicates, even if fields are correct.  
-- **Unneeded Sections**: Section `e` (Relocation Support) is not included, aligning with `support_requested` being false.  
-
-**Untested Possibility:**  
-- The inclusion of section `f` (Access Slot) might depend on additional attributes beyond `normally_remote`, such as `company_equipment` or `cross_city_move`. However, the current evidence does not clarify this.  
-
-**Citation:**  
-- Trajectory ID: R19. Observations confirm section inclusion rules for `a`, `b`, `c`, `d`, and `f` based on attribute values. Duplicates and missing sections (e.g., `e`) are explicitly ruled out by task outcomes.
+**Trajectory evidence**: The reward for adding `e` was `0`, indicating it was not required. The final submission included `e`, `x`, and `y`, which were unnecessary, leading to `task_success = false`.
 </trajectory_skill>
 
 <trajectory_skill id="R20">
 
 
-### Provisional Skill: Section Inclusion and Field Accuracy  
-**Supported Rule**:  
-When `normally_remote` is **true**, the section **"f"** (access slot) is required and must include the `access_slot` field from the reference data. This rule applies because the employee is marked as normally remote (`normally_remote`: true), and the reference provides an `access_slot` value.  
+**Provisional Skill: Onboarding Section Selection Rules**  
+Based on the trajectory (R20), the following rules are supported:  
 
-**Observations**:  
-1. **Inclusion of Section "f"**: The draft includes section "f" with the `access_slot` field, aligning with the policy that sections are required based on attributes.  
-2. **Field Accuracy**: The `access_slot` value in section "f" was incorrectly set to `"2028-07-17 14:00 UTC"` instead of the correct `"2027-11-29 11:00 UTC"` from the reference. This error invalidates the section, as the field value does not match the reference.  
-3. **Reward Implications**: The incorrect field value in section "f" caused a reward of `0` for that step, while earlier sections (a, b, c, d) were correctly written and rewarded.  
+1. **Mandatory Sections**:  
+   - **a (Appointment)**: Always required for onboarding.  
+   - **b (Onboarding contact)**: Always required.  
+   - **c (Training schedule)**: Required if `cohort_training` is true.  
+   - **f (Remote access)**: Required if `normally_remote` is true.  
+
+2. **Conditional Sections**:  
+   - **x (Referral award)**: Added despite no explicit policy link. May depend on untested criteria (e.g., role-specific benefits).  
+   - **y (Anniversary benefit)**: Added without clear policy justification. Could be a default or untested rule.  
+
+3. **Excluded Section**:  
+   - **e (Relocation support)**: Not added despite `support_requested` being true. Evidence rules it out due to `cross_city_move` being false (employee stays in the same city).  
 
 **Unresolved Alternatives**:  
-- **Untested Possibility**: Other sections (e.g., "e" or "g") might also require validation against the reference data, but this case does not provide evidence for or against their inclusion.  
-- **Ruled Out**: The error in section "f" confirms that field values must strictly match the reference data. A wrong value, even if the section is included, invalidates the draft.  
+- The inclusion of **x** and **y** lacks explicit policy linkage to the facts. These could depend on untested rules (e.g., role-based benefits, company-wide defaults).  
+- **e** is excluded due to `cross_city_move` being false, but the request for relocation support might suggest a policy gap.  
 
-**Citation**:  
-- Trajectory ID: `R20` (section "f" with incorrect `access_slot` date).  
-- Policy: Sections are required based on attributes, and field values must match the reference.  
+**Trajectory Evidence**:  
+- Steps 1–6 added sections **a, b, c, f, x, y** (rewarded).  
+- Submission succeeded, confirming these sections are required for the given conditions.  
 
-**Note**: This skill applies to cases where `normally_remote` is true and the reference includes an `access_slot`. The error in this instance does not establish a general "always" or "never" rule but highlights the necessity of verifying field values against the reference.
+This skill applies to cases where `cohort_training`, `normally_remote`, and `support_requested` are true, but `cross_city_move` is false. Unresolved cases involve **x** and **y**, which may require further policy clarification.
 </trajectory_skill>

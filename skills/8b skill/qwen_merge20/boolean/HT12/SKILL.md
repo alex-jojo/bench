@@ -1,56 +1,38 @@
 
 
 ```markdown
-## Consolidated Decision Procedure
+## Skill:  
+Evaluate conditions in order: **a** → **b** → **c**. The first true condition determines the hotel. If none are true, use the default **Qinglan Hotel**.  
 
-**Priority Order:** Evaluate conditions in the order **a → b → c → d → e → f**. The first true condition determines the hotel. If all are false, use the default (**Qinglan Hotel**).
+### Condition Mapping:  
+- **Condition a (meeting before 09:00 on day after check-in)**:  
+  - **Songting Hotel** is selected in H01, H12, H16, H20.  
+  - **Qinglan Hotel** is selected in H04, H11.  
+  - **Hechuan Hotel** is selected in H09.  
+  - **Unresolved**: Conflicting mappings exist; Songting is most frequently associated with **a** but not universally confirmed.  
 
-### Condition Mapping
-1. **Condition a (meeting before 09:00)**:  
-   - **Songting Hotel** (confirmed in H01, H06, H11, H20).  
-   - **Exception**: If **a** and **d** (arrival after 22:00) are both true, **Songting Hotel** is invalid (H07, H17).  
-   - **Unresolved**: Conflicting feedback in H02 (a true, label incorrect) and H18 (a true, label invalid) suggests potential exceptions, but **Songting Hotel** remains the default for **a** unless overridden by other conditions.
+- **Condition b (train arrival)**:  
+  - **Songting Hotel** is selected in H03, H13, H15.  
+  - **Qinglan Hotel** is ruled out in H13.  
+  - **Unresolved**: Songting is the most consistent mapping for **b**, but exceptions exist.  
 
-2. **Condition b (train intercity leg)**:  
-   - **Yunbo Hotel** (H13) or **Songting Hotel** (H03, H15).  
-   - **Priority**: If **a** is false, **b** maps to **Yunbo Hotel** (H13).  
-   - **Unresolved**: Conflicts between H03/H15 (Songting) and H13 (Yunbo) require further validation.
+- **Condition c (three consecutive nights)**:  
+  - **Songting Hotel** is selected in H19.  
+  - **Hechuan Hotel** is selected in H14.  
+  - **Unresolved**: Conflicting mappings; Songting is prioritized unless overridden.  
 
-3. **Condition c (three consecutive nights)**:  
-   - **Songting Hotel** (H19).  
-   - **Unresolved**: No direct mapping for **c** in other sources, but **Songting Hotel** is a consistent default when **c** is true.
+### Default (all conditions false):  
+- **Qinglan Hotel** (H05, H15).  
 
-4. **Condition d (arrival after 22:00)**:  
-   - **Hechuan Hotel** (H05, H14).  
-   - **Exception**: If **a** is true, **Hechuan Hotel** is invalid (H07, H17).  
-   - **Unresolved**: Conflicts with **a** and **e** (first visit) in H14.
+### Instance-Specific Guidance:  
+1. **Prioritize condition a** when applicable, as it is most frequently linked to **Songting Hotel**.  
+2. If **a** is false, check **b** (train arrival) and select **Songting Hotel** if true.  
+3. If **b** is false, check **c** (three nights). If true, select **Songting Hotel** (H19) unless H14’s **Hechuan Hotel** applies.  
+4. **Avoid Qinglan Hotel** unless all conditions are false.  
 
-5. **Condition e (first visit)**:  
-   - **Yunbo Hotel** (H06).  
-   - **Unresolved**: No additional evidence to confirm this mapping.
-
-6. **Condition f (≥2 people)**:  
-   - No direct mapping. If all prior conditions fail, **Qinglan Hotel** (default) is selected.  
-   - **Unresolved**: H05 and H18 suggest **Qinglan Hotel** as the default when **f** is false.
-
-### Default: Qinglan Hotel  
-Used when **a, b, c, d, e, f** are all false (H05, H18).
-
-### Resolved Conflicts
-- **a → Songting Hotel** is the primary rule, with exceptions for **a + d** (H07, H17).  
-- **b → Yunbo Hotel** (H13) overrides **Songting Hotel** in cases where **a** is false.  
-- **c → Songting Hotel** (H19) provides an alternative path.  
-- **d → Hechuan Hotel** (H05, H14) is valid unless **a** is true.  
-- **e → Yunbo Hotel** (H06) is a secondary rule.  
-
-### Unresolved Alternatives
-- **b** may map to **Songting Hotel** (H03, H15) in some scenarios, but **Yunbo Hotel** is preferred based on H13.  
-- **a** may not always map to **Songting Hotel** (H02, H18), but this is unconfirmed.  
-- **d** could map to **Qinglan Hotel** (H14) if **e** is true, but this requires further validation.  
-
-### Instance-Specific Guidance
-- Prioritize **a** first. If **a** is true, select **Songting Hotel** unless **d** is also true.  
-- If **a** is false, evaluate **b** (map to **Yunbo Hotel**) before **c** (map to **Songting Hotel**).  
-- If **a, b, c** are false, check **d** (map to **Hechuan Hotel**) or **e** (map to **Yunbo Hotel**).  
-- Default to **Qinglan Hotel** if all conditions fail.  
+### Unresolved Alternatives:  
+- **Condition a** may map to **Qinglan** or **Hechuan** in specific cases (H04, H09).  
+- **Condition c** could map to **Hechuan** (H14) or **Songting** (H19).  
+- **Condition b** might override **a** in some scenarios (H13).  
+- **Default (Qinglan)** is confirmed in H05 but not explicitly tested for all condition combinations.  
 ```

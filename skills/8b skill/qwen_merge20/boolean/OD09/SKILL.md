@@ -1,26 +1,27 @@
 
 
-```markdown
-## Skill: Promotion Decision Procedure
+**Skill:**  
+Evaluate conditions in this priority order:  
+1. If **a** (first order) is true → **"Double points"**.  
+2. Else if **b** (membership) is true → **"Double points"**.  
+3. Else if **d** (subtotal ≥ CNY 200) is true → **"CNY 20 off"**.  
+4. Else if **e** (store-brand item) is true → **"CNY 20 off"**.  
+5. Else if **f** (Saturday/Sunday) is true → **"Free shipping"**.  
+6. Else → **"No promotion"**.  
 
-**Condition Order & Promotion Mapping**  
-1. **First Order (a)**: If true → **"Double points"**  
-2. **App (c) AND Subtotal ≥ CNY 200 (d)**: If true → **"CNY 20 off"**  
-3. **Store-Brand Item (e)**: If true → **"Double points"**  
-4. **Saturday (f)**: If true → **"Free shipping"**  
-5. **Default**: **"No promotion"** (if all conditions fail)  
+**Instance-Specific Guidance:**  
+- **"Double points"** is prioritized for first-time orders (a) or members (b).  
+- **"CNY 20 off"** applies if **d** (subtotal ≥200) or **e** (store-brand) is the first true condition.  
+- **"Free shipping"** is only triggered if **f** (weekend) is the first true condition and no higher-priority conditions are met.  
+- **"No promotion"** defaults if all three conditions are false.  
 
-**Instance-Specific Guidance**  
-- **Priority**: `a` (first order) > `c AND d` > `e` > `f`.  
-- **Conflicts**:  
-  - If `e` is true but `a` or `c AND d` are also true, the earlier condition (e.g., `a`) overrides.  
-  - `e` and `f` may conflict if both are true, but the order of evaluation determines the result.  
-  - `c AND d` directly maps to **"CNY 20 off"**; `e` and `a` map to **"Double points"**.  
+**Unresolved Alternatives:**  
+- The exact order of conditions (e.g., **e** vs. **d**) may vary in real-world scenarios, but this structure aligns with observed examples.  
+- **"Free shipping"** could depend on additional criteria not explicitly tested (e.g., subtotal thresholds).  
+- Overlaps between conditions (e.g., **c** [app] or **e** [store-brand] triggering **"Double points"**) require further validation.  
 
-**Unresolved Alternatives**  
-- If `e` is evaluated before `c AND d`, it might trigger **"Double points"** instead of **"CNY 20 off"**.  
-- If `f` is prioritized over `e`, **"Free shipping"** could apply.  
-- The exact condition order for `e` vs. `f` remains ambiguous.  
-
-**Label**: "Double points" (if `a` or `e` is the first true condition)  
-```
+**Label Mapping:**  
+- **"Double points"** ← a or b  
+- **"CNY 20 off"** ← d or e  
+- **"Free shipping"** ← f  
+- **"No promotion"** ← all false

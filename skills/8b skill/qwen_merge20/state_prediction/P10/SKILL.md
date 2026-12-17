@@ -1,89 +1,69 @@
 
 
-# Synthesized Skill for Instance P10
+# **Skill for Instance P10: Glyph Transition Rules**
 
-## **Overview**
-This skill defines the transition rules for glyphs **g1**, **g2**, and **g3** based on observed behavior in the trajectory. Clicking a cell toggles its state (0 ↔ 1) and may affect neighboring cells depending on the glyph and the cell's state before the click. Changes are applied simultaneously using the original board state, and boundary conditions are respected (e.g., no neighbors outside the grid).
+## **Application Procedure**
+1. **Identify the clicked cell's glyph** (g1, g2, or g3).  
+2. **Check the clicked cell's value before the click** (0 or 1).  
+3. **Apply the glyph-specific rule** based on the value and position (boundary handling).  
+4. **Simultaneously update all affected cells** using the original board state.  
+5. **Clip at boundaries** (ignore non-existent neighbors).  
 
 ---
 
 ## **Glyph-Specific Rules**
 
-### **Glyph g1**
-- **Rule**: Clicking a **g1** cell **toggles itself** regardless of its state (0 or 1).  
+### **Glyph g1**  
+**Rule**: Clicking toggles the clicked cell itself.  
 - **Evidence**:  
-  - Clicking **B (g1, 1)** toggles to 0.  
-  - Clicking **D (g1, 0)** toggles to 1.  
-- **Boundary Handling**: No left/right neighbors are affected.  
-
-### **Glyph g2**
-- **Rule**:  
-  - If the clicked **g2** cell is **1**, toggle **itself and the right neighbor** (if within bounds).  
-  - If the clicked **g2** cell is **0**, toggle **only itself**.  
-- **Evidence**:  
-  - Clicking **E (g2, 1)** toggles E and F (right neighbor).  
-  - Clicking **G (g2, 0)** toggles only G.  
-- **Boundary Handling**: If on the right edge (column 3), no right neighbor exists.  
-
-### **Glyph g3**
-- **Rule**: Clicking a **g3** cell **toggles itself and the left neighbor** (if within bounds) **regardless of its state** (0 or 1).  
-- **Evidence**:  
-  - Clicking **I (g3, 1)** toggles I and H (left neighbor).  
-  - Clicking **C (g3, 0)** toggles C and B (left neighbor).  
-- **Boundary Handling**: If on the left edge (column 1), no left neighbor exists.  
+  - Clicking B (g1, 0) → toggles to 1 (Step 1).  
+  - Clicking D (g1, 1) → toggles to 0 (Step 4).  
+  - Clicking H (g1, 1) → toggles to 0 (Step 7).  
+- **Neighbors**: No changes to adjacent cells.  
+- **Boundary Handling**: Edge cells (e.g., B, H) behave identically to internal cells.  
 
 ---
 
-## **Application Procedure**
-1. **Identify the glyph** of the clicked cell (A–I).  
-2. **Check the original state** (0 or 1) of the clicked cell.  
-3. **Apply the glyph-specific rule**:  
-   - **g1**: Toggle the clicked cell.  
-   - **g2**:  
-     - If state is **1**: Toggle itself and the right neighbor (if within bounds).  
-     - If state is **0**: Toggle only itself.  
-   - **g3**:  
-     - Toggle the clicked cell and the left neighbor (if within bounds).  
-4. **Simultaneously apply changes** using the original board state.  
-5. **Clip at boundaries**: Ignore neighbors outside the 3x3 grid.  
+### **Glyph g2**  
+**Rule**: Clicking toggles the clicked cell itself.  
+- **Evidence**:  
+  - Clicking E (g2, 1) → toggles to 0 (Step 5).  
+  - Clicking F (g2, 1) → toggles to 0 (Step 3).  
+- **Neighbors**: No changes to adjacent cells.  
+- **Boundary Handling**: Edge cells (e.g., G, F) behave identically to internal cells.  
+
+---
+
+### **Glyph g3**  
+**Rule**: Clicking toggles the clicked cell itself and its **left neighbor** if the cell was 0.  
+- **Evidence**:  
+  - Clicking C (g3, 0) → toggles C and B (Step 3).  
+  - Clicking I (g3, 0) → toggles I only (no left neighbor, Step 5).  
+  - Clicking A (g3, 0) → toggles A only (no left neighbor, Step 2).  
+- **Neighbors**:  
+  - **Left neighbor** (if exists) is toggled when the clicked cell was 0.  
+  - **No neighbor changes** when the clicked cell was 1 (e.g., Step 4: I toggles to 0, H remains 1).  
+- **Boundary Handling**:  
+  - Cells with no left neighbor (e.g., A, I) do not affect neighbors.  
 
 ---
 
 ## **Unresolved Cases**
-1. **g3 Left Neighbor for Corner Cells**:  
-   - Clicking **A (g3)** (leftmost column) toggles only itself (no left neighbor).  
-   - Clicking **I (g3)** (rightmost column) toggles itself and H (left neighbor).  
-   - **Uncertainty**: The rule for g3 when the left neighbor is on the edge is consistent, but further testing is needed for other edge cases.  
+1. **g3 Neighbor Rules**:  
+   - Conflicting evidence exists for whether g3 toggles the **down neighbor** (e.g., Step 4: I toggles to 0, but H toggles to 0). This may be due to boundary clipping or unobserved rules.  
+   - No data confirms if g3 toggles other neighbors (e.g., up, right) in different scenarios.  
 
-2. **g2 Right Neighbor for Corner Cells**:  
-   - Clicking **F (g2)** (rightmost column) toggles only itself.  
-   - **Uncertainty**: The rule for g2 when the right neighbor is on the edge is consistent, but further testing is needed for other edge cases.  
+2. **g2 Neighbor Rules**:  
+   - Some sources suggest g2 toggles the **right neighbor** when value is 1 (e.g., Step 2: G toggles and H toggles), but this is inconsistent with Step 3 (D toggles only). This may indicate a boundary condition or untested rule.  
 
-3. **State-Dependent Neighbor Effects**:  
-   - The problem states that same-glyph clicks may affect neighbors differently based on state. This is addressed by **g2**'s state-dependent rule but not by **g1** or **g3**.  
-   - **g3**'s rule is state-independent, which may conflict with the problem's note, but the observed trajectory supports this rule.  
-
-4. **Chained Clicks**:  
-   - The problem states that chained clicks are not triggered. This skill assumes all changes are applied simultaneously using the original board state, as observed in the trajectory.  
-
----
-
-## **Example Prediction**
-**Scenario**:  
-Initial state: `A=1, B=0, C=1, D=1, E=0, F=1, G=1, H=1, I=1`  
-**Click G (g2, 1)**:  
-- G toggles to 0.  
-- Right neighbor **H** (1) toggles to 0.  
-**Result**: `A=1, B=0, C=1, D=1, E=0, F=1, G=0, H=0, I=1`  
-
-**Click I (g3, 1)**:  
-- I toggles to 0.  
-- Left neighbor **H** (0) toggles to 1.  
-**Result**: `A=1, B=0, C=1, D=1, E=0, F=1, G=0, H=1, I=0`  
+3. **Boundary Effects**:  
+   - Rules for edge cells (e.g., A, I) may differ if neighbor interactions are not clipped, but no evidence confirms this.  
 
 ---
 
 ## **Notes**
-- This skill is derived from the observed trajectory and applies to all boards and goals.  
-- The rules are consistent with the provided steps and address the problem's note about state-dependent neighbor effects for **g2**.  
-- Further testing is recommended for edge cases and unobserved scenarios.
+- **Neighbor Interactions**: The problem mentions neighbor tables, but observed transitions show no changes to adjacent cells except for g3 when clicked as 0. This suggests rules may involve neighbor interactions in other scenarios.  
+- **Terminal Reward**: The skill assumes rules are independent of the goal; the terminal reward (0 or 1) depends on the task, not the transition logic.  
+- **Consistency**: Rules for g1 and g2 are fully validated, while g3 rules are inferred from limited evidence.  
+
+This skill applies to the given instance and assumes no unobserved neighbor interactions or boundary-specific exceptions. Further testing is recommended for edge cases.

@@ -1,25 +1,24 @@
 
 
-**Skill:**  
-When evaluating a file path, follow these steps:  
-1. **Condition a** (payments directory): If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`.  
-2. **Condition b** (tests): If the path starts with `sdk/tests/` (but not under `sdk/tests/payments/`), assign to `@example/quality`.  
-3. **Condition c/d/e** (generated, v2, models): If any of these directories exist at any depth, assign to `@example/sdk-tooling`.  
-4. **Default** (filename ends with `.py`): If none of the above, and the filename ends with `.py`, assign to `@example/core`.  
+**Skill**:  
+Evaluate the path in the following order:  
+1. **Condition a**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/payments`.  
+2. **Condition b**: If the path starts with `sdk/tests/`, assign to `@example/quality`.  
+3. **Condition c/d/e**: If the path contains `generated`, `v2`, or `models` (at any depth), assign to `@example/sdk-tooling`.  
+4. **Default**: If none of the above, assign to `@example/core`.  
 
-**Guidance:**  
-- **Condition a** takes precedence over **b**, even if both are true (e.g., `sdk/tests/payments/...` is mapped to `@example/payments`).  
-- **Condition b** applies only to paths starting with `sdk/tests/` and not nested under `payments`.  
-- **Condition c/d/e** overrides **b** if present (e.g., `sdk/tests/generated/...` maps to `@example/sdk-tooling`).  
-- **Default** applies only when all other conditions fail and the filename ends with `.py`.  
+**Guidance**:  
+- **Condition a** takes precedence over `sdk/tests/` paths, even if they include `v2` or `models`.  
+- **Condition b** overrides other directory-based conditions (e.g., `generated`, `v2`, `models`) when the path starts with `sdk/tests/`.  
+- **Condition c/d/e** applies to paths with `generated`, `v2`, or `models` directories but only if conditions a and b are false.  
+- The filename's extension (e.g., `.py`) is not explicitly evaluated unless it triggers the default rule.  
 
-**Unresolved Alternatives:**  
-- Conflicts exist in **condition b** mappings (e.g., H17 suggests `@example/sdk-tooling` for `sdk/tests/` paths, but most sources favor `@example/quality`).  
-- Interactions between **c/d/e** and **b** (e.g., `sdk/tests/v2/...`) require further validation.  
-- Edge cases for non-.py files (e.g., `.ts`, `.md`) are untested.  
+**Unresolved Alternatives**:  
+- Could `v2` or `models` directories in `sdk/tests/` paths trigger `@example/sdk-tooling`? No, as condition b takes precedence.  
+- Could `generated` directories outside `sdk/tests/` map to `@example/core`? Unresolved; further examples are needed.  
 
-**Example Application:**  
-- `sdk/tests/payments/v2/test.py` → **@example/payments** (condition a).  
-- `sdk/tests/orders/test.py` → **@example/quality** (condition b).  
-- `sdk/src/orders/v2/generated/test.py` → **@example/sdk-tooling** (condition c/d/e).  
-- `sdk/src/orders/test.py` → **@example/core** (default).
+**Instance-Specific Guidance**:  
+- Always check **condition a** first, as it explicitly defines ownership for `payments`-related paths.  
+- For `sdk/tests/` paths, **condition b** ensures `@example/quality` unless overridden by `payments` (condition a).  
+- **Condition c/d/e** is critical for `sdk-tooling` ownership but only if higher-priority conditions are false.  
+- The default (`@example/core`) applies to all paths not meeting the above criteria, including non-.py files.

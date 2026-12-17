@@ -1,76 +1,51 @@
 
 
-```markdown
-# Financial Data Processing Skill for Deliverables
+# Markdown Skill: Task Execution for Worksheet Deliverables
 
 ## Application Procedure
-1. **Inspect Initial State**  
-   Use `inspect` to determine available outputs in `starting_stock` and identify missing prerequisites.  
-   - If `dictionary_attached` is not present, apply `load_dictionary` first.  
-   - If `source_rows` or `mapped_rows` are required, ensure `expand_account`, `expand_store`, and `expand_period` are applied to unlock data.  
-   - Check for pre-existing expanded groups (e.g., `account_expanded`) to avoid redundant steps.  
-
-2. **Determine Deliverable Type**  
-   Based on the target output, follow these rules:  
-   - **`account_expanded`**: Apply `expand_account` directly.  
-   - **`store_expanded`**: Apply `expand_store` after ensuring `dictionary_attached` is available.  
-   - **`period_expanded`**: Apply `expand_period` after unlocking `source_rows` via required expansions.  
-   - **`mapped_rows`**:  
-     - Load `dictionary_attached` (if missing).  
-     - Expand `store_expanded` and `period_expanded` (if not already present).  
-     - Apply `map_lines` using `account_index` (if available).  
-   - **`store_totals`**:  
-     - Load `dictionary_attached` (if missing).  
-     - Expand `store_expanded` and `period_expanded` (if not already present).  
-     - Apply `map_lines` and `aggregate` in sequence.  
-   - **`dictionary_attached`**: Apply `load_dictionary` if not present in `starting_stock`.  
-   - **`source_rows`**: Expand `account`, `store`, and `period` groups in sequence.  
-
-3. **Publish When Ready**  
-   - Confirm the deliverable output (e.g., `store_totals`, `mapped_rows`) is in `available_outputs`.  
-   - Apply `publish` only after all prerequisites are met.  
-
----
+1. **Inspect** the worksheet to determine available outputs and required deliverables.
+2. **Check prerequisites**: If `dictionary_attached` is needed, call `load_dictionary` first.
+3. **Expand groups** if required outputs (e.g., `account_expanded`, `store_expanded`, `period_expanded`) are missing.
+4. **Map lines** if `mapped_rows` is required, ensuring `dictionary_attached` and `source_rows` are present.
+5. **Aggregate** if `store_totals` is needed, requiring `mapped_rows` and `store_expanded`.
+6. **Publish** only when the worksheet meets the deliverable, confirming all required outputs are available.
 
 ## Conditional Rules
-- **Prerequisite Checks**:  
-  - `map_lines` requires `dictionary_attached`, `account_index`, and `source_rows` (if not pre-supplied).  
-  - `aggregate` requires `mapped_rows` to generate `store_totals`.  
-  - `expand_period` depends on `source_rows` being unlocked via prior expansions.  
-  - `expand_store` must follow `dictionary_attached` and `account_index` if dependencies are missing.  
+- **If target is `account_expanded`** and `base_worksheet` is present:
+  - Call `expand_account` directly. Publication is valid immediately.
+- **If target is `store_expanded`** and `base_worksheet` is present:
+  - Call `expand_store` directly. Publication is valid immediately.
+- **If target is `period_expanded`** and `base_worksheet` is present:
+  - Call `expand_period` directly. Publication is valid immediately.
+- **If target is `dictionary_attached`** and `account_index` is in `starting_stock`:
+  - Call `load_dictionary` immediately. Confirm via `inspect` before publishing.
+- **If target is `mapped_rows`**:
+  - Ensure `dictionary_attached` is present. If not, call `load_dictionary`.
+  - If `source_rows` is missing, expand `period` (or other groups as needed).
+  - Call `map_lines` to generate `mapped_rows`. Publish if deliverable is met.
+- **If target is `store_totals`**:
+  - Ensure `mapped_rows` and `store_expanded` are present.
+  - Call `aggregate` to generate `store_totals`. Publish upon completion.
+- **If target is `source_rows`**:
+  - Expand `account`, `store`, and `period` groups in any order. Publication is valid after all expansions.
 
-- **Single-Use Constraints**:  
-  - Reapplying a tool (e.g., `expand_account`) after it has been used voids the candidate.  
-  - Missing prerequisites (e.g., `dictionary_attached`) irreversibly block downstream steps.  
-
-- **Precedence Rules**:  
-  - `load_dictionary` must precede `map_lines` and `index_accounts`.  
-  - `expand_period` must occur before `map_lines` if `source_rows` are not pre-supplied.  
-  - `index_accounts` requires `account_expanded` or `account_index` to be available.  
-
----
+## Resolved Conflicts
+- **`expand_account` vs. `map_lines`**: `expand_account` alone satisfies `account_expanded` deliverables. `map_lines` is required only for `mapped_rows`.
+- **`load_dictionary` vs. `index_accounts`**: `load_dictionary` is sufficient for `dictionary_attached` if `account_index` is present. `index_accounts` is required only if `account_index` is missing.
+- **`expand_period` vs. `source_rows`**: `expand_period` generates `period_expanded`, but `source_rows` may require additional steps (unresolved).
 
 ## Unresolved Cases
-1. **Ambiguous Prerequisites**:  
-   - The necessity of `expand_account` for `map_lines` is untested in cases where `account_index` is pre-supplied.  
-   - Whether `dictionary_attached` can be implicitly available via other tools (e.g., `index_accounts`) remains unconfirmed.  
+1. **`store_expanded` prerequisites**: Whether `account_expanded` or `period_expanded` are required for `store_expanded` remains untested.
+2. **`map_lines` failures**: If `source_rows` is missing, could alternative expansions (e.g., `account_expanded`) suffice? Uncertain.
+3. **`aggregate` dependencies**: Does `store_totals` require `mapped_rows` or `store_expanded` alone? Evidence is inconclusive.
+4. **Publication triggers**: If `source_rows` is observed but not explicitly generated, does it meet deliverable requirements? Ambiguous.
 
-2. **Order Flexibility**:  
-   - The sequence of `expand_store` vs. `expand_period` for `source_rows` is not universally validated.  
-   - Alternative workflows (e.g., `aggregate` before `map_lines`) may succeed in specific contexts but are not tested.  
+## Exceptions & Precedence
+- **Redundant steps**: If `account_expanded` is already in `starting_stock`, skip `expand_account`.
+- **Voided candidates**: Applying an operation with missing prerequisites (e.g., `map_lines` without `source_rows`) permanently voids the worksheet.
+- **Work unit limits**: If no work units remain, processing attempts have no effect, but inspection and publication are unaffected.
 
-3. **Edge Cases**:  
-   - If `dictionary_attached` is already present in `starting_stock`, `load_dictionary` is redundant but not explicitly prohibited.  
-   - Deliverables like `store_expanded` may require additional steps (e.g., `inspect`) if prerequisites are missing.  
-
-4. **Failure Scenarios**:  
-   - A failed `expand_period` (e.g., R13) does not confirm it is always required for `source_rows`—alternative paths (e.g., `map_lines` first) may work.  
-   - Voided candidates (e.g., R11) could stem from unlisted prerequisites or supplier-provided outputs.  
-
----
-
-## Notes
-- **Generalization Caution**: This skill applies to the observed instance (R12) and its dependencies. Generalization requires validation in other workflows.  
-- **Efficiency**: Skipping redundant expansions (e.g., when `account_expanded` is pre-supplied) reduces calls but may fail in other contexts.  
-- **Failure Interpretation**: A failed step (e.g., `map_lines`) indicates a missing prerequisite, not an invalid tool.  
-```
+## Output Requirements
+- **Publication** must occur only when the worksheet contains the exact deliverable (e.g., `store_totals`, `mapped_rows`).
+- **Inspection** is mandatory before critical steps (e.g., `map_lines`, `aggregate`) to confirm prerequisites.
+- **Minimal calls**: Prioritize steps that generate required outputs without redundant expansions or tool calls.

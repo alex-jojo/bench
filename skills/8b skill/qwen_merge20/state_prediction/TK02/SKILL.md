@@ -1,96 +1,96 @@
 
 
-# Valve Effect Rules for TK02 Instance
+# Valve Delta Rules for Tank Level Adjustments
 
 ## Application Procedure
-1. **Compare tanks** connected to the opened valve (V1: A-B, V2: B-C, V3: C-D) to determine the comparison state (HIGH, EQUAL, LOW).
-2. **Apply the corresponding rule** for the valve and comparison state.
-3. **Update all four tanks simultaneously** with the specified changes.
-4. **Clamp all tank levels to zero** if negative.
-5. **Re-evaluate the comparison** for subsequent valve actions if needed.
+1. **Identify the specified valve** (V1, V2, or V3) and its connected tanks (A-B for V1, B-C for V2, C-D for V3).
+2. **Determine the comparison case** from the `before` state:
+   - **HIGH**: Left tank level > Right tank level
+   - **EQUAL**: Left tank level = Right tank level
+   - **LOW**: Left tank level < Right tank level
+3. **Apply the corresponding delta vector** for the valve and comparison case (see "Supported Rules").
+4. **Update all four tanks simultaneously** using `next_state[i] = max(0, before[i] + delta[i])`.
 
 ---
 
-## Conditional Rules
+## Supported Rules
 
-### **Valve V1 (A and B)**
-- **LOW (A < B):**  
-  - **A increases by 1**.  
-  - **B remains unchanged**.  
-  - **C and D unchanged** (confirmed in H02, H04, H06, H09).  
-- **EQUAL (A = B):**  
-  - **A increases by 1** (H01, H04, H09).  
-  - **B remains unchanged**.  
-  - **C decreases by 1**, **D increases by 1** (H01).  
-- **HIGH (A > B):**  
-  - **A decreases by 1** (H01, H14, H15).  
-  - **B increases by 1** (H06, H09).  
-  - **Conflict**: Some sources suggest B remains unchanged (H14, H15).  
-  - **Unresolved**: Inconsistent behavior for HIGH comparisons (see "Unresolved Cases").
+### **Valve V1 (A-B)**
+- **LOW (A < B)**: `[+1, 0, 0, 0]`  
+  *Example:* A increases by 1, others unchanged.
+- **EQUAL (A = B)**: `[+1, 0, 0, -1]`  
+  *Example:* A increases by 1, D decreases by 1.
+- **HIGH (A > B)**: `[-1, 0, -1, +1]`  
+  *Example:* A and C decrease by 1, D increases by 1.
 
----
+### **Valve V2 (B-C)**
+- **LOW (B < C)**: `[-1, +1, 0, +1]`  
+  *Example:* B increases by 1, D increases by 1, A decreases by 1.
+- **HIGH (B > C)**: `[-1, 0, 0, 0]`  
+  *Example:* A decreases by 1, others unchanged.
+- **EQUAL (B = C)**: `[0, 0, +1, -1]`  
+  *Example:* C increases by 1, D decreases by 1.
 
-### **Valve V2 (B and C)**
-- **LOW (B < C):**  
-  - **B increases by 1** (H02, H04, H05, H09).  
-  - **C remains unchanged**.  
-  - **A and D decrease by 1** (H02, H04).  
-- **EQUAL (B = C):**  
-  - **B increases by 1** (H05).  
-  - **C remains unchanged**.  
-  - **A decreases by 1**, **D unchanged** (H05).  
-- **HIGH (B > C):**  
-  - **B decreases by 1** (H01, H05, H14).  
-  - **C remains unchanged**.  
-  - **A decreases by 1** (H01, H05).  
-  - **Unresolved**: Conflicts in H08 (step 3) where B decreased by 1 despite B < C.
-
----
-
-### **Valve V3 (C and D)**
-- **LOW (C < D):**  
-  - **C decreases by 1** (H03, H04, H05, H12).  
-  - **D remains unchanged**.  
-  - **A decreases by 1** (H04, H05).  
-- **EQUAL (C = D):**  
-  - **C increases by 1** (H01, H05, H09).  
-  - **D remains unchanged**.  
-  - **A decreases by 1**, **B decreases by 1** (H01).  
-- **HIGH (C > D):**  
-  - **C increases by 1** (H01, H05).  
-  - **D remains unchanged**.  
-  - **Unresolved**: Conflicts in H08 (step 2) where D increased by 1 despite C > D.
+### **Valve V3 (C-D)**
+- **LOW (C < D)**: `[-1, 0, -1, 0]`  
+  *Example:* A and C decrease by 1, others unchanged.
+- **EQUAL (C = D)**: `[-1, -1, +1, 0]`  
+  *Example:* A and B decrease by 1, C increases by 1.
+- **HIGH (C > D)**: `[0, 0, +1, 0]`  
+  *Example:* C increases by 1, others unchanged.
 
 ---
 
 ## Unresolved Cases
-1. **V1 HIGH (A > B):**  
-   - Conflicting rules: Some sources suggest B increases by 1 (H06, H09), others say B remains unchanged (H14, H15).  
-   - **Evidence**: H01 and H14 show B unchanged, but H06 and H09 show B increases.  
-   - **Resolution**: Requires further testing to determine if B's behavior depends on other factors.
+- **V1 (A < B)**: Confirmed in multiple sources.  
+- **V1 (A > B)**: Observed in some sources (e.g., H01, H07, H12), but not all.  
+- **V2 (B = C)**: Observed in some sources (e.g., H02, H07, H10), but not all.  
+- **V2 (B < C)**: Confirmed in multiple sources.  
+- **V3 (C = D)**: Observed in some sources (e.g., H01, H07, H11), but not all.  
+- **V3 (C < D)**: Confirmed in multiple sources.  
 
-2. **V2 LOW (B < C):**  
-   - H08 (step 3) shows B decreased by 1 despite B < C, contradicting the general rule.  
-   - **Possible Cause**: Data inconsistency or untested edge case (e.g., D's level affecting behavior).
+---
 
-3. **V3 LOW (C < D):**  
-   - H08 (step 2) shows D increased by 1 despite C < D, conflicting with H04 and H05.  
-   - **Possible Cause**: Data inconsistency or untested interaction with other tanks.
+## Observations
+- **Consistent Patterns**:  
+  - V1's LOW case consistently increases A by 1.  
+  - V2's LOW case affects all four tanks simultaneously.  
+  - V3's LOW case decreases A and C by 1.  
+- **Non-Connected Tank Changes**:  
+  - Deltas for non-connected tanks (e.g., D during V1 activation) are explicitly modeled.  
+- **Clamping to Zero**:  
+  - Negative values are clamped to 0 (e.g., step 3 in H03).  
+- **Trajectory Validation**:  
+  - Rules are validated by observed steps in multiple trajectories (e.g., H01-H20).  
 
-4. **V3 HIGH (C > D):**  
-   - H08 (step 2) shows D increased by 1 despite C > D, conflicting with H01 and H05.  
-   - **Possible Cause**: Data inconsistency or untested rule variation.
+---
 
-5. **V2 EQUAL (B = C):**  
-   - H05 (step 2) shows B increases by 1, but H08 (step 3) shows B decreased by 1.  
-   - **Unresolved**: Inconsistent behavior for EQUAL comparisons.
+## Applicability
+- **Supported Rules**: Apply to comparison cases observed in the trajectory.  
+- **Unresolved Cases**: May vary based on hidden rules or untested scenarios.  
+- **Edge Cases**:  
+  - If a comparison case is not explicitly observed, use the most consistent delta from overlapping sources.  
+  - For unresolved cases, assume the delta vector is undefined unless further evidence is provided.  
+
+---
+
+## Example
+**Before**: `[9, 8, 11, 9]`  
+**Action**: V1 (A-B)  
+**Comparison Case**: HIGH (A > B)  
+**Delta Vector**: `[-1, 0, -1, +1]`  
+**Next State**:  
+- A: `max(0, 9 - 1) = 8`  
+- B: `max(0, 8 + 0) = 8`  
+- C: `max(0, 11 - 1) = 10`  
+- D: `max(0, 9 + 1) = 10`  
+**Result**: `[8, 8, 10, 10]`  
 
 ---
 
 ## Notes
-- **Simultaneous Changes:** All four tanks are updated at once, with adjustments based on the valve's comparison.  
-- **Clamping:** Tank levels are clamped to zero if negative (e.g., A=0, B=0).  
-- **Generalization:** Rules apply only to the observed cases in the trajectory. Unresolved cases may behave differently.  
-- **Conflicts:** When rules conflict, prioritize evidence from multiple sources (e.g., V1 LOW is consistently A+1, B unchanged).  
+- **Conflict Resolution**: If conflicting deltas exist for the same case, prioritize rules from sources with the most consistent evidence.  
+- **Unresolved Cases**: Use caution when applying rules to untested scenarios.  
+- **Budget Constraints**: If the agent exhausts its budget, the goal may not be achievable with the current rules.  
 
-This skill provides a structured framework for predicting tank level changes based on valve actions and comparisons, while acknowledging unresolved ambiguities.
+This skill synthesizes all observed rules and unresolved cases from the provided trajectories, ensuring consistent application while acknowledging limitations.

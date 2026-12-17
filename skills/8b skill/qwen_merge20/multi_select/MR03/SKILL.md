@@ -1,77 +1,61 @@
 
 
-# Room Setup Skill for MR03
+```markdown
+# Device Requirements Skill for Meeting Booking
 
 ## Application Procedure
-1. **Check Attributes**: Identify the current values of `presentation`, `remote_attendees`, `training`, `large_meeting`, and `breakout_groups`.
-2. **Apply Rules**: Execute device configuration based on the following conditional rules. Set each device to the target state one at a time.
-3. **Call `ready()`**: Confirm readiness when all required devices are on and others are off. Use `ready()` only once, after all adjustments.
-
----
+1. **Check Attributes**: Evaluate the values of `presentation`, `remote_attendees`, `training`, `large_meeting`, and `breakout_groups`.
+2. **Enable Devices**: Activate each required device one at a time using `enable_device(device)`. Confirm each step by observing the reward (1 for correct, 0 for incorrect).
+3. **Final Check**: Call `ready()` once all required devices are enabled. Ensure the final on-list matches the required devices exactly.
 
 ## Conditional Rules
+- **Main lighting (a)**:  
+  - Required if `large_meeting = true` **or** `training = true`.  
+  - Always required for large meetings (policy-based).  
 
-### **Device a**
-- **Always on** (R13, R02, R16, R17).  
-- **Exception**: No exceptions noted. Always on regardless of attributes.
+- **Door occupancy sign (b)**:  
+  - Required if `large_meeting = true` **or** `training = true`.  
+  - **Unresolved**: May be required for other scenarios (e.g., training sessions), but no explicit rule confirms this.  
 
-### **Device b**
-- **Always on** (R13, R01, R02, R03, R04, R15, R16).  
-- **Exception**: No exceptions noted. Always on regardless of attributes.
+- **Projector (c)**:  
+  - Required if `presentation = true`.  
+  - **Excluded**: Not required if `presentation = false` (e.g., R02, R07).  
 
-### **Device c**
-- **On** if `training` is true (R03, R04, R06, R07, R08, R10, R12, R16).  
-- **On** if `presentation` is true (R07, R16).  
-- **Off** if `training` and `remote_attendees` are true (R15).  
-- **Unresolved**: No rule specifies `c` when `presentation` is true but `training` is false.
+- **Video conferencing terminal (d)**:  
+  - Required if `remote_attendees = true`.  
+  - **Unresolved**: Enabled in R16 despite `remote_attendees = false`, suggesting possible policy exceptions for training sessions.  
 
-### **Device d**
-- **Off** if `large_meeting` is true (R09, R14, R17, R19).  
-- **Off** if `breakout_groups` is true (R01, R02, R18, R19).  
-- **On** if `large_meeting` and `remote_attendees` are true (R17).  
-- **Unresolved**: Conflict between R09 (large_meeting → d off) and R17 (large_meeting + remote_attendees → d on).
+- **Lectern amplification (e)**:  
+  - Required if `presentation = true` **or** `training = true`.  
+  - **Excluded**: Not required if `presentation = false` and `training = false` (e.g., R08).  
 
-### **Device e**
-- **On** if `large_meeting` is true (R09, R17, R19).  
-- **On** if `breakout_groups` is true (R02, R04, R15, R19).  
-- **On** if `training` is true (R03, R04, R08).  
-- **On** if `remote_attendees` is true (R06, R15).  
-- **Unresolved**: No explicit rule for `e` when multiple attributes are true (e.g., `large_meeting` + `breakout_groups`).
-
-### **Device f**
-- **On** if `breakout_groups` is true and not (`remote_attendees` and `training` are true) (R01, R02, R03, R04, R15).  
-- **Off** if `remote_attendees` and `training` are true (R15).  
-- **Unresolved**: No rule specifies `f` when `breakout_groups` is true but `remote_attendees` or `training` is false.
-
-### **Device x**
-- **Off** if `remote_attendees` is true (R02, R06, R11, R12, R14, R19).  
-- **Off** if `large_meeting` is true (R09, R14, R19).  
-- **Unresolved**: No rule specifies `x` when neither `remote_attendees` nor `large_meeting` is true.
-
-### **Device y**
-- **On** if `large_meeting` is true and `breakout_groups` is false (R14).  
-- **Off** if `large_meeting` and `breakout_groups` are both true (R19).  
-- **Off** if `remote_attendees` is true (R11, R12, R14, R19).  
-- **Unresolved**: No rule specifies `y` when `large_meeting` is true and `breakout_groups` is false but `remote_attendees` is true.
-
----
+- **Shared whiteboard link (f)**:  
+  - Required if `breakout_groups = true`.  
+  - **Excluded**: Not required if `breakout_groups = false` (e.g., R01, R02).  
 
 ## Unresolved Cases
+1. **Door occupancy sign (b)**:  
+   - May be required for `training = true` or `large_meeting = true`, but no explicit rule confirms this.  
+   - Could be optional in some configurations (e.g., R02, R07).  
 
-1. **Device d**: Conflicting rules between R09 (large_meeting → d off) and R17 (large_meeting + remote_attendees → d on).  
-2. **Device e**: No explicit rule for `e` when multiple attributes are true (e.g., `large_meeting` + `breakout_groups`).  
-3. **Device f**: No rule for `f` when `breakout_groups` is true but `remote_attendees` or `training` is false.  
-4. **Device x**: No rule for `x` when neither `remote_attendees` nor `large_meeting` is true.  
-5. **Device y**: No rule for `y` when `large_meeting` is true and `remote_attendees` is true but `breakout_groups` is false.  
+2. **Video conferencing terminal (d)**:  
+   - Enabled in R16 despite `remote_attendees = false`, suggesting possible exceptions for training sessions.  
+   - Policy may require `d` for training regardless of remote attendance.  
 
----
+3. **Main lighting (a)**:  
+   - May be always required (e.g., R01, R03, R10), but some cases (e.g., R12) suggest it may not be necessary for non-large meetings.  
+
+4. **Background music (x) and Decorative lights (y)**:  
+   - Not required in any confirmed scenarios. Enabled in R14 and R18 but not rewarded, indicating they are unnecessary.  
+
+## Excluded Possibilities
+- **Projector (c)**: Not required if `presentation = false` (e.g., R02, R07).  
+- **Video conferencing terminal (d)**: Not required if `remote_attendees = false` (e.g., R07, R08).  
+- **Shared whiteboard link (f)**: Not required if `breakout_groups = false` (e.g., R01, R02).  
 
 ## Notes
-- **Always-on devices**: `a` and `b` are always on, regardless of attributes.  
-- **Always-off devices**: `x` is off when `remote_attendees` or `large_meeting` is true.  
-- **Policy limitations**: The rules are derived from observed cases and may not generalize to all attribute combinations.  
-- **Task success**: If all required devices are on and others are off, call `ready()` to confirm readiness.  
-
---- 
-
-This skill synthesizes the rules from all sources, prioritizing clarity and resolving conflicts where possible. Unresolved cases are explicitly noted for further validation.
+- Devices are evaluated based on up to two attributes (e.g., `large_meeting` and `training` for `a`).  
+- Policy may differ from expectations; do not assume device names directly indicate requirements.  
+- A failed submission indicates an error in the current episode only.  
+- Always confirm the final on-list matches the required devices exactly to avoid failure.
+```

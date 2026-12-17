@@ -1,57 +1,55 @@
 
 
-```markdown
-# Unified Skill: Task Execution for Financial Worksheet Processing
+# Markdown Skill: **Optimized Group Expansion and Output Generation for Deliverables**
 
 ## Application Procedure
-1. **Identify Deliverable**: Determine the target output from the work order (e.g., `period_expanded`, `store_expanded`, `account_expanded`, `account_index`, `mapped_rows`, `store_totals`, `source_rows`, `dictionary_attached`).
-2. **Check Starting Stock**: Use `inspect` to verify available outputs (e.g., `base_worksheet`, `dictionary_attached`, `source_rows`).
-3. **Apply Conditional Rules**:
-   - If deliverable is a **group expansion** (e.g., `period_expanded`, `store_expanded`, `account_expanded`), expand the corresponding group directly.
-   - If deliverable is **`account_index`**, execute `load_dictionary` → `index_accounts`.
-   - If deliverable is **`mapped_rows`**, execute `index_accounts` → `expand_account` → `map_lines`.
-   - If deliverable is **`store_totals`**, execute `index_accounts` → `map_lines` → `aggregate`.
-   - If deliverable is **`source_rows`**, expand `period`, `store`, and `account` groups if not already present.
-   - If deliverable is **`dictionary_attached`**, execute `load_dictionary`.
-4. **Publish**: Once all required outputs are available, call `publish`.
+1. **Initial Check**: Use `inspect` to confirm available outputs and starting_stock.  
+2. **Prerequisite Validation**:  
+   - If `dictionary_attached` is missing, call `load_dictionary` **before** `index_accounts`.  
+   - If `account_index` is missing, call `index_accounts` **after** `load_dictionary`.  
+3. **Group Expansion**:  
+   - If the deliverable is `store_expanded`, call `expand_store` directly.  
+   - If the deliverable is `period_expanded`, call `expand_period` directly.  
+   - If the deliverable is `account_expanded`, expand `period` → `store` → `account` sequentially.  
+4. **Mapping and Aggregation**:  
+   - If `mapped_rows` is required, execute `map_lines` **after** `index_accounts` and `expand_account`.  
+   - If `store_totals` is required, call `aggregate` **after** `map_lines`.  
+5. **Publication**:  
+   - Publish only if the required output (e.g., `store_expanded`, `mapped_rows`, `store_totals`) is available.  
+   - Avoid publishing if intermediate outputs (e.g., `account_expanded`) are missing.  
 
 ## Conditional Rules
-- **Group Expansion**:
-  - `expand_period` → `period_expanded` (if deliverable is `period_expanded`).
-  - `expand_store` → `store_expanded` (if deliverable is `store_expanded`).
-  - `expand_account` → `account_expanded` (if deliverable is `account_expanded`).
-- **Account Index**:
-  - `load_dictionary` (required if `dictionary_attached` is not in `starting_stock`).
-  - `index_accounts` (requires `dictionary_attached`).
-- **Mapped Rows**:
-  - `index_accounts` (requires `dictionary_attached`).
-  - `expand_account` (required for `map_lines`).
-  - `map_lines` (requires `source_rows` and `account_index`).
-- **Store Totals**:
-  - `index_accounts` → `map_lines` → `aggregate` (requires `source_rows` and `account_index`).
-- **Source Rows**:
-  - Expand `period`, `store`, and `account` groups if not already present.
-- **Dictionary Attachment**:
-  - `load_dictionary` (only if `dictionary_attached` is missing from `starting_stock`).
+- **Rule 1**: If `dictionary_attached` is in `starting_stock`, skip `load_dictionary` to prevent redundancy.  
+- **Rule 2**: If `store_expanded` is the target, skip expansions for `period` or `account` groups.  
+- **Rule 3**: If `account_expanded` is required, expand `period` → `store` → `account` in sequence.  
+- **Rule 4**: `map_lines` requires `source_rows` (generated via `expand_account` and `index_accounts`).  
+- **Rule 5**: `aggregate` requires `mapped_rows` as input.  
+- **Rule 6**: Directly publish if the deliverable is `period_expanded`, `store_expanded`, or `account_expanded` (no further steps needed).  
+
+## Supported Cases
+- **Case A**: Direct expansion for `store_expanded` (validated by R02).  
+- **Case B**: Sequential expansion for `account_expanded` (validated by R03).  
+- **Case C**: `index_accounts` requires `dictionary_attached` (validated by R12).  
+- **Case D**: `map_lines` fails without `source_rows` (validated by R15).  
+- **Case E**: `aggregate` fails without `mapped_rows` (validated by R17).  
 
 ## Unresolved Cases
-1. **Group Expansion Dependencies**:
-   - Expanding `store_expanded` may require prior expansions of `account_expanded` or `period_expanded` (e.g., R11).
-   - `expand_account` may void the candidate if `account_index` or `mapped_rows` are missing (R13).
-2. **Prerequisite Conflicts**:
-   - `map_lines` requires `source_rows` and `account_index` (R15, R16).
-   - `index_accounts` requires `dictionary_attached` (R12, R16).
-3. **Redundant Operations**:
-   - `load_dictionary` is unnecessary if `dictionary_attached` is already in `starting_stock` (R14).
-   - `expand_period`/`expand_store` may be optional for `source_rows` if the base worksheet includes them (R08).
-4. **Publication Timing**:
-   - `publish` must occur only after all required outputs (e.g., `store_totals`, `mapped_rows`) are available (R17, R20).
-5. **Tool Order Ambiguity**:
-   - The sequence of `expand_*` operations may vary depending on deliverable requirements (R05, R10).
-   - `aggregate` is only valid for `store_totals`, not for `mapped_rows` (R17).
+- **Conflict 1**: If `store_expanded` and `store_totals` are both required, does `aggregate` need to be called after `store_expanded`?  
+- **Conflict 2**: Can `expand_account` be skipped if `account_index` is already present in `starting_stock`?  
+- **Conflict 3**: If `dictionary_attached` is missing, does `index_accounts` fail irreversibly (as in R12) or can it be resolved via other means?  
+- **Edge Case**: If `account_expanded` is already in `starting_stock`, does the sequential expansion rule still apply?  
 
-## Notes
-- **Single-Use Constraints**: Reusing an already executed tool voids the candidate (e.g., `expand_period` cannot be reapplied).
-- **Resource Limits**: Failed submissions do not affect other cases; only the observed instance is invalidated.
-- **Generalization Limitation**: This skill is context-specific to the given benchmark instance and cannot be universally applied without further testing.
-```
+## Evidence-Based Exclusions
+- **Excluded**: Redundant expansions (e.g., `expand_period` after `period_expanded` is confirmed).  
+- **Excluded**: Skipping `load_dictionary` when `dictionary_attached` is absent (validated by R12).  
+- **Excluded**: Publishing without `mapped_rows` or `store_totals` (validated by R15, R17).  
+
+## Limitations
+- This skill is context-specific to the observed trajectories (R02–R20).  
+- Generalization to all workflows is not guaranteed (e.g., untested dependencies like `inspect` or unlisted tools).  
+- Conflicts between rules (e.g., direct expansion vs. sequential expansion) remain unresolved without additional evidence.  
+
+## Final Notes
+- Always verify `available_outputs` before applying tools to avoid voiding the candidate.  
+- Use `inspect` to confirm outputs are available before proceeding to publication.  
+- Prioritize minimal calls by skipping redundant steps (e.g., `load_dictionary` if `dictionary_attached` is preloaded).

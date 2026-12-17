@@ -1,75 +1,32 @@
 
 
-# Onboarding Letter Section Inclusion Skill  
-**Application Procedure**  
-1. Begin with an empty draft.  
-2. For each section, evaluate its inclusion based on the following rules.  
-3. Call `write_section(section, fields)` for each required section with correct field values.  
-4. Submit when the draft contains exactly one copy of every required section with all fields correct.  
+```markdown
+# Onboarding Section Selection Skill
 
----
+## Application Procedure
+1. Begin with an empty draft.
+2. Add sections one at a time based on the following rules.
+3. Submit only when all required sections are added exactly once.
 
-### **Conditional Rules**  
-1. **Section A (Position & Start Date)**  
-   - **Always required.**  
-   - *Evidence:* Included in all successful trajectories (R01–R20).  
-   - *Unresolved:* No evidence of exclusion.  
+## Conditional Rules
+- **Add 'a' (Appointment)** always. This is a mandatory onboarding step.
+- **Add 'e' (Relocation support)** if `cross_city_move = true` (employee is moving from another city), regardless of `support_requested` status. This is explicitly required for cross-city moves.
+- **Add 'f' (Remote access)** if `normally_remote = true` (employee usually works remotely).
+- **Add 'd' (Equipment handover)** if `company_equipment = true` (company will issue equipment).
+- **Add 'c' (Training schedule)** if `cohort_training = true` (employee will attend cohort training).
+- **Exclude 'x' (Referral award)** and **'y' (Anniversary benefit)** unless explicitly tied to policy conditions (no direct linkage in provided evidence).
 
-2. **Section B (Contact Name & Email)**  
-   - **Always required.**  
-   - *Evidence:* Included in all successful trajectories (R01–R20).  
-   - *Unresolved:* No evidence of exclusion.  
+## Unresolved Cases
+- **Section 'e' (Relocation support)**: Added in cases where `support_requested = false` but `cross_city_move = true`, suggesting a policy prioritizing cross-city moves over relocation requests. However, this remains untested in other scenarios.
+- **Section 'y' (Anniversary benefit)**: Included in some trajectories when `normally_remote = true`, but this lacks explicit policy justification. Its inclusion depends on untested rules.
+- **Section 'd' (Equipment handover)**: Omitted in some cases despite `company_equipment = true`, indicating potential dependencies (e.g., remote work status) or policy gaps.
 
-3. **Section C (Training Session & Date)**  
-   - **Required if** `cohort_training` is **true**.  
-   - *Evidence:* Included in R01, R03, R05 (when `cohort_training` = true).  
-   - *Excluded:* If `cohort_training` is **false** (e.g., R05).  
+## Exceptions and Precedence
+- If `cross_city_move = true`, **'e' (Relocation support)** takes precedence over `support_requested` status.
+- **'a' (Appointment)** is always required, even if other sections are omitted.
+- **'c' (Training schedule)** is required only if `cohort_training = true`, not for all training types.
 
-4. **Section D (Handover Method & Date)**  
-   - **Required if** `cross_city_move` is **true** **or** `company_equipment` is **true**.  
-   - *Evidence:* Included in R01 (cross_city_move = true), R03 (company_equipment = true).  
-   - *Unresolved:* Conflicting evidence suggests `cross_city_move` and `company_equipment` may both trigger this section, but no clear policy distinction.  
-
-5. **Section E (Relocation Contact & Deadline)**  
-   - **Required if** `support_requested` is **true**.  
-   - *Evidence:* Included in R01, R02, R05 (when `support_requested` = true).  
-   - *Unresolved:* May also depend on `cross_city_move` = true (R02), but no clear policy for combined conditions.  
-
-6. **Section F (Access Slot)**  
-   - **Required if** `normally_remote` is **true**.  
-   - *Evidence:* Included in R01, R02, R05 (when `normally_remote` = true).  
-   - *Excluded:* If `normally_remote` is **false**.  
-
-7. **Section G (Company Equipment)**  
-   - **Required if** `cross_city_move` is **true**.  
-   - *Evidence:* Excluded in R01 (cross_city_move = false).  
-   - *Unresolved:* No evidence of inclusion when `cross_city_move` = true.  
-
----
-
-### **Unresolved Cases**  
-1. **Section D (Handover Method & Date):**  
-   - May depend on both `cross_city_move` and `company_equipment`, but no clear policy for combined conditions.  
-
-2. **Section E (Relocation Contact & Deadline):**  
-   - May require `cross_city_move` = true in addition to `support_requested` = true (R02), but no definitive rule.  
-
-3. **Section G (Company Equipment):**  
-   - No evidence of inclusion when `cross_city_move` = true.  
-
-4. **Section C/D/E/F:**  
-   - Rules may depend on combinations of up to two attributes (per policy), but evidence is incomplete for all combinations.  
-
----
-
-### **Policy Compliance**  
-- **Duplicates:** Only one copy of each section is allowed. Duplicates earn zero credit (e.g., R03).  
-- **Field Accuracy:** Fields must match the reference data exactly. Incorrect values (e.g., R04) invalidate the section, even if the section is required.  
-- **Excluded Sections:** Sections not in the final draft (e.g., R06’s "x") are explicitly excluded, earning zero reward.  
-
----
-
-### **Final Notes**  
-- This skill synthesizes rules from all 20 sources, prioritizing consistent patterns (e.g., A/B always required) and resolving conflicts by condition-specific evidence.  
-- Unresolved cases (e.g., Section D’s dual triggers) require further testing to confirm policy boundaries.  
-- Always verify field values against the reference data to avoid submission failures.
+## Output Requirements
+- Submit only when the draft contains exactly the required sections (no extras, duplicates, or omissions).
+- Failed submissions do not invalidate previously rewarded steps.
+```

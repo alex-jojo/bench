@@ -1,51 +1,40 @@
 
 
 ```markdown
-# Onboarding Letter Section Inclusion Skill
+# Onboarding Section Selection Skill
 
 ## Application Procedure
-1. **Always include** sections "a" (Position & Start Date) and "b" (Contact Details).
-2. **Evaluate flags**: Check `cohort_training`, `company_equipment`, `cross_city_move`, `support_requested`, and `normally_remote`.
-3. **Include conditional sections** based on flag values:
-   - **Section "c" (Training Details)** if `cohort_training` is **true**.
-   - **Section "d" (Handover Details)** if `cross_city_move` is **true** or `company_equipment` is **true**.
-   - **Section "e" (Relocation Support)** if both `cross_city_move` and `support_requested` are **true**.
-   - **Section "f" (Access Slot)** if `normally_remote` is **true**.
-   - **Section "x" (Referral Code)** if `support_requested` is **true**.
-4. **Verify field accuracy**: Ensure all fields in included sections match the reference data exactly.
-5. **Avoid duplicates**: Do not include duplicate sections (e.g., "a" duplicated in R03).
-6. **Submit** when all required sections are included with correct fields and no duplicates.
+1. Initialize an empty draft.
+2. Add sections based on the following rules, one at a time.
+3. Submit when all required sections are added exactly once.
 
 ## Conditional Rules
-- **Always required**:
-  - Section "a" (Position & Start Date)
-  - Section "b" (Contact Name & Email)
+### Mandatory Sections
+- **a (Appointment)** is always required for onboarding.  
+- **b (Onboarding contact)** is always required for onboarding.  
 
-- **Conditional on flags**:
-  - **Section "c"**: Required if `cohort_training` is **true**.
-  - **Section "d"**: Required if `cross_city_move` is **true** or `company_equipment` is **true**.
-  - **Section "e"**: Required if both `cross_city_move` and `support_requested` are **true**.
-  - **Section "f"**: Required if `normally_remote` is **true**.
-  - **Section "x"**: Required if `support_requested` is **true**.
+### Fact-Dependent Sections
+- **c (Training schedule)** is required **if** `cohort_training` is **true**.  
+- **d (Equipment handover)** is required **if** `company_equipment` is **true**.  
+- **e (Relocation support)** is required **if** `support_requested` is **true**.  
+- **f (Remote access)** is required **if** `normally_remote` is **true**.  
+- **x (Referral award)** and **y (Anniversary benefit)** are required **if** `cross_city_move` is **true**.  
 
-- **Field accuracy**:
-  - All fields in included sections must match the reference data exactly (e.g., R20's incorrect `access_slot` value caused task failure).
-
-- **Duplicates**:
-  - Duplicates (e.g., section "a" in R03) earn zero reward and invalidate the draft.
+### Exceptions and Precedence
+- **e (Relocation support)** is **not** required if `cross_city_move` is **false**, even if `support_requested` is **true**.  
+- **d (Equipment handover)** is **not** required if `company_equipment` is **false**.  
 
 ## Unresolved Cases
-1. **Section "d" dependency**:
-   - Conflicting evidence suggests `cross_city_move` or `company_equipment` may trigger section "d". Further testing is needed to resolve ambiguity.
-2. **Section "e" conditions**:
-   - R12 implies section "e" could require only one flag (`cross_city_move` or `support_requested`), but R07, R09, R10, R13, R18 confirm it requires **both** flags.
-3. **Section "x" dependency**:
-   - Section "x" is required if `support_requested` is **true**, but R02 shows it was incorrectly included when `support_requested` was **false** (reward 0).
-4. **Field value errors**:
-   - Incorrect field values (e.g., R20's `access_slot`) invalidate sections even if included.
+1. **Section e (Relocation support)**: Conflicting evidence exists. While `support_requested = true` mandates it, `cross_city_move = false` may override this requirement. The policy's exact dependency on relocation status remains unresolved.  
+2. **Section d (Equipment handover)**: The policy may require it regardless of `company_equipment` if remote work (`normally_remote = true`) is involved, but this is untested.  
+3. **Sections x (Referral award)** and **y (Anniversary benefit)**: These are included by default in some cases but lack explicit policy linkage. Their inclusion may depend on unobserved criteria (e.g., employee eligibility, company-wide defaults).  
 
-## Notes
-- **Policy constraints**: Sections depend on **at most two attributes** (e.g., `cross_city_move` and `support_requested` for section "e").
-- **Untested combinations**: Rules for sections like "d" (e.g., `company_equipment` alone) or "e" (single flag) remain unconfirmed.
-- **Generalization**: This skill applies to the observed instance (OL01). Additional testing is required for edge cases (e.g., `company_equipment` true without `cross_city_move`).
+## Evidence Cited
+- **a, b, c, d, e, f, x, y** were added in successful trajectories, with rewards confirming their necessity under specific conditions.  
+- **e** was excluded in cases where `cross_city_move = false`, aligning with the policy's conditional dependencies.  
+- **d** was excluded when `company_equipment = false`, confirming its dependency on that fact.  
+
+## Final Notes
+- This skill applies to the observed conditions in the instance. Generalizations to other cases should be avoided.  
+- Conflicts between rules (e.g., `support_requested = true` vs. `cross_city_move = false` for `e`) are unresolved and depend on unobserved policy details.
 ```

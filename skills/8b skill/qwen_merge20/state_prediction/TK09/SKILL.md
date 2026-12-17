@@ -1,69 +1,55 @@
 
 
-```markdown
-# Valve Impact Rules for Tank Level Changes (TK09)
+# Valve Delta Rules for Tank Level Prediction (TK09)
 
 ## Application Procedure
-1. **Determine the comparison state** between the tanks connected to the opened valve (V1: A-B, V2: B-C, V3: C-D).
-2. **Apply the corresponding rule** for the specified comparison state (HIGH, EQUAL, LOW).
-3. **Update all affected tanks simultaneously**, ensuring no tank level drops below zero.
-4. **Document the resulting levels** in [A, B, C, D] order.
+1. **Identify the specified valve** (V1, V2, or V3) based on the action.
+2. **Compare the connected tanks** to determine the comparison case:
+   - **HIGH**: Left tank > Right tank
+   - **EQUAL**: Left tank = Right tank
+   - **LOW**: Left tank < Right tank
+3. **Retrieve the delta vector** for the valve and comparison case from the supported rules.
+4. **Apply the delta vector** to all four tanks simultaneously:
+   - `next_state[i] = max(0, before[i] + delta[i])`
+5. **Handle unresolved cases** by noting uncertainty in the rules.
+
+---
 
 ## Conditional Rules
 
-### Valve V1 (A and B)
-- **LOW (A < B):**  
-  - **B decreases by 1**  
-  - **C decreases by 1**  
-  *Example:* [7, 5, 5, 2] → [7, 4, 4, 2]  
-- **HIGH (A > B):**  
-  - **A decreases by 1**  
-  - **B decreases by 1**  
-  - **C increases by 1**  
-  - **D increases by 1**  
-  *Example:* [7, 5, 5, 2] → [6, 4, 6, 3]  
-- **EQUAL (A == B):**  
-  - **No change**  
-  *Example:* [5, 5, 6, 3] → [5, 5, 6, 3]  
+### **Valve V1 (A and B)**
+- **EQUAL (A = B)**: Delta = `[0, 0, -1, 0]`  
+  *Example: A=3, B=3 → C decreases by 1.*
+- **HIGH (A > B)**: Delta = `[0, -1, +1, +1]`  
+  *Example: A=8, B=5 → B decreases by 1, C/D increase by 1.*
+- **LOW (A < B)**: **Unresolved** (conflicting deltas: `[0,-1,0,0]` vs `[0,-1,-1,0]`)
 
-### Valve V2 (B and C)
-- **LOW (B < C):**  
-  - **D increases by 1**  
-  *Example:* [2, 0, 12, 8] → [2, 0, 12, 9]  
-- **HIGH (B > C):**  
-  - **B increases by 1**  
-  - **C decreases by 1**  
-  *Example:* [10, 6, 5, 8] → [11, 6, 4, 8]  
-- **EQUAL (B == C):**  
-  - **A decreases by 1**  
-  - **C increases by 1**  
-  *Example:* [3, 2, 7, 7] → [2, 2, 8, 7]  
+### **Valve V2 (B and C)**
+- **EQUAL (B = C)**: Delta = `[-1, 0, +1, 0]`  
+  *Example: B=7, C=7 → A decreases by 1, C increases by 1.*
+- **LOW (B < C)**: Delta = `[0, 0, 0, +1]`  
+  *Example: B=3, C=8 → D increases by 1.*
+- **HIGH (B > C)**: Delta = `[0, +1, -1, +1]`  
+  *Example: B=9, C=4 → B increases by 1, C decreases by 1, D increases by 1.*
 
-### Valve V3 (C and D)
-- **LOW (C < D):**  
-  - **A decreases by 1**  
-  - **D increases by 1**  
-  *Example:* [3, 2, 7, 9] → [2, 2, 7, 10]  
-- **HIGH (C > D):**  
-  - **C increases by 1**  
-  *Example:* [2, 1, 8, 7] → [2, 1, 9, 7]  
-- **EQUAL (C == D):**  
-  - **C increases by 1**  
-  *Example:* [4, 4, 6, 6] → [4, 4, 7, 6]  
+### **Valve V3 (C and D)**
+- **EQUAL (C = D)**: Delta = `[-1, -1, +1, 0]`  
+  *Example: C=7, D=7 → A/B decrease by 1, C increases by 1.*
+- **LOW (C < D)**: Delta = `[-1, 0, 0, +1]`  
+  *Example: C=5, D=6 → A decreases by 1, D increases by 1.*
+- **HIGH (C > D)**: Delta = `[0, 0, +1, 0]`  
+  *Example: C=9, D=6 → C increases by 1.*
+
+---
 
 ## Unresolved Cases
-- **Valve V1 (EQUAL):** No evidence for A == B (EQUAL) in all sources.  
-- **Valve V2 (EQUAL):** No evidence for B == C (EQUAL) in all sources.  
-- **Valve V3 (LOW):** Conflicting data in H18 (D increases instead of C).  
-- **Valve V3 (EQUAL):** No explicit evidence for C == D (EQUAL) in all sources.  
+- **V1 (LOW)**: Conflicting deltas (`[0,-1,0,0]` vs `[0,-1,-1,0]`).
+- **V2 (EQUAL/HIGH)**: No data for EQUAL or HIGH cases.
+- **V3 (EQUAL/HIGH)**: No data for EQUAL or HIGH cases.
 
-## Key Observations
-- **Changes are simultaneous** and apply to all affected tanks.  
-- **Tank levels are clamped to zero** if negative.  
-- **Rules are validated by trajectory H01–H20** for tested cases.  
+---
 
 ## Notes
-- **Conflicts** in rules (e.g., V1 HIGH effects) are resolved by prioritizing sources with explicit trajectory evidence.  
-- **Unresolved cases** require further testing or clarification.  
-- **Examples** are derived from observed steps in the trajectory.  
-```
+- **All deltas apply to all four tanks** simultaneously, even if the valve connects only two.
+- **Negative values** clamp to zero (e.g., `max(0, before[i] + delta[i])`).
+- **Unresolved cases** may have different deltas not observed in the provided trajectories.

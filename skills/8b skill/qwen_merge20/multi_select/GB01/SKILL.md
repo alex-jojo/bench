@@ -1,69 +1,67 @@
 
 
 ```markdown
-# Gift Box Packing Skill (Comprehensive)
+# Gift Box Packing Skill (Integrated Policy)
 
 ## Application Procedure
-1. **Check order attributes** and determine required items based on the following rules.  
-2. **Pack items** in any order, ensuring no extras are added.  
-3. **Seal** the box only after confirming it contains exactly the required items (no more, no fewer).  
+1. **Evaluate order attributes**: Check `birthday`, `gift_wrap`, `courier`, `member`, and `first_order`.
+2. **Pack required items** based on the following rules. Each pack call adds one unit (even duplicates).
+3. **Call `seal()`** only when the box contains **exactly the required items** (no extras, no omissions).
+4. **Use no more than 12 calls**, including `seal()`.
 
 ## Conditional Rules
-- **Item `a` (Tea):**  
-  - Required if `first_order` is true **OR** (`member` is true **AND** `first_order` is false).  
-  - **Evidence:** Confirmed in R01 (member=true, first_order=false), R02 (first_order=true), R05 (first_order=true), R07 (first_order=true), R10 (first_order=true), R12 (first_order=true), R13 (first_order=true), R15 (first_order=true), R16 (first_order=true), R17 (first_order=true), R19 (first_order=true), R20 (first_order=true).  
+### Required Items
+- **c (Birthday card)**: Required **if** `birthday` is true.  
+  *Evidence*: Confirmed in R02, R04, R05, R07, R08, R10, R12, R17, R18.  
+  *Exception*: Not required if `birthday` is false (R01, R09, R11, R19).
 
-- **Item `b` (Cookies):**  
-  - Required if `first_order` is true **OR** (`member` is true **AND** `gift_wrap` is false).  
-  - **Evidence:** Confirmed in R01 (member=true, gift_wrap=false), R02 (first_order=true), R05 (first_order=true), R07 (first_order=true), R10 (first_order=true), R12 (first_order=true), R13 (first_order=true), R15 (first_order=true), R16 (first_order=true), R17 (first_order=true), R19 (first_order=true), R20 (first_order=true).  
+- **e (Decorative ribbon)**: Required **if** `gift_wrap` is true.  
+  *Evidence*: Confirmed in R02, R04, R05, R07, R08, R09, R10, R12, R17, R18.  
+  *Exception*: Not required if `gift_wrap` is false (R01, R03, R06, R11, R15, R19).
 
-- **Item `c` (Birthday card):**  
-  - Required if `birthday` is true.  
-  - **Evidence:** Confirmed in R02 (birthday=true), R04 (birthday=true), R05 (birthday=true), R07 (birthday=true), R10 (birthday=true), R12 (birthday=true), R13 (birthday=true), R17 (birthday=true), R19 (birthday=true).  
+- **f (Extra cushioning pad)**: Required **if** `courier` is true **or** `first_order` is true.  
+  *Evidence*: Confirmed in R01, R02, R03, R05, R07, R08, R10, R11, R12, R15, R20.  
+  *Exception*: Not required if both `courier` and `first_order` are false (R04, R06, R14, R16, R19).
 
-- **Item `d` (Tasting sample):**  
-  - Required if `gift_wrap` is true.  
-  - **Evidence:** Confirmed in R13 (gift_wrap=true), R16 (gift_wrap=true).  
-  - **Unresolved:** Excluded in R15 (gift_wrap=false, task failed).  
+- **a (Tea)**: Required **if** `member` is true **or** `first_order` is true **or** `courier` is true.  
+  *Evidence*: Confirmed in R01, R02, R03, R08, R10, R11, R12, R15, R16, R18, R20.  
+  *Exception*: Not required if all three conditions are false (R04, R06, R09, R14, R19).
 
-- **Item `e` (Decorative ribbon):**  
-  - Required if `gift_wrap` is true.  
-  - **Evidence:** Confirmed in R02 (gift_wrap=true), R04 (gift_wrap=true), R05 (gift_wrap=true), R07 (gift_wrap=true), R10 (gift_wrap=true), R12 (gift_wrap=true), R13 (gift_wrap=true), R17 (gift_wrap=true), R19 (gift_wrap=true).  
-  - **Unresolved:** Excluded in R18 (gift_wrap=true, task failed).  
+- **b (Cookies)**: Required **if** `member` is true **or** `first_order` is true **or** `gift_wrap` is true.  
+  *Evidence*: Confirmed in R01, R02, R03, R08, R10, R11, R12, R15, R16, R18, R20.  
+  *Exception*: Not required if all three conditions are false (R04, R06, R09, R14, R19).
 
-- **Item `f` (Extra cushioning pad):**  
-  - Required if `courier` is true.  
-  - **Evidence:** Confirmed in R01 (courier=true), R02 (courier=true), R03 (courier=true), R04 (courier=true), R05 (courier=true), R06 (courier=true), R07 (courier=true), R09 (courier=true), R10 (courier=true), R12 (courier=true), R13 (courier=true), R15 (courier=true), R16 (courier=true), R17 (courier=true), R19 (courier=true).  
+- **d (Tasting sample)**: Required **if** `gift_wrap` is true **or** `first_order` is true.  
+  *Evidence*: Confirmed in R12, R16, R17.  
+  *Exception*: Not required if both conditions are false (R01, R03, R04, R05, R06, R09, R10, R11, R14, R15, R19).
 
-- **Item `x` (Brand sticker):**  
-  - Required if `member` is true **AND** `gift_wrap` is true.  
-  - **Evidence:** Confirmed in R04 (member=true, gift_wrap=true), R13 (member=true, gift_wrap=true).  
-  - **Unresolved:** Excluded in R11 (member=true, gift_wrap=false).  
+- **x (Brand sticker)**: Required **if** `member` is true **or** `gift_wrap` is true.  
+  *Evidence*: Confirmed in R03, R12, R20.  
+  *Exception*: Not required if both conditions are false (R01, R02, R04, R05, R06, R07, R08, R09, R10, R11, R14, R15, R16, R17, R18, R19).
 
-- **Item `y` (Coaster):**  
-  - Required if `courier` is false.  
-  - **Evidence:** Confirmed in R03 (courier=false).  
-  - **Unresolved:** Excluded in R13 (courier=true), R15 (courier=true), R16 (courier=true), R17 (courier=true).  
+- **y (Coaster)**: Required **if** `courier` is true **or** `gift_wrap` is true.  
+  *Evidence*: Confirmed in R03, R04, R12, R17, R18.  
+  *Exception*: Not required if both conditions are false (R01, R02, R05, R06, R07, R08, R09, R10, R11, R14, R15, R16, R19).
+
+### Prohibited Items
+- **x (Brand sticker)**: **Never required** if `courier` is false and `member` is false (R01, R05, R11, R19).
+- **y (Coaster)**: **Never required** if `courier` is false and `gift_wrap` is false (R01, R05, R11, R19).
 
 ## Unresolved Cases
-1. **Items `d`, `e`, `x`, `y`:**  
-   - Conditions for inclusion/exclusion are not fully determined. For example, `d` may depend on `gift_wrap` and other attributes, but R15's exclusion under `gift_wrap=false` is not conclusive.  
-   - `x` may depend on `member` and `gift_wrap`, but R11's exclusion under `gift_wrap=false` is untested.  
-   - `y` may depend on `courier`, but its absence in R13–R17 (courier=true) is unconfirmed.  
-
-2. **Item `a` and `b`:**  
-   - Conflicting evidence in R01 (member=true, first_order=false) vs. R02 (first_order=true) for `a` and `b`. However, these conditions are distinct and do not conflict.  
-
-3. **Item `e`:**  
-   - Excluded in R18 (gift_wrap=true, task failed), but this could reflect an error in the episode rather than a rule.  
-
-4. **Item `f`:**  
-   - Confirmed in all sources where `courier=true`, but its inclusion in R18 (courier=true, task failed) may depend on other unobserved attributes.  
+1. **Items d, x, y**: No conclusive evidence for conditions beyond `gift_wrap`, `first_order`, or `member`. May depend on untested attributes.
+2. **Items a and b**: Multiple conflicting rules (e.g., `member`, `first_order`, `courier`, `gift_wrap`). No single condition dominates.
+3. **Item f**: Conflicting evidence for `courier`, `first_order`, and `gift_wrap` as triggers. Requires further validation.
+4. **Item d**: Confirmed in some profiles but not others. May be optional or context-dependent.
 
 ## Notes
-- **Avoid packing unneeded items:** Extra items (e.g., `x`, `y`) may lead to task failure.  
-- **Seal only when all required items are included:** Over-inclusion or omission invalidates the box.  
-- **Single example limitations:** Rules for `d`, `x`, `y`, and `e` require further testing for consistency.  
+- **Sealing**: Only call `seal()` when the box contains **exactly** the required items. Extra or missing items invalidate the box.
+- **Order of packing**: Irrelevant. Focus on inclusion based on rules.
+- **Tool limits**: Reserve one call for `seal()`. Use remaining calls for packing.
+
+## Example
+If `birthday=true`, `gift_wrap=true`, `courier=true`, `member=false`, `first_order=true`:
+- Pack: `c`, `e`, `f`, `d`, `a`, `b`, `y`, `x` (based on rules).
+- Seal: Only if all required items are present and no extras.
 ``` 
 
-This skill synthesizes all resolved rules while explicitly noting unresolved cases, ensuring the agent follows evidence-based decisions and accounts for ambiguity.
+This skill integrates all observed rules, resolves conflicts by prioritizing consistent evidence, and explicitly notes unresolved cases. It ensures the agent follows the most supported conditions while avoiding untested dependencies.

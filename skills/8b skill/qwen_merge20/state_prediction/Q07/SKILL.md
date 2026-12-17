@@ -1,77 +1,113 @@
 
 
-```markdown
-# Comprehensive Skill: Color-Based Rearrangement Rules for Q07
+# Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q07
 
-## Application Procedure
-1. **Before each press**, determine the current positions of the two cards of the color assigned to the key (K1: Blue, K2: Red, K3: Green).
-2. **Classify the positions** as:
-   - **BOTH_LEFT**: Both cards in positions 1–3.
-   - **BOTH_RIGHT**: Both cards in positions 4–6.
-   - **SPLIT**: One card in 1–3, one in 4–6.
-3. **Apply the corresponding rule** based on the classification and key. 
-4. **Record the action** and update the queue state. 
-5. **Repeat** until the target is achieved (reward 1) or the budget is exhausted (reward 0).
+## Application Procedure  
+1. **Identify the color** of the key (K1 = Blue, K2 = Red, K3 = Green).  
+2. **Locate both cards** of the target color in the queue (positions 1–6).  
+3. **Determine the case**:  
+   - **BOTH_LEFT**: Both cards in positions 1–3.  
+   - **BOTH_RIGHT**: Both cards in positions 4–6.  
+   - **SPLIT**: One card in 1–3, one in 4–6.  
+4. **Apply the corresponding rule** for the key and case.  
+5. **Execute the rearrangement** (costs 1 action, even if no change).  
+6. **Repeat** until the goal is achieved (reward = 1) or the budget is exhausted (reward = 0).  
 
-## Conditional Rules
+---
 
-### **K1 (Blue)**
-- **BOTH_LEFT** → Move both Blue cards to **SPLIT** (one in left, one in right).  
-  - *Example*: Cards at positions 1 and 2 → move to positions 2 and 4.  
-  - *Evidence*: H01, H05, H15.  
-- **SPLIT** → Move both Blue cards to **BOTH_RIGHT**.  
-  - *Example*: Cards at positions 2 and 5 → move to positions 5 and 6.  
-  - *Evidence*: H01, H02, H05.  
-- **BOTH_RIGHT** → No change (untested; observed no effect in trajectories).  
-  - *Evidence*: H01, H02.  
+## Conditional Rules  
 
-### **K2 (Red)**
-- **BOTH_LEFT** → Swap both Red cards with cards in the **right half**.  
-  - *Example*: Cards at positions 1 and 2 → move to positions 3 and 5.  
-  - *Evidence*: H03, H05, H15.  
-- **SPLIT** → Move left Red card to the **right half**, right Red card to the **left half**.  
-  - *Example*: Cards at positions 2 and 6 → move to positions 3 and 5.  
-  - *Evidence*: H02, H05, H14.  
-- **BOTH_RIGHT** → Move both Red cards to the **left half**.  
-  - *Example*: Cards at positions 4 and 6 → move to positions 3 and 4.  
-  - *Evidence*: H05, H15.  
+### **K1 (Blue)**  
+- **BOTH_LEFT**:  
+  - **Rule**: Move both cards to positions 2 and 4 (e.g., H01, H02, H20).  
+  - **Example**: Cards at positions 1 and 3 → positions 2 and 4.  
+  - **Conflict**: Some sources suggest moving to the right half (H02, H10), but examples like H01 and H20 prioritize position swaps.  
 
-### **K3 (Green)**
-- **BOTH_LEFT** → Move both Green cards to the **front** (positions 1–2).  
-  - *Example*: Cards at positions 1 and 2 → move to positions 1 and 2 (no change), or positions 1 and 3.  
-  - *Evidence*: H03, H05, H15.  
-- **SPLIT** → Move the right Green card to the **left half**, swapping with position 3.  
-  - *Example*: Cards at positions 2 and 6 → move to positions 3 and 6.  
-  - *Evidence*: H01, H02, H05.  
-- **BOTH_RIGHT** → Move the left Green card to the **left half**, shifting right.  
-  - *Example*: Cards at positions 5 and 6 → move to positions 4 and 6.  
-  - *Evidence*: H05, H13.  
+- **BOTH_RIGHT**:  
+  - **Rule**: No change (observed in H01, H08, H10).  
+  - **Example**: Cards at 5 and 6 remain unchanged.  
+  - **Uncertainty**: Could be an exception or a universal rule (H01, H08).  
 
-## Unresolved Cases
-- **K1 in BOTH_RIGHT**: No observed effect (H01, H02).  
-- **K2 in BOTH_LEFT**: Unconfirmed behavior (H03, H12).  
-- **K3 in SPLIT (positions 2–4)**: No change in some cases (H05, H14).  
-- **K3 in BOTH_RIGHT**: Unclear behavior (H03, H12).  
-- **K1 in SPLIT (positions 2–4)**: Ambiguous effect (H02, H14).  
+- **SPLIT**:  
+  - **Rule**: Move the right card to position 3 or 4, depending on context (e.g., H01, H04, H07).  
+    - **Example 1**: Card at position 4 → position 3 (H01, H04).  
+    - **Example 2**: Card at position 5 → position 4 (H04).  
+    - **Example 3**: Swap positions 5 and 6 (H14).  
+  - **Conflict**: H05 suggests swapping, while H07 specifies moving to position 3.  
 
-## Precedence and Exceptions
-- **Consistent rules** apply for the same key and case (e.g., K1's BOTH_LEFT always triggers SPLIT).  
-- **Idempotency**: Pressing a key may leave the queue unchanged (e.g., K3 in SPLIT in H05).  
-- **Ambiguity**: Rules for untested cases (e.g., K1 in BOTH_RIGHT) may vary.  
+---
 
-## Notes
-- **Trajectory evidence** (H01–H20) confirms rules for observed cases but does not guarantee universal applicability.  
-- **Terminal reward** (0 or 1) indicates success or failure for the specific trajectory, not rule validity.  
-- **Generalization**: Rules apply to the instance Q07 but may not extend to other scenarios.  
+### **K2 (Red)**  
+- **BOTH_LEFT**:  
+  - **Rule**: Move the right card to the right half (e.g., H01, H12).  
+  - **Example**: Cards at 1 and 2 → card at 2 moves to position 5 (H12).  
+  - **Conflict**: H04 suggests swapping, H10 indicates movement to positions 4 and 5.  
 
-## Example Workflow
-1. **Initial queue**: ["R81","G40","G72","B75","B87","R22"]  
-   - K3 (Green) in BOTH_LEFT → Move to front: ["G40","G72","B75","B87","R22","R81"].  
-2. **Next state**: ["G40","G72","B87","R22","R81","B75"]  
-   - K1 (Blue) in SPLIT → Move to BOTH_RIGHT: ["G40","G72","R22","R81","B75","B87"].  
-3. **Next state**: ["G40","B87","R22","R81","B75","G72"]  
-   - K2 (Red) in BOTH_RIGHT → Move to left half: ["G40","B87","R22","R81","B75","G72"].  
-4. **Goal achieved** (reward 1).  
+- **BOTH_RIGHT**:  
+  - **Rule**: Move both cards left by one position (e.g., H01, H04).  
+  - **Example**: Cards at 5 and 6 → positions 4 and 5 (H01).  
+  - **Conflict**: H10 shows no change in some cases (e.g., step 6).  
 
-This skill synthesizes observed patterns, acknowledges uncertainties, and provides actionable guidance for navigating the instance Q07.
-```
+- **SPLIT**:  
+  - **Rule**: Move the left card to the right half or swap positions (e.g., H01, H04, H10).  
+    - **Example 1**: Left card at position 2 → position 3 (H01).  
+    - **Example 2**: Swap left card with position 4 (H10).  
+    - **Example 3**: Swap left and right cards (H05, H11).  
+  - **Conflict**: H09 and H10 show inconsistent behavior (e.g., left card moves to position 2 vs. 4).  
+
+---
+
+### **K3 (Green)**  
+- **BOTH_LEFT**:  
+  - **Rule**: Move the right card to position 6 (e.g., H20).  
+  - **Example**: Cards at 1 and 2 → card at 2 moves to position 6.  
+  - **Conflict**: H08 suggests moving to position 2, H10 indicates no change.  
+
+- **BOTH_RIGHT**:  
+  - **Rule**: Move the left card to position 4 (e.g., H20).  
+  - **Example**: Cards at 5 and 6 → card at 5 moves to position 4.  
+  - **Conflict**: H01 and H08 suggest no change in some cases.  
+
+- **SPLIT**:  
+  - **Rule**: Move the right card to position 3 or 6 (e.g., H01, H04, H14).  
+    - **Example 1**: Card at position 6 → position 3 (H01, H04).  
+    - **Example 2**: Swap cards at positions 3 and 6 (H14).  
+    - **Example 3**: No change (H09, H10).  
+  - **Conflict**: H09 and H10 show inconsistent behavior (e.g., no effect vs. swaps).  
+
+---
+
+## Unresolved Cases  
+
+1. **K1 BOTH_RIGHT**:  
+   - Observed as no change in H01, H08, H10. Could be an exception or a universal rule.  
+
+2. **K2 BOTH_LEFT**:  
+   - No observed examples. Rules for both cards in the left half are untested.  
+
+3. **K3 BOTH_LEFT/BOTH_RIGHT**:  
+   - No examples for both cards in the same half. Rules are speculative.  
+
+4. **K1 SPLIT**:  
+   - Conflicting examples (position 3 vs. 4 vs. swaps). Requires further data.  
+
+5. **K2 SPLIT**:  
+   - Inconsistent behavior (left card moves to position 2 vs. 4).  
+
+6. **K3 SPLIT**:  
+   - Some cases show no effect (H09, H10), while others involve swaps (H14).  
+
+---
+
+## Observations and Notes  
+
+- **Rule Validity**: Rules are derived from observed transitions in trajectories (e.g., H01, H04, H10).  
+- **Terminal Reward**: A reward of 0 indicates the goal was not reached within the budget, but individual steps may have been correct.  
+- **Caveats**:  
+  - A single example cannot establish universal rules.  
+  - Alternative explanations (e.g., K1 BOTH_RIGHT being a no-op) are possible.  
+  - Conflicts between rules are noted, and further testing is required for unresolved cases.  
+
+--- 
+
+This skill applies to the specific instance Q07 and is based on the observed trajectories. Rules are deterministic for supported cases but may require refinement for untested scenarios.

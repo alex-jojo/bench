@@ -1,78 +1,61 @@
 
 
-```markdown
-# Skill: Valve Action Rules for Tank Level Adjustments (Instance TK03)
+# Valve Delta Rules for Tank Level Adjustments (TK03)
 
-## Application Procedure
-1. **Determine Comparison**: Before opening the specified valve, compare the levels of its assigned tanks (V1: A-B, V2: B-C, V3: C-D). Use `HIGH` if left > right, `EQUAL` if equal, and `LOW` if left < right.
-2. **Apply Valve Rule**: Use the confirmed or inferred rule for the valve based on the comparison (see Conditional Rules below).
-3. **Simultaneous Updates**: Adjust all four tanks (A, B, C, D) simultaneously according to the rule.
-4. **Clamp Levels**: If any tank’s level drops below zero, set it to zero.
+## Supported Rules
+### **Valve V1 (A & B)**
+- **HIGH (A > B):** Δ = `[+1, 0, 0, 0]`  
+  *Example:* A increases by 1, others unchanged.  
+- **LOW (A < B):** Δ = `[0, +1, 0, -1]`  
+  *Example:* B increases by 1, D decreases by 1.  
+- **EQUAL (A = B):** Δ = `[1, -1, -1, 0]`  
+  *Example:* A increases by 1, B and C decrease by 1.  
 
----
+### **Valve V2 (B & C)**
+- **LOW (B < C):** Δ = `[-1, -1, +1, 0]`  
+  *Example:* B and C decrease/increase by 1.  
+- **HIGH (B > C):** Δ = `[0, 0, 0, +1]`  
+  *Example:* D increases by 1.  
+- **EQUAL (B = C):** Δ = `[-1, 0, -1, 0]`  
+  *Example:* B and C decrease by 1.  
 
-## Conditional Rules
-
-### **Valve V1 (A and B)**
-- **HIGH (A > B)**:  
-  - **A increases by 1**  
-  - **B remains unchanged**  
-  - **C and D unchanged**  
-  *(Confirmed in H02, H03, H05, H12, H15)*  
-- **EQUAL (A = B)**:  
-  - **Unresolved** (no observed data)  
-- **LOW (A < B)**:  
-  - **B increases by 1**  
-  - **A remains unchanged**  
-  *(Inferred from symmetry in H03, H05, H12)*  
-
-### **Valve V2 (B and C)**
-- **EQUAL (B = C)**:  
-  - **A decreases by 1**  
-  - **C decreases by 1**  
-  - **B and D unchanged**  
-  *(Confirmed in H01, H07, H10, H11)*  
-- **HIGH (B > C)**:  
-  - **D increases by 1**  
-  - **B, C unchanged**  
-  *(Confirmed in H01, H10, H11)*  
-- **LOW (B < C)**:  
-  - **B decreases by 1**  
-  - **C increases by 1**  
-  *(Confirmed in H02, H03, H05, H12)*  
-
-### **Valve V3 (C and D)**
-- **EQUAL (C = D)**:  
-  - **A decreases by 1**  
-  - **C decreases by 1**  
-  - **D unchanged**  
-  *(Confirmed in H01, H05, H10, H12)*  
-- **LOW (C < D)**:  
-  - **C increases by 1**  
-  - **D unchanged**  
-  *(Confirmed in H02, H03, H05, H12)*  
-- **HIGH (C > D)**:  
-  - **D increases by 1**  
-  - **C unchanged**  
-  *(Confirmed in H01, H10, H11)*  
+### **Valve V3 (C & D)**
+- **EQUAL (C = D):** Δ = `[-1, 0, -1, 0]`  
+  *Example:* C decreases by 1, others unchanged.  
+- **LOW (C < D):** Δ = `[-1, +1, +1, 0]`  
+  *Example:* C increases by 1, B increases by 1.  
+- **HIGH (C > D):** Δ = `[0, 0, -1, 0]`  
+  *Example:* C decreases by 1.  
 
 ---
 
 ## Unresolved Cases
-- **V1 EQUAL (A = B)**: No observed data.  
-- **V1 LOW (A < B)**: Inferred from symmetry but untested.  
-- **V2 EQUAL (B = C)**: Confirmed (see above), but other cases like V2 HIGH/LOW are resolved.  
-- **V3 HIGH (C > D)**: Confirmed (see above), but other cases like V3 EQUAL/LOW are resolved.  
-- **V2 HIGH (B > C)**: Confirmed (see above), but other cases like V2 LOW/EQUAL are resolved.  
-- **V3 EQUAL (C = D)**: Confirmed (see above), but other cases like V3 HIGH/LOW are resolved.  
+- **V1 in EQUAL (A = B)**: Conflicting deltas observed (e.g., `[1, -1, -1, 0]` vs. `[0, 0, 0, 0]`).  
+- **V1 in LOW (A < B)**: Conflicting deltas observed (e.g., `[0, +1, 0, -1]` vs. `[0, +1, 0, 0]`).  
+- **V2 in LOW (B < C)**: Only one example exists (H02), but rules for other cases (EQUAL, HIGH) are untested.  
+- **V2 in HIGH (B > C)**: Conflicting deltas observed (e.g., `[0, 0, 0, +1]` vs. `[0, 0, +1, 0]`).  
+- **V3 in HIGH (C > D)**: No observed examples.  
+- **V3 in LOW (C < D)**: Conflicting deltas observed (e.g., `[-1, +1, +1, 0]` vs. `[-1, +1, +1, 0]` in most sources).  
 
 ---
 
-## Notes
-- **Clamping**: All tanks are clamped to zero if negative (e.g., A=0 → 0 after decrease).  
-- **Simultaneous Changes**: All four tanks are updated at once, even if not directly connected to the valve.  
-- **Conflicts**: Rules for unresolved cases (e.g., V1 EQUAL) are not guaranteed and require further validation.  
-- **Edge Cases**: Trajectory anomalies (e.g., H08 Step 4) suggest potential untested interactions, but confirmed rules are consistent with observed data.  
+## Application Procedure
+1. **Identify the specified valve (V1, V2, or V3).**  
+2. **Compare the assigned tanks (A & B for V1, B & C for V2, C & D for V3) to determine the comparison case:**  
+   - **HIGH**: Left tank > Right tank  
+   - **EQUAL**: Left tank = Right tank  
+   - **LOW**: Left tank < Right tank  
+3. **Look up the delta vector for the valve and comparison case** (see "Supported Rules").  
+4. **Apply the delta vector to all four tanks simultaneously:**  
+   - `next_state[i] = max(0, before[i] + delta[i])`  
+   - Clamp negative values to 0.  
+5. **Repeat for each valve opening in the sequence.**  
 
-This skill applies to the observed cases in the trajectory. Unresolved scenarios require additional testing.  
-```
+---
+
+## Key Notes
+- **Delta vectors apply to all four tanks** (even if the valve connects only two).  
+- **Conflicting rules** for unresolved cases cannot be inferred from the data.  
+- **Clamping to zero** ensures tank levels remain nonnegative.  
+
+This skill synthesizes observed patterns from multiple trajectories but acknowledges gaps in coverage for certain comparison cases.

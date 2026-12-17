@@ -1,113 +1,81 @@
 
 
-# Skill: Comprehensive Workflow for Deliverable Generation
+# Skill: Integrated Processing for Deliverable-Specific Workflows
 
 ## Application Procedure
-1. **Initial Inspection**: Use `inspect` to confirm available outputs (`starting_stock`) and missing prerequisites.  
-2. **Determine Target Output**: Identify the required deliverable (e.g., `store_expanded`, `mapped_rows`, `dictionary_attached`).  
-3. **Execute Conditional Steps**: Follow the conditional rules to select tools based on the target output and current state.  
-4. **Publish**: Once the deliverable is met, use `publish` to finalize the worksheet.  
+1. **Determine the required deliverable** from the task (e.g., `store_expanded`, `mapped_rows`, `store_totals`, etc.).
+2. **Check starting_stock** for pre-existing outputs (e.g., `account_index`, `dictionary_attached`, `source_rows`).
+3. **Follow conditional rules** based on the deliverable and available outputs, applying tools in the correct order.
+4. **Publish** when the worksheet meets the deliverable requirements.
 
 ---
 
 ## Conditional Rules
 
-### **Rule 1: Direct Store Expansion**  
-- **If**: Required output is `store_expanded` and `store_expanded` is not present.  
-- **Then**: Apply `expand_store` first.  
-- **Why**: R01 confirms `expand_store` alone suffices for `store_expanded` without needing other expansions.  
-- **Exception**: If `store_expanded` is already present (e.g., from supplier), skip this step.  
+### **Rule 1: Direct Expansion for Single-Group Outputs**
+- **If** the required output is `store_expanded`, `period_expanded`, or `account_expanded`:
+  - **Apply** `expand_store`, `expand_period`, or `expand_account` respectively.
+  - **Do not** apply other tools (e.g., `load_dictionary`, `map_lines`) unless the deliverable explicitly requires them.
+  - **Exception**: If the deliverable requires aggregation (e.g., `store_totals`), skip this rule and proceed to Rule 3.
 
----
+### **Rule 2: Dictionary Attachment as a Prerequisite**
+- **If** the deliverable requires `mapped_rows`, `store_totals`, or `dictionary_attached`:
+  - **Check** if `dictionary_attached` is in `starting_stock` or `available_outputs`.
+  - **If not**, apply `load_dictionary` to attach the dictionary.
+  - **Failure**: If `load_dictionary` fails (e.g., due to missing inputs), the deliverable cannot proceed (see R12, R13).
 
-### **Rule 2: Period Expansion**  
-- **If**: Required output is `period_expanded`.  
-- **Then**: Apply `expand_period` first.  
-- **Why**: R02 and R11 confirm `expand_period` produces `period_expanded` directly.  
-- **Exception**: If `period_expanded` is already present, skip this step.  
+### **Rule 3: Mapping and Aggregation for Structured Outputs**
+- **If** the deliverable is `mapped_rows` or `store_totals`:
+  - **Ensure** `source_rows` is available (via expansions or starting_stock).
+  - **Apply** `map_lines` after `load_dictionary` and group expansions (e.g., `expand_account`, `expand_period`).
+  - **If** `store_totals` is required:
+    - **Apply** `aggregate` after `map_lines` to produce totals.
+  - **Failure**: If `map_lines` fails, check for missing `source_rows` (R15) or unattached dictionary (R16).
 
----
+### **Rule 4: Avoid Reapplying Single-Use Tools**
+- **If** `account_index` or `dictionary_attached` is already in `available_outputs`:
+  - **Skip** `index_accounts` or `load_dictionary` to prevent voiding the candidate (R14).
+  - **Exception**: If the deliverable requires reindexing or reloading, apply the tool explicitly.
 
-### **Rule 3: Account Expansion**  
-- **If**: Required output is `account_expanded` and `account_expanded` is missing.  
-- **Then**: Apply `expand_account` first.  
-- **Why**: R03 and R13 confirm `expand_account` generates `account_expanded` directly.  
-- **Exception**: If `account_expanded` is already present, skip this step.  
-- **Dependency**: Requires `dictionary_attached` (R13) to avoid voiding the candidate.  
+### **Rule 5: Group Expansion Order for Source Rows**
+- **If** `source_rows` is required and not in `starting_stock`:
+  - **Expand** groups in this order: `expand_store` → `expand_period` → `expand_account` (R08).
+  - **Do not** skip expansions unless `source_rows` is already available.
 
----
-
-### **Rule 4: Dictionary Attachment**  
-- **If**: Required output is `dictionary_attached` and `dictionary_attached` is missing.  
-- **Then**: Apply `load_dictionary` first.  
-- **Why**: R04, R05, R06, R12, and R16 confirm `load_dictionary` is necessary for mapping and other dependent steps.  
-- **Exception**: If `dictionary_attached` is already present, skip this step.  
-- **Dependency**: Requires `account_index` (R12) to avoid voiding the candidate.  
-
----
-
-### **Rule 5: Mapping Lines**  
-- **If**: Required output is `mapped_rows`.  
-- **Then**: Apply `load_dictionary`, `expand_account`, and `map_lines` in sequence.  
-- **Why**: R05, R06, R10, and R16 confirm this sequence ensures prerequisites (`dictionary_attached`, `account_expanded`) are met.  
-- **Exception**: If `mapped_rows` is already present, skip this step.  
-
----
-
-### **Rule 6: Aggregation for Totals**  
-- **If**: Required output is `store_totals`.  
-- **Then**: Apply `load_dictionary`, `map_lines`, `aggregate`, and `publish` in sequence.  
-- **Why**: R07 and R17 confirm `map_lines` must precede `aggregate` to produce valid totals.  
-- **Exception**: If `store_totals` is already present, skip this step.  
-
----
-
-### **Rule 7: Source Rows via Account Expansion**  
-- **If**: Required output is `source_rows` and `source_rows` is missing.  
-- **Then**: Apply `expand_account` first.  
-- **Why**: R08 and R20 suggest `expand_account` indirectly generates `source_rows` when `account_index` and `dictionary_attached` are present.  
-- **Exception**: If `source_rows` is already present, skip this step.  
-
----
-
-### **Rule 8: Avoid Reapplying Index Accounts**  
-- **If**: `account_index` is already present in `starting_stock` or `available_outputs`.  
-- **Then**: Skip `index_accounts`.  
-- **Why**: R14 confirms reapplying `index_accounts` voids the candidate.  
-- **Exception**: If `account_index` is missing, apply `index_accounts` after `expand_account`.  
-
----
-
-### **Rule 9: Validate Prerequisites Before Publishing**  
-- **If**: `publish` is called and required outputs (e.g., `dictionary_attached`, `mapped_rows`, `store_totals`) are missing.  
-- **Then**: Revert to previous steps to fulfill prerequisites.  
-- **Why**: R19 and R18 confirm publication fails without all required outputs.  
+### **Rule 6: Publication Conditions**
+- **Publish** only if the deliverable is fully met:
+  - For `store_expanded`: Ensure `store_expanded` is in `available_outputs`.
+  - For `mapped_rows`: Ensure `mapped_rows` is generated after `map_lines`.
+  - For `store_totals`: Ensure `store_totals` is generated after `aggregate`.
+  - **Failure**: If publication fails, verify all prerequisites (e.g., missing outputs, incorrect order).
 
 ---
 
 ## Unresolved Cases
 
-1. **Tool Dependency Conflicts**:  
-   - **Case**: If `expand_period` is called without `source_rows` or `store_expanded`, does it fail? (R11 suggests failure, but root cause is unclear.)  
-   - **Uncertainty**: Whether `expand_period` requires additional prerequisites beyond `dictionary_attached`.  
+1. **Conflicting Prerequisites**:
+   - **Scenario**: `expand_period` requires the period group to be the outermost exposed group (R11), but this depends on unobserved group states.
+   - **Uncertainty**: The exact conditions for `expand_period` success remain unresolved.
 
-2. **Generalization of Rules**:  
-   - **Case**: Does `expand_account` always generate `source_rows` when `account_index` and `dictionary_attached` are present? (R08 and R20 suggest this, but not universally tested.)  
-   - **Uncertainty**: Whether this applies to all configurations (e.g., different data formats).  
+2. **Optional Steps**:
+   - **Scenario**: Could `expand_store` or `expand_account` be skipped if the deliverable does not require store/account-level data?
+   - **Uncertainty**: The evidence does not confirm this for all cases (R03, R07).
 
-3. **Alternative Tool Orders**:  
-   - **Case**: Could `expand_store` or `expand_period` be applied before `expand_account` for `mapped_rows`? (R10 and R05 suggest no, but untested.)  
-   - **Uncertainty**: Whether reordering expansions affects mapping success.  
+3. **Redundant Expansions**:
+   - **Scenario**: If `source_rows` is already in `starting_stock`, are expansions unnecessary?
+   - **Uncertainty**: The trajectory in R08 suggests expansions are required, but this may vary by starting_stock.
 
-4. **Voiding Candidates**:  
-   - **Case**: If `map_lines` is applied without `source_rows`, does it always void the candidate? (R15 confirms this, but untested for other scenarios.)  
-   - **Uncertainty**: Whether other tools (e.g., `aggregate`) could bypass this dependency.  
+4. **Aggregation vs. Mapping**:
+   - **Scenario**: Does `aggregate` require `mapped_rows` as input, or can it operate on raw data?
+   - **Uncertainty**: R17 shows `aggregate` failed without `map_lines`, but this may not apply universally.
 
 ---
 
-## Notes  
-- **Optimality**: Prioritize minimal steps (e.g., `expand_store` for `store_expanded`) to reduce calls.  
-- **Dependencies**: Always check for prerequisites (e.g., `dictionary_attached` for `map_lines`) via `inspect`.  
-- **Exceptions**: If a step fails, revert to earlier steps to fulfill missing outputs.  
+## Notes
+- **Single-Use Constraints**: Applying a tool already performed voids the candidate (R14, R15). Always check `available_outputs` before applying tools.
+- **Error Handling**: If a tool fails (e.g., `load_dictionary`), the deliverable cannot proceed. Re-evaluate prerequisites.
+- **Efficiency**: Prioritize direct expansions for single-group outputs (R01–R03) to minimize calls.
 
-This skill synthesizes all 20 sources into a structured, executable guide while preserving edge cases and unresolved dependencies.
+--- 
+
+This skill synthesizes all 20 sources into a structured workflow, resolving conflicts where possible and preserving unresolved dependencies.

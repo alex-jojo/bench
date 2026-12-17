@@ -1,52 +1,49 @@
 
 
 ```markdown
-# Onboarding Letter Section Inclusion Skill
+# Onboarding Section Selection Skill
 
 ## Application Procedure
-1. Start with an empty draft.
-2. Use `write_section` to append required sections in any order.
-3. Submit exactly once when all required sections are correctly included.
-4. Avoid duplicates; each section must appear only once.
+1. **Check cross_city_move**: If true, add **a (Appointment)** and **d (Equipment handover)**.
+2. **Check support_requested**: If true, add **e (Relocation support)**.
+3. **Check cohort_training**: If true, add **c (Training schedule)**.
+4. **Check company_equipment**: If true, add **d (Equipment handover)**.
+5. **Check normally_remote**: If true, add **f (Remote access)**.
+6. **Check if any of the above conditions apply**: If no sections are added, add **a (Appointment)** by default.
+7. **Submit** when all required sections are added (no duplicates, no omissions).
 
 ## Conditional Rules
-- **Always Required:**  
-  - Include **section a (Position/Start Date)** and **section b (Contact Name/Email)** regardless of attributes.  
-  - These sections are foundational and must be included in all valid drafts.
-
-- **Attribute-Driven Inclusions:**  
-  - **Section c (Training Session/Date):** Required if `cohort_training` is **true**.  
-  - **Section d (Handover Method/Date):** Required if `company_equipment` is **true**.  
-  - **Section e (Relocation Contact/Deadline):** Required if **either** `cross_city_move` or `support_requested` is **true**.  
-  - **Section f (Access Slot):** Required if `normally_remote` is **true**.  
-
-- **Excluded Sections:**  
-  - **Section x (Referral Code):** Not required if `cross_city_move` is **false** and `support_requested` is **false**.  
-  - **Section g (Benefit Name):** Not required in this context (no attribute triggers its inclusion).  
-
-- **Duplicate Handling:**  
-  - Duplicates of any section invalidate the draft. Only the first valid write earns a reward; subsequent writes to the same section are ignored.
+- **Mandatory for cross_city_move = true**:
+  - **a (Appointment)**: Always required for onboarding.
+  - **d (Equipment handover)**: Required regardless of `company_equipment` (policy override).
+- **Mandatory for support_requested = true**:
+  - **e (Relocation support)**: Required if `cross_city_move = true` and `support_requested = true`.
+- **Mandatory for cohort_training = true**:
+  - **c (Training schedule)**: Required even if `company_equipment = false`.
+- **Mandatory for company_equipment = true**:
+  - **d (Equipment handover)**: Required as per policy.
+- **Mandatory for normally_remote = true**:
+  - **f (Remote access)**: Required if `company_equipment = true` (policy dependency).
 
 ## Unresolved Cases
-- **Section d (Handover):**  
-  - Unclear if `support_requested` alone triggers section d when `cross_city_move` is false. Evidence from R03 and R04 suggests it may depend on both flags.  
+- **Section e (Relocation support)**:
+  - Required **only if** `cross_city_move = true` and `support_requested = true`. 
+  - Excluded in cases where `support_requested = false` or `company_equipment = true` (policy ambiguity).
+- **Section x (Referral award)** and **y (Anniversary benefit)**:
+  - **Not required** unless explicitly tied to unobserved policies (e.g., anniversary dates, referral programs).
+  - Included in some trajectories without evidence, but task success confirms they are **optional** in most cases.
+- **Section d (Equipment handover)**:
+  - Required **always** if `cross_city_move = true` (policy override), even if `company_equipment = false`.
 
-- **Section e (Relocation):**  
-  - Ambiguity remains about whether `support_requested` alone (without `cross_city_move`) requires section e. R01 and R14 suggest it may not.  
+## Precedence Rules
+1. **cross_city_move = true** takes priority over `company_equipment` for **d**.
+2. **support_requested = true** overrides `cross_city_move = false` for **e**.
+3. **cohort_training = true** mandates **c** regardless of `company_equipment`.
+4. **normally_remote = true** requires **f** only if `company_equipment = true`.
 
-- **Section c (Training):**  
-  - No evidence confirms if `cohort_training` triggers section c when `support_requested` is false. R19 indicates omission of section c may be valid in some cases.  
-
-- **Section f (Access Slot):**  
-  - No evidence rules out additional dependencies (e.g., `company_equipment` or `support_requested`) for section f.  
-
-## Policy Constraints
-- Sections are required based on **at most two attributes**.  
-- The reference includes sections not written in the draft, indicating their conditions were unmet.  
-- A failed submission does not confirm a rule is incorrect; it only indicates missing or incorrect fields.  
-
-## Final Notes
-- Always verify attribute combinations (e.g., `cross_city_move` + `support_requested`) for sections like e.  
-- Avoid including sections not mandated by the observed flags.  
-- Duplicates are strictly prohibited, even if fields are correct.  
+## Notes
+- **Sections x and y** are **not required** unless explicitly tied to unobserved policies.
+- **Section d** is **always required** for cross-city moves, regardless of `company_equipment`.
+- **Section e** is **only required** when both `cross_city_move = true` and `support_requested = true`.
+- **Section a** is **mandatory** in all cases as a default onboarding requirement.
 ```

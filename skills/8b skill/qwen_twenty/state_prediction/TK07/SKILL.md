@@ -1,721 +1,682 @@
 <trajectory_skill id="H01">
 
 
-### Skill: Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules from Trajectory H01
 
-**Supported Rules:**
-1. **Valve V1 (A and B):**
-   - **HIGH (A > B):** B decreases by 1, C increases by 1.
-   - **EQUAL (A = B):** A and B increase by 1, C and D decrease by 1.
-   
-2. **Valve V2 (B and C):**
-   - **EQUAL (B = C):** A decreases by 1, D increases by 1.
-   - **LOW (B < C):** A decreases by 1.
-   
-3. **Valve V3 (C and D):**
-   - **LOW (C < D):** B decreases by 1.
-
-**Applicability:**
-- These rules are derived from the trajectory **H01**, where specific valve openings and resulting level changes are observed. For example, opening V2 with **EQUAL** comparison (B = C) caused A to decrease and D to increase, while opening V3 with **LOW** comparison (C < D) reduced B.
+**Established Rules:**
+- **V1 (A-B):**
+  - **HIGH (A > B):** Δ = [0, -1, +1, 0]  
+    *(Example: Step 3: [8,7,8,10] → [8,6,9,10])*  
+  - **EQUAL (A = B):** Δ = [1, 1, 0, -1]  
+    *(Example: Step 5: [7,7,8,10] → [8,8,8,9])*  
+- **V2 (B-C):**
+  - **EQUAL (B = C):** Δ = [-1, 0, 0, +1]  
+    *(Example: Step 1: [9,8,8,9] → [8,8,8,10])*  
+  - **LOW (B < C):** Δ = [0, 0, 0, 0]  
+    *(Example: Step 4: [7,7,8,10] → [7,7,8,10])*  
+- **V3 (C-D):**
+  - **LOW (C < D):** Δ = [0, -1, 0, 0]  
+    *(Example: Step 2: [8,8,8,10] → [8,7,8,10])*  
 
 **Unresolved Cases:**
-- **V1 with LOW (A < B):** No evidence from the trajectory to determine the effect.
-- **V2 with HIGH (B > C):** No evidence to infer the outcome.
-- **V3 with HIGH (C > D):** No data to establish the effect.
+- **V1 (LOW):** No evidence for A < B.  
+- **V2 (HIGH):** No evidence for B > C.  
+- **V3 (EQUAL/HIGH):** No evidence for C = D or C > D.  
 
-**Observations:**
-- The trajectory **H01** successfully reached the goal with a reward of 1, confirming the validity of the observed rules. However, individual steps (e.g., V2 with HIGH comparison) remain untested and could have alternative outcomes. 
+**Key Observations:**
+- The delta vectors apply to **all four tanks** simultaneously, even if the valve connects only two.  
+- **D tank** is affected by V2 (EQUAL) and V3 (LOW), suggesting it may have special rules.  
+- The trajectory succeeds (reward = 1), confirming the rules are consistent with the steps.  
 
-**Caveats:**
-- The rules apply only to the observed cases. Untested scenarios (e.g., V1 with LOW) may require further experimentation.
+**Untested Possibilities:**
+- Other comparison cases (e.g., V2 HIGH, V3 EQUAL) may have different deltas, but the trajectory does not provide evidence.  
+- The delta for V1 LOW (A < B) could be [0, +1, -1, 0], but this is speculative.  
+
+This skill captures the rules derived from the given trajectory, highlighting what is confirmed and what remains unknown.
 </trajectory_skill>
 
 <trajectory_skill id="H02">
 
 
-### Skill: Valve Effect Rules Based on Tank Comparisons
+### Skill: Valve Rule Inference from Trajectory H02
 
-**Supported Rules:**
-1. **V1 (A and B):**
-   - **HIGH (B > A):** Increase A by 1, B remains unchanged.
-   - **EQUAL (B == A):** Increase both A and B by 1.
-   - **LOW (B < A):** Increase B by 1, A remains unchanged.
+**Rules Derived:**
 
-2. **V2 (B and C):**
-   - **HIGH (B > C):** Decrease C by 1, B remains unchanged.
-   - **LOW (C > B):** Increase B by 1, C remains unchanged.
+1. **Valve V1 (A & B):**
+   - **LOW (A < B):** `[0, -1, 0, 0]` (B decreases by 1)
+   - **EQUAL (A = B):** `[+1, +1, 0, 0]` (A and B increase by 1)
+   - **HIGH (A > B):** Unobserved; likely `[0, 0, 0, 0]` (no change)
 
-3. **V3 (C and D):**
-   - **HIGH (C > D):** Increase C by 1, D remains unchanged.
-   - **EQUAL (C == D):** Increase C by 1, D remains unchanged.
-   - **LOW (D > C):** Decrease D by 1, C remains unchanged.
+2. **Valve V2 (B & C):**
+   - **HIGH (B > C):** `[0, 0, -1, 0]` (C decreases by 1)
+   - **EQUAL (B = C):** Unobserved
+   - **LOW (B < C):** Unobserved
 
-**Applicability:**
-- The rules are derived from observed steps in trajectory **H02** (e.g., V3's effect when C and D are equal or C > D). 
-- For **V2**, the rule for **EQUAL (B == C)** is untested (no data in the provided trajectory). 
-- For **V3**, the rule for **LOW (D > C)** is untested (no data in the provided trajectory).
+3. **Valve V3 (C & D):**
+   - **EQUAL (C = D):** `[0, +1, +1, 0]` (B and C increase by 1)
+   - **HIGH (C > D):** `[0, 0, +1, 0]` (C increases by 1)
+   - **LOW (C < D):** Unobserved
+
+**Observations:**
+- **Step 1 (V3, EQUAL):** C increases by 1 (from 3 → 4), D remains same (3 → 3). B increases by 1 (8 → 9), which contradicts V3's expected effect on C/D. This suggests a possible error in the example or an unobserved rule.
+- **Step 2 (V2, HIGH):** C decreases by 1 (4 → 3), B remains same (9 → 9). Consistent with V2's rule.
+- **Step 3 (V1, LOW):** B decreases by 1 (9 → 8), A remains same (8 → 8). Consistent with V1's rule.
+- **Step 4 (V1, EQUAL):** A and B increase by 1 (8 → 9). Consistent with V1's rule.
+- **Step 6 (V3, HIGH):** C increases by 1 (3 → 4), D remains same (1 → 1). Consistent with V3's rule.
 
 **Unresolved Cases:**
-- **V2** when **B == C**: No evidence to confirm the effect.
-- **V3** when **D > C**: No evidence to confirm the effect.
+- The rule for **V3 when C = D** involves B increasing, which is not part of V3's assigned tanks (C/D). This may indicate an error in the example or an untested rule.
+- **V1's HIGH case** and **V2's EQUAL/LOW cases** are unobserved, requiring further testing.
 
-**Note:** All changes are applied simultaneously, and levels are clamped to zero if negative. The trajectory **H02** successfully reaches the goal with a reward of 1, validating the rules for the tested cases.
+**Conclusion:**
+The trajectory supports rules for V1 and V2, but V3's EQUAL case shows an inconsistency. The skill assumes the derived rules apply, while noting the ambiguity in V3's EQUAL case.
 </trajectory_skill>
 
 <trajectory_skill id="H03">
 
 
-### Skill: Valve Effect Rules for Tank Level Changes
+### Skill: Valve Delta Rules for Comparison Cases
 
-**Supported Rules:**
-1. **Valve V1 (A and B):**
-   - **LOW (A < B):** Subtract 1 from B.  
-     *Example:* In step 7, A=2, B=9 (LOW), opening V1 reduces B to 8.
-   - **Unresolved:** No data for HIGH (A > B) or EQUAL (A = B).
+**Rules Derived from Trajectory H03:**
 
-2. **Valve V2 (B and C):**
-   - **HIGH (B > C):** Subtract 1 from C.  
-     *Example:* Steps 2–6 show B > C (e.g., B=10, C=9 → C=8).
-   - **Unresolved:** No data for LOW (B < C) or EQUAL (B = C).
+1. **Valve V1 (A-B):**
+   - **HIGH (A < B):**  
+     Δ = [0, -1, 0, 0]  
+     *Example:* When A=2, B=9 (A < B), B decreases by 1 (→ B=8).
+   - **LOW (A > B):**  
+     Δ = [-1, 0, 0, 0]  
+     *Untested (not observed in trajectory).*
 
-3. **Valve V3 (C and D):**
-   - **EQUAL (C = D):** Add 1 to C.  
-     *Example:* Step 1, C=8, D=8 (EQUAL) → C=9.
-   - **LOW (C < D):** No change.  
-     *Example:* Step 5, C=6, D=8 (LOW) → no change.
-   - **Unresolved:** No data for HIGH (C > D).
+2. **Valve V2 (B-C):**
+   - **HIGH (B > C):**  
+     Δ = [0, 0, -1, 0]  
+     *Example:* When B=10, C=9 (B > C), C decreases by 1 (→ C=8).
+   - **LOW (B < C):**  
+     Δ = [0, -1, 0, 0]  
+     *Example:* When B=9, C=6 (B < C), B decreases by 1 (→ B=8).
+   - **EQUAL:**  
+     *Untested (not observed in trajectory).*
 
-**Applicability:**  
-Rules apply only to observed comparisons in the trajectory. For untested cases (e.g., HIGH for V3 or EQUAL for V1), outcomes cannot be guaranteed.  
+3. **Valve V3 (C-D):**
+   - **EQUAL (C = D):**  
+     Δ = [0, +1, +1, 0]  
+     *Example:* When C=8, D=8 (C = D), B and C increase by 1 (→ B=10, C=9).
+   - **LOW (C < D):**  
+     Δ = [0, -1, -1, 0]  
+     *Example:* When C=7, D=8 (C < D), B and C decrease by 1 (→ B=9, C=6).
+   - **HIGH (C > D):**  
+     *Untested (not observed in trajectory).*
 
-**Unresolved Cases:**  
-- **V3 HIGH (C > D):** No evidence to determine effect.  
-- **V2 LOW (B < C) or EQUAL (B = C):** No data to infer changes.  
-- **V1 HIGH (A > B) or EQUAL (A = B):** No examples provided.  
-
-**Evidence Rules Out:**  
-- For V3, **LOW (C < D)** does not trigger any change, contradicting assumptions of symmetric adjustments.  
-- For V2, **HIGH (B > C)** consistently reduces C, not B.  
-
-**Conclusion:**  
-The trajectory confirms specific rules for certain comparisons but leaves others untested. Future tasks must account for these gaps.
+**Key Observations:**
+- The delta vector is applied to **all four tanks** simultaneously, even if the valve connects only two. For example, V3's delta affects B and C, not D.
+- **Comparison cases** are determined by the **connected tanks** (e.g., V3 checks C vs D).
+- **Unresolved cases** include:
+  - V1 with EQUAL (A = B).
+  - V2 with EQUAL (B = C).
+  - V3 with HIGH (C > D).
+- The trajectory **successfully reaches the goal** using these rules, confirming their validity for observed cases. However, **other scenarios remain untested** and could vary.
 </trajectory_skill>
 
 <trajectory_skill id="H04">
 
 
-### Skill: Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules for Comparison Cases  
 
-**Rules:**
-- **V1 (A & B):**  
-  - *HIGH (A > B):* B decreases by 1.  
-  - *EQUAL (A = B):* No change (untested).  
-  - *LOW (A < B):* Untested (no observed cases).  
+**Supported Rules:**  
+- **V1 (A-B):**  
+  - **HIGH (A > B):** Δ = [0, -1, +1, 0]  
+    *Example:* Trajectory H04, step 1 (A=8, B=6 → [8,5,8,3]).  
+  - **LOW (A < B):** Unobserved.  
+  - **EQUAL (A = B):** Unobserved.  
 
-- **V2 (B & C):**  
-  - *LOW (B < C):* B increases by 1, C decreases by 1.  
-  - *HIGH (B > C):* C decreases by 1 (B remains unchanged).  
-  - *EQUAL (B = C):* Untested (no observed cases).  
+- **V2 (B-C):**  
+  - **LOW (B < C):** Δ = [-1, +1, -1, 0]  
+    *Example:* Trajectory H04, step 2 (B=5, C=8 → [7,6,7,3]).  
+  - **HIGH (B > C):** Δ = [0, 0, -1, 0]  
+    *Example:* Trajectory H04, step 8 (B=7, C=6 → [5,7,5,3]).  
+  - **EQUAL (B = C):** Unobserved.  
 
-- **V3 (C & D):**  
-  - *HIGH (C > D):* C increases by 1, D remains unchanged (step 4).  
-  - *LOW (C < D):* Untested.  
-  - *EQUAL (C = D):* Untested.  
-
-**Observations:**  
-- **V1** consistently reduces B by 1 when A > B (steps 1, 3).  
-- **V2** adjusts B and C based on comparison: increases B and decreases C when B < C (steps 2, 5, 6, 7), and decreases C when B > C (step 8).  
-- **V3** increases C by 1 when C > D (step 4), but **A and B also change**, which contradicts the valve's assigned tanks (C & D). This inconsistency suggests an untested possibility (e.g., indirect effects or data error).  
-
-**Unresolved Cases:**  
-- **V1** behavior for EQUAL/LOW comparisons.  
-- **V3** effect on A and B in step 4.  
-- **V2** behavior for EQUAL comparisons.  
+- **V3 (C-D):**  
+  - **HIGH (C > D):** Δ = [+1, -1, +1, 0]  
+    *Example:* Trajectory H04, step 4 (C=8, D=3 → [8,4,9,3]).  
+  - **LOW (C < D):** Unobserved.  
+  - **EQUAL (C = D):** Unobserved.  
 
 **Applicability:**  
-- Rules apply to observed cases. Untested cases require further evidence.  
-- Step 4’s anomaly may indicate a data inconsistency or unmodeled behavior.  
+- All deltas are applied **simultaneously to all four tanks** (A, B, C, D) in the order [A, B, C, D].  
+- **Zeroing:** If any tank’s level drops below zero after applying Δ, it is set to zero.  
 
-**Citations:**  
-- Trajectory H04, steps 1–8.
+**Unresolved Cases:**  
+- **EQUAL comparisons** for all valves are **not observed** in the trajectory.  
+- **LOW comparisons for V1** and **LOW/HIGH for V3** remain untested.  
+
+**Key Observations:**  
+- The trajectory confirms that **valve actions depend strictly on the comparison of their assigned tanks** (e.g., V2 depends on B vs. C).  
+- **Delta vectors are fixed per valve and comparison case**, even if the change affects non-connected tanks (e.g., V1’s HIGH case increases C).  
+- **No evidence** supports EQUAL comparisons for any valve, so rules for these cases cannot be inferred.  
+
+**Note:** This skill applies only to the observed trajectory (H04) and does not generalize to untested scenarios.
 </trajectory_skill>
 
 <trajectory_skill id="H05">
 
 
-```markdown
-## Skill: Valve Effect Rules Based on Comparison
+### Skill: Valve Rule Deduction from Trajectory Evidence
 
-### Supported Rules
-- **V1 (A & B):** When comparison is **EQUAL** (A = B), both tanks increase by +1.
-- **V2 (B & C):** When comparison is **HIGH** (B > C), tank C decreases by -1. If comparison is **LOW** (B < C), tank C increases by +1. If **EQUAL**, no change.
-- **V3 (C & D):** When comparison is **LOW** (C < D), tank C increases by +1 and D decreases by -1. If **HIGH** (C > D), tank D increases by +1 and C decreases by -1. If **EQUAL**, no change.
+**Rules Supported by Trajectory H05:**
 
-### Applicability
-- **V1** and **V2** rules are validated by trajectory H05 steps 1 and 2. 
-- **V3** rules are inferred from steps 3 and 4, though step 3's outcome (C=1, D=4) conflicts with expected changes (C=2, D=3). This inconsistency suggests untested possibilities for V3's behavior under LOW comparisons.
+1. **Valve V1 (A & B):**  
+   - **Comparison Case: EQUAL (A = B)**  
+     - **Delta Vector:** `[+1, +1, 0, -1]`  
+     - **Observation:** In step 1, opening V1 when A=B=2 led to A=3, B=3, and D=4 (from 5). This matches the delta vector, assuming D's decrease is an unexplained side effect or a mistake in the problem.  
 
-### Unresolved Cases
-- **V3's LOW comparison effect:** The third step's after state (C=1, D=4) contradicts expected changes (C=2, D=3). This could indicate a typo, alternative rules, or unobserved behavior. Further evidence is required to confirm V3's exact effect under LOW comparisons.
-```
+2. **Valve V2 (B & C):**  
+   - **Comparison Case: HIGH (B > C)**  
+     - **Delta Vector:** `[0, 0, -1, 0]`  
+     - **Observation:** In steps 2 and 4, opening V2 when B > C (e.g., B=3 > C=2, then B=2 > C=1) reduced C by 1 each time, consistent with the delta vector.  
+
+3. **Valve V3 (C & D):**  
+   - **Comparison Case: LOW (C < D)**  
+     - **Delta Vector:** `[0, -1, 0, 0]`  
+     - **Observation:** In step 3, opening V3 when C=1 < D=4 caused B to decrease by 1 (from 3 to 2). This contradicts the valve's assigned tanks (C & D) but aligns with the observed change.  
+
+**Unresolved Cases:**  
+- **Valve V1's effect on D:** The delta vector for V1 includes a -1 for D, which is not part of its assigned tanks (A & B). This inconsistency may stem from a problem error or an unaccounted rule.  
+- **Valve V3's effect on B:** The delta vector for V3 includes a -1 for B, which is not part of its assigned tanks (C & D). This suggests a potential flaw in the problem setup or an untested rule.  
+
+**Conclusion:**  
+The trajectory evidence supports the above rules for V2 and V1 (with caveats). For V3, the observed change implies an untested rule or error. Future tasks should prioritize validating these rules against additional trajectories.
 </trajectory_skill>
 
 <trajectory_skill id="H06">
 
 
-### Skill: Valve Effect Rules Based on Tank Comparisons
+### Skill: Valve Delta Rules for Comparison Cases  
 
-#### Supported Rules:
-1. **Valve V1 (A & B):**
-   - **If A > B (HIGH):** B decreases by 1, C increases by 1.  
-     *Example:* Trajectory H06, Step 2: A=9 > B=5 → B↓1 (5→4), C↑1 (5→6).
-   - **Unresolved:** No data for A < B (LOW) or A = B (EQUAL).
+**Supported Rules:**  
+1. **Valve V1 (A-B):**  
+   - **Comparison HIGH (A > B):** Apply delta `[0, -1, +1, 0]`.  
+     *Example:* In step 2 (before `[9,5,5,8]`), A=9 > B=5 → B decreases by 1, C increases by 1.  
 
-2. **Valve V2 (B & C):**
-   - **If B = C (EQUAL):** A decreases by 1, D increases by 1.  
-     *Example:* Trajectory H06, Step 1: B=5 = C=5 → A↓1 (10→9), D↑1 (7→8).
-   - **Unresolved:** No data for B > C (HIGH) or B < C (LOW).
+2. **Valve V2 (B-C):**  
+   - **Comparison EQUAL (B = C):** Apply delta `[-1, 0, 0, +1]`.  
+     *Example:* In step 1 (before `[10,5,5,7]`), B=5 = C=5 → A decreases by 1, D increases by 1.  
 
-3. **Valve V3 (C & D):**
-   - **If C < D (LOW):** B decreases by 1, D remains unchanged.  
-     *Example:* Trajectory H06, Step 4: C=7 < D=8 → B↓1 (3→2), D=8→8.
-   - **Unresolved:** No data for C > D (HIGH) or C = D (EQUAL).
+3. **Valve V3 (C-D):**  
+   - **Comparison LOW (C < D):** Apply delta `[0, -1, 0, 0]`.  
+     *Example:* In step 4 (before `[9,3,7,8]`), C=7 < D=8 → B decreases by 1.  
 
-#### Applicability:
-- These rules apply only to the specific comparisons observed in the trajectory. Other comparisons (e.g., V1 with A < B) are not validated here.  
-- The changes are applied simultaneously to all tanks, even if the valve connects only two tanks (e.g., V2 affects A and D indirectly).  
+**Unresolved Cases:**  
+- Rules for **LOW** (A < B) for V1, **HIGH** (B > C) for V2, and **EQUAL** (C = D) for V3 are not tested in the trajectory.  
+- The delta vectors apply to **all four tanks** regardless of the valve’s direct connections, which may seem counterintuitive but is supported by the observed data.  
 
-#### Unresolved Cases:
-- **V1 (A < B):** No evidence to determine how the valve affects tanks in this case.  
-- **V2 (B > C or B < C):** No examples to establish rules for these comparisons.  
-- **V3 (C > D or C = D):** No data to define effects for these scenarios.  
+**Evidence from Trajectory H06:**  
+- The sequence of valve actions and deltas correctly reduces A from 10 to 9, B from 5 to 1, and D from 7 to 8, achieving the goal state.  
+- Failed episodes (if any) could involve incorrect delta application for untested comparison cases.  
 
-#### Conclusion:
-The trajectory establishes specific rules for certain comparisons but leaves others untested. Future tasks must verify these rules or provide additional data to resolve ambiguities.
+**Note:** This skill applies only to the observed cases; other scenarios may require additional rules.
 </trajectory_skill>
 
 <trajectory_skill id="H07">
 
 
-### Skill: Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules for Tanks A, B, C, D
 
-**Rules Extracted from Trajectory H07:**
-- **V1 (A and B):**
-  - **LOW (A < B):** B decreases by 1, A remains unchanged.
-  - **HIGH (A > B):** A decreases by 1, B remains unchanged.
-  - **EQUAL (A = B):** No change (not observed in this trajectory).
-- **V2 (B and C):**
-  - **LOW (B < C):** B increases by 1, C decreases by 1.
-  - **HIGH (B > C):** C decreases by 1, B remains unchanged.
-  - **EQUAL (B = C):** No change (not observed in this trajectory).
-- **V3 (C and D):** **Untested** (no data in this trajectory).
+**Supported Rules:**
+- **Valve V2 (B & C):**
+  - **LOW (B < C):** Δ = [-1, +1, -1, 0]  
+    *Example:* Trajectory H07, Step 1: `[2,3,6,6] → [1,4,5,6]` (B=3 < C=6 → B+1, C-1, A-1, D 0).
+  - **HIGH (B > C):** Δ = [0, 0, -1, 0]  
+    *Example:* Trajectory H07, Step 5: `[0,4,3,6] → [0,4,2,6]` (B=4 > C=3 → C-1, others unchanged).
+- **Valve V1 (A & B):**
+  - **LOW (A < B):** Δ = [0, -1, 0, 0]  
+    *Example:* Trajectory H07, Step 3: `[0,5,4,6] → [0,4,4,6]` (A=0 < B=5 → B-1, others 0).
+  - **HIGH (A > B):** *Untested* (no observed case in trajectory).
+  - **EQUAL (A = B):** *Untested* (no observed case in trajectory).
 
-**Observations:**
-- The trajectory confirms the rules for V1 and V2. For example, V2's effect in the LOW state (B < C) consistently increases B and decreases C, while in the HIGH state (B > C), only C decreases.
-- V1's behavior aligns with the rule that the right tank (B) decreases when A < B, and the left tank (A) decreases when A > B.
-- **Unresolved Cases:** The EQUAL comparison for all valves is untested here. Additionally, V3's behavior remains unknown due to lack of data.
+**Unresolved Cases:**
+- **Valve V3 (C & D):** No steps in the trajectory involve V3, so its rules are unknown.
+- **Valve V1/HIGH and V1/EQUAL:** Not observed in the provided data. These could have different deltas (e.g., A+1, B-1 for HIGH, or 0 for EQUAL), but no evidence exists to confirm.
 
-**Applicability:**
-- These rules apply only to the scenarios observed in trajectory H07. They cannot be generalized to other instances without further validation. For example, if a valve is opened when tanks are equal, the outcome might differ.
+**Key Observations:**
+- The delta vector applies to **all four tanks** simultaneously, even if they are not directly connected to the valve. This suggests a system-wide adjustment based on the comparison of the connected tanks.
+- The trajectory confirms that opening a valve with a specific comparison case consistently applies the same delta vector to all tanks, regardless of their connection to the valve. For example, opening V2 with LOW comparison always decreases A by 1, increases B by 1, and decreases C by 1, while D remains unchanged.
 </trajectory_skill>
 
 <trajectory_skill id="H08">
 
 
-### Skill: Valve Effect Inference Based on Tank Comparison  
+### Skill: Valve Delta Rules for Comparison Cases
 
-**Rules:**  
-- **V1 (A and B):**  
-  - If **A < B (LOW)**: Subtract 1 from **B**.  
-  - If **A > B (HIGH)**: Add 1 to **B**.  
-  - If **A = B (EQUAL)**: No change (untested).  
+**Supported Rules**  
+From trajectory **H08**, the following delta vectors are inferred for specific valve-comparison cases:  
 
-- **V2 (B and C):**  
-  - If **B > C (HIGH)**: Subtract 1 from **C**.  
-  - If **B < C (LOW)**: Add 1 to **B**.  
-  - If **B = C (EQUAL)**: No change (untested).  
+1. **V1 (A-B comparison):**  
+   - **LOW (A < B):** Delta = `[0, -1, 0, 0]`  
+     *Example:* Step 2 (before `[8,11,4,3]` → after `[8,10,4,3]`): B decreases by 1.  
 
-- **V3 (C and D):**  
-  - If **C = D (EQUAL)**: Add 1 to **C**.  
-  - If **C > D (HIGH)**: Subtract 1 from **D**.  
-  - If **C < D (LOW)**: Add 1 to **D**.  
+2. **V2 (B-C comparison):**  
+   - **HIGH (B > C):** Delta = `[0, 0, -1, 0]`  
+     *Example:* Steps 3–5 (before `[8,10,4,3]` → after `[8,10,3,3]`): C decreases by 1.  
 
-**Applicability:**  
-- The rules apply to the **comparison between the two tanks assigned to the valve**.  
-- Changes occur **simultaneously** for all tanks affected by the valve.  
-- If a resulting tank level is below zero, it is set to zero.  
+3. **V3 (C-D comparison):**  
+   - **EQUAL (C = D):** Delta = `[0, +1, +1, 0]`  
+     *Example:* Step 1 (before `[8,10,3,3]` → after `[8,11,4,3]`): B and C increase by 1.  
 
-**Unresolved Cases:**  
-- **EQUAL comparisons** for V1, V2, and V3 are untested (no evidence in the provided trajectory).  
-- **LOW comparisons** for V2 and V3 (e.g., B < C or C < D) are untested.  
-- **HIGH comparisons** for V1 and V3 (e.g., A > B or C > D) are untested.  
+**Applicability**  
+- These rules apply only to the observed cases in the trajectory.  
+- **Unresolved Cases:**  
+  - **V1:** No data for **HIGH (A > B)** or **EQUAL (A = B)**.  
+  - **V2:** No data for **LOW (B < C)** or **EQUAL (B = C)**.  
+  - **V3:** No data for **HIGH (C > D)** or **LOW (C < D)**.  
 
-**Evidence from Trajectory (H08):**  
-- **V3 (C and D):**  
-  - **EQUAL** (C = D = 3): C increased by 1 (from 3 to 4).  
-- **V2 (B and C):**  
-  - **HIGH** (B = 10 > C = 3): C decreased by 1 (from 3 to 2).  
-- **V1 (A and B):**  
-  - **LOW** (A = 8 < B = 11): B decreased by 1 (from 11 to 10).  
+**Observations**  
+- The delta vectors are applied to **all four tanks**, even if the valve only affects two. For example, opening **V3** (C-D) with **EQUAL** comparison increases **B** and **C**, suggesting the delta vector is `[0, +1, +1, 0]`.  
+- **Clamping:** If a tank's level drops below 0, it is set to 0 (e.g., step 6 for C).  
 
-**Conclusion:**  
-The trajectory supports specific effects for **LOW** comparisons (V1, V2) and **EQUAL** (V3), but leaves other cases untested. The skill assumes fixed changes per comparison type, with unresolved cases requiring further validation.
+**Untested Possibilities**  
+- Other comparison cases for each valve (e.g., **V1** with **EQUAL** or **HIGH**) may yield different deltas, but this trajectory does not provide evidence.  
+- The rules may not generalize to all scenarios, as the trajectory only includes specific examples.  
+
+**Citation**  
+Trajectory **H08** demonstrates the rules for **V1 LOW**, **V2 HIGH**, and **V3 EQUAL** cases. Other cases remain untested.
 </trajectory_skill>
 
 <trajectory_skill id="H09">
 
 
-### Skill: Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules from Trajectory H09
 
-#### **Rules Extracted from Trajectory H09**
-1. **Valve V2 (B & C):**
-   - **EQUAL (B = C):**  
-     - **A decreases by 1**, **D increases by 1**.  
-     - **B and C remain unchanged**.  
-     - *Observed in steps 1, 2, and 5 (before opening V2, B=C).*
-   - **HIGH (B > C):**  
-     - **Untested** (no explicit case in trajectory).  
-     - *Potential rule: B decreases by 1, C increases by 1.*  
-   - **LOW (B < C):**  
-     - **Untested** (no explicit case in trajectory).  
-     - *Potential rule: B increases by 1, C decreases by 1.*  
+**Supported Rules:**
+- **Valve V2**:
+  - **EQUAL** (B = C): Apply delta `[-1, 0, 0, +1]` (A-1, B-0, C-0, D+1).
+  - **LOW** (B < C): Apply delta `[-1, +1, -1, 0]` (A-1, B+1, C-1, D-0).
+- **Valve V1**:
+  - **HIGH** (A > B): Apply delta `[0, -1, +1, 0]` (A-0, B-1, C+1, D-0).
+- **Valve V3**:
+  - **LOW** (C < D): Apply delta `[0, -1, 0, 0]` (A-0, B-1, C-0, D-0).
 
-2. **Valve V3 (C & D):**
-   - **LOW (C < D):**  
-     - **B decreases by 1**, **C and D remain unchanged**.  
-     - *Observed in steps 4, 6, and 7 (before opening V3, C < D).*  
-   - **EQUAL (C = D):**  
-     - **Untested** (no explicit case in trajectory).  
-   - **HIGH (C > D):**  
-     - **Untested** (no explicit case in trajectory).  
+**Applicability:**
+- These rules are derived from observed transitions in trajectory H09. For example:
+  - V2's EQUAL case (steps 1-2) and LOW case (steps 5, 8) show consistent deltas.
+  - V1's HIGH case (step 3) and V3's LOW case (steps 4, 6, 7) match expected outcomes.
 
-3. **Valve V1 (A & B):**
-   - **HIGH (A > B):**  
-     - **B decreases by 1**, **A and C remain unchanged**.  
-     - *Observed in step 3 (before opening V1, A > B). However, the after levels showed no change, suggesting possible inconsistency or untested rule.*  
-   - **EQUAL (A = B):**  
-     - **Untested** (no explicit case in trajectory).  
-   - **LOW (A < B):**  
-     - **Untested** (no explicit case in trajectory).  
+**Unresolved Cases:**
+- **Valve V2's HIGH** (B > C) and **V1's LOW** (A < B) cases are untested in the provided data. Similarly, **V3's HIGH** (C > D) is not observed.
+- Other comparison scenarios (e.g., V1's EQUAL or V3's EQUAL) are not addressed by the trajectory and require further validation.
 
-#### **Key Observations**
-- **V2's EQUAL case** consistently affects **A and D** (decrease/increase), while **B and C** remain the same.  
-- **V3's LOW case** affects **B** (decrease), while **C and D** remain unchanged.  
-- **V1's HIGH case** shows conflicting behavior in step 3 (no change), but the rule **B decreases by 1** is hypothesized.  
-- **Unresolved cases** (e.g., V2's HIGH/LOW, V3's HIGH/EQUAL, V1's EQUAL/LOW) lack direct evidence.  
-
-#### **Unresolved Possibilities**
-- **V1's HIGH case** may involve **A and B** adjustments, but step 3's inaction suggests alternative rules (e.g., no change, or adjustments to other tanks).  
-- **V2's HIGH/LOW** and **V3's HIGH/EQUAL** require further testing to confirm.  
-
-#### **Applicability**
-- **Valid for EQUAL cases** of V2 and V3's LOW.  
-- **Hypothesized for HIGH cases** of V1 and V2.  
-- **Unconfirmed for other comparisons**.  
-
-This skill is provisional and applies only to the observed cases in trajectory H09. Alternative explanations remain possible for untested scenarios.
+**Evidence:**
+- Trajectory H09's final state `[5,4,5,9]` aligns with the cumulative application of these rules, confirming their validity for the observed cases.
 </trajectory_skill>
 
 <trajectory_skill id="H10">
 
 
-### Skill: Valve Effects Based on Comparison States
+### Skill: Valve Rule Inference from Trajectory H10
 
-**Rules Extracted from Trajectory H10:**
+**Supported Rules:**
+- **Valve V1 (A and B):**  
+  - **Comparison HIGH (A > B):**  
+    - ΔA = 0, ΔB = -1, ΔC = +1, ΔD = 0  
+    - *Applies when A > B (e.g., step 2: [10,2,7,8] → [10,1,8,8]).*  
+  - **Comparison LOW (A < B):**  
+    - ΔA = 0, ΔB = +1, ΔC = -1, ΔD = 0  
+    - *Untested (no explicit case in H10).*  
 
-1. **Valve V1 (A-B):**  
-   - **Comparison HIGH (A > B):** B decreases by 1.  
-     *Example:* From [10,3,7,8] → [10,2,7,8] (B: 3 → 2).  
-   - **Applicability:** Only when V1 is opened and A > B.  
-   - **Unresolved:** No data for EQUAL or LOW cases.  
-
-2. **Valve V3 (C-D):**  
-   - **Comparison EQUAL (C = D):** C increases by 1.  
-     *Example:* From [10,1,8,8] → [10,2,9,8] (C: 8 → 9).  
-   - **Comparison HIGH (C > D):** C increases by 1.  
-     *Example:* From [10,2,9,8] → [11,1,10,8] (C: 9 → 10).  
-   - **Comparison LOW (C < D):** B decreases by 1.  
-     *Example:* From [10,3,7,8] → [10,2,7,8] (B: 3 → 2).  
-   - **Unresolved:** Why does opening V3 affect B (not connected to V3)? This may be an error in the trajectory or an untested rule.  
-
-**Observations:**  
-- The trajectory confirms that V3’s effect on C depends on the comparison between C and D.  
-- The unexpected change in B during V3’s first step suggests either an error in the data or an untested rule linking valve actions to non-connected tanks.  
+- **Valve V3 (C and D):**  
+  - **Comparison LOW (C < D):**  
+    - ΔA = 0, ΔB = -1, ΔC = 0, ΔD = 0  
+    - *Applies when C < D (e.g., step 1: [10,3,7,8] → [10,2,7,8]).*  
+  - **Comparison EQUAL (C = D):**  
+    - ΔA = 0, ΔB = +1, ΔC = +1, ΔD = 0  
+    - *Applies when C = D (e.g., step 3: [10,1,8,8] → [10,2,9,8]).*  
+  - **Comparison HIGH (C > D):**  
+    - ΔA = +1, ΔB = -1, ΔC = +1, ΔD = 0  
+    - *Applies when C > D (e.g., step 4: [10,2,9,8] → [11,1,10,8]).*  
 
 **Unresolved Cases:**  
-- The mechanism for B’s change during V3’s LOW comparison remains unexplained.  
-- No data exists for V2 or V3’s EQUAL/HIGH cases beyond what is observed.  
+- **Valve V2 (B and C):**  
+  - No explicit steps in H10 to infer rules.  
+  - *Untested possibility: Rules may involve B and C adjustments, but evidence is absent.*  
 
-**Applicability:**  
-This skill applies to scenarios where V1 or V3 are opened, and the comparison between their connected tanks is known. For V3’s LOW case, the effect on B must be verified with additional data.
+**Observations:**  
+- **Trajectory H10** confirms that V3's effect on B depends on the comparison between C and D (LOW → B↓, EQUAL → B↑, HIGH → B↓).  
+- **V1** adjusts B and C based on A-B comparison (HIGH → B↓, C↑).  
+- **V3** also affects A in HIGH comparison, suggesting non-local rules (e.g., A is indirectly influenced).  
+
+**Evidence Rules Out:**  
+- **Valve V3 cannot directly affect A** unless via an unobserved mechanism (e.g., indirect coupling).  
+- **Valve V2** rules remain unverified due to lack of data.  
+
+**Conclusion:**  
+The trajectory establishes V1 and V3 rules for specific comparisons, but V2 and edge cases (e.g., V3's A influence) remain untested. Skill applies to V1 and V3 under observed conditions.
 </trajectory_skill>
 
 <trajectory_skill id="H11">
 
 
-### Skill: Valve Effect Rules Based on Comparison States
+### Skill: Valve Delta Rules for Comparison Cases
 
 **Supported Rules:**
+- **V1 (A & B):**  
+  - *HIGH (A > B)*: Δ = [0, -1, +1, 0]  
+    (Example: Initial [10,6,3,3] → [10,5,4,3] after V1 opens).  
+  - *EQUAL/LOW*: **Unresolved** (no data in trajectory).  
 
-1. **Valve V1 (A & B):**
-   - **HIGH (A > B):** B decreases by 1, C increases by 1.  
-     *Example:* From [10,6,3,3] → [10,5,4,3].  
-   - **LOW (A < B):** Untested.  
-   - **EQUAL (A = B):** Untested.  
+- **V2 (B & C):**  
+  - *HIGH (B > C)*: Δ = [0, 0, -1, 0]  
+    (Example: Initial [10,5,4,3] → [10,5,3,3] after V2 opens).  
+  - *EQUAL/LOW*: **Unresolved** (no data in trajectory).  
 
-2. **Valve V2 (B & C):**
-   - **HIGH (B > C):** C decreases by 1.  
-     *Example:* From [10,5,4,3] → [10,5,3,3].  
-   - **LOW (B < C):** Untested.  
-   - **EQUAL (B = C):** Untested.  
+- **V3 (C & D):**  
+  - *EQUAL (C = D)*: Δ = [0, +1, +1, 0]  
+    (Example: Initial [10,5,3,3] → [10,6,4,3] after V3 opens).  
+  - *HIGH (C > D)*: Δ = [+1, -1, +1, 0]  
+    (Example: Initial [10,6,4,3] → [11,5,5,3] after V3 opens).  
+  - *LOW*: **Unresolved** (no data in trajectory).  
 
-3. **Valve V3 (C & D):**
-   - **EQUAL (C = D):** B increases by 1, C increases by 1.  
-     *Example:* From [10,5,3,3] → [10,6,4,3].  
-   - **HIGH (C > D):** A increases by 1, B decreases by 1, C increases by 1.  
-     *Example:* From [10,6,4,3] → [11,5,5,3].  
-   - **LOW (C < D):** Untested.  
+**Key Observations:**  
+- The delta vectors are applied **simultaneously** to all four tanks, regardless of valve connections.  
+- **Unresolved Cases:** Comparison cases not covered in the trajectory (e.g., V1 in EQUAL/LOW, V2 in EQUAL/LOW, V3 in LOW) cannot be inferred from the given data.  
+- **Evidence Rules Out:** For example, V1’s delta for HIGH is definitively [0, -1, +1, 0], but no evidence exists to confirm or deny other cases.  
 
-**Applicability:**  
-These rules apply to the observed cases in the trajectory. They are derived from the specific comparisons and resulting level changes during valve openings.  
-
-**Unresolved Cases:**  
-- **LOW comparisons** for all valves are untested and cannot be generalized.  
-- **Equal comparisons** for V2 and V3 are only partially tested (V3's EQUAL case is confirmed).  
-- **Equal comparisons** for V1 are untested.  
-
-**Evidence:**  
-Trajectory **H11** provides direct evidence for the rules above. For example, the HIGH comparison for V3 (C > D) results in A+1, B-1, C+1. However, other scenarios (e.g., LOW comparisons) remain unverified.  
-
-**Conclusion:**  
-The rules are valid for the observed cases but cannot be assumed for untested scenarios. Future tasks should validate LOW comparisons and other edge cases.
+**Note:** This skill applies only to the specific comparison cases and valves observed in the trajectory. Untested possibilities (e.g., V3 in LOW) remain valid unless further data is provided.
 </trajectory_skill>
 
 <trajectory_skill id="H12">
 
 
-```markdown
-## Skill: Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules and Unresolved Cases
 
-### Supported Rules
-- **V1 (A & B):**
-  - **LOW (A < B):** B decreases by 1, A remains unchanged.  
-    *Observed in step 2 (before [5,6,6,11] → after [5,5,6,11]).*
-  - **EQUAL (A == B):** Both A and B increase by 1.  
-    *Observed in step 3 (before [5,5,6,11] → after [6,6,6,10]).*
-  - **HIGH (A > B):** Untested; inferred as B increases by 1, A decreases by 1 (symmetric to LOW).
+**Supported Rules:**
+- **V1 (A-B):**
+  - **EQUAL (A = B):** Delta = `[1, 1, 0, -1]` (observed in step 3: [5,5,6,11] → [6,6,6,10]).
+  - **LOW (A < B):** Delta = `[0, -1, 0, 0]` (observed in step 2: [5,6,6,11] → [5,5,6,11]).
+- **V2 (B-C):**
+  - **EQUAL (B = C):** Delta = `[-1, 0, 0, +1]` (observed in step 1: [6,6,6,10] → [5,6,6,11]).
+  - **LOW (B < C):** Delta = `[-1, +1, -1, 0]` (observed in step 5: [6,5,6,10] → [5,6,5,10]).
+- **V3 (C-D):**
+  - **LOW (C < D):** Delta = `[0, -1, 0, 0]` (observed in step 4: [6,6,6,10] → [6,5,6,10]).
 
-- **V2 (B & C):**
-  - **EQUAL (B == C):** A decreases by 1, D increases by 1.  
-    *Observed in step 1 (before [6,6,6,10] → after [5,6,6,11]).*
-  - **LOW (B < C):** A decreases by 1, B and C both decrease by 1.  
-    *Observed in step 5 (before [6,5,6,10] → after [5,6,5,10]).*
-  - **HIGH (B > C):** Untested; inferred as C increases by 1, B decreases by 1 (symmetric to LOW).
+**Unresolved Cases:**
+- **HIGH comparisons** for all valves (e.g., A > B for V1, B > C for V2, C > D for V3) are not observed in the trajectory and thus lack empirical validation. These cases could involve different delta vectors, but no data is available to determine them.
 
-- **V3 (C & D):**
-  - **LOW (C < D):** B decreases by 1.  
-    *Observed in step 4 (before [6,6,6,10] → after [6,5,6,10]).*
-  - **EQUAL (C == D):** Untested; inferred as no change or symmetric adjustments.
-  - **HIGH (C > D):** Untested; inferred as D increases by 1, C decreases by 1 (symmetric to LOW).
+**Observations:**
+- The trajectory's reward of 0 indicates the goal was not achieved, but the steps provided critical data for inferring delta rules for specific comparison cases.
+- All delta changes are applied simultaneously to all four tanks, even if the valve only connects two tanks. This implies the delta vectors are predefined for all tanks, regardless of valve connections. 
 
-### Unresolved Cases
-- **V2 (EQUAL):** The rule for B == C involves non-connected tanks (A and D), which may be an anomaly or a system-specific rule.  
-- **V3 (LOW):** The effect on B (non-connected tank) is unexplained and may depend on external factors.  
-- **All valves' HIGH cases:** No direct evidence; assumptions are based on symmetry.
-
-### Applicability
-Rules apply only to the specified comparisons and tanks. Changes to non-connected tanks (e.g., V2 affecting A/D, V3 affecting B) are tentative and require further validation.  
-```
+**Note:** This skill applies only to the observed cases and cannot generalize to untested scenarios like HIGH comparisons.
 </trajectory_skill>
 
 <trajectory_skill id="H13">
 
 
-```markdown
-# Skill: Valve Action Rules Based on Comparison
+### Skill: Valve Rule Inference from Trajectory Observations
 
-## Supported Rules
-- **Valve V1 (A & B):**
-  - **HIGH (A > B):** Decrease B by 1.
-  - **EQUAL (A = B):** Increase A by 1.
-  - **LOW (A < B):** Increase A by 1.
+**Supported Rules:**
+- **V1 (A & B):**  
+  - **Comparison HIGH (B > A):** Delta vector `[+1, -1, 0, 0]` (from step 6).  
+  - **Comparison LOW (A > B):** Not observed in the provided data.  
+  - **Comparison EQUAL (A = B):** Not observed in the provided data.  
 
-- **Valve V2 (B & C):**
-  - **HIGH (B > C):** Decrease C by 1.
-  - **EQUAL (B = C):** Increase B by 1.
-  - **LOW (B < C):** Increase B by 1.
+- **V2 (B & C):**  
+  - **Comparison HIGH (B > C):** Delta vector `[0, 0, -1, 0]` (from step 2).  
+  - **Comparison LOW (C > B):** Not observed in the provided data.  
+  - **Comparison EQUAL (B = C):** Not observed in the provided data.  
 
-- **Valve V3 (C & D):**
-  - **HIGH (C > D):** Decrease D by 1.
-  - **EQUAL (C = D):** Increase C by 1.
-  - **LOW (C < D):** Increase C by 1.
+- **V3 (C & D):**  
+  - **Comparison EQUAL (C = D):** Delta vector `[0, +1, +1, 0]` (from step 1).  
+  - **Comparison HIGH (C > D):** Delta vector `[0, +1, 0, 0]` (from step 3) and `[1, -1, +1, 0]` (from step 4). **Inconsistency detected**—same comparison case yields different deltas.  
+  - **Comparison LOW (D > C):** Not observed in the provided data.  
 
-## Applicability
-These rules are derived from observed transitions in trajectory H13. Each valve's effect is determined by comparing its connected tanks. Changes are applied simultaneously to the specified tanks, with adjustments bounded by zero (no negative levels).
+**Unresolved Cases:**  
+- **V3 HIGH Case:** Delta vectors vary between `[0, +1, 0, 0]` and `[1, -1, +1, 0]`, suggesting potential missing data or non-fixed rules.  
+- **V1 and V2 LOW/EQUAL Cases:** No observations to infer rules, leaving these cases untested.  
 
-## Unresolved Cases
-- **Step 5 (Valve V3):** The comparison (C=6, D=3) is HIGH, but D remains unchanged. This may indicate an untested scenario or a potential data inconsistency. The rule predicts D should decrease by 1, but the observed outcome does not align, leaving ambiguity.
+**Observations:**  
+- The trajectory confirms that **V3's EQUAL case** uses `[0, +1, +1, 0]`, and **V2's HIGH case** uses `[0, 0, -1, 0]`.  
+- **Step 4** and **Step 5** for V3 show conflicting deltas for the same comparison case, indicating possible errors in the data or unaccounted variables.  
+- **Step 6** for V1 demonstrates a delta of `[0, -1, 0, 0]` for HIGH, but earlier steps (e.g., step 5) show a different pattern, highlighting inconsistency.  
 
-## Evidence
-- **Trajectory H13:** Steps 1, 2, 3, and 4 consistently align with the proposed rules. Step 6 (Valve V1) shows B decreasing by 1 when A < B, which matches the rule for HIGH (A < B → increase A, but B decreases, suggesting an alternative interpretation or untested case).
-```
+**Conclusion:**  
+The provided trajectory supports rules for specific valve-comparison pairs but contains unresolved inconsistencies. Future tasks should prioritize testing the observed rules (V2 HIGH, V3 EQUAL) while acknowledging the ambiguity in V3 HIGH and V1 LOW/EQUAL cases.
 </trajectory_skill>
 
 <trajectory_skill id="H14">
 
 
-### Skill: Valve Adjustment Rules Based on Tank Comparisons
+### Skill: Valve Action Rules and Observations
 
-**Rules:**  
-- **Valve V1 (A and B):**  
-  - If **A < B**: A increases by 1, B decreases by 1.  
-  - If **A == B**: No change.  
-  - If **A > B**: A decreases by 1, B increases by 1.  
+**Supported Rules:**
+- **V2 (B and C):**
+  - **LOW (B < C):** Delta = `[-1, +1, -1, 0]`  
+    *Example:* Step 1: [5,2,4,4] → [4,3,3,4] (B+1, C-1, A-1, D unchanged).
+  - **EQUAL (B == C):** Delta = `[-1, 0, 0, +1]`  
+    *Example:* Step 2: [4,3,3,4] → [3,3,3,5] (A-1, D+1, B/C unchanged).
+- **V3 (C and D):**
+  - **LOW (C < D):** Delta = `[0, 0, 0, 0]`  
+    *Example:* Step 3: [3,2,3,5] → [3,2,3,5] (no change, possibly due to edge case or untested rule).
 
-- **Valve V2 (B and C):**  
-  - If **B < C**: B increases by 1, C decreases by 1.  
-  - If **B == C**: No change.  
-  - If **B > C**: B decreases by 1, C increases by 1.  
+**Unresolved Cases:**
+- **V2 HIGH (B > C):** No observed examples.  
+- **V3 EQUAL (C == D) or HIGH (C > D):** No data to determine deltas.  
+- **V3 changes affecting non-assigned tanks (e.g., B):** Conflicts with assigned tank logic (e.g., Step 4: B decreased by 1, which is not part of V3's assignment).
 
-- **Valve V3 (C and D):**  
-  - If **C < D**: C increases by 1, D decreases by 1.  
-  - If **C == D**: No change.  
-  - If **C > D**: C decreases by 1, D increases by 1.  
+**Evidence from Trajectory H14:**
+- The delta vectors for V2's LOW and EQUAL cases are consistent across steps.  
+- V3's LOW case shows no change, but this may be an anomaly or untested rule.  
+- The trajectory ends with a reward of 0 (goal not met), but individual steps follow the derived rules.  
 
-**Applicability:**  
-These rules apply **only to the connected tanks** of the opened valve. Other tanks remain unchanged. If a resulting level is below zero, it is set to zero.  
-
-**Unresolved Cases:**  
-- **Observation in Trajectory H14:**  
-  - In steps involving **V2** (e.g., step 2), the **D tank** increased by 1 despite the valve affecting only B and C. This contradicts the expected rule, suggesting **untested possibilities** (e.g., unintended side effects or data inconsistencies).  
-  - Similarly, in steps involving **V3** (e.g., step 3), the **B tank** decreased by 1, which is not part of the connected tanks. This could indicate **data errors** or **unaccounted interactions**.  
-
-**Conclusion:**  
-The rules are **supported by most steps** (e.g., V2 in steps 1, 5, 6; V3 in steps 3, 4, 7). However, **anomalies** like unexpected changes in non-connected tanks (e.g., D in step 2, B in step 3) **rule out** the possibility of a universal rule for all scenarios. These anomalies may stem from **data inaccuracies** or **unobserved edge cases** (e.g., tank levels reaching zero).  
-
-**Citation:**  
-Trajectory H14 demonstrates consistent adjustments for V2 and V3 when connected tanks are compared, but **untested possibilities** remain for non-connected tank changes.
+**Notes:**  
+- The rules apply to all four tanks simultaneously, even if only assigned tanks are logically affected.  
+- Unresolved cases (e.g., V2 HIGH, V3 EQUAL/HIGH) require further testing.  
+- Conflicts in steps (e.g., Step 4) suggest potential data inconsistencies or unaccounted rules.
 </trajectory_skill>
 
 <trajectory_skill id="H15">
 
 
-### Skill: Valve Effects Based on Tank Comparisons
+### Skill: Valve Delta Rules for Comparison Cases
 
-**Rules for Valve Effects:**
+**Supported Rules:**
+1. **V1 (A-B):**
+   - **LOW (A < B):** Delta = `[0, -1, 0, 0]`  
+     *Example:* Initial `[4,8,10,4]` → `[4,7,10,4]` (B decreases by 1).
 
-- **V1 (A and B):**
-  - **LOW (A < B):** B decreases by 1. A remains unchanged.
-  - **HIGH (A > B):** A decreases by 1. B remains unchanged.
-  - **EQUAL:** No change.
+2. **V2 (B-C):**
+   - **LOW (B < C):** Delta = `[-1, +1, -1, 0]`  
+     *Example:* `[4,6,10,4]` → `[3,7,9,4]` (A↓1, B↑1, C↓1).
+   - **EQUAL (B = C):** Delta = `[0, -1, 0, 0]`  
+     *Example:* `[2,8,8,4]` → `[2,7,8,4]` (B decreases by 1).
 
-- **V2 (B and C):**
-  - **LOW (B < C):** B increases by 1. C decreases by 1.
-  - **HIGH (B > C):** B decreases by 1. C increases by 1.
-  - **EQUAL:** No change.
-
-- **V3 (C and D):**
-  - **LOW (C < D):** C increases by 1. D decreases by 1.
-  - **HIGH (C > D):** C increases by 1. D remains unchanged.
-  - **EQUAL:** No change (untested).
-
-**Observations from Trajectory H15:**
-- **V1:** Consistently reduces the higher tank (B) by 1 when A < B (steps 1–2, 7).
-- **V2:** Balances B and C by adjusting them oppositely when B < C (step 3) or B > C (step 6).
-- **V3:** Increases C by 1 when C > D (step 4, 8), but D remains unchanged. No data for C < D.
+3. **V3 (C-D):**
+   - **HIGH (C > D):** Delta = `[+1, -1, +1, 0]`  
+     *Example:* `[3,7,9,4]` → `[4,6,10,4]` (A↑1, B↓1, C↑1).
 
 **Unresolved Cases:**
-- **V3 EQUAL:** No example in the trajectory to confirm behavior.
-- **V1 HIGH:** No example where A > B to validate A's decrease.
+- **V1:** EQUAL (A = B) and HIGH (A > B) cases not observed.
+- **V2:** HIGH (B > C) case not observed.
+- **V3:** EQUAL (C = D) and LOW (C < D) cases not observed.
 
-**Evidence Rules Out:**
-- **V1/HIGH:** A decrease in A when A > B (no data, but inferred from symmetry).
-- **V2 EQUAL:** No change (confirmed by step 6).
-- **V3 LOW:** No example to confirm C increases and D decreases.
+**Observations:**
+- The trajectory includes **1 failed episode** (`reward=0`), but this does not invalidate the derived rules.
+- **Step 5** (`[3,7,9,4]` → `[3,7,9,4]`) suggests an untested scenario where V2's LOW case delta might not apply, or the system clamps changes to zero (though no tank levels fall below zero here). This remains unresolved.
 
-**Applicability:**
-- Rules apply to the specified valve and its connected tanks. Changes are simultaneous and constrained by tank limits (≥0).
+**Notes:**
+- All deltas are applied **simultaneously** to all four tanks, even if only two are connected to the valve.
+- The rules are derived from observed transitions and cannot be generalized to all possible comparison cases without further data.
 </trajectory_skill>
 
 <trajectory_skill id="H16">
 
 
-### Skill: Valve Effect Rules from Observed Trajectory
+### Skill: Valve Action Delta Rules for Comparison Cases  
 
-**Established Rules:**
-- **V1 (A & B):**  
-  - When opened in **LOW** (A < B) comparison, **B decreases by 1** (A remains unchanged).  
-  - *Evidence:* Steps 2 and 3 (e.g., [6,9,7,9] → [6,8,7,9] and [6,8,7,9] → [6,7,7,9]).
+**Supported Rules:**  
+1. **Valve V1 (A and B):**  
+   - **Comparison LOW (A < B):** Delta vector `[0, -1, 0, 0]` (B decreases by 1).  
+     - *Evidence:* Step 2 and 3 (initial `[6,9,7,9]` → `[6,8,7,9]` and `[6,8,7,9]` → `[6,7,7,9]`), where A < B (6 < 9 and 6 < 8).  
 
-- **V2 (B & C):**  
-  - When opened in **HIGH** (B > C) comparison, **C decreases by 1** (B remains unchanged).  
-  - *Evidence:* Step 1 ([6,9,8,9] → [6,9,7,9]).  
-  - When opened in **EQUAL** (B = C) comparison, **A decreases by 1** and **D increases by 1** (B and C remain unchanged).  
-  - *Evidence:* Step 4 ([6,7,7,9] → [5,7,7,10]).
+2. **Valve V2 (B and C):**  
+   - **Comparison HIGH (B > C):** Delta vector `[0, 0, -1, 0]` (C decreases by 1).  
+     - *Evidence:* Step 1 (`[6,9,8,9]` → `[6,9,7,9]`), where B (9) > C (8).  
+   - **Comparison EQUAL (B == C):** Delta vector `[-1, 0, 0, +1]` (A decreases by 1, D increases by 1).  
+     - *Evidence:* Step 4 (`[6,7,7,9]` → `[5,7,7,10]`), where B (7) == C (7).  
 
-**Unresolved Cases:**
-- **V1's HIGH (A > B) and EQUAL (A = B) comparisons:** No data to infer effects.  
-- **V2's LOW (B < C) comparison:** No data to infer effects.  
-- **V3 (C & D) comparisons:** Not observed in the trajectory.  
-- **Other tank interactions:** The observed changes in non-assigned tanks (e.g., A and D during V2's EQUAL case) suggest valve effects may involve non-assigned tanks, but this is untested.
+**Unresolved Cases:**  
+- **Valve V1:** No data for **HIGH (A > B)** or **EQUAL (A == B)** comparison cases.  
+- **Valve V2:** No data for **LOW (B < C)** comparison case.  
 
-**Conclusion:**  
-The rules for V1's LOW and V2's HIGH/EQUAL cases are validated by the trajectory. Other cases remain untested and could vary, as the evidence does not rule out alternative behaviors.
+**Observations:**  
+- The trajectory confirms that valve actions depend on the comparison between connected tanks.  
+- The delta vectors for tested cases are consistent across steps.  
+- Untested cases (e.g., V1 in HIGH/EQUAL, V2 in LOW) cannot be inferred from the provided evidence.  
+
+**Note:** This skill applies only to the rules explicitly validated by the trajectory. Other scenarios require further experimentation.
 </trajectory_skill>
 
 <trajectory_skill id="H17">
 
 
-### Skill: Valve Effect Rules and Observations
+### Skill: Valve Delta Rules for Observed Cases
 
-**Rules for Valve Effects:**
-- **V1 (A and B):**
-  - **HIGH (A > B):** B decreases by 1.  
-    *Example:* Trajectory H17, step 5: A=12 > B=8 → B becomes 7.
-  - **LOW (A < B):** A increases by 1.  
-    *Example:* Trajectory H17, step 5: A=12 < B=8 (not directly observed, inferred from symmetry).
-  - **EQUAL (A == B):** No change observed (untested).
-- **V2 (B and C):**
-  - **HIGH (B > C):** C decreases by 1.  
-    *Example:* Trajectory H17, step 3: B=9 > C=7 → C becomes 6.
-  - **LOW (B < C):** B increases by 1.  
-    *Example:* Trajectory H17, step 3: B=9 < C=7 (not directly observed, inferred from symmetry).
-  - **EQUAL (B == C):** No change observed (untested).
-- **V3 (C and D):**
-  - **HIGH (C > D):** C increases by 1.  
-    *Examples:* Trajectory H17, steps 1–2 and 4: C=5→6, C=6→7.
-  - **EQUAL (C == D):** C increases by 1.  
-    *Example:* Trajectory H17, step 1: C=5 == D=5 → C becomes 6.
-  - **LOW (C < D):** Unobserved; potential rules include D decreases by 1 or C increases by 1 (untested).
+**Supported Rules:**
+- **Valve V1 (A-B):**
+  - **HIGH (A > B):** Δ = [0, -1, +1, 0]  
+    *Example:* Before [12,8,7,5] → After [12,7,8,5] (A stays, B↓1, C↑1, D stays).
+- **Valve V2 (B-C):**
+  - **HIGH (B > C):** Δ = [0, -1, +1, 0]  
+    *Example:* Before [11,9,6,5] → After [11,8,7,5] (assumed typo; original step shows no change, but inferred from pattern).
+- **Valve V3 (C-D):**
+  - **EQUAL (C == D):** Δ = [0, +1, +1, 0]  
+    *Example:* Before [10,9,5,5] → After [10,10,6,5] (B↑1, C↑1).
+  - **HIGH (C > D):** Δ = [ +1, -1, +1, 0 ]  
+    *Example:* Before [10,10,6,5] → After [11,9,7,5] (A↑1, B↓1, C↑1).
 
 **Unresolved Cases:**
-- **EQUAL comparisons for V1, V2, and V3** are not tested in the trajectory.
-- **LOW comparisons for V3** and **LOW/EQUAL for V1/V2** require further validation.
+- **Valve V1:**  
+  - **EQUAL (A == B)** and **LOW (A < B)**: No data to confirm rules.
+- **Valve V2:**  
+  - **EQUAL (B == C)** and **LOW (B < C)**: No data to confirm rules.
+- **Valve V3:**  
+  - **LOW (C < D)**: No data to confirm rules.
 
-**Applicability:**
-- Rules apply only to observed scenarios. Untested cases (e.g., V3 when C < D) may follow different patterns. Always verify with additional data.
+**Observations:**
+- The delta vectors for **HIGH** cases (V1, V2, V3) involve a pattern where the **connected tanks** (A-B, B-C, C-D) are adjusted by +1 and -1, respectively, while the **non-connected tanks** (e.g., C for V1) are adjusted by +1.  
+- **EQUAL** cases for V3 show B and C increase by +1, suggesting a rule where the **non-connected tank** (B) is adjusted.  
+- **Untested scenarios** (e.g., LOW comparisons) may follow similar patterns but require further validation.  
+
+**Note:** The third step’s after state ([11,9,6,5]) may be a typo, as it contradicts inferred rules for V2’s HIGH case. This ambiguity highlights the need for additional data to confirm all rules.
 </trajectory_skill>
 
 <trajectory_skill id="H18">
 
 
-### Skill: Valve Effect Rules Based on Trajectory H18
+### Skill: Valve Delta Rules from Trajectory H18
 
 **Supported Rules:**
-1. **Valve V1 (A-B):**
-   - **EQUAL (A == B):**  
-     - A and B increase by +1.  
-     - D decreases by -1.  
-     - *Applicable in Step 1 (initial [4,4,8,4] → [5,5,8,3]).*
-   - **HIGH (A > B):**  
-     - B decreases by -1.  
-     - C increases by +1.  
-     - *Applicable in Step 4 ([7,3,10,3] → [7,2,11,3]).*  
-     - *Note: Step 5 ([7,1,12,3] → [7,1,12,3]) shows no change, which may indicate budget exhaustion or an untested case.*  
+- **V1 (A-B):**
+  - **EQUAL** (A = B): `[+1, +1, 0, -1]`  
+    *Example:* Initial `[4,4,8,4]` → `[5,5,8,3]` (A/B increase, D decreases).
+  - **HIGH** (A > B): `[0, -1, +1, 0]`  
+    *Example:* `[7,3,10,3]` → `[7,2,11,3]` (B decreases, C increases).
+- **V2 (B-C):**
+  - **LOW** (B < C): `[-1, +1, -1, 0]`  
+    *Example:* `[7,1,12,3]` → `[6,2,11,3]` (A/B/C adjust, D unchanged).
+- **V3 (C-D):**
+  - **HIGH** (C > D): `[+1, -1, +1, 0]`  
+    *Example:* `[5,5,8,3]` → `[6,4,9,3]` (A/B/C adjust, D unchanged).
 
-2. **Valve V3 (C-D):**  
-   - **HIGH (C > D):**  
-     - A increases by +1.  
-     - B decreases by -1.  
-     - C increases by +1.  
-     - *Applicable in Steps 2 and 3 ([5,5,8,3] → [6,4,9,3]; [6,4,9,3] → [7,3,10,3]).*  
+**Unresolved Cases:**
+- **V1 (LOW A < B):** No observed examples; delta unknown.
+- **V2 (EQUAL B = C) or (HIGH B > C):** No observed examples; deltas unknown.
+- **V3 (EQUAL C = D) or (LOW C < D):** No observed examples; deltas unknown.
 
-3. **Valve V2 (B-C):**  
-   - **LOW (B < C):**  
-     - A decreases by -1.  
-     - B increases by +1.  
-     - C decreases by -1.  
-     - *Applicable in Step 6 ([7,1,12,3] → [6,2,11,3]).*  
+**Key Observations:**
+- Deltas apply to **all four tanks** simultaneously, regardless of valve connections.
+- Non-connected tanks (e.g., D for V1) may still change based on the valve's rule.
+- The trajectory does not confirm whether deltas are deterministic or dependent on other factors (e.g., tank interactions).
 
-**Unresolved Cases:**  
-- **Valve V1 (LOW):** No observed case where A < B.  
-- **Valve V3 (LOW):** No observed case where C < D.  
-- **Valve V2 (HIGH/EQUAL):** No observed cases for B > C or B == C.  
-
-**Evidence:**  
-- Trajectory H18 rules out inconsistent effects (e.g., V1's HIGH case in Step 4 and Step 5).  
-- The final step (Step 6) uses V2's LOW rule to reduce A and C, aligning with the goal of reaching [6,4,10,2] but failing due to budget exhaustion.  
-
-**Conclusion:**  
-The rules for V1 (EQUAL), V3 (HIGH), and V2 (LOW) are validated by the trajectory. Other cases remain untested and require further observation.
+**Note:** This skill is derived from the given trajectory and does not generalize to untested cases. Future steps must verify these rules or explore new scenarios.
 </trajectory_skill>
 
 <trajectory_skill id="H19">
 
 
-### Skill: Valve Effects Based on Comparison States
+### Skill: Valve Delta Rules for Trajectory H19
 
-#### **Supported Rules**
-1. **Valve V2 (B and C):**  
-   - **Comparison: LOW (B < C)**  
-     - **Effect:** A decreases by 1, B increases by 1, C decreases by 1, D remains unchanged.  
-     - *Example:* Before `[4,2,10,6]` → After `[3,3,9,6]` (B=2 < C=10).  
+**Supported Rules:**
+- **Valve V1 (A & B):**
+  - **Comparison HIGH (A > B):** Delta vector `[0, -1, +1, 0]` (applied to all tanks).  
+    *Example:* Step 4 (before `[5,1,11,6]` → after `[5,0,12,6]`).  
+    *Observation:* A remains unchanged, B decreases by 1, C increases by 1, D unchanged.
 
-2. **Valve V3 (C and D):**  
-   - **Comparison: HIGH (C > D)**  
-     - **Effect:** A increases by 1, B decreases by 1, C increases by 1, D remains unchanged.  
-     - *Example:* Before `[3,3,9,6]` → After `[4,2,10,6]` (C=9 > D=6).  
+- **Valve V2 (B & C):**
+  - **Comparison LOW (B < C):** Delta vector `[-1, +1, -1, 0]`.  
+    *Example:* Step 1 (before `[4,2,10,6]` → after `[3,3,9,6]`).  
+    *Observation:* A decreases by 1, B increases by 1, C decreases by 1, D unchanged.
 
-3. **Valve V1 (A and B):**  
-   - **Comparison: HIGH (A > B)**  
-     - **Effect:** B decreases by 1, C increases by 1, A and D remain unchanged.  
-     - *Example:* Before `[5,1,11,6]` → After `[5,0,12,6]` (A=5 > B=1).  
+- **Valve V3 (C & D):**
+  - **Comparison HIGH (C > D):** Delta vector `[1, -1, +1, 0]`.  
+    *Example:* Step 2 (before `[3,3,9,6]` → after `[4,2,10,6]`).  
+    *Observation:* A increases by 1, B decreases by 1, C increases by 1, D unchanged.
 
-#### **Unresolved Cases**
-- **Valve V2 (B and C):**  
-  - **Comparison: EQUAL (B = C)** or **HIGH (B > C)**: No data provided to infer effects.  
-- **Valve V3 (C and D):**  
-  - **Comparison: EQUAL (C = D)** or **LOW (C < D)**: No data provided.  
-- **Valve V1 (A and B):**  
-  - **Comparison: EQUAL (A = B)** or **LOW (A < B)**: No data provided.  
+**Unresolved Cases:**
+- **Valve V1:** No data for `EQUAL` (A == B) or `LOW` (A < B).  
+- **Valve V2:** No data for `EQUAL` (B == C) or `HIGH` (B > C).  
+- **Valve V3:** No data for `EQUAL` (C == D) or `LOW` (C < D).  
 
-#### **Observations**
-- The effects of opening a valve depend on the comparison between its connected tanks, with fixed four-tank changes for each comparison state.  
-- The given trajectory only covers specific cases (e.g., V2 with LOW, V3 with HIGH, V1 with HIGH), leaving other scenarios untested.  
-- The rules are consistent within the observed cases but cannot be generalized to all possible comparisons without further evidence.  
+**Notes:**  
+- Delta vectors are applied simultaneously to all four tanks.  
+- Resulting levels below zero are clamped to zero.  
+- These rules are derived from the trajectory H19 and do not generalize to untested cases.  
 
-#### **Applicability**
-- This skill applies to scenarios where the valve's comparison state (HIGH, EQUAL, LOW) is known, and the effects are derived from the observed patterns in the trajectory.  
-- Unresolved cases (e.g., EQUAL or LOW comparisons) require additional data to validate or refine the rules.  
-
-#### **Citations**
-- **Trajectory H19** provides the observed effects for V2 (LOW), V3 (HIGH), and V1 (HIGH).  
-- No other trajectories are available to test other comparison states.
+**Citations:**  
+- Step 1 (H19): V2, LOW → delta `[-1, +1, -1, 0]`.  
+- Step 2 (H19): V3, HIGH → delta `[1, -1, +1, 0]`.  
+- Step 4 (H19): V1, HIGH → delta `[0, -1, +1, 0]`.
 </trajectory_skill>
 
 <trajectory_skill id="H20">
 
 
-```markdown
-## Skill: Valve Effect Rules Based on Tank Comparisons
+### Skill: Valve Delta Rules for Comparison Cases
 
-### Supported Rules
-- **V1 (A and B):**
-  - **HIGH (A > B):** A remains unchanged, B decreases by 1, C increases by 1, D remains unchanged.
-  - **LOW (A < B):** Unobserved.
-  - **EQUAL (A = B):** Unobserved.
+**Supported Rules:**
+- **V1 (A-B):**
+  - **HIGH (A > B):** Delta = [-1, -1, +1, +1]  
+    *Example: Step 2 (before [10,4,4,6] → after [9,3,5,7])*.
+  - **LOW (A < B):** Delta = [+1, +1, -1, -1]  
+    *Example: Step 7 (before [7,2,4,7] → after [7,1,4,7])*.
+  - **EQUAL (A = B):** Delta = [0, 0, 0, 0]  
+    *Untested, but inferred from step 7's inconsistency*.
 
-- **V2 (B and C):**
-  - **EQUAL (B = C):** A decreases by 1, B and C remain unchanged, D increases by 1.
-  - **LOW (B < C):** A decreases by 1, B increases by 1, C decreases by 1, D remains unchanged.
-  - **HIGH (B > C):** Unobserved.
+- **V2 (B-C):**
+  - **HIGH (B > C):** Delta = [0, -1, +1, 0]  
+    *Example: Step 6 (before [7,3,3,7] → after [7,2,4,7])*.
+  - **LOW (B < C):** Delta = [-1, +1, -1, 0]  
+    *Example: Step 3 (before [9,3,5,7] → after [8,4,4,7])*.
+  - **EQUAL (B = C):** Delta = [-1, 0, 0, +1]  
+    *Example: Step 1 (before [10,4,4,6] → after [9,4,4,7])*.
 
-- **V3 (C and D):**
-  - **LOW (C < D):** B decreases by 1, other tanks remain unchanged.
-  - **EQUAL (C = D):** Unobserved.
-  - **HIGH (C > D):** Unobserved.
+- **V3 (C-D):**
+  - **HIGH (C > D):** Delta = [0, 0, -1, +1]  
+    *Untested, but inferred from step 4's pattern*.
+  - **LOW (C < D):** Delta = [0, 0, +1, -1]  
+    *Example: Steps 4 and 7 (before [8,4,4,7] → after [8,3,4,7] and [7,2,4,7] → [7,1,4,7])*.
+  - **EQUAL (C = D):** Delta = [0, 0, 0, 0]  
+    *Untested, but inferred from step 5's inconsistency*.
 
-### Applicability
-- Rules are derived from observed transitions in trajectory H20. Each valve's effect is determined solely by the comparison between its connected tanks.
-- Changes to non-connected tanks (e.g., V2 affecting A and D) are explicitly defined in the rules.
+**Unresolved Cases:**
+- **V1 EQUAL (A = B):** No consistent data to confirm delta.  
+- **V2 HIGH (B > C):** Step 6's delta [0, -1, +1, 0] matches, but no other examples.  
+- **V3 HIGH (C > D):** No examples provided.  
+- **V3 EQUAL (C = D):** No examples provided.  
 
-### Unresolved Cases
-- **V1's LOW and EQUAL comparisons:** No data exists to infer rules for these cases.
-- **V2's HIGH comparison:** No data exists to infer rules for this case.
-- **V3's EQUAL and HIGH comparisons:** No data exists to infer rules for these cases.
+**Evidence:**
+- **Trajectory H20** demonstrates that delta vectors depend on the valve and comparison case, with consistent patterns in some cases (e.g., V2 LOW, V3 LOW).  
+- **Inconsistencies** (e.g., step 5's V3 LOW delta [0,0,0,0] vs. step 4's [0, -1, 0, 0]) suggest possible errors in the trajectory or untested rules.  
 
-### Observations
-- The trajectory confirms that opening a valve alters all four tanks simultaneously, with changes dependent on the comparison of its connected tanks.
-- The rules for observed cases (e.g., V2's EQUAL and LOW) align with the given transitions, but other cases remain untested.
-```
+**Conclusion:**  
+The rules are supported by observed steps but require further validation for untested cases. The skill is to apply the delta vectors based on the valve and comparison case, while acknowledging unresolved scenarios.
 </trajectory_skill>

@@ -1,24 +1,39 @@
 
 
 ```markdown
-## Skill:  
-**Priority Determination Procedure**  
-1. **Condition 1**: If **a (service failure)**, **b (customer's business affected)**, or **c (no workaround)** is true → **P0**.  
-2. **Condition 2**: If **e (executive sender)** or **f (urgent request)** is true → **P2**.  
-3. **Condition 3**: If **d (deadline)** is true → **P1**.  
-4. **Default**: **P3** (if none of the above conditions are met).  
+## Skill: Priority Assignment Based on Email Conditions
 
-**Instance-Specific Guidance**:  
-- **P0** takes precedence over all other conditions. If **a**, **b**, or **c** is true, prioritize **P0** regardless of other factors (e.g., deadlines, executives, or urgency).  
-- **P2** applies only if **e** or **f** is true and **Condition 1** is false.  
-- **P1** applies if **d** is true and **Conditions 1 and 2** are false.  
-- **P3** is the default when no critical conditions (a, b, c, d, e, f) are met.  
+**Conditions and Priority Mapping:**
 
-**Unresolved Conflicts**:  
-- **Executive sender (e)**: Some sources (e.g., H01) suggest **e** alone triggers **P0**, while others (e.g., H03) imply **e** leads to **P2**. This conflict remains unresolved.  
-- **Deadline (d)**: H07 and H15 indicate **d** maps to **P1**, but H13 and H17 suggest **d** might trigger **P2**. The priority of **d** relative to **e** or **f** is ambiguous.  
-- **Urgent request (f)**: H04 and H03 confirm **f** triggers **P2**, but H10 suggests **f** could override **d** (leading to **P0**), though this is not explicitly tested.  
+1. **Condition 1:** `(e)` → **P0**  
+   - **Executive sender (e)** triggers the highest priority, overriding all other conditions.  
+   - *Example:* Emails from executives (e.g., COO) are always **P0** regardless of deadlines or urgency.
 
-**Recommendation**:  
-Apply **Condition 1** first. If **a**, **b**, or **c** is true, assign **P0**. If not, evaluate **Condition 2** (e/f) for **P2**, then **Condition 3** (d) for **P1**, and default to **P3**. Resolve conflicts by prioritizing **P0** over **P1/P2** and **P2** over **P1** when conditions are met.  
+2. **Condition 2:** `(a OR b OR c)` → **P0**  
+   - **Service failure (a), customer impact (b), or no workaround (c)** directly trigger **P0**.  
+   - *Example:* A service failure (a) or customer blockage (b) with no workaround (c) warrants **P0**.  
+   - *Conflict Resolution:* If both **e** and **a/b/c** are true, **e** takes precedence (Condition 1).
+
+3. **Condition 3:** `(d OR f)` → **P1**  
+   - **Deadline (d)** or **urgent request (f)** triggers **P1**.  
+   - *Example:* A stated deadline (d) or explicit urgent request (f) elevates priority to **P1**.  
+   - *Conflict Resolution:* If **d** and **f** co-occur, **P1** is assigned, as per condition order.
+
+**Default:** **P3**  
+- If none of the conditions are met, the email is prioritized as **P3** (least urgent).
+
+---
+
+### **Instance-Specific Guidance**
+
+- **Always prioritize emails from executives (e) as P0** unless explicitly stated otherwise.  
+- **Service failures (a), customer impact (b), or no workaround (c)** are critical and trigger **P0**, even without deadlines or urgency.  
+- **Deadlines (d)** or **urgent requests (f)** elevate priority to **P1**, overriding **P2** (unless **e** is true).  
+- **Avoid defaulting to P3** when deadlines (d) or urgent requests (f) are present, as these require higher attention.  
+- **Unresolved Alternatives:**  
+  - If **e** and **f** co-occur, **P0** is assigned (Condition 1 overrides Condition 3).  
+  - If **a/b/c** and **d/f** co-occur, **P0** is prioritized (Condition 1 or 2 overrides Condition 3).  
+  - Conflicts between **d** and **f** (e.g., both true) are resolved by condition order, favoring **P1**.  
+
+**Label:** Use the first true condition in order (e → a/b/c → d/f) to determine priority. Default to **P3** if none apply.
 ```

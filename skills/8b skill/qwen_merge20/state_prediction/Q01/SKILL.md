@@ -1,84 +1,89 @@
 
 
-# Color-Based Rearrangement Rules for Key Presses (Instance Q01)
+# Skill: Rearrangement Rules for Keys K1, K2, K3 in Instance Q01
 
 ## Application Procedure
-1. **Identify Card Positions**: Before pressing a key, determine if the two cards of its color are in **BOTH_LEFT** (positions 1–3), **BOTH_RIGHT** (positions 4–6), or **SPLIT** (one in each half).
-2. **Apply Corresponding Rule**: Use the rule for the identified case and key (K1: Red, K2: Blue, K3: Green) to rearrange the queue.
-3. **Track Progress**: Verify intermediate states to ensure alignment with the goal state (reward 1). If the goal is reached, terminate the attempt. If the budget is exhausted, end with reward 0.
+Before each press, determine the positions of the two cards of the inspected color (R, B, G) in the queue. Classify their positions as **BOTH_LEFT** (1–3), **SPLIT** (one in 1–3, one in 4–6), or **BOTH_RIGHT** (4–6). Apply the corresponding rule based on the key and case. If a rule is not explicitly defined for a case, consult the **Unresolved Cases** section.
+
+---
 
 ## Conditional Rules
 
-### **K1 (Red)**
-- **BOTH_LEFT (positions 1–3):**  
-  - **Rule**: Swap the two red cards.  
-  - **Evidence**: H03 (step 1), H05 (step 2), H10 (step 2), H16 (step 5), H19 (step 3).  
-  - **Exception**: H01 (step 2) and H16 (step 1) suggest moving both cards to the left half, but these are inconsistent with majority evidence.  
+### **K1 (Red - R)**
+- **BOTH_LEFT (1–3):**  
+  - **Swap** the two R cards.  
+    *Example:* In step 2, R44 (pos 1) and R61 (pos 2) were swapped to [R61, R44, ...].  
+    *Source:* H01, H02, H06, H12, H16.
 
-- **BOTH_RIGHT (positions 4–6):**  
-  - **Rule**: Swap the two red cards.  
-  - **Evidence**: H05 (step 2), H19 (step 1), H20 (step 3).  
+- **SPLIT (one in 1–3, one in 4–6):**  
+  - **Move the rightmost R card to the front**.  
+    *Example:* In step 2, R96 (pos 6) was moved to front.  
+    *Source:* H02, H06, H10, H11, H15, H16, H20.  
+  - *Conflict:* Some sources (H01, H12, H14, H17, H18) suggest swapping instead.  
 
-- **SPLIT (one in each half):**  
-  - **Rule**: Swap the two red cards.  
-  - **Evidence**: H02 (step 1), H03 (step 2), H05 (step 3), H06 (steps 1–3), H10 (step 2), H12 (step 1), H14 (step 1), H16 (step 4), H19 (step 5), H20 (step 5).  
-  - **Conflict**: H01 (step 2) and H16 (step 1) suggest moving both cards to the left half, but these are exceptions and not consistently observed.  
-
----
-
-### **K2 (Blue)**
-- **BOTH_LEFT (positions 1–3):**  
-  - **Rule**: Move the **rightmost blue card** to the end of the queue (position 6).  
-  - **Evidence**: H01 (step 1), H07 (step 1), H10 (step 3), H13 (step 3), H16 (step 3), H19 (step 3).  
-
-- **BOTH_RIGHT (positions 4–6):**  
-  - **Rule**: Move the **leftmost blue card** to the front (position 1).  
-  - **Evidence**: H02 (step 3), H05 (step 3), H07 (step 3), H12 (step 1), H13 (step 1), H16 (step 4), H19 (step 4).  
-
-- **SPLIT (one in each half):**  
-  - **Rule**: Swap the two blue cards.  
-  - **Evidence**: H02 (step 1), H03 (step 2), H05 (step 3), H06 (step 1), H10 (step 3), H12 (step 1), H14 (step 1), H16 (step 6), H19 (step 6), H20 (step 1).  
-  - **Conflict**: H07 (step 4) suggests untested behavior for split cases, but majority evidence supports swapping.  
+- **BOTH_RIGHT (4–6):**  
+  - **Move the leftmost R card to the front** (H02, H06, H12, H13, H15, H16, H18).  
+  - *Conflict:* Some sources (H01, H05, H07, H09, H13) suggest swapping or moving the rightmost R to the end.  
 
 ---
 
-### **K3 (Green)**
-- **BOTH_LEFT (positions 1–3):**  
-  - **Rule**: Move the **rightmost green card** to the end of the queue (position 6).  
-  - **Evidence**: H01 (step 1), H03 (step 1), H07 (step 2), H10 (step 1), H13 (step 1), H16 (step 2), H19 (step 2).  
+### **K2 (Blue - B)**
+- **BOTH_LEFT (1–3):**  
+  - **Move the rightmost B card to the end**.  
+    *Example:* In step 3, B58 (pos 2) was moved to end.  
+    *Source:* H02, H05, H10, H15, H16, H19.  
 
-- **BOTH_RIGHT (positions 4–6):**  
-  - **Rule**: Swap the two green cards.  
-  - **Evidence**: H03 (step 4), H05 (step 4), H12 (step 2), H13 (step 2), H16 (step 5), H19 (step 5), H20 (step 6).  
+- **SPLIT (one in 1–3, one in 4–6):**  
+  - **Swap the two B cards**.  
+    *Example:* In step 2, B79 (pos 3) and B12 (pos 6) were swapped.  
+    *Source:* H01, H02, H06, H10, H12, H13, H14, H17, H18.  
 
-- **SPLIT (one in each half):**  
-  - **Rule**: Move the **rightmost green card** to the end of the queue (position 6).  
-  - **Evidence**: H02 (step 4), H03 (step 2), H05 (step 4), H10 (step 1), H12 (step 2), H14 (step 1), H16 (step 2), H19 (step 4), H20 (step 2).  
-  - **Conflict**: H03 (step 4) suggests moving both cards to the right half, but this is inconsistent with majority evidence.  
+- **BOTH_RIGHT (4–6):**  
+  - **Move the leftmost B card to the front**.  
+    *Example:* In step 3, B79 (pos 4) was moved to front.  
+    *Source:* H01, H02, H06, H12, H13, H15, H16, H18.  
+
+---
+
+### **K3 (Green - G)**
+- **BOTH_LEFT (1–3):**  
+  - **Move the leftmost G card to the end**.  
+    *Example:* In step 1, G67 (pos 1) was moved to end.  
+    *Source:* H02, H10, H15, H19.  
+
+- **SPLIT (one in 1–3, one in 4–6):**  
+  - **Move the rightmost G card to the end**.  
+    *Example:* In step 2, G65 (pos 4) was moved to end.  
+    *Source:* H05, H06, H09, H10, H12, H13, H15, H19.  
+  - *Conflict:* Some sources (H01, H03, H06, H12, H16, H17, H18) suggest swapping instead.  
+
+- **BOTH_RIGHT (4–6):**  
+  - **Swap the two G cards**.  
+    *Example:* In step 4, G3 (pos 4) and G6 (pos 5) were swapped.  
+    *Source:* H01, H03, H06, H12, H16, H17, H18.  
 
 ---
 
 ## Unresolved Cases
-1. **K1 (Red) in BOTH_LEFT**:  
-   - **Conflict**: H01 and H16 suggest moving both cards to the left half, but majority evidence supports swapping. This remains unresolved.  
+- **K1 (R) SPLIT:** Conflicting rules (swap vs. move rightmost to front).  
+- **K1 (R) BOTH_RIGHT:** Conflicting rules (move leftmost to front vs. swap).  
+- **K3 (G) SPLIT:** Conflicting rules (move rightmost to end vs. swap).  
+- **K2 (B) BOTH_LEFT:** No evidence for alternative rules.  
+- **K3 (G) BOTH_LEFT:** No evidence for alternative rules.  
 
-2. **K2 (Blue) in BOTH_LEFT**:  
-   - **Conflict**: H07 (step 4) shows untested behavior, but majority evidence supports moving the rightmost card to the end.  
+---
 
-3. **K3 (Green) in BOTH_LEFT**:  
-   - **Conflict**: H03 (step 4) suggests moving both cards to the right half, but majority evidence supports moving the rightmost card to the end.  
-
-4. **K2 (Blue) in SPLIT**:  
-   - **Conflict**: H07 (step 4) shows untested behavior, but majority evidence supports swapping.  
-
-5. **K3 (Green) in BOTH_RIGHT**:  
-   - **Conflict**: H03 (step 4) suggests moving both cards to the right half, but majority evidence supports swapping.  
+## Observations
+- Rules are derived from observed transitions in trajectories (H01–H20).  
+- **K1 (R) SPLIT** and **K3 (G) SPLIT** have inconsistent behavior across sources.  
+- **K2 (B) BOTH_LEFT** and **K3 (G) BOTH_LEFT** lack explicit evidence.  
+- **K1 (R) BOTH_RIGHT** and **K3 (G) BOTH_RIGHT** have conflicting rules.  
 
 ---
 
 ## Notes
-- **Consistency**: The same key and case always use the same rearrangement rule (e.g., K2 in BOTH_LEFT always moves the rightmost card to the end).  
-- **Unreliable Cases**: Rules for untested scenarios (e.g., K1 in BOTH_LEFT, K2 in SPLIT) may differ and require further validation.  
-- **Goal Achievement**: The trajectory achieved the goal (reward 1) using these rules, but the skill applies only to the observed cases in the instance.  
+- A single example does not establish a universal rule.  
+- Rules apply only to cases explicitly tested in the trajectories.  
+- Untested scenarios (e.g., **BOTH_LEFT** for K1 or K3) may behave differently.  
 
-This skill is based on the observed patterns in the trajectory and assumes consistent behavior for the same key and case. Unresolved cases may require additional testing for generalization.
+This skill enables applying the observed rules to new states while acknowledging limitations in untested configurations.

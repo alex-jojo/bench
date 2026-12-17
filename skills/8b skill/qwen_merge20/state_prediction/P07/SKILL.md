@@ -1,110 +1,72 @@
 
 
-# Synthesized Skill for Instance P07: Glyph Transition Rules
+# Skill for Instance P07: Button Transition Rules
+
+## Glyph-Specific Rules
+
+### **g1 (Buttons: C, G, I)**  
+**Rule**: Clicking a g1 cell **flips its value** (0 ↔ 1).  
+- **Evidence**: Clicking G (1→0), C (0→1), and I (0→1) in the trajectory confirms this behavior.  
+- **Application**: Toggle the clicked cell’s value. **No neighbor effects** observed.  
 
 ---
 
-## **Overview**  
-This skill defines the transition rules for glyphs `g1`, `g2`, and `g3` based on observed trajectory data. Rules apply simultaneously using the original board state before the click, with no chained effects. Neighbor interactions are governed by glyph-specific rules and cell states (0 or 1).  
+### **g2 (Buttons: A, F, H)**  
+**Rule**: Clicking a g2 cell **flips its value** (0 ↔ 1).  
+- **Evidence**: Clicking H (1→0), A (1→0), and F (0→1) in the trajectory confirms this behavior.  
+- **Application**: Toggle the clicked cell’s value. **No neighbor effects** observed.  
 
 ---
 
-## **Glyph-Specific Rules**  
-
-### **Glyph g1**  
+### **g3 (Buttons: B, D, E)**  
 **Rule**:  
-- **Always toggles itself** (0 ↔ 1), regardless of its state.  
-- **No neighbor effects** observed.  
-
-**Evidence**:  
-- Clicking **G (g1, 1)** → toggles to 0.  
-- Clicking **I (g1, 0)** → toggles to 1.  
-- Clicking **C (g1, 0)** → toggles to 1.  
-
-**Application**:  
-- Clicking any `g1` cell flips its value.  
-- **No changes to adjacent cells**.  
+- **If clicked cell is 1**: Flip the clicked cell **and its left neighbor** (if it exists).  
+- **If clicked cell is 0**: Flip the clicked cell **only**.  
+- **Evidence**:  
+  - Clicking B (1→0) flipped B and A (0→1).  
+  - Clicking D (1→0) flipped D only (no left neighbor).  
+  - Clicking E (0→1) flipped E only.  
+- **Application**:  
+  - For g3, check the clicked cell’s value. If 1, flip the cell and its left neighbor (if within bounds). If 0, flip only the cell.  
 
 ---
 
-### **Glyph g2**  
-**Rule**:  
-- **Always toggles itself** (0 ↔ 1), regardless of its state.  
-- **No neighbor effects** observed.  
-
-**Evidence**:  
-- Clicking **F (g2, 0)** → toggles to 1.  
-- Clicking **H (g2, 1)** → toggles to 0.  
-- Clicking **A (g2, 1)** → toggles to 0.  
-
-**Application**:  
-- Clicking any `g2` cell flips its value.  
-- **No changes to adjacent cells**.  
-
----
-
-### **Glyph g3**  
-**Rule**:  
-- **If state is 0**: Toggles **itself** and the **left neighbor** (if exists).  
-- **If state is 1**: Toggles **itself** only.  
-
-**Evidence**:  
-- Clicking **E (g3, 0)** → toggles **E** and **D** (left).  
-- Clicking **D (g3, 1)** → toggles **D** only.  
-- Clicking **B (g3, 0)** → toggles **B** and **A** (left).  
-
-**Application**:  
-- For `g3` cells:  
-  - **State 0**: Toggle the cell and its left neighbor (if within bounds).  
-  - **State 1**: Toggle the cell only.  
-
-**Boundary Handling**:  
-- If the cell is on the **leftmost column**, no left neighbor exists → toggle only the cell.  
-
----
-
-## **Application Procedure**  
-1. **Identify the glyph** of the clicked cell (g1, g2, or g3).  
-2. **Check the cell's state** (0 or 1) **before** the click.  
-3. **Apply the rule**:  
-   - **g1/g2**: Toggle the clicked cell.  
+## Application Procedure  
+1. **Identify the glyph** of the clicked button (g1, g2, or g3).  
+2. **Check the original value** of the clicked cell (before the click).  
+3. **Apply the glyph-specific rule**:  
+   - **g1/g2**: Flip the clicked cell.  
    - **g3**:  
-     - If state is **0**: Toggle the cell and its left neighbor (if exists).  
-     - If state is **1**: Toggle the cell only.  
-4. **Simultaneously update all affected cells** using the original board state.  
-5. **Clip at boundaries**: Ignore out-of-bounds neighbors.  
+     - If value is **1**: Flip the cell and its left neighbor (if exists).  
+     - If value is **0**: Flip the cell only.  
+4. **Simultaneously update all cells** using the **original board state** (before the click).  
+5. **Clip at boundaries**: Ignore neighbors outside the grid (e.g., no left neighbor for column 1).  
 
 ---
 
-## **Unresolved Cases**  
-1. **g3 State 1 Neighbor Effects**:  
-   - No evidence confirms whether `g3` cells with state 1 toggle other neighbors (e.g., right, up, down).  
-   - The rule for state 1 is inferred based on observed toggles for state 0.  
-
-2. **Boundary Interactions for g3**:  
-   - For cells on the **rightmost column**, no right neighbor exists.  
-   - For cells on the **leftmost column**, no left neighbor exists (handled in the rule).  
-
-3. **State-Dependent Neighbor Rules**:  
-   - The problem statement implies state-dependent neighbor interactions, but the trajectory does not confirm this for all glyphs.  
+## Unresolved Cases  
+- **g3 Neighbor Effects**: The rule assumes flipping the left neighbor when the clicked cell is 1, but no evidence exists for other neighbors (e.g., right, up, down).  
+- **g1/g2 Neighbor Rules**: No observed neighbor interactions for g1 or g2, but some sources suggest potential hidden rules.  
+- **Boundary Conditions**: Rules assume valid neighbors exist; edge cells (e.g., A, I, D, G) are handled by clipping.  
 
 ---
 
-## **Example Prediction**  
-**Input Board**:  
-- A=1 (g2), B=1 (g3), C=1 (g1), D=1 (g3), E=0 (g3), F=1 (g2), G=1 (g1), H=0 (g2), I=1 (g1)  
-**Click**: E (g3, state 0)  
-**Output**:  
-- E toggles to 1, D toggles to 0.  
-- New state: A=1, B=1, C=1, D=0, E=1, F=1, G=1, H=0, I=1.  
+## Example Predictions  
+- **Clicking B (g3, 1)**:  
+  - B flips to 0.  
+  - A flips to 1.  
+- **Clicking D (g3, 1)**:  
+  - D flips to 0.  
+  - No left neighbor, so only D changes.  
+- **Clicking E (g3, 0)**:  
+  - E flips to 1.  
+  - No neighbor changes.  
 
 ---
 
-## **Notes**  
-- All rules are derived from the observed trajectory and apply to any board configuration.  
-- Neighbor effects for `g1` and `g2` are untested but not observed in the data.  
-- The rule for `g3` assumes left-neighbor toggles for state 0 and no neighbor toggles for state 1.  
+## Notes  
+- **Consistency**: Rules for g1 and g2 are well-supported by evidence.  
+- **g3 Complexity**: The rule for g3 is inferred from observed interactions and assumes left neighbor behavior.  
+- **Boundary Handling**: Neighbors outside the grid are ignored.  
 
---- 
-
-This skill provides a clear, executable framework for agents to interact with the board while acknowledging unresolved cases for further exploration.
+This skill applies to the provided trajectory and generalizes to new boards with the same glyph rules. Unresolved cases require further experimentation.

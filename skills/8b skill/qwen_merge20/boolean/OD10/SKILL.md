@@ -1,30 +1,50 @@
 
 
-**Skill for Future Cases**  
-Evaluate the three conditions in order, prioritizing the following mappings:  
-1. **Condition 1**: `(a AND c)` → **"Double points"** (first-order via app).  
-2. **Condition 2**: `(b AND d)` → **"CNY 20 off"** (member with subtotal ≥200).  
-3. **Condition 3**: `(e OR f)` → **"Free shipping"** (store-brand or weekend order).  
-Default: **"No promotion"** (if all conditions are false).  
+```markdown
+## Skill: Promotion Decision Procedure
 
-**Instance-Specific Guidance**  
-- **Priority**: Check **Condition 1 (a AND c)** first. If true, apply "Double points" regardless of other facts.  
-- **Membership Threshold**: If **Condition 2 (b AND d)** is true, apply "CNY 20 off" even if **Condition 1** is false.  
-- **Store/Weekend**: **Condition 3 (e OR f)** applies only if both **Condition 1** and **Condition 2** are false.  
-- **Unresolved Conflicts**:  
-  - If **a** is true but **c** is false, **Condition 1** fails. Check **Condition 2** or **Condition 3**.  
-  - If **b** is true but **d** is false, **Condition 2** fails. Check **Condition 3**.  
-  - If **e** or **f** is true but **Condition 1**/**Condition 2** are false, **Condition 3** applies.  
+### Condition Order and Mapping
+1. **First Condition**: `(a AND c)` → "Double points"  
+   - Triggers if the order is the customer's first order (`a = true`) **and** placed via the app (`c = true`).  
+   - Overrides all other conditions if true.  
 
-**Example Scenarios**  
-- **a = true, c = true** → **"Double points"** (H12, H14).  
-- **b = true, d = true** → **"CNY 20 off"** (H03, H11).  
-- **e = true, f = true** → **"Free shipping"** (H02, H09).  
-- **All conditions false** → **"No promotion"** (H01, H18).  
+2. **Second Condition**: `(d OR e)` → "CNY 20 off" or "Free shipping"  
+   - If **`d` (subtotal ≥ CNY 200)** is true → "CNY 20 off".  
+   - If **`e` (store-brand item)** is true → "Free shipping".  
+   - Prioritizes `d` over `e` if both are true.  
 
-**Unresolved Alternatives**  
-- If **Condition 1** is `(a)` alone (not `a AND c`), "Double points" may apply even without the app.  
-- If **Condition 2** is `(b)` alone (not `b AND d`), "CNY 20 off" may trigger with membership alone.  
-- If **Condition 3** is `(e)` alone (not `e OR f`), "Free shipping" may apply with store-brand items only.  
+3. **Third Condition**: `f` (Saturday/Sunday) → "Free shipping"  
+   - Applies only if the order is placed on a weekend (`f = true`) **and** the first two conditions are false.  
 
-**Note**: The exact condition syntax (AND/OR combinations) remains unresolved, but the priority order of conditions is critical. Always evaluate **Condition 1** first, then **Condition 2**, then **Condition 3**.
+### Default: "No promotion"  
+- Applies if all three conditions are false.  
+
+---
+
+### Guidance for Evaluation
+- **Prioritize `a` (first order) and `c` (app)** first. If both are true, "Double points" applies immediately.  
+- If `a` or `c` are false, evaluate `(d OR e)` next.  
+  - Use `d` (subtotal ≥ 200) to trigger "CNY 20 off" if true.  
+  - Use `e` (store-brand item) to trigger "Free shipping" if `d` is false.  
+- If neither `d` nor `e` is true, check `f` (weekend) for "Free shipping".  
+- If all conditions fail, default to "No promotion".  
+
+---
+
+### Unresolved Conflicts
+- **Condition Order Ambiguity**:  
+  - If `d` and `e` are both true, the promotion depends on whether `d` is prioritized over `e` in the second condition.  
+  - If `f` is true but the first two conditions are false, "Free shipping" applies, but this may conflict with `e`-triggered promotions.  
+- **Fact Usage**:  
+  - Some sources imply `b` (membership) or `a` (first order) are not part of the conditions, while others use them. The exact mapping remains instance-specific.  
+
+---
+
+### Example Scenarios
+1. **First Order via App** (`a = true`, `c = true`) → **"Double points"**  
+2. **Subtotal ≥ 200** (`d = true`) → **"CNY 20 off"** (if first two conditions fail).  
+3. **Weekend Order** (`f = true`) → **"Free shipping"** (if first two conditions fail).  
+4. **No Valid Conditions** → **"No promotion"**.  
+
+This structure ensures precedence for first-time app users, prioritizes subtotal-based discounts, and defaults to no promotion when none of the criteria are met.
+```

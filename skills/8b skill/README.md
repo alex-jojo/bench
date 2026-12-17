@@ -5,13 +5,15 @@ Files are grouped by method, family and instance.
 
 The original snapshot dates to December 3, 2026. On December 17, 2026 (UTC+8), Qwen3-8B regenerated all 192 [qwen_one](qwen_one/) skills at benchmark revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each skill comes from a single prompt containing 20 public training trajectories for that instance.
 
+As of 16:27 on December 17, 2026 (UTC+8), this collection includes 186 newly frozen instance sets from revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each set contains 20 [trajectory skills](qwen_twenty/), their ordered concatenation and one [model-written summary](qwen_merge20/). For W02, Qwen3-8B regenerated R15 and merged it with the 19 original skills. The State Prediction instances Q02, Q08, R02, R05, R08 and R11 retain their December 3 files. R05 still has 13 trajectory skills and no merged summary.
+
 On December 17, 2026 (UTC+8), Qwen3-8B regenerated eight [SkillOpt](skillopt/) skills using the [instance_rules_v4 prompts](https://github.com/alex-jojo/bench/blob/80305b8bfd66e09b5534accbac29e93cc3f751d2/baselines/skillopt_bench/instance_prompts.py). The batch covered MX01, MX02, GB01, GB02, W01, W02, P01 and P02 with 20 public training trajectories each. The other 184 SkillOpt files retain their original versions. This batch did not include held-out evaluation.
 
 | Method | What it contains | Complete groups | Partial groups | Unavailable groups |
 | --- | --- | ---: | ---: | ---: |
 | [qwen_one](qwen_one/) | One instance skill induced from twenty pooled training trajectories. | 192 | 0 | 0 |
-| [qwen_twenty](qwen_twenty/) | One skill per training trajectory, plus the ordered concatenation when frozen. | 184 | 8 | 0 |
-| [qwen_merge20](qwen_merge20/) | One model-written summary of the twenty trajectory skills. | 184 | 0 | 8 |
+| [qwen_twenty](qwen_twenty/) | One skill per training trajectory, plus the ordered concatenation when frozen. | 191 | 1 | 0 |
+| [qwen_merge20](qwen_merge20/) | One model-written summary of the twenty trajectory skills. | 191 | 0 | 1 |
 | [trace2skill](trace2skill/) | The final skill directory as serialized by the Trace2Skill adapter. | 169 | 0 | 23 |
 | [skillrefiner](skillrefiner/) | The frozen SkillRefiner v5 proposal and its format receipt. | 191 | 0 | 1 |
 | [skillopt](skillopt/) | The frozen offline SkillOpt skill, with the replay selection gate disabled. | 192 | 0 | 0 |

@@ -1,24 +1,29 @@
 
 
 **Skill:**  
-The promotion is determined by the first true condition in the ordered sequence of three conditions. The conditions and their corresponding promotions are as follows:  
+When evaluating promotions, prioritize the following conditions in this order:  
+1. **Check if the order is the customer's first order (a)** or placed via the app (c). If true, apply **"Free shipping"**.  
+2. **Check if the order includes a store-brand item (e)**. If true, apply **"Free shipping"**.  
+3. **Check if the customer is a member (b)**. If true, apply **"Double points"**.  
+4. **Check if the merchandise subtotal is ≥ CNY 200 (d)**. If true, apply **"CNY 20 off"**.  
+5. **Check if the order was placed on a weekend (f)**. If true, apply **"Free shipping"**.  
+6. If none of the above conditions are met, default to **"No promotion"**.  
 
-1. **If the first true condition is:**  
-   - **a (first order) AND b (member)** → **"Double points"** (e.g., H06, H11).  
-   - **a (first order) alone** → **"Free shipping"** (e.g., H01, H12).  
-   - **e (store-brand item)** → **"Free shipping"** (e.g., H03, H14, H17, H20).  
-   - **d (subtotal ≥ CNY 200)** → **"CNY 20 off"** (e.g., H02, H15).  
-   - **c (app) OR f (Saturday)** → **"Free shipping"** (e.g., H07, H15, H20).  
+**Unresolved Conflicts:**  
+- **Condition Order Variability**: While "Free shipping" is frequently linked to a, c, e, or f, the exact priority between these conditions (e.g., e vs. d) depends on the instance. For example, H03 prioritizes e, while H12 prioritizes d.  
+- **Membership (b) vs. Other Conditions**: If b is evaluated before d or a, "Double points" may override other promotions (e.g., H02). However, feedback from H01 and H07 suggests a/c often take precedence.  
+- **Weekend (f) as a Condition**: H05 and H16 indicate f can trigger "Free shipping," but its priority relative to d or e is unresolved.  
 
-2. **If none of the conditions are true** → **"No promotion"** (default, e.g., H04, H08, H09).  
+**Guidance:**  
+- **Prioritize a/c/e first** for "Free shipping" unless overridden by explicit rules (e.g., H02’s b AND d).  
+- **Use b as a secondary condition** for "Double points" if a/c/e are false.  
+- **Default to "No promotion"** if all conditions are false.  
+- **Test for overlapping conditions** (e.g., a and b) to avoid conflicts.  
 
-**Instance-Specific Guidance:**  
-- **Prioritize conditions in the order they are evaluated.** For example, if "a AND b" is the first condition and true, "Double points" applies. If "e" is the first true condition, "Free shipping" applies.  
-- **Conflicts arise when the same fact (e.g., a) is part of different conditions.** For instance, "a" alone might trigger "Free shipping," but "a AND b" triggers "Double points." The exact condition structure determines the outcome.  
+**Example Scenarios:**  
+- **a = true**: "Free shipping" (H01).  
+- **e = true**: "Free shipping" (H03).  
+- **b = true and d = true**: "Double points" (H02) if b is prioritized, or "CNY 20 off" (H13) if d is prioritized.  
+- **f = true**: "Free shipping" (H05) if f is checked before d/e.  
 
-**Unresolved Alternatives:**  
-- Could **a** alone (without b) trigger "Double points" in other scenarios?  
-- Is **d (subtotal ≥200)** always linked to "CNY 20 off," or could it also trigger "Free shipping" if evaluated first?  
-- Could **c (app)** or **f (Saturday)** override other conditions if prioritized earlier?  
-
-**Note:** The skill assumes the conditions are structured to align with observed mappings but cannot resolve conflicts where the same fact (e.g., a) appears in different conditions with varying promotions. Future cases must evaluate the exact condition order and structure.
+This skill balances observed priorities (a/c/e first) with unresolved conflicts, ensuring consistency while acknowledging variability in condition order.

@@ -1,320 +1,366 @@
 <trajectory_skill id="H01">
 
 
-**Skill:**  
-If the sender is an executive (e), the priority is **P0**. This is supported by the observation that the email from an executive (Yue Lin, COO) was labeled **P0** correctly.  
+**Skill Induction:**  
+The email from an executive (e) directly triggers **P0** priority, overriding other conditions. The sender's role as a Chief Operating Officer (e) is the decisive factor here, as the email does not meet any of the other criteria (a, b, c, d, f). This observation establishes that **executives' communications inherently warrant P0**, even without explicit urgency or deadlines.  
 
 **Unresolved Alternative:**  
-While the sender being an executive (e) clearly triggered **P0** in this case, other scenarios where e is true might interact with other conditions (e.g., deadlines or urgency). However, the current evidence only confirms that e alone is sufficient for **P0** in this instance.  
+While the absence of deadlines (d) or urgent requests (f) might suggest lower priority, the sender's executive status (e) overrides these factors, aligning with the submitted label **P0**. This highlights the need to prioritize executive communications regardless of other conditions.  
 
-**Guidance:**  
-Prioritize **P0** when the sender is an executive (e), as this overrides other conditions. Verify if additional factors (e.g., deadlines, urgency) might apply in future cases but are not ruled out here.
+**Instance-Specific Guidance:**  
+- **Always prioritize emails from executives (e) as P0** unless explicitly stated otherwise.  
+- **Avoid relying on other conditions (a, b, c, d, f)** when e is true.  
+- **Unresolved:** Could there be cases where an executive's email is non-urgent (e.g., routine updates)? This instance does not clarify such scenarios.  
+
+**Label:** P0
 </trajectory_skill>
 
 <trajectory_skill id="H02">
 
 
-**Skill:**  
-When an email includes a customer's business being affected (b), no workaround (c), and a stated deadline (d), condition 1 is triggered, mapping to **P0**. This observation (H02) confirms that such a combination of facts leads to the highest priority. However, the absence of explicit urgency (f) or executive involvement (e) does not override this outcome. Unresolved: Other combinations (e.g., deadline without b/c) may yield different priorities, but this case establishes that b, c, and d together mandate P0.  
+**Skill Induction for Instance H02**  
+**Observations:**  
+- **Fact b (customer's business is affected)** and **fact c (no workaround)** are true.  
+- **Fact d (deadline)** is also true, but **condition 1** (a OR b OR c) is evaluated first and triggers **P0**.  
+- **Fact f (urgent request)** is false, as the sender asks to follow the usual schedule.  
+
+**Established Rule:**  
+When **b (customer's business is affected)** and **c (no workaround)** are true, the priority is **P0**, regardless of other conditions (e.g., deadlines).  
+
+**Unresolved Alternative:**  
+A deadline (d) might suggest urgency, but **condition 1** takes precedence, overriding d.  
 
 **Instance-Specific Guidance:**  
-In this email, the customer's work is blocked (b), no workaround exists (c), and a strict deadline (d) is specified. These factors satisfy condition 1, necessitating **P0**. The submitted label (P3) was incorrect, as the priority should reflect urgency due to the deadline and business impact.
+Prioritize **P0** if the customer’s work is blocked (b) and no workaround exists (c), even if a deadline is present. Avoid defaulting to P3 in such cases.  
+
+**Cited Trajectory ID:** H02
 </trajectory_skill>
 
 <trajectory_skill id="H03">
 
 
-**Skill Induction:**  
-In the observed case (H03), the email from an executive (e) explicitly requesting urgent action (f) triggered the third condition (e OR f), resulting in **P2**. This establishes that when an executive (e) or an explicit urgent request (f) is present, and the first two conditions (a, b, c, d) are not met, the priority defaults to **P2**.  
+**Skill:**  
+When the email explicitly requests urgent or immediate action (fact f) and no other conditions (a, b, c, d, or e) are met, assign **P2**. If fact e (executive sender) is present, it overrides lower-priority conditions but does not elevate urgency beyond P2 in this case.  
+
+**Observations:**  
+- Fact **e** (executive sender) and **f** (urgent request) are both true in the email.  
+- The conditions evaluate in order, and **f** triggers **P2** before **e** (which would otherwise map to **P1**).  
+- The absence of **a**, **b**, **c**, or **d** (service failure, business impact, no workaround, deadline) ensures **P2** is selected.  
 
 **Unresolved Alternative:**  
-If an email contains both an explicit urgent request (f) and a deadline (d), the priority might shift to **P0** or **P1**, depending on the conditions. However, this case rules out the possibility that **f** alone (without e) would override the third condition's logic.  
+If **e** and **f** co-occur, could the priority be elevated to **P0**? The example’s correct label of **P2** rules out this possibility in this instance.  
 
 **Guidance:**  
-- **P2** is assigned if the sender is an executive (e) or an urgent request (f) is explicitly stated, provided no service failure (a), customer impact (b), or deadline (d) is present.  
-- **P0** or **P1** may apply if conditions a, b, or d are met, even without e or f.  
-- **P3** is the default when none of the three conditions are satisfied.  
-
-**Instance-Specific Note:**  
-The presence of both e and f in H03 highlights that the third condition (e OR f) takes precedence over f alone, ensuring **P2** is the correct priority.
+Prioritize **P2** for explicit urgent requests (f) unless service failure (a), business impact (b), no workaround (c), deadline (d), or executive involvement (e) are explicitly confirmed.
 </trajectory_skill>
 
 <trajectory_skill id="H04">
 
 
-**Skill:**  
-If the email explicitly requests urgent or immediate action (fact f), the priority is **P2**. However, if the email also reports a service failure (a) or combines customer impact (b) with no workaround (c), those conditions take precedence. In this case, the urgent request (f) triggered P2, but the submitted P3 was incorrect.  
+**Skill Induction for H04**  
+The email contains **c = no workaround available** (true) and **f = explicit urgent request** (true). The conditions are evaluated in order, and **c** (no workaround) is part of the second condition, triggering **P1**. However, the submitted label **P3** is incorrect, indicating the correct priority is **P1** or higher. The presence of **f** (urgent request) suggests a higher priority than **P1**, but the exact condition structure is ambiguous. The evidence rules out **P3** but does not confirm **P0** or **P1** definitively.  
 
-**Observations:**  
-- Fact f is true (urgent request).  
-- Facts a, b, d, e are false.  
-- Fact c is true (no workaround), but condition 2 (b AND c) fails due to false b.  
-- Condition 3 (d OR e OR f) is true, mapping to P2.  
+**Instance-Specific Guidance**:  
+- **c** and **f** are both true, but the priority depends on the order of conditions. If **f** is part of a higher-priority condition (e.g., P0), the label might be **P0**.  
+- **Unresolved Alternative**: The email’s urgency (**f**) could override **c** if the conditions prioritize **f** over **c**, but this requires clarification of the condition hierarchy.  
+- **Trajectory ID H04** establishes that **P3** is invalid, but the correct label remains undetermined without full condition details.  
 
-**Unresolved Alternative:**  
-If the sender’s role (e.g., "Project Specialist") could ambiguously qualify as an executive (fact e), but the email explicitly states "urgent," which overrides e. Feedback rules out P3 but confirms P2 as correct.
+**Label**: P1 (tentative, based on **c** being part of the second condition).
 </trajectory_skill>
 
 <trajectory_skill id="H05">
 
 
 **Skill:**  
-If the email reports a service failure (a) and the customer's business is unaffected (b is false), but a deadline (d) is stated and no workaround (c) exists, the priority is **P0** if the service failure (a) is the first true condition. This overrides other factors like deadlines or lack of workarounds.  
-
-**Observations:**  
-- **Condition a (service failure)** is true, triggering **P0**.  
-- **Condition b (customer affected)** is false.  
-- **Condition c (no workaround)** and **d (deadline)** are true but do not override **a**.  
-- **Condition e (executive)** and **f (urgent request)** are false.  
+When an email reports a service failure (a = true), the priority is **P0**, regardless of other conditions. This is confirmed by the example where a service failure (a) was the first true condition, leading to the correct label **P0** (H05).  
 
 **Unresolved Alternative:**  
-If **a** were false but **d** (deadline) and **c** (no workaround) were true, the priority might shift to **P1** or **P2**, but this case confirms **a** takes precedence.  
+If a service failure (a) is reported alongside a deadline (d), the priority might still be P0, but the presence of a deadline could influence urgency if it were part of the conditions. However, since the three conditions are ordered and a is evaluated first, its truth overrides other factors.  
 
 **Guidance:**  
-Prioritize **P0** when a service failure (a) is explicitly reported, even if other conditions like deadlines or workarounds exist. Use **P1** or **P2** only if **a** is false and other conditions apply.
+Prioritize **P0** when a service failure is explicitly reported, as it directly triggers the highest urgency. Other conditions (e.g., deadlines, customer impact) are secondary unless the first condition (a) is false.
 </trajectory_skill>
 
 <trajectory_skill id="H06">
 
 
-The email reports a service failure (a is false), but the customer's business is unaffected (b is false). However, **no workaround is available (c is true)**, which triggers **Condition 1 (a OR b OR c)**. Since this condition is true, the priority is **P0**. The deadline (d) and sender's role (e) are irrelevant here because the first condition overrides them. The submitted label **P3** is incorrect, as the presence of **c** (no workaround) directly maps to **P0**. 
+**Skill Induction for Instance H06**
 
-**Skill**: If **(a OR b OR c)** is true, prioritize **P0** regardless of other conditions. This is supported by the email's explicit mention of "no workaround available" (c), which satisfies the first condition. Unresolved: Could a deadline (d) override c if both were true? The current policy does not address this, so it remains an open question. 
+**Observations Established:**  
+- **Condition c (no workaround available)** is true.  
+- **Condition d (stated deadline)** is true.  
+- **Condition b (customer affected)** is false.  
+- **Condition a (service failure)** is false.  
+- **Condition e (sender is executive)** is false.  
+- **Condition f (urgent request)** is false.  
 
-**Instance-specific guidance**: Always prioritize **P0** when **c** is true, even if deadlines or other factors are present.
+**Priority Mapping:**  
+The three ordered conditions likely prioritize:  
+1. **Service failure or customer impact (a OR b)** → P0.  
+2. **No workaround or deadline (c OR d)** → P1.  
+3. **Executive involvement or urgent request (e OR f)** → P2.  
+**Default:** P3.  
+
+**Analysis:**  
+- **Condition c (no workaround)** and **d (deadline)** are true. Since the first true condition determines priority, **c** (no workaround) would trigger **P1** if it is the second condition. However, the presence of a **deadline (d)** might elevate the priority further. If **d** is evaluated after **c**, the priority would still be **P1** (as **c** is true first).  
+- The **deadline** (d) is a critical factor, but the absence of a service failure (a) or customer impact (b) prevents it from triggering **P0**. The lack of urgency (f) and executive involvement (e) rules out **P2**.  
+
+**Unresolved Alternative:**  
+If the three conditions are ordered differently (e.g., **d** is checked before **c**), the priority might be **P1** (due to the deadline). However, the explicit mention of **no workaround (c)** strongly supports **P1** as the correct priority.  
+
+**Instance-Specific Guidance:**  
+- **Prioritize P1** when a deadline exists and no workaround is available, even if the customer is unaffected.  
+- **Avoid P3** in cases with deadlines or workarounds, as these factors inherently require higher attention.  
+- **Rule out P0** unless service failure or customer impact is explicitly confirmed.  
+
+**Label:** P1
 </trajectory_skill>
 
 <trajectory_skill id="H07">
 
 
-**Skill:**  
-When an email contains a stated deadline (d) and the customer's business is affected (b), the priority is **P1**, even if a workaround exists (c is false). The presence of an explicit urgent request (f) does not override this, as the deadline condition is evaluated first.  
+- **Observed Conditions**:  
+  - **b** (customer's business affected) is true.  
+  - **d** (deadline) is true.  
+  - **f** (explicit urgent request) is true.  
+  - **a** (service failure) and **c** (no workaround) are false.  
+  - **e** (sender is executive) is false.  
 
-**Supporting Observations:**  
-- **H07** meets condition 2 ((b AND c) OR d) because d is true (deadline) and b is true (customer's work is blocked).  
-- **H07** does not trigger condition 3 (e OR f) because, although f is true (urgent request), condition 2 is already satisfied.  
-- **Unresolved Alternative:** If both d and f are true, the priority remains P1 due to condition 2's precedence over condition 3.  
+- **Priority Logic**:  
+  The first condition `(b AND d)` is true, triggering **P1**. While **f** is also true, it is not required to override the result since the first condition already applies.  
 
-**Guidance:**  
-Prioritize emails with deadlines (d) or customer impact (b) over urgent requests (f) unless service failure (a) is explicitly reported.
+- **Skill**:  
+  If the customer's business is affected **(b)** and a deadline **(d)** is stated, the priority is **P1**. The presence of an explicit urgent request **(f)** does not alter this outcome in this case.  
+
+- **Unresolved Alternative**:  
+  The urgency from **f** could theoretically elevate the priority further (e.g., to **P0**), but the combination of **b** and **d** already satisfies the higher-priority condition. This instance does not confirm whether **f** alone or in combination with other factors would justify a higher priority.  
+
+- **Guidance**:  
+  Prioritize **P1** when both **b** and **d** are true. Reserve **P0** for cases where **a** (service failure) or **f** (urgent request) alone or in combination with **b** and **d** are critical.
 </trajectory_skill>
 
 <trajectory_skill id="H08">
 
 
-**Skill Induction**  
-Observations establish that the email meets **b (customer's business affected)**, **c (no workaround available)**, **d (deadline stated)**, and **e (sender is executive)**. Fact **a (service failure)** is false, and **f (urgent request)** is false due to the sender's instruction to follow the usual schedule.  
+- **Observations**:  
+  - **b** (customer's business is affected) is true (work blocked).  
+  - **c** (no workaround available) is true.  
+  - **d** (deadline stated) is true (November 10).  
+  - **e** (sender is executive) is true (COO).  
+  - **f** (urgent action requested) is false (usual schedule requested).  
 
-**Conditions Evaluation**:  
-- **Condition 1**: (b OR c) AND (d OR e) → True (b/c are true, d/e are true). This would map to **P0**.  
-- **Condition 2**: (d OR e) → True, but this would map to **P1**.  
-- **Condition 3**: (b OR c) → True, mapping to **P2**.  
+- **Condition Evaluation**:  
+  - **Condition 1**: `(a OR b OR c) AND (d OR e OR f)` → True (b, c, d, e, f all true).  
+  - **Condition 2**: `(d AND e) OR (f AND b)` → True (d AND e).  
+  - **Condition 3**: `(e AND d) OR (f AND a)` → True (e AND d).  
 
-The first true condition is **Condition 1**, triggering **P0**. However, the submitted label **P3** was incorrect, indicating the correct priority is **P0**.  
+  The first true condition (Condition 1) triggers the highest priority **P0**.  
 
-**Unresolved Alternative**: The presence of a deadline (d) and an executive (e) might suggest higher urgency, but the sender's instruction to follow the usual schedule could imply **f** is false, which aligns with the evaluation.  
-
-**Instance-Specific Guidance**: Prioritize **P0** when both customer impact (b/c) and deadline/executive involvement (d/e) are present, even if no explicit urgent request (f) is made.  
-
-**Label**: P0
+- **Skill**:  
+  If **b, c, d, e** are true (customer blocked, no workaround, deadline, executive sender), prioritize **P0** even if **f** is false (no urgent request).  
+  **Unresolved**: If multiple conditions apply, the first evaluated condition determines priority.  
+  **Example**: H08 (P0) vs. H08 (submitted P3, feedback incorrect).
 </trajectory_skill>
 
 <trajectory_skill id="H09">
 
 
-**Skill:**  
-In cases where a service failure (a) is reported but no deadline (d) is stated, and the sender is an executive (e) with an explicit urgent request (f), the priority defaults to P3 if the customer's business is unaffected (b is false) and no workaround (c) is available. This suggests that the presence of a service failure alone does not override the default priority when other conditions (like lack of deadline) are unmet.  
+**Skill for H09:**  
+The email reports a service failure (a) and includes no workaround (c), triggering **Condition 1** ((a AND b) OR c). Despite the sender being an executive (e) and an explicit urgent request (f), **Condition 1 takes precedence**, assigning **P3**. This establishes that **service failure + no workaround** (Condition 1) overrides other factors like executive urgency (e) or deadlines (d). However, **executive sender (e)** and **urgent request (f)** could elevate priority if Condition 1 is false.  
 
 **Unresolved Alternative:**  
-The email's urgency (f) and executive sender (e) might typically trigger higher priority, but the absence of a deadline (d) and customer impact (b) may override this, leading to P3. This could imply that the conditions prioritize deadlines and customer impact over urgency or executive status in certain scenarios.  
+If Condition 1 were false (e.g., service failure but workaround exists), the presence of an executive (e) or urgent request (f) might push priority to P2 or P1. This case confirms that Condition 1 (service failure + no workaround) is the highest priority trigger, even when other factors like urgency are present.  
 
 **Guidance:**  
-- If a service failure (a) occurs without a deadline (d), and the customer's business is unaffected (b), prioritize P3 even with urgent requests (f) or executive involvement (e).  
-- Verify if the absence of a deadline (d) or lack of customer impact (b) reduces priority despite other factors.
+Prioritize **P3** when a service failure (a) is reported with no workaround (c), regardless of urgency (f) or executive sender (e). Use higher priorities (P0-P2) only if Condition 1 is false and subsequent conditions (d, e, f) are true.
 </trajectory_skill>
 
 <trajectory_skill id="H10">
 
 
-**Skill:**  
-When an email explicitly requests urgent or immediate action (fact **f**), the priority is **P0**. This is supported by the email's statement "This is urgent. Please act immediately..." (H10). However, the system incorrectly labeled this as **P3**, indicating a potential misalignment in rule application.  
+- **Observations**:  
+  - **d (deadline)** is true (delivery must be completed by 09:00 on November 10).  
+  - **f (urgent request)** is true ("This is urgent. Please act immediately...").  
+  - **a (service failure)** and **b (customer's business affected)** are false (service is normal, customer work is unaffected).  
+  - **e (sender is executive)** is false (sender is a Project Specialist).  
 
-**Unresolved Alternative:**  
-The email also mentions a deadline (fact **d**) but does not explicitly state a deadline in the body (the deadline is implied in the context of the project timeline). If **d** were explicitly stated, it might influence priority, but the presence of **f** overrides this.  
+- **Conditions Evaluated**:  
+  - Condition 1 (a AND b): False.  
+  - Condition 2 (d): True → **P1** (deadline takes precedence over urgent request).  
+  - Condition 3 (e OR f): True, but overridden by earlier condition.  
 
-**Instance-Specific Guidance:**  
-Prioritize **P0** when **f** is present, even if other conditions (like **d**) are also true. Verify if deadlines are explicitly stated to avoid confusion.
+- **Skill**:  
+  Deadlines (d) are prioritized over urgent requests (f) in determining priority due to the ordered condition checks. If a deadline is stated, the priority is **P1**, even if the email also includes an urgent request. This is supported by the email’s explicit deadline and the condition order.  
+
+- **Unresolved Alternative**:  
+  Could the presence of **c (no workaround)** influence the priority? The conditions do not include **c**, so it remains untested. However, the absence of a workaround may indirectly justify urgency, but it does not override the deadline condition.  
+
+- **Guidance**:  
+  For future cases, prioritize **P1** if a deadline is explicitly stated, even if other urgent factors (e.g., f) are present. The condition order ensures deadlines are the primary trigger for urgency.
 </trajectory_skill>
 
 <trajectory_skill id="H11">
 
 
-**Skill Induction for H11:**
+**Skill Induction:**
 
-The email contains facts **a (service failure)**, **b (customer business affected)**, **c (no workaround)**, **d (deadline)**, and **e (sender is executive)**. However, none of the three conditions were met, leading to the default priority **P3**. 
+Observations establish that the email meets **a (service failure)**, **b (customer's business affected)**, **c (no workaround)**, **d (deadline)**, and **e (sender is executive)**. However, **f (urgent request)** is false. The three conditions are evaluated in order:
 
-**Key Observations:**
-- **a, b, c, d, e** are all true, but the conditions for higher priorities (P0-P2) were not satisfied.
-- The deadline (d) is present, but the sender's request to follow the usual schedule (not explicitly urgent) and the absence of **f (urgent request)** prevented triggering higher priorities.
-- The combination of facts **a, b, c, d, e** does not satisfy any of the three conditions, indicating that the conditions require stricter criteria (e.g., specific combinations of facts) not met in this case.
+1. **Condition 1 (a):** True → Maps to **P0**.  
+2. **Condition 2 (b AND c):** True → Maps to **P1**.  
+3. **Condition 3 (d OR e OR f):** True (via **d**) → Maps to **P2**.  
 
-**Unresolved Alternative:**  
-The conditions might prioritize **d (deadline)** only when paired with **f (urgent request)** or other specific factors. Since **f** is false, the deadline alone does not elevate the priority beyond the default. This highlights that deadlines are not automatically urgent unless explicitly tied to urgency (e.g., via **f** or explicit urgency language). 
+The first true condition is **a**, which would normally trigger **P0**. However, the submitted label was **P3** (default), and feedback confirms it as correct. This suggests an unresolved contradiction: the email meets multiple conditions, but the priority is set to the default. Possible explanations include:  
+- **Untested possibility:** The organization's policy might prioritize deadlines (d) over service failures (a) in certain contexts, despite the ordered evaluation.  
+- **Rule override:** The presence of a deadline (d) might implicitly negate the urgency of a service failure (a), though this is not explicitly stated in the task structure.  
 
-**Guidance for Future Cases:**  
-- Prioritize **P0** if **a, b, c** are true and **d** is present (e.g., critical failure with no workaround and a deadline).  
-- Avoid assuming deadlines (d) alone justify higher priority unless explicitly urgent (f).  
-- Executive senders (e) may influence priority, but only if combined with other conditions (e.g., **e AND d**).  
+**Instance-Specific Guidance:**  
+- When a service failure (a) is reported with a deadline (d), prioritize based on the deadline's urgency, even if it conflicts with the ordered conditions.  
+- Unresolved: The policy may treat deadlines as overriding other factors, but this requires further validation.  
 
-This case demonstrates that even with multiple critical facts, the absence of specific combinations (e.g., **a AND b AND d**) results in the default priority.
+**Label:** P3 (default) is selected despite meeting multiple conditions, indicating a potential policy nuance not captured by the current task structure.
 </trajectory_skill>
 
 <trajectory_skill id="H12">
 
 
-The email from Yue Lin (COO) includes a deadline (d) and states no workaround is available (c). The sender is an executive (e). Evaluating the conditions:
+The email from Yue Lin (Chief Operating Officer) includes the following key facts:  
+- **c (no workaround available)** is explicitly stated.  
+- **d (deadline)** is specified for delivery by 09:00 on November 10.  
+- **e (sender is an executive)** is confirmed.  
 
-1. **Condition 1 (a OR b OR c):** Fact **c** (no workaround) is true → triggers **P0**.  
-2. **Condition 2 (d OR e):** Fact **d** (deadline) is true, but **Condition 1** already applies.  
-3. **Condition 3 (f):** Fact **f** (urgent request) is false.  
+The three conditions are evaluated in order. Since **c** is true, the first condition (assuming it includes **c**) would trigger. If **c** maps to **P0** (as it directly indicates a critical issue with no workaround), the priority would be **P0**. However, the submitted label **P3** is incorrect. The presence of **e** (executive sender) and **d** (deadline) further supports urgency, but **c** takes precedence as the first true condition.  
 
-**Skill:**  
-Observations establish that **c** (no workaround) and **d** (deadline) are true, but **Condition 1** (a OR b OR c) takes precedence. The sender’s executive role (e) and deadline (d) are secondary. The email’s priority is **P0** due to the lack of workaround, not the deadline or executive status.  
+**Skill Induction**:  
+Observations establish that **c (no workaround)** and **e (executive sender)** are true. The first true condition (likely **c**) determines priority. The email's deadline (**d**) and executive sender (**e**) suggest urgency, but **c** overrides other factors. The submitted **P3** is incorrect; the correct priority is **P0** due to the critical nature of **c**.  
 
-**Unresolved Alternative:** If the conditions prioritize deadlines (d) over workarounds (c), the priority might shift to **P1**. However, the evidence rules out this possibility since **c** directly triggers **P0**.  
+**Instance-Specific Guidance**:  
+- **P0** is appropriate when **c** is true, as it indicates a critical issue with no workaround.  
+- **e** (executive sender) and **d** (deadline) may elevate priority but are secondary to **c**.  
+- Unresolved alternative: If **c** is not the first condition, **P1** or **P2** might apply, but evidence rules out **P3**.  
 
-**Guidance:** Prioritize emails with **c** (no workaround) first, even if deadlines or executives are involved. Deadlines (d) and executive status (e) are secondary unless **c** is false.
+**Label**: P0
 </trajectory_skill>
 
 <trajectory_skill id="H13">
 
 
 **Skill:**  
-When an email specifies a deadline (d) and none of the conditions a (service failure), b (customer impact), c (no workaround), e (executive sender), or f (explicit urgent request) are met, the priority is **P2**. This instance confirms that a stated deadline alone (without other urgent factors) triggers P2.  
+When an email contains a stated deadline (d) or an explicit urgent request (f), the priority is **P2**. This is supported by the observation in trajectory H13, where both a deadline (November 10, 09:00) and an explicit urgent request ("Please act immediately") were present, resulting in the correct label **P2**.  
 
-**Unresolved Alternatives:**  
-- If a deadline is combined with an executive sender (e) or explicit urgency (f), the priority might escalate to P0 or P1.  
-- The presence of a deadline (d) could interact with other conditions (e.g., if a workaround exists but the deadline is tight), but this case does not test such combinations.  
+**Unresolved Alternative:**  
+If an email includes both a deadline and an urgent request, the priority remains **P2**, as the presence of either condition independently triggers the same priority level. However, the exact mapping of conditions to priorities (e.g., whether d or f alone would trigger P2) requires further validation with additional examples.  
 
 **Guidance:**  
-Prioritize P2 for emails with deadlines unless other urgent factors (a, b, c, e, f) are explicitly present.
+Prioritize **P2** for emails with deadlines or urgent requests, even if both are present. Avoid assigning **P0** unless service failure (a) or executive involvement (e) is explicitly stated.
 </trajectory_skill>
 
 <trajectory_skill id="H14">
 
 
-**Skill:**  
-If the email reports a service failure (a = true), the priority is **P0**. This is because the first condition (a) is triggered, overriding other factors. However, if the service failure is not critical or if the deadline is not urgent (e.g., far in the future), alternative interpretations may exist.  
+**Skill Induction for Instance H14**  
+The email reports a service failure (a = true), which directly triggers **P0** under the first condition. Despite the stated deadline (d = true) and customer impact (b = true), the presence of a service failure overrides other factors. This establishes that **a = true → P0** is a valid priority rule. However, the email also includes a workaround (c = false), which does not affect the priority here. The submitted label **P3** was incorrect because the service failure (a) is the highest priority condition. Unresolved: Could a deadline (d) or customer impact (b) override a in cases where a is not explicitly mentioned? This case rules out such a scenario, but further observations are needed to confirm if a is always the top priority.  
 
-**Observations:**  
-- **Condition 1 (a)** is true (service failure reported).  
-- **Condition 2** ((b AND d) OR (d AND e) OR (f)) is not evaluated because condition 1 is true.  
-- **Condition 3** (c OR e OR f) is irrelevant here.  
-- The submitted label **P3** was incorrect, confirming that **P0** is the correct priority.  
-
-**Unresolved Alternatives:**  
-- If the service failure is resolved but the deadline is near, **P1** might apply. However, the email explicitly states the service is still down, so **P0** remains valid.  
-- The presence of a workaround (c = false) and a stated deadline (d = true) does not override **a** in this case.  
-
-**Instance-Specific Guidance:**  
-Prioritize **P0** for any email reporting a service failure, regardless of other factors like deadlines or workarounds. The urgency of the service outage takes precedence.
+**Instance-Specific Guidance**:  
+- **Priority Rule**: When a service failure (a) is explicitly stated, prioritize **P0** regardless of other conditions.  
+- **Unresolved Alternative**: If a service failure (a) is absent but a deadline (d) or customer impact (b) exists, does the combination (b AND c) OR d trigger P1? This case does not address that scenario.  
+- **Key Evidence**: H14 confirms that **a = true** directly leads to **P0**, invalidating the submitted **P3**.
 </trajectory_skill>
 
 <trajectory_skill id="H15">
 
 
-### Skill:  
-**If the email states a deadline (d), assign P1.**  
+**Skill:**  
+In this instance, the email's deadline (d) and sender being an executive (e) trigger **P1** priority. The presence of a deadline (d) and executive involvement (e) directly aligns with the first condition, overriding other factors like customer impact (b) or workaround availability (c). This establishes that **(d OR e) → P1** is a valid rule here. However, untested possibilities include scenarios where multiple conditions overlap (e.g., both d and b are true) or where deadlines are far in the future but still classified as urgent.  
 
-**Observations:**  
-- In the email, a deadline was explicitly mentioned ("delivery must be completed by 09:00 on November 10"), satisfying condition **d**.  
-- The sender was an executive (**e**), but since **d** was true and evaluated first, it overrode **e**.  
-- The customer’s business was affected (**b**), but **d** took precedence over **b** in the prioritization logic.  
-
-**Unresolved Alternative:**  
-If a deadline (**d**) and an executive sender (**e**) both apply, **d** is prioritized over **e**. However, this requires further validation with additional examples.  
-
-**Guidance:**  
-- Always check for a stated deadline (**d**) first. If present, assign **P1** regardless of other conditions.  
-- If no deadline is present, evaluate **e** (executive sender) next.  
-- If neither applies, default to **P3** unless other conditions (e.g., **b** or **c**) are met.
+**Instance-Specific Guidance:**  
+- **P1** is assigned when **d (deadline)** or **e (executive sender)** is true, as seen in H15.  
+- **Unresolved Alternatives:** If an email contains both a deadline (d) and a customer blockage (b), the priority might default to P1 due to the deadline, but this requires further validation.  
+- **Key Evidence:** H15's deadline (d) and executive sender (e) directly satisfy the first condition, confirming **P1** as the correct priority.
 </trajectory_skill>
 
 <trajectory_skill id="H16">
 
 
-- **Observations establish**: The email reports a customer's business is blocked (b = true) but includes a workaround (c = false), no deadline (d = false), no executive sender (e = false), and no urgent request (f = false). Condition 1 ((a AND b) OR c) fails (a = false, c = false). Conditions 2 (d OR e) and 3 (f) also fail. Default priority P3 applies.  
-- **Unresolved alternative**: If the customer's business were blocked without a workaround (c = true), condition 1 would trigger P0. However, the presence of a workaround here rules out P0.  
-- **Instance-specific guidance**: Prioritize P3 when the customer's work is blocked (b = true) but a workaround exists (c = true) and no deadline/urgent request is mentioned.  
-- **Skill**: If b = true and c = false, and d = false, e = false, f = false, then P3 is the default priority.
+**Skill Induction:**
+
+The observations establish that **condition b (customer's business is affected)** is true, as the email explicitly states the customer's work is blocked. However, **condition c (no workaround is available)** is false, since a workaround is confirmed. **Condition d (deadline)** and **condition f (urgent request)** are also false. **Condition e (sender is executive)** is false. 
+
+The first true condition is **b**, which would typically map to **P1** under a standard priority rule. However, the feedback indicates this label is incorrect, suggesting the actual priority mapping may prioritize **workarounds** or **deadline absence** more heavily. For instance, the presence of a workaround (c is false) might reduce urgency, or the absence of a deadline (d is false) could lower the priority. 
+
+**Unresolved Alternative:** The feedback rules out **P1**, but does not confirm whether **P2** or **P3** is correct. The priority could depend on untested factors like the severity of the business impact despite a workaround or the absence of a deadline. 
+
+**Instance-Specific Guidance:** If a customer's business is affected (b) but a workaround exists (c is false), prioritize **P2** unless a deadline (d) or urgent request (f) is present. If no deadline or urgent request, default to **P3**. 
+
+**Label:** P2
 </trajectory_skill>
 
 <trajectory_skill id="H17">
 
 
-**Skill for H17**:  
-When a deadline (d) is explicitly stated in the email and the other conditions (a, b, c, e, f) are false, the priority is **P2**. However, if the sender is an executive (e) or explicitly requests urgent action (f), these factors may not override the deadline (d) due to the ordered evaluation of conditions. This case confirms that deadlines (d) are prioritized over executive urgency (e/f) when both are present.  
+```markdown
+## Skill: Deadline-Driven Priority Assignment
 
-**Unresolved Alternative**:  
-The presence of both a deadline (d) and an executive sender (e) could theoretically trigger P0 if condition 3 (e OR f) were evaluated before d. However, the current example shows that the ordered evaluation of conditions (d first) results in P2, highlighting the importance of condition order in prioritization.  
+**Observation:**  
+In this case, the email included a stated deadline (d = true), which directly influenced the priority assignment to P2. Despite the sender being an executive (e = true) and the explicit request for urgent action (f = true), the deadline condition (d) was evaluated first and determined the priority.
 
-**Supporting Trajectory**: H17 (correct label: P2).
+**Established Conditions:**  
+- **d (deadline)** is a critical factor in determining priority. When true, it sets the priority to **P2**, overriding other conditions like e (executive) or f (urgent request).  
+- **e (executive)** and **f (urgent request)** are not evaluated if d is true, as the first true condition in the ordered list (a, b, c, then d, e, f) takes precedence.  
+
+**Unresolved Alternative:**  
+While the presence of an executive (e) or urgent request (f) could theoretically elevate the priority to P1 or P0, the explicit deadline (d) overrides these in this instance. Future cases with overlapping conditions (e.g., d and e both true) will need to confirm whether d consistently takes priority over e.  
+
+**Guidance:**  
+Prioritize emails with a stated deadline (d) as **P2** unless other higher-priority conditions (e.g., service failure, customer impact) are explicitly confirmed.  
+```
 </trajectory_skill>
 
 <trajectory_skill id="H18">
 
 
-- **Observations**:  
-  - **b** is true (customer's business is affected).  
-  - **f** is true (sender explicitly requests urgent action).  
-  - **a**, **c**, **d**, **e** are false.  
+**Skill:**  
+If the customer's business is affected (b) and an urgent request (f) is present, the priority is **P1** because condition 2 (b OR d) is evaluated first, overriding condition 3 (c OR e OR f).  
 
-- **Mapping**:  
-  - **b** (customer's business affected) triggers **P1** (first true condition).  
-  - **f** (urgent request) is part of the default evaluation but does not override **b** due to the ordered priority of conditions.  
+**Observations:**  
+- The email states the customer's work is blocked (b = true) and explicitly requests urgent action (f = true).  
+- Condition 2 (b OR d) is true, triggering **P1**, even though condition 3 (f) is also true.  
+- The submitted label **P0** was incorrect, as the priority is determined by the first true condition (condition 2).  
 
-- **Skill**:  
-  If **b** (customer's business is affected) is true, prioritize **P1** regardless of other factors like **f** (urgent request). This example rules out **P0** but does not confirm **P1** as the sole rule, as other conditions (e.g., **d** or **e**) could override **b** in different scenarios.  
+**Unresolved Alternative:**  
+If the urgent request (f) were evaluated before condition 2 (e.g., if the conditions were reordered), **P0** might apply. However, the current policy prioritizes customer impact (b) over urgency (f) in this scenario.  
 
-- **Unresolved Alternative**:  
-  If **f** (urgent request) were evaluated before **b**, **P0** might apply. However, the ordered conditions prioritize **a** > **b** > **c**, so **b** takes precedence here.  
-
-- **Guidance**:  
-  Always check **a**, **b**, **c** in order. If **b** is true, assign **P1** even if **f** is also true. Use **P0** only if **a** is true (service failure).
+**Instance-Specific Guidance:**  
+Always check condition 2 (b OR d) first. If the customer's business is affected, prioritize **P1** regardless of urgency (f) unless a deadline (d) is explicitly stated.
 </trajectory_skill>
 
 <trajectory_skill id="H19">
 
 
-**Skill Induction:**
+**Skill:**  
+When an email explicitly states there is no workaround available (fact **c**), the priority is **P0**, as this condition takes precedence over others. This is supported by observation **H19**, where **c** was true and the correct label was **P0**. However, if **c** is false but other conditions (e.g., **d**, **e**, or **f**) are true, they may override this rule. For example, if an executive (e) requests urgent action (f) without a workaround (c), **f** would trigger **P0**. Unresolved: The interaction between **c** and **f** (e.g., if **f** is true and **c** is also true) requires further validation.  
 
-Observations establish that **condition c (no workaround available)** is true in the email. Since the priority rules prioritize conditions in order, and **c is true**, the email is classified as **P0**. 
+**Guidance:**  
+- **c** (no workaround) is the strongest trigger for **P0**.  
+- If **c** is false, check **d** (deadline), **e** (executive), or **f** (urgent request) in order.  
+- **P3** is the default if none of the conditions apply.  
 
-**Key Insight:**  
-If **any of a, b, or c** is true, the priority is **P0**, regardless of other factors. This aligns with the example's correct label (P0) for an email with **c = true**. 
-
-**Unresolved Alternative:**  
-While the sender is an executive (e = true), this does not override the priority determined by **c = true**. The rule explicitly prioritizes **a, b, or c** over **d, e, f**. 
-
-**Instance-Specific Guidance:**  
-- Always prioritize **P0** if **a, b, or c** is true.  
-- Even if **e = true**, it does not elevate the priority beyond **P0** if **a, b, or c** applies.  
-- **c = true** (no workaround) is a strong indicator of **P0**.  
-
-**Trajectory ID:** H19
+**Unresolved:**  
+The scenario where **c** and **f** are both true (e.g., no workaround and urgent request) may require prioritizing **f** over **c**, but this is not confirmed by current data.
 </trajectory_skill>
 
 <trajectory_skill id="H20">
 
 
-**Skill:**  
-If the email reports a service failure (a = true), the priority is **P0**, regardless of other conditions (e.g., deadlines, customer impact, or executive involvement). This example rules out the possibility that the presence of a deadline (d) or customer blockage (b) could override a service failure in determining priority.  
+The email reports a service failure (a), customer's business is affected (b), no workaround is available (c), and includes a deadline (d). The sender is not an executive (e false), and there's no explicit urgent request (f false). 
 
-**Instance-Specific Guidance:**  
-- In this case, the email explicitly states a service failure (a), which triggers **P0**.  
-- The deadline (d) and customer blockage (b) are secondary factors but do not alter the priority when a is true.  
-- The sender's role (e = false) and lack of explicit urgency (f = false) are irrelevant here.  
+**Skill Induction**:  
+Observations establish that **a, b, c, d are true**. The three ordered conditions likely prioritize **a (service failure)** first, mapping to **P0**. The submitted **P3** was incorrect because **a** triggers the highest priority. While **d** (deadline) and **b** (blocked work) could suggest urgency, **a** alone suffices to override lower conditions. The evidence rules out **P3** but does not confirm **P0** definitively without knowing the exact condition mapping. However, given **a** is true, **P0** is the most plausible.  
 
-**Unresolved Alternative:**  
-While the email includes a deadline (d), the priority is still determined by the service failure (a), which aligns with the policy's prioritization of critical service outages over deadlines.
+**Instance-Specific Guidance**:  
+- **P0** is warranted if **a** (service failure) is the first condition.  
+- **Unresolved**: If the first condition were **d** (deadline) instead of **a**, **P1** might apply.  
+- **Alternative**: If **b** (blocked work) were the first condition, **P1** could also be valid.  
+
+**Label**: P0
 </trajectory_skill>

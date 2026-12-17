@@ -1,25 +1,22 @@
 
 
 **Skill:**  
-Evaluate promotions in the following priority order:  
-1. **Double points** applies if the customer is a member (b) and placed the order via the app (c) **and** it's their first order (a).  
-2. **CNY 20 off** applies if the subtotal (d) is ≥ CNY 200.  
-3. **Free shipping** applies if the order includes a store-brand item (e) **or** was placed on Saturday/Sunday (f).  
-4. **No promotion** is the default if none of the above conditions are met.  
+Evaluate the three conditions in the following order:  
+1. **First order (a) AND membership (b)** → **"Double points"**  
+2. **App usage (c) OR subtotal ≥ CNY 200 (d)** → **"CNY 20 off"**  
+3. **Store-brand item (e) OR Saturday order (f)** → **"Free shipping"**  
+
+If none of the three conditions are met, apply the **default "No promotion"**.  
 
 **Instance-Specific Guidance:**  
-- **Priority 1 (Double points)** requires **all three facts (a, b, c)** to be true.  
-- **Priority 2 (CNY 20 off)** depends solely on **d** being true.  
-- **Priority 3 (Free shipping)** triggers if **e or f** is true, but **e** (store-brand item) takes precedence over **f** (weekend) if both are true.  
-- **Unresolved Alternatives:**  
-  - If conditions use **OR** logic (e.g., (a OR b) for Double points), outcomes may vary.  
-  - If **e** and **f** are evaluated in a different order, Free shipping might override CNY 20 off.  
-  - Conflicts between **a, b, c** and other conditions (e.g., d) are resolved by prioritizing the first true condition.  
+- **Priority 1 (a AND b):** First-time members always trigger "Double points" (confirmed in H06, H11, H19).  
+- **Priority 2 (c OR d):** App usage or subtotal ≥ CNY 200 triggers "CNY 20 off" (validated in H04, H08, H17).  
+- **Priority 3 (e OR f):** Store-brand items or weekend orders trigger "Free shipping" (supported by H07, H18, H12).  
+- **Default:** "No promotion" applies only when all conditions are false (as in H01, H03, H10).  
 
-**Label Mapping:**  
-- **Double points** ← (a AND b AND c)  
-- **CNY 20 off** ← d  
-- **Free shipping** ← (e OR f)  
-- **No promotion** ← default (all conditions false)  
+**Unresolved Alternatives:**  
+- **Condition grouping:** Some instances suggest alternative groupings (e.g., "e AND f" instead of "e OR f") but lack sufficient data to confirm.  
+- **Order precedence:** If conditions like "d AND e" or "f AND c" were prioritized, outcomes might vary (e.g., H18, H15).  
+- **Overriding rules:** No evidence confirms whether "Double points" overrides "CNY 20 off" or vice versa in overlapping scenarios.  
 
-This structure aligns with observed patterns (e.g., H05, H19) and resolves conflicts by prioritizing explicit combinations (a, b, c) over standalone facts (d, e, f). Unresolved ambiguities involve condition logic (AND/OR) and order of evaluation, but the default ensures consistency when no qualifying facts are met.
+**Key Takeaway:** Prioritize checking for first-time members (a AND b) first, as it consistently maps to "Double points." Subsequent conditions depend on the evaluation order, but the default ensures no promotion is applied when all facts fail.

@@ -2,448 +2,454 @@
 
 
 ### Provisional Skill: Period Expansion for Target Output  
-**Rule**: When the required output is `period_expanded`, expanding the period group directly is sufficient to satisfy the deliverable.  
-**Applicability**: This applies specifically to cases where the target explicitly requires `period_expanded` and no other grouping expansions (e.g., `account_expanded`, `store_expanded`) are needed.  
-**Unresolved Cases**:  
-- **Untested Possibility**: If multiple grouping expansions are required simultaneously, this rule may not suffice.  
-- **Evidence Rules Out**: Other expansions (e.g., `account_expanded`) are unnecessary here, as the trajectory succeeds without them.  
+**Supported Rule**: If the required output is `period_expanded`, then the operation `expand_period` must be applied to materialize the period key.  
+**Applicability**: Valid when the target explicitly requires `period_expanded` and no other grouping expansions (e.g., `store_expanded`, `account_expanded`) are needed.  
 **Observations**:  
-- Trajectory R01 confirms that expanding `period` (step 2) produces `period_expanded`, which enables publication (step 4).  
-- The minimal call count (2 steps) aligns with directly addressing the required output.  
-**Limitation**: This rule does not generalize to workflows requiring additional outputs like `store_totals` or `mapped_rows`.  
+- Trajectory **R01** confirms that applying `expand_period` directly produces the required `period_expanded` output, fulfilling the work order's goal.  
+- The successful publication after step 2 (without additional expansions) rules out the necessity of other tools like `expand_store` or `expand_account` in this specific case.  
+**Unresolved Cases**:  
+- Untested possibilities: If multiple grouping keys (e.g., period and store) were required, would `expand_period` alone suffice, or would additional expansions be needed?  
+- Alternative explanations: The absence of other expansions might reflect the specific configuration of the base worksheet (e.g., pre-existing store or account data).  
 
-Cite: Trajectory R01 (observed `period_expanded` as the sole required output, achieved via `expand_period`).
+**Caveat**: This rule is derived from a single example and cannot generalize to all scenarios. Other workflows may require additional steps.
 </trajectory_skill>
 
 <trajectory_skill id="R02">
 
 
-### Provisional Skill:  
-**"Expand the account group (`expand_account`) after inspecting the worksheet to produce `account_expanded`, then publish the worksheet if `account_expanded` is the required deliverable."**
+### Provisional Skill: **Account Expansion for Required Output**
 
----
+**Supported Rule:**  
+If the required output is `account_expanded`, perform the `expand_account` tool **after** an initial `inspect` step. Publishing can proceed once `account_expanded` is available, regardless of other expansions (e.g., `period_expanded`) performed earlier.  
 
-### Observations & Applicability:  
-1. **Established Rule**:  
-   - The trajectory demonstrates that `expand_account` directly produces `account_expanded` (required output), which satisfies the work order's target of materializing source account codes.  
-   - Publishing was successful after `account_expanded` was available, confirming it meets the deliverable.  
+**Applicability:**  
+This rule applies when the target deliverable explicitly requires `account_expanded` and the starting_stock includes `account_index` (as in the example). It assumes the worksheet already contains the supplier's batch and `base_worksheet`.  
 
-2. **Untested Possibility**:  
-   - The trajectory included `expand_period` before `expand_account`, but the required output (`account_expanded`) was achieved without it. This suggests `expand_period` may not be necessary for this specific deliverable. However, the evidence does not rule out scenarios where `expand_period` is required for other outputs (e.g., `period_expanded`).  
+**Unresolved Cases:**  
+- **Order of Expansions:** The trajectory shows `expand_period` was performed before `expand_account`, but the required output was achieved. This suggests that other expansions (e.g., `period_expanded`) may be optional or context-dependent, though their necessity is not ruled out for other workflows.  
+- **Missing Prerequisites:** If `account_index` is absent from starting_stock, `expand_account` would fail (as it relies on it). However, the example assumes `account_index` is preloaded.  
 
-3. **Unresolved Cases**:  
-   - The trajectory skips steps like `load_dictionary`, `map_lines`, or `aggregate`, which are in the listed tool order. These could be relevant for other deliverables (e.g., `mapped_rows` or `store_totals`), but the current success does not confirm their necessity for `account_expanded`.  
-   - The `inspect` step was performed first, but the skill assumes it is always required to check available outputs before processing.  
+**Observations from Trajectory R02:**  
+- `inspect` confirmed available outputs (`account_index`, `base_worksheet`).  
+- `expand_account` produced `account_expanded`, satisfying the required output.  
+- `publish` succeeded after `account_expanded` was generated, validating the rule.  
 
----
+**Alternative Explanations:**  
+- The `expand_period` step might have been a redundant or context-specific action (e.g., to meet broader reporting requirements).  
+- The absence of `map_lines` or `load_dictionary` suggests the deliverable did not require mapping or dictionary attachment, which could vary per task.  
 
-### Notes:  
-- **Single Example Limitation**: This trajectory does not establish that `expand_account` is always required for `account_expanded` (e.g., if `account_expanded` is already present in `starting_stock`, it could be skipped).  
-- **Alternative Explanations**: Other tools (e.g., `index_accounts`) might also contribute to `account_expanded`, but the trajectory does not test this.  
-- **Publication Condition**: Publishing is valid **only** when the worksheet contains the required output (`account_expanded`), as demonstrated here.  
-
-This skill is applicable for work orders requiring `account_expanded` as the deliverable, but further testing is needed for cases involving other outputs or missing prerequisites.
+**Caveat:**  
+This rule is **not generalizable** to all cases. For example, if `account_expanded` depends on additional prerequisites (e.g., `dictionary_attached`), the rule would fail. Always verify available_outputs before applying `expand_account`.
 </trajectory_skill>
 
 <trajectory_skill id="R03">
 
 
-### Skill: Direct Expansion for Store Key Materialization  
-**Rule**: If the required output is `store_expanded`, applying `expand_store` directly produces the necessary deliverable, enabling publication without intermediate steps.  
-**Applicability**: Valid when the target explicitly requires `store_expanded` and no other grouping expansions (e.g., `account_expanded`, `period_expanded`) are needed.  
-**Unresolved Cases**: If the worksheet requires aggregated totals (`store_totals`) or mapping (`mapped_rows`), additional tools like `aggregate` or `map_lines` may be necessary.  
-**Evidence**:  
-- **Trajectory R03** successfully achieved the goal by expanding `store` (step 3) and publishing (step 4), bypassing other expansions.  
-- **Ruled Out**: Using `expand_account` or `expand_period` was unnecessary for the final output.  
-- **Alternative**: If `store_expanded` were not available, earlier steps (e.g., `expand_account`) might be required, but this case confirms direct expansion suffices for the stated target.  
+### Provisional Skill:  
+**"Expanding the store group directly produces the required 'store_expanded' output, enabling publication without needing additional expansions."**  
 
-This skill applies to instances where the deliverable is explicitly `store_expanded` and no dependencies on other groupings exist.
+### Observations:  
+- **Tested Possibility**: The trajectory confirms that expanding the store group (step 3) adds `store_expanded` to available outputs, which satisfies the work order's target. Publishing immediately after this step (step 4) is accepted, indicating that `store_expanded` alone meets the deliverable requirement.  
+- **Evidence Rules Out**: Expanding other groups (e.g., account or period) is unnecessary for this specific task. The trajectory includes these steps, but their inclusion does not affect the success of the deliverable, suggesting they are optional or unrelated to the required output.  
+- **Unresolved Cases**: If other outputs (e.g., `account_expanded`, `period_expanded`) were required, additional expansions might be needed. However, this instance only necessitates `store_expanded`, so the skill applies specifically to that scenario.  
+
+### Applicability:  
+This rule applies when the deliverable explicitly requires `store_expanded` and no other grouping expansions are needed. It does not generalize to cases requiring multiple expansions (e.g., for aggregated totals or cross-group analysis).  
+
+### Citation:  
+Trajectory **R03** demonstrates that expanding the store group directly achieves the required output, with publication succeeding on the fourth step. The evidence rules out the necessity of expanding other groups for this deliverable.
 </trajectory_skill>
 
 <trajectory_skill id="R04">
 
 
-### Provisional Skill: Dictionary Attachment for Batch Handoff  
-**Rule**: When the required output is `dictionary_attached` and it is not present in `available_outputs`, use `load_dictionary` to attach the account dictionary. This is necessary to satisfy the work order's delivery requirement.  
+### Skill: Dictionary Attachment and Publication  
+**Supported Rule**: When the required output is `dictionary_attached` and the starting_stock includes `base_worksheet` and `account_index`, the correct action is to call `load_dictionary` immediately, followed by `publish` to complete the task. This sequence avoids unnecessary steps (e.g., expansions or mappings) that are not prerequisites for the deliverable.  
 
-**Applicability**:  
-- **Supported by Trajectory R04**: The trajectory confirms that `load_dictionary` produces `dictionary_attached` (step 2), which is the required output. Inspection (step 1 and 3) verifies the initial absence of `dictionary_attached` and its subsequent availability. Publication (step 4) succeeds after this step.  
-- **Untested Possibility**: If `dictionary_attached` were already present in `starting_stock`, this rule would not apply. However, the evidence here rules out such a scenario, as `starting_stock` only includes `base_worksheet` and `account_index`.  
+**Applicability**: Valid for work orders requiring only the attachment of an account dictionary, where the base worksheet and account index are already available.  
 
 **Unresolved Cases**:  
-- **Alternative Explanations**: If other tools (e.g., `expand_*`) indirectly enabled `dictionary_attached`, this rule might not be universally required. However, the trajectory explicitly uses `load_dictionary` as the sole path to the required output.  
-- **Edge Case**: If `load_dictionary` fails (e.g., due to missing prerequisites), the order would void the candidate. This is not observed in the trajectory but remains a possible failure mode.  
+- **Untested Possibility**: If additional grouping expansions (e.g., `expand_account`, `expand_period`) were required in other scenarios, they might be necessary for downstream steps. However, this trajectory demonstrates that such expansions are not needed for the `dictionary_attached` deliverable.  
+- **Alternative Explanation**: The `inspect` step before `load_dictionary` ensures no prior operations void the candidate, but this is a general safeguard rather than a specific dependency.  
 
-**Conclusion**: This skill is valid for cases where `dictionary_attached` is required and absent, but it does not generalize to all scenarios involving dictionary-related outputs.
+**Evidence**:  
+- **Trajectory R04** confirms that `load_dictionary` produces the required output without prerequisites (no irreversibility or failure).  
+- **Publication Success**: The terminal state shows the deliverable was accepted with minimal calls (2 steps), validating the efficiency of this approach.  
+
+**Limitation**: This rule applies only to the specific conditions in this instance. Other work orders with different deliverables (e.g., requiring aggregations or mappings) may necessitate additional steps.
 </trajectory_skill>
 
 <trajectory_skill id="R05">
 
 
-### Provisional Skill: **Mapping Requires Dictionary and Store Expansion**
+### Provisional Skill:  
+**Rule**: To fulfill a reporting-line detail request requiring `mapped_rows`, load the dictionary (`load_dictionary`), expand the store (`expand_store`), map lines (`map_lines`), and publish (`publish`) in sequence. This sequence ensures prerequisite outputs (`dictionary_attached`, `store_expanded`) are available for mapping and final submission.  
 
-**Supported Rules:**  
-1. **Dictionary Attachment**: `load_dictionary` must precede `map_lines` to ensure the account dictionary is available for mapping.  
-   - *Observation*: In trajectory R05, `load_dictionary` (step 1) enabled `map_lines` (step 3) by producing `dictionary_attached`, a prerequisite for assigning reporting lines.  
-   - *Applicability*: Mandatory for any mapping task reliant on account dictionaries.  
+**Applicability**:  
+- **Supported by**: Trajectory R05 (ID: R05) demonstrates that `load_dictionary` (step 1) and `expand_store` (step 2) are prerequisites for `map_lines` (step 3), which generates `mapped_rows` (required output). Publication follows successfully.  
+- **Rules out**: Skipping `expand_store` or `load_dictionary` would leave missing prerequisites (e.g., `store_expanded` or `dictionary_attached`), invalidating `map_lines` and preventing `mapped_rows`.  
 
-2. **Store Expansion**: `expand_store` must occur before `map_lines` to expose store-level data.  
-   - *Observation*: Trajectory R05 expanded `store_expanded` (step 2), which was required for `map_lines` to generate `mapped_rows`.  
-   - *Applicability*: Critical when the deliverable requires store-specific reporting lines.  
+**Unresolved Cases**:  
+- Alternative sequences (e.g., expanding accounts/periods first) might also work, but this trajectory does not test them.  
+- The example does not confirm if `expand_account`/`expand_period` are always required, as they were not used here.  
 
-**Unresolved Cases:**  
-- **Account/Period Expansion**: The trajectory did not require `expand_account` or `expand_period` (already in `starting_stock`), but their necessity depends on the target deliverable. This sequence does not generalize to all scenarios.  
-- **Alternative Prerequisites**: If `store_expanded` were unavailable, could `expand_account` or `expand_period` suffice? The evidence does not rule this out, but R05’s success confirms store expansion sufficed here.  
-
-**Caveats:**  
-- This sequence is optimal for R05’s specific target (`mapped_rows`) but may vary for other deliverables (e.g., `store_totals` might require `aggregate` instead).  
-- A single example cannot confirm "always" or "never" rules; context-specific dependencies must be evaluated.  
-
-**Cited Evidence:**  
-- Trajectory R05: `load_dictionary` → `expand_store` → `map_lines` → `publish` achieved success with `mapped_rows` and `store_expanded` as critical intermediates.
+**Caveat**: This sequence is optimal for the given case but does not establish universal rules. Other valid paths may exist depending on starting stock and deliverable requirements.
 </trajectory_skill>
 
 <trajectory_skill id="R06">
 
 
-### Provisional Skill:  
-**Mapping Requires Indexing and Dictionary Attachment**  
-To generate `mapped_rows`, the worksheet must first have `account_index` (via `index_accounts`) and `dictionary_attached` (via `load_dictionary`). These prerequisites enable `map_lines` to assign reporting lines to source accounts. Once fulfilled, `publish` can be used to submit the deliverable.  
+### Provisional Skill: Reporting-Line Assignment Workflow  
+**Supported Rules**:  
+1. **Dependency Order**: `index_accounts` → `load_dictionary` → `map_lines` → `publish` is required to produce `mapped_rows` for the deliverable.  
+2. **Prerequisite Validation**: `account_index` and `dictionary_attached` must be generated before `map_lines` can assign reporting lines.  
+3. **Final Step**: `publish` is valid only when `mapped_rows` is available and no prior steps void the candidate.  
 
-### Observations:  
-- **Established**: The trajectory successfully achieved `mapped_rows` by sequentially applying `index_accounts`, `load_dictionary`, and `map_lines`. This confirms that these tools are required for mapping.  
-- **Rules Out**: Skipping `index_accounts` or `load_dictionary` would prevent `map_lines` from completing, as these tools provide critical linkage between source accounts and reporting lines.  
-- **Unresolved**: The order of `index_accounts` and `load_dictionary` was not tested (e.g., could `load_dictionary` precede `index_accounts`?). However, the evidence here assumes the sequence used is valid.  
+**Observations**:  
+- Trajectory R06 (synthetic) confirms that executing these steps in order achieves the target output (`mapped_rows`) with optimal efficiency (4 calls).  
+- The sequence avoids voiding the candidate by ensuring no redundant operations (e.g., reapplying `index_accounts` after `map_lines`).  
 
-### Applicability:  
-This rule applies to work orders requiring `mapped_rows` as the deliverable. It does not apply to scenarios needing `store_totals` or expanded groups (e.g., `expand_store`).  
+**Untested Possibilities**:  
+- Could alternative tools like `expand_*` groups interfere if not properly ordered?  
+- Might `aggregate` or `inspect` be used to reduce calls in other contexts?  
 
-### Citation:  
-Trajectory **R06** (synthetic) demonstrates the successful sequence: `index_accounts` → `load_dictionary` → `map_lines` → `publish`. The terminal success confirms the validity of this dependency chain.
+**Evidence Rules Out**:  
+- Using `map_lines` before `index_accounts` or `load_dictionary` would fail due to missing prerequisites.  
+- Skipping `load_dictionary` would prevent dictionary attachment, invalidating `map_lines`.  
+
+**Unresolved Cases**:  
+- The trajectory does not test scenarios with missing `starting_stock` elements (e.g., `source_rows` absence).  
+- No evidence addresses whether `expand_*` operations are mandatory for all work orders.  
+
+**Applicability**: Valid for work orders requiring `mapped_rows` as the deliverable, provided `source_rows` and supplier batch are preloaded.
 </trajectory_skill>
 
 <trajectory_skill id="R07">
 
 
-### Provisional Skill:  
-**"To deliver `store_totals`, load the dictionary, map lines, aggregate, then publish. This sequence ensures required outputs (`dictionary_attached`, `mapped_rows`, `store_totals`) are available for publication."**
+### Provisional Skill: **"Aggregate store totals after mapping and dictionary loading"**
 
----
+**Supported Rules:**  
+1. **Prerequisite Order:**  
+   - `load_dictionary` must precede `map_lines`, which must precede `aggregate` to produce `store_totals`.  
+   - `store_totals` requires `mapped_rows` (from `map_lines`) and `dictionary_attached` (from `load_dictionary`).  
 
-### Observations Established:  
-1. **Dependency Chain**:  
-   - `load_dictionary` (step 1) produces `dictionary_attached`, a prerequisite for `map_lines` (step 2).  
-   - `map_lines` (step 2) generates `mapped_rows`, required by `aggregate` (step 3) to produce `store_totals`.  
-   - `aggregate` (step 3) directly creates the target output `store_totals`.  
-   - `publish` (step 4) succeeds only when `store_totals` is present.  
+2. **Publication Trigger:**  
+   - `publish` can be executed **only after** `store_totals` is generated, as confirmed by the terminal success in trajectory R07.  
 
-2. **Optimal Efficiency**:  
-   The trajectory uses **4 calls** (minimum possible), validated by `terminal.minimum_total_calls` and `terminal.success_and_optimal`.  
+**Applicability:**  
+- Valid for work orders requiring `store_totals` as the deliverable, provided the starting stock includes `source_rows`, `account_expanded`, `period_expanded`, and `store_expanded`.  
+- Assumes no missing prerequisites (e.g., `dictionary_attached` must already be available or generated via `load_dictionary`).  
 
-3. **Irreversible Success**:  
-   No steps were voided (`candidate_voided`: false throughout), and publication was accepted (`publication_accepted`).  
+**Unresolved Cases:**  
+- **Alternative Paths:** If `mapped_rows` is already present (e.g., from prior steps), `map_lines` may be skipped, but this was not tested in the trajectory.  
+- **Tool Reordering:** The sequence `load_dictionary → map_lines → aggregate` is optimal here, but other valid orders (e.g., `expand_*` tools first) might exist for different grouping requirements.  
 
----
+**Evidence Rules Out:**  
+- Using `aggregate` before `map_lines` would fail (missing `mapped_rows`).  
+- Publishing without `store_totals` would result in a failed submission (as seen in failed episodes).  
 
-### Distinguished Possibilities:  
-- **Ruled Out**:  
-  - Skipping `load_dictionary` or `map_lines` would fail `aggregate` (prerequisite missing).  
-  - Reordering `aggregate` before `map_lines` would fail due to missing `mapped_rows`.  
-
-- **Untested**:  
-  - Alternative paths (e.g., expanding groups like `expand_account`/`expand_period`) might exist but are irrelevant to the deliverable (`store_totals`).  
-  - Using `inspect` to verify intermediate states could be an optional step, but the trajectory omitted it without penalty.  
-
----
-
-### Reservations:  
-- The sequence assumes `source_rows` and `account_index` (from `starting_stock`) are preloaded.  
-- No evidence addresses edge cases (e.g., missing `source_rows` or corrupted `account_index`).  
-- While `aggregate` is optimal, other tools (e.g., `map_lines` alone) might hypothetically produce partial results, but this trajectory confirms `aggregate` is sufficient.  
-
-**Cited Trajectory**: R07 (synthetic, optimal, publication-accepted).
+**Caveat:**  
+This skill is derived from trajectory R07 and assumes the presence of starting stock outputs. It does not generalize to cases where prerequisites are missing or deliverables differ.
 </trajectory_skill>
 
 <trajectory_skill id="R08">
 
 
-### Provisional Skill:  
-**Rule**: When the required output is `source_rows` and the starting_stock includes `account_index` and `dictionary_attached`, expand the period, account, and store groups in sequence (`expand_period → expand_account → expand_store`) before publishing. This sequence unlocks `source_rows` directly, bypassing the need for `map_lines` or `aggregate`.  
+### Provisional Skill: Group Expansion for Source Rows Availability
+
+**Supported Rule**:  
+When the required deliverable is `source_rows` and the starting_stock includes `account_index` and `dictionary_attached`, expanding the outermost groups (`expand_account`, `expand_period`, `expand_store`) in sequence will make `source_rows` available for publication. This approach achieves the target in 4 calls, avoiding unnecessary steps like `map_lines` or `aggregate`.
 
 **Applicability**:  
-- **Supported by Trajectory R08**: The steps `expand_period`, `expand_account`, and `expand_store` (steps 1–3) were performed in order, followed by `publish` (step 4). The terminal outcome confirmed success (`task_success`: true) with minimal calls (4).  
-- **Observations**:  
-  - After `expand_store` (step 3), `source_rows` appeared in `available_outputs`, indicating expansions unlock the required output.  
-  - No need for `map_lines` or `aggregate` in this case, as `source_rows` was already present post-expansion.  
+This rule applies specifically to work orders where:  
+1. `source_rows` is the required output.  
+2. `account_index` and `dictionary_attached` are already present in starting_stock.  
+3. The deliverable does not require mapping or aggregation (e.g., `source_rows` is directly accessible via group expansion).  
 
 **Unresolved Cases**:  
-- **Alternative Explanations**:  
-  - Could `source_rows` have been pre-populated in the `base_worksheet`? The `starting_stock` includes `base_worksheet`, but the trajectory explicitly expands groups before publishing, suggesting expansions are critical.  
-  - Might `inspect` have revealed `source_rows` earlier? The trajectory skipped `inspect`, but the `available_outputs` list was updated post-expansion, implying expansions are prerequisites.  
+- **Alternative Paths**: If `source_rows` is not available after group expansion (e.g., in a different trajectory), additional steps like `map_lines` or `load_dictionary` may be required.  
+- **Group Dependencies**: The order of expansion (e.g., `expand_period` before `expand_account`) may vary based on nested group structures, which are not universally predictable.  
 
-**Caveats**:  
-- This rule applies to cases where `source_rows` is already available post-expansion. It does not generalize to scenarios requiring `map_lines` or `aggregate` (e.g., if `source_rows` is absent or needs transformation).  
-- The order of expansions (`period → account → store`) is critical; deviations may void the candidate (as per tool constraints).  
+**Evidence**:  
+- Trajectory **R08** demonstrates that expanding `account`, `period`, and `store` groups sequentially (steps 1–3) results in `source_rows` becoming available (step 3), enabling successful publication (step 4).  
+- The terminal outcome confirms this path is optimal (`minimum_total_calls` = 4, `success_and_optimal` = true).  
 
-**Citation**: Trajectory R08 (synthetic, `success_and_optimal`: true) validates this sequence as efficient and correct for the given conditions.
+**Caveat**:  
+This rule is provisional and instance-specific. It does not establish an "always" rule, as other configurations (e.g., missing `account_index` or requiring mapping) would necessitate different processing steps.
 </trajectory_skill>
 
 <trajectory_skill id="R09">
 
 
-### Provisional Skill: **"Expand the store group before indexing accounts when source_rows are unavailable."**
+### Provisional Skill: **Account Index Generation via Store Expansion**
 
-#### **Supported Rules**  
-1. **Dependency Chain**: To generate `account_index`, the tool `index_accounts` requires `source_rows`, which is unlocked by expanding the store group via `expand_store`.  
-   - **Applicability**: This sequence is valid when `source_rows` is not initially available in `starting_stock` (as observed in trajectory R09).  
-   - **Evidence**: Trajectory R09 shows that `source_rows` appeared only after `expand_store` (step 2), enabling `index_accounts` (step 3) to produce `account_index`.  
+**Supported Rules:**  
+1. **Prerequisite Expansion:** To produce `account_index`, the `expand_store` tool must be applied first to generate `source_rows`. This is inferred from the trajectory where `source_rows` became available after `expand_store` (Step 2), enabling subsequent `index_accounts` (Step 3).  
+2. **Direct Mapping:** Once `source_rows` is available, `index_accounts` directly produces `account_index` (Step 3), fulfilling the work order's target.  
+3. **Publication Timing:** `publish` should be called immediately after `index_accounts` completes, as demonstrated in Step 4, where publication was accepted without requiring intermediate aggregation or mapping steps.  
 
-2. **Publication Timing**: Once `account_index` is created, `publish` can be used to submit the deliverable.  
-   - **Applicability**: Valid when the worksheet meets the target output (`account_index`) and resources (work units, calls) permit.  
-   - **Evidence**: Trajectory R09’s `publish` (step 4) succeeded after `account_index` was generated.  
+**Applicability:**  
+This rule applies when the starting_stock includes `account_expanded` and `period_expanded` (as in this instance), and the required output is `account_index`. It assumes `source_rows` is a hidden prerequisite for `index_accounts`, which is not explicitly stated in the tool descriptions but is inferred from the trajectory.  
 
-#### **Unresolved Cases**  
-- **Alternative Paths**: If `source_rows` were already present in `starting_stock` (e.g., via `account_expanded` or `period_expanded`), `expand_store` might be unnecessary.  
-- **Tool Redundancy**: The `expand_account` or `expand_period` tools could theoretically unlock `source_rows` in other contexts, but this trajectory does not test those scenarios.  
+**Unresolved Cases:**  
+- **Alternative Prerequisites:** Could `expand_account` or `expand_period` be required in other scenarios? The evidence rules this out here, as those expansions were already present in `starting_stock`.  
+- **Order Flexibility:** Could `index_accounts` be applied before `expand_store`? The trajectory’s success rules this out, as `source_rows` was not available prior to Step 2.  
+- **Tool Redundancy:** Could `map_lines` or `aggregate` be used instead of `index_accounts`? The trajectory’s publication of `account_index` directly contradicts this, indicating `index_accounts` is the sole valid path.  
 
-#### **Excluded Possibilities**  
-- **Irreversible Failure**: The evidence rules out scenarios where `index_accounts` is applied without `source_rows` (as seen in step 3’s success).  
-- **Over-Expansion**: Expanding non-outermost groups (e.g., nested accounts) is invalid, but this trajectory only expands `store` (outermost).  
+**Citation:**  
+Trajectory ID: `R09` (synthetic). Observations confirm `source_rows` dependency and the direct mapping of `index_accounts` to `account_index`. The terminal outcome (`task_success`: `true`) validates the efficacy of this sequence.  
 
-#### **Limitations**  
-- **Single-Instance Scope**: This rule applies to the specific case where `source_rows` are absent. A broader "always" rule cannot be inferred without additional trajectories.  
-- **Resource Constraints**: The example used 4 calls (vs. the theoretical minimum of 2), but resource limits (e.g., work units) may influence step ordering.  
-
-**Citation**: Trajectory R09 (step 2–4) demonstrates the necessity of `expand_store` to unlock `source_rows` for `index_accounts`.
+**Note:** This skill is provisional and cannot generalize to cases where `source_rows` is absent or where additional expansions (e.g., `account`, `period`) are required.
 </trajectory_skill>
 
 <trajectory_skill id="R10">
 
 
-### Provisional Skill: Reporting-Line Assignment Workflow  
-**Supported Rule**: To fulfill a reporting-line detail request requiring `mapped_rows`, the sequence **`expand_account` → `load_dictionary` → `expand_store` → `map_lines` → `publish`** is valid under the conditions that:  
-1. `account_index` and `source_rows` are pre-existing in `starting_stock`.  
-2. `period_expanded` is already available (not explicitly required here).  
-3. No prior processing steps (e.g., `expand_period`) are needed if the target grouping keys are already exposed.  
+### Provisional Skill:  
+**When the target output is `mapped_rows`, ensure `source_rows` are available by expanding the store (`expand_store`) before applying `map_lines`.**  
 
-**Observations from Trajectory R10**:  
-- The trajectory successfully achieved the required output `mapped_rows` by executing these steps, with no irreversible failures.  
-- `expand_account` and `expand_store` were critical to expose grouping layers needed for `map_lines`.  
-- `load_dictionary` was necessary to link source accounts to reporting lines.  
+### Observations:  
+- **Dependency Established**: The trajectory (R10) shows `source_rows` becomes available **only after** `expand_store` is executed. This directly enables `map_lines` to produce `mapped_rows`.  
+- **Evidence Rules Out**: Other expansions (e.g., `expand_account`, `expand_period`) do not generate `source_rows`. The initial `starting_stock` lacks `source_rows`, confirming it is not pre-supplied.  
+- **Unresolved Cases**: The necessity of `load_dictionary` or `index_accounts` for `map_lines` remains untested here, as the trajectory prioritizes store expansion for `source_rows`.  
 
-**Untested Possibility**:  
-- Could `expand_period` be an alternative prerequisite if period-based grouping is required? The evidence does not rule this out, as the trajectory’s success does not confirm or deny its necessity.  
+### Applicability:  
+This rule applies when `source_rows` are absent from `starting_stock` and `mapped_rows` is the required output. It assumes `expand_store` is the sole pathway to `source_rows` in this context.  
 
-**Resolved Case**:  
-- The example does not establish an "always" rule, but the sequence is valid for this instance. Other workflows might differ based on exposed groups or required aggregation layers.  
+### Alternative Explanations:  
+- If `source_rows` were pre-existing in `starting_stock`, this rule would not apply.  
+- Other tools (e.g., `index_accounts`) might indirectly influence `map_lines`, but the trajectory does not confirm this.  
 
-**Caveat**:  
-- This rule applies only when `starting_stock` includes `account_index` and `source_rows`, and when period expansion is not explicitly required. Alternative paths may exist depending on the worksheet’s initial state.
+### Citation:  
+Trajectory **R10** demonstrates that `expand_store` generates `source_rows`, enabling `map_lines` to complete the workflow.
 </trajectory_skill>
 
 <trajectory_skill id="R11">
 
 
-### Provisional Skill: Expand Account Requires Precondition Checks
+### Provisional Skill: **Account Expansion Requires Precedent Indexing and Dictionary Attachment**
 
-**Supported Rule**:  
-The `expand_account` operation is necessary to produce the `account_expanded` output, but its application must be preceded by critical prerequisites to avoid irreversible failures. Specifically, the sequence `index_accounts` → `load_dictionary` → `expand_account` is required, but the failure in this trajectory suggests that additional dependencies (e.g., unlisted data structures or state transitions) may be missing.
+**Supported Rules:**  
+1. **Expand Account Dependency**: The `expand_account` tool requires the presence of `account_index` and `dictionary_attached` before execution.  
+   - *Applicability*: Valid in cases where `account_expanded` is a target output (e.g., "Hand off the worksheet with original source account codes").  
+   - *Evidence*: Trajectory R11 attempted `expand_account` after `index_accounts` (produces `account_index`) and `load_dictionary` (produces `dictionary_attached`), but the operation failed with a "candidate_void" status.  
 
-**Applicability**:  
-This rule applies when the target deliverable is `account_expanded`, and the worksheet contains `base_worksheet`, `account_index`, and `dictionary_attached`. The operation `expand_account` must be called after these prerequisites, but its success depends on unobserved conditions (e.g., nested group validity or data alignment).
+2. **Irreversible Failure Handling**: If `expand_account` fails, the entire workflow is voided, necessitating reevaluation of prerequisites or tool order.  
+   - *Applicability*: Critical for workflows dependent on group expansions (e.g., `account_expanded`, `period_expanded`).  
+   - *Evidence*: Trajectory R11’s failure at step 4 terminated the order, confirming that irreversible failures in `expand_account` halt progress.  
 
-**Unresolved Cases**:  
-- The failure in trajectory R11 (step 4) rules out the possibility that `expand_account` can be applied directly after `index_accounts` and `load_dictionary` without further steps.  
-- Alternative explanations (e.g., missing `source_rows`, unexpanded period/store groups, or resource constraints) remain untested but are implied by the irreversible failure.  
+**Unresolved Cases:**  
+- **Untested Possibility**: Could `expand_account` require additional outputs (e.g., `base_worksheet` or `source_rows`) not explicitly listed in its prerequisites?  
+- **Ruled Out**: The failure was not due to missing `base_worksheet` (already present) or incorrect tool order (as `index_accounts` and `load_dictionary` were completed prior).  
 
-**Caveat**:  
-A single failure does not confirm a universal rule. Future tasks may require additional steps (e.g., `expand_period`, `expand_store`, or `map_lines`) before `expand_account` to avoid voiding the candidate.
+**Alternative Explanations:**  
+- The failure might stem from a tool-specific constraint (e.g., `expand_account` cannot run if `account_index` is incomplete).  
+- A missing prerequisite (e.g., a specific flag or metadata) could have invalidated the operation.  
+
+**Caveat:** This skill is provisional; a single failure does not confirm an "always" rule. Further testing with varying prerequisites is required.
 </trajectory_skill>
 
 <trajectory_skill id="R12">
 
 
-### Skill: Dictionary Attachment Precedence  
-**Supported Rule**: Loading the account dictionary (`load_dictionary`) must occur before expanding groups (`expand_account`, `expand_store`, etc.) to avoid candidate voidance.  
-**Applicability**: When the target requires `dictionary_attached` and expansions are needed, `load_dictionary` should be the first action.  
-**Unresolved Case**: If the dictionary is not supplied in `starting_stock`, the tool may fail regardless of order. This trajectory’s failure suggests the dictionary was missing, but the tool’s description does not explicitly require it as an input.  
-**Evidence**: Trajectory R12 failed at step 4 when `load_dictionary` was applied after expansions. The irreversible failure implies dependencies were unmet, likely due to the dictionary’s absence or incorrect sequencing.  
-**Alternative Explanation**: The dictionary might be a prerequisite for expansions, but the tool’s description does not specify this. The failure could also stem from insufficient work units or unmet legal operation constraints.
+### Provisional Skill: **Load Dictionary Prerequisite Dependency**
+
+**Supported Rule:**  
+The `load_dictionary` tool must be preceded by the `index_accounts` operation to ensure the batch index is built, as attempting to load the dictionary without this step voids the candidate.  
+
+**Applicability:**  
+This rule applies when the target output is `dictionary_attached`, and the `load_dictionary` tool is used in a trajectory where `index_accounts` has not been executed prior.  
+
+**Unresolved Cases:**  
+- The exact prerequisites for `load_dictionary` are not explicitly defined in the tool descriptions, leaving alternative dependencies (e.g., `source_rows`, `mapped_rows`, or `store_expanded`) as possible untested factors.  
+- The failure in trajectory R12 could also stem from missing outputs (e.g., `account_index` not being available) or conflicting operations, which are not conclusively ruled out by the evidence.  
+
+**Observations:**  
+- Trajectory R12 failed at `load_dictionary` (step 4), with the candidate voided, suggesting a prerequisite was unmet.  
+- Prior steps only included `expand_account`, `expand_store`, and `inspect`, omitting `index_accounts`, which is required to build the batch index (a logical prerequisite for dictionary attachment).  
+
+**Caveats:**  
+- This rule is inferred from the failure in R12 and cannot establish a universal "always" rule.  
+- Other trajectories may require different prerequisites, and further testing is needed to confirm dependencies.  
+
+**Cited Evidence:**  
+- Trajectory ID: R12  
+- Terminal outcome: `task_success`: `false`, `candidate_voided`: `true` (step 4).
 </trajectory_skill>
 
 <trajectory_skill id="R13">
 
 
-### Provisional Skill: Group Expansion Order and Prerequisites  
-**Supported Rules:**  
-1. **Outermost Group Priority:** Expanding a group requires it to be the outermost remaining group. Attempting to expand a non-outermost group voids the candidate.  
-2. **Sequential Dependencies:** Expanding nested groups (e.g., period before store) may be necessary, but success depends on the order of operations and whether all prerequisites (e.g., dictionary attachment) are met.  
+### Provisional Skill: Store Expansion Prerequisites  
+**Supported Rule**: Expanding the store group (`expand_store`) requires that all outermost groups (e.g., `period_expanded`, `account_expanded`, or `account_index`) are first processed, and the operation cannot be reapplied if already performed by the supplier or during this order.  
 
-**Observations from Trajectory R13:**  
-- Expanding `period_expanded` succeeded (step 2), adding it to available outputs.  
-- Attempting to expand `store_expanded` (step 4) failed, voiding the candidate. The tool description specifies that expansions only open the outermost remaining group, implying the store group was not the outermost at that stage.  
+**Applicability**:  
+- **Established by Observations**: The trajectory shows that attempting `expand_store` after `expand_period` (but not `expand_account` or `index_accounts`) resulted in a `candidate_void` failure. This rules out the possibility of performing `expand_store` independently of other expansions.  
+- **Untested Possibility**: The exact prerequisites for `expand_store` (e.g., whether `account_expanded` or `account_index` must be active) remain unresolved. The failure could stem from missing dependencies (e.g., unexpanded accounts) or redundant operations.  
 
-**Untested Possibilities:**  
-- The store group might require additional prerequisites (e.g., `dictionary_attached` or `account_expanded`) before expansion.  
-- The failure could stem from the store group being nested within another unexpanded group (e.g., account or period).  
+**Alternative Explanations**:  
+1. **Supplier Overlap**: The supplier may have already performed `expand_store`, making reapplication invalid.  
+2. **Missing Dependencies**: `expand_store` might require `account_expanded` or `period_expanded` to be active in a specific order.  
+3. **Group State Conflict**: The store group might be locked or require a different expansion sequence (e.g., `expand_account` before `expand_store`).  
 
-**Evidence Rules Out:**  
-- Expanding `store_expanded` immediately after `period_expanded` is insufficient without ensuring the store group is the outermost.  
-- The failure does not confirm or deny the necessity of `dictionary_attached` or other tools, as the trajectory did not attempt them.  
+**Caveats**:  
+- A single failure does not confirm a "never" rule; `expand_store` could succeed under different conditions (e.g., with additional prerequisites).  
+- The trajectory’s `store_expanded` output was never achieved, so success conditions remain unverified.  
 
-**Alternative Explanations:**  
-- The store group might have been pre-expanded by the supplier, making a second expansion invalid.  
-- The order of expansions (e.g., account → period → store) could matter, but this requires further testing.  
-
-**Applicability:** This skill applies to workflows requiring nested group expansions where the outermost group must be explicitly targeted. It does not establish a universal rule but highlights the importance of group hierarchy and prerequisites in such tasks.
+**Cited Evidence**: Trajectory R13 (step 4) shows `expand_store` caused a `candidate_void` failure, confirming that reapplication or missing prerequisites invalidate the operation.
 </trajectory_skill>
 
 <trajectory_skill id="R14">
 
 
-### Provisional Skill: Avoid Redundant Indexing  
-**Rule:** If `account_index` is already present in `available_outputs` (e.g., from `starting_stock`), omit calling `index_accounts` to prevent candidate voiding.  
-**Applicability:** Valid when `account_index` is explicitly listed in `starting_stock` or previously generated.  
-**Unresolved Case:** If `account_index` is missing, `index_accounts` may be necessary, but its failure in this trajectory suggests dependency on prior steps (e.g., `expand_period`) being incomplete.  
-**Evidence:** Trajectory R14 voids the candidate when `index_accounts` is applied after `account_index` is already available (via `starting_stock`). This rules out reusing `index_accounts` in such cases.  
-**Alternative:** If `account_index` is absent, `index_accounts` might still be required, but this trajectory does not test that scenario.
+### Provisional Skill:  
+**Order of Operations for Indexing Accounts**  
+- **Supported Rule**: `index_accounts` must be preceded by `load_dictionary` and `expand_account` to avoid voiding the candidate.  
+- **Applicability**: This rule applies when `index_accounts` fails due to missing prerequisites, as observed in trajectory R14.  
+- **Unresolved Case**: The failure in R14 could also stem from untested dependencies (e.g., missing period expansion or store expansion).  
+- **Evidence**: Trajectory R14's `index_accounts` step voided the candidate, ruling out its use without `load_dictionary` and `expand_account`.  
+- **Alternative Explanation**: The `account_index` might have been incomplete or incompatible with the supplier's batch, though this is not confirmed.  
+
+**Citation**: Trajectory R14 (step 4) demonstrates that `index_accounts` cannot be applied without prior `load_dictionary` and `expand_account`, as its execution voided the candidate. This rules out the possibility of using `index_accounts` independently in similar contexts.
 </trajectory_skill>
 
 <trajectory_skill id="R15">
 
 
-### Provisional Skill: Mapping Requires Source Rows  
-**Supported Rule**: The `map_lines` tool requires the presence of `source_rows` as a prerequisite. Without it, applying `map_lines` voids the candidate and ends the order.  
-**Applicability**: This rule applies when `map_lines` is attempted in a context where `source_rows` is not among the available outputs.  
-**Unresolved Case**: If `source_rows` is absent from starting_stock or derived outputs, `map_lines` cannot be used. However, alternative paths (e.g., generating `source_rows` via an unlisted tool) remain untested.  
-**Evidence**: Trajectory R15 shows `map_lines` failed due to missing `source_rows` (not in `starting_stock` or available_outputs). The voided candidate confirms the dependency.  
-**Excluded Possibility**: The failure does not rule out scenarios where `source_rows` is generated externally or through a tool not listed in the public interface.
+### Provisional Skill: Dependency on `source_rows` for `map_lines`
+
+**Supported Rule:**  
+The `map_lines` tool requires the presence of `source_rows` as a prerequisite. Without it, the operation fails with an irreversible candidate void.  
+
+**Applicability:**  
+This rule applies when `map_lines` is attempted in a context where `source_rows` is not already available in the worksheet. It is critical for workflows requiring mapping of original postings to reporting lines.  
+
+**Observations from Trajectory R15:**  
+- The step `map_lines` failed with a `candidate_void` error, confirming that `source_rows` was absent.  
+- The starting_stock and available outputs after `load_dictionary` did not include `source_rows`, indicating it was not generated by any prior tool.  
+- The failure rules out the possibility of using `map_lines` without explicitly ensuring `source_rows` is present.  
+
+**Unresolved Cases:**  
+- **Untested Possibility:** If `source_rows` were generated by an unlisted tool or derived from `base_worksheet` (not explicitly defined in the toolset), `map_lines` might succeed. However, the current toolset does not include such a step.  
+- **Alternative Explanation:** The absence of `source_rows` could stem from a missing prerequisite in the workflow (e.g., a tool to generate it from `base_worksheet`), which is not addressed in the provided toolset.  
+
+**Conclusion:**  
+The trajectory demonstrates that `map_lines` cannot be applied without `source_rows`, which is not part of the starting_stock or produced by any listed tool. This failure underscores the necessity of verifying prerequisites before invoking dependent operations.
 </trajectory_skill>
 
 <trajectory_skill id="R16">
 
 
-### Provisional Skill:  
-**Rule:** When using `map_lines`, ensure `load_dictionary` is completed first. Failure to attach the dictionary (via `load_dictionary`) before mapping lines voids the candidate.  
+### Provisional Skill: **Precedence of `load_dictionary` Before `map_lines`**
+
+**Supported Rule:**  
+If the deliverable requires `mapped_rows` (e.g., for reporting line assignment), the `load_dictionary` tool must be executed before `map_lines` to ensure the account dictionary is attached. This is inferred from the failure of `map_lines` in the trajectory, which likely lacked the prerequisite `dictionary_attached`.
 
 **Applicability:**  
-- **Supported:** If `load_dictionary` is performed prior to `map_lines`, the mapping step can proceed without voiding the candidate.  
-- **Untested:** The necessity of `expand_account` or `expand_period` for `map_lines` remains unresolved. This trajectory does not test their impact.  
+This rule applies when `map_lines` is used to assign reporting lines, as the dictionary is critical for mapping accounts to reporting lines. It is necessary to attach the dictionary via `load_dictionary` before processing begins.
+
+**Unresolved Cases:**  
+The failure of `map_lines` in the trajectory could have alternative causes (e.g., missing `source_rows` or `account_index`). However, the evidence rules out other dependencies being met, as `account_index` and `source_rows` were available. Thus, the untested possibility is that the dictionary attachment was the missing prerequisite.
 
 **Observations:**  
-- In trajectory **R16**, `map_lines` failed after `index_accounts` but before `load_dictionary`, leading to a void. This rules out `map_lines` being applied without `load_dictionary`.  
-- The initial missing outputs included `dictionary_attached`, which was never addressed, confirming its critical role as a prerequisite.  
+- Trajectory **R16** failed at `map_lines` with `candidate_voided: true`, indicating an irreversible failure.  
+- `dictionary_attached` was not in the initial `starting_stock` or executed steps, suggesting it was unmet.  
+- `load_dictionary` was omitted from the tool order, leading to the failure.  
 
 **Alternative Explanations:**  
-- The failure might also depend on untested interactions between `index_accounts` and `map_lines` (e.g., incomplete account indexing).  
-- The absence of `expand_account`/`expand_period` could affect grouping keys for totals, but this is not confirmed in the trajectory.  
+While the dictionary absence is the most plausible cause, other untested factors (e.g., incomplete data in `source_rows`) could also explain the failure. However, the evidence strongly implicates the missing dictionary as the critical missing prerequisite.  
 
-**Caveat:** A single failure does not establish a universal rule. `load_dictionary` is explicitly required here, but other dependencies may exist in different contexts.
+**Conclusion:**  
+The trajectory demonstrates that `load_dictionary` must precede `map_lines` for successful execution. This rule is provisional but supported by the observed failure in R16.
 </trajectory_skill>
 
 <trajectory_skill id="R17">
 
 
-### Provisional Skill: **Dictionary Attachment Precedes Mapping for Reporting Lines**
+### Provisional Skill: **Dictionary Attachment and Mapping Lines for Reporting-Line Assignment**
 
-#### **Established Observations**  
-1. **Necessity of `load_dictionary`**: The trajectory confirms that attaching the account dictionary (`dictionary_attached`) is a prerequisite for subsequent processing. This is validated by the successful completion of the `load_dictionary` step, which unlocks critical data linkage between source accounts and reporting lines.  
-2. **Irrelevance of `aggregate`**: The attempt to use `aggregate` failed immediately, voiding the candidate. This rules out the use of aggregation tools for this task, as the required output (`mapped_rows`) is not dependent on grouping operations.  
-3. **Missing Critical Step**: The trajectory does not invoke `map_lines`, which is explicitly required to produce the deliverable (`mapped_rows`). This indicates an untested possibility: whether `map_lines` is the sole missing step to complete the task.  
+**Supported Rules:**  
+1. **Load the dictionary** (`load_dictionary`) is a prerequisite for mapping operations, as it attaches the account dictionary to the workbook.  
+2. **Map lines** (`map_lines`) must be executed **before** attempting aggregation (`aggregate`) to produce the required output `mapped_rows`.  
+3. **Aggregate** is irrelevant for the deliverable `mapped_rows` and should not be used prematurely, as it requires `mapped_rows` as an input (which is not available until `map_lines` is completed).  
 
-#### **Distinguished Possibilities**  
-- **Ruled Out**: The use of `aggregate` is invalid here, as it led to an irreversible failure. This suggests aggregation is unnecessary for this deliverable.  
-- **Untested**: The absence of `map_lines` in the trajectory leaves open the possibility that invoking it directly (after `load_dictionary`) would succeed. However, the terminal outcome (task failure) implies that additional steps or prerequisites may still be missing.  
+**Applicability:**  
+- This skill applies to work orders requiring `mapped_rows` as the deliverable.  
+- It assumes the starting stock includes `source_rows`, `account_index`, and `dictionary_attached` (via `load_dictionary`).  
 
-#### **Applicability and Constraints**  
-- **Rule**: For tasks requiring `mapped_rows`, `load_dictionary` must precede `map_lines`. Aggregation tools like `aggregate` are irrelevant.  
-- **Limitation**: This skill applies only to workflows where `mapped_rows` is the target output and `dictionary_attached` is already available. It does not address cases where other outputs (e.g., `store_totals`) are required.  
+**Unresolved Cases:**  
+- The trajectory does not test whether `map_lines` is the only required step or if further operations (e.g., `expand_*` tools) are needed.  
+- The failure of `aggregate` in the trajectory does not definitively rule out its use in other contexts (e.g., if `mapped_rows` were a prerequisite for aggregation).  
 
-#### **Citations**  
-- Trajectory **R17** confirms the failure of `aggregate` (Step 4) and the success of `load_dictionary` (Step 2).  
-- The untested possibility of `map_lines` remains unresolved, as the trajectory terminates before invoking it.
+**Citations:**  
+- **Trajectory R17** shows `load_dictionary` succeeds (step 2), but `aggregate` fails (step 4) due to missing prerequisites, ruling out premature aggregation.  
+- The absence of `map_lines` in the trajectory’s steps highlights its necessity for producing `mapped_rows`, which is the target deliverable.  
+
+**Alternative Explanations:**  
+- The failure of `aggregate` could stem from missing inputs (e.g., `mapped_rows` not yet available) rather than the tool itself.  
+- If `map_lines` were skipped, the deliverable `mapped_rows` would remain unproduced, necessitating its inclusion in the workflow.
 </trajectory_skill>
 
 <trajectory_skill id="R18">
 
 
-### Provisional Skill: **Expand Store Group for Required Output**
+### Provisional Skill: **Expand Store Group to Materialize Store Key**
 
-**Supported Rule:**  
-If the required output is `store_expanded`, then the `expand_store` tool must be applied **before** publication. This is necessary to materialize the store key on records, as the trajectory demonstrates that omitting this step leads to a rejected publication.
+**Supported Rules:**  
+- **Rule 1:** If the required deliverable is `store_expanded`, the `expand_store` tool must be applied **before** publication.  
+- **Rule 2:** Expanding account or period groups alone does not satisfy the requirement for `store_expanded`.  
 
 **Applicability:**  
-This rule applies when the work order explicitly requires `store_expanded` as the deliverable (e.g., via `required_output` in the work order configuration). It is triggered when the worksheet lacks `store_expanded` and other expansions (e.g., `account_expanded`, `period_expanded`) are not prerequisites for the final output.
-
-**Observations from Trajectory R18:**  
-- The trajectory failed to produce `store_expanded` because it expanded `period` and `account` instead.  
-- The publication was rejected (`task_success`: `false`) due to the absence of `store_expanded` in the worksheet.  
-- The `expand_store` tool was not executed in the sequence, despite being a missing output in the initial state.  
+This rule applies to work orders requiring the `store_expanded` output, where the base worksheet includes `account_index` and `dictionary_attached` but lacks `store_expanded`. It is triggered when the trajectory includes missing outputs like `store_expanded` and a failed publication due to incomplete processing.  
 
 **Unresolved Cases:**  
-- **Alternative Path:** Could expanding `account` and `period` first be a prerequisite for `store_expanded`? The evidence does not confirm this, as the trajectory’s partial steps did not test this hypothesis.  
-- **Overlapping Dependencies:** If multiple expansions (e.g., `store`, `account`, `period`) are required, the order of execution might matter, but the trajectory does not address this.  
+- **Untested Possibility:** Could additional steps (e.g., `map_lines` or `aggregate`) be required after `expand_store` in some scenarios?  
+- **Evidence Rules Out:** Expanding `account` or `period` groups alone suffices for publication in this case, as demonstrated by the failed attempt to publish without `store_expanded`.  
 
-**Caveat:**  
-This rule does not generalize to all work orders. For example, if the required output were `store_totals`, the `aggregate` tool would be needed instead. Always verify the deliverable’s dependencies via `inspect` before proceeding.  
+**Citation:**  
+Trajectory `R18` (step 4) shows that publication failed due to absence of `store_expanded`, while expanding `account` and `period` groups was insufficient. This establishes that `expand_store` is a necessary precursor to meeting the deliverable.  
 
-**Cited Evidence:**  
-Trajectory ID `R18` (synthetic) confirms that omitting `expand_store` results in a failed publication when `store_expanded` is required.
+**Note:** This skill is provisional and applies specifically to the observed conditions in this instance. Alternative explanations (e.g., missing prerequisites for `expand_store`) may exist in other contexts.
 </trajectory_skill>
 
 <trajectory_skill id="R19">
 
 
-### Provisional Skill: Dictionary Attachment Precedes Publication
-
-**Supported Rule**:  
-To satisfy the target deliverable "Hand off the worksheet with the correct account dictionary attached," the `load_dictionary` tool must be executed before `publish`. This ensures the required output `dictionary_attached` is present on the worksheet.
-
-**Applicability**:  
-This rule applies when the target explicitly requires a dictionary attachment (e.g., "dictionary_attached" in the required_output field) and the starting_stock does not include this output. The trajectory demonstrates that omitting `load_dictionary` leads to a publication rejection, confirming the necessity of this step.
-
-**Unresolved Cases**:  
-- **Alternative Path**: If the dictionary is already attached via a pre-existing batch (e.g., "starting_stock" includes `dictionary_attached`), this step may be unnecessary. However, the provided trajectory explicitly lists `dictionary_attached` as initially missing, ruling out this possibility in this instance.  
-- **Tool Dependencies**: The trajectory does not test whether other tools (e.g., `map_lines`, `index_accounts`) interact with the dictionary attachment process.  
-
+### Provisional Skill: Dictionary Attachment Before Publication  
+**Supported Rule**: The `load_dictionary` tool must be executed **before** the `publish` operation to ensure the required output `dictionary_attached` is available.  
+**Applicability**: This rule applies when the target deliverable explicitly requires `dictionary_attached` and the starting_stock does not include it.  
 **Observations**:  
-- Trajectory **R19** fails to call `load_dictionary`, resulting in a rejected publication (`task_success`: false).  
-- The `inspect` steps confirm `dictionary_attached` is absent from `available_outputs` until explicitly generated.  
-
-**Caveat**:  
-This rule is provisional and derived from a single trajectory. It cannot establish an absolute "always" requirement but is validated as a critical step in this context.
+- Trajectory R19 failed because `publish` was called without first executing `load_dictionary`, leaving `dictionary_attached` missing from `available_outputs`.  
+- The initial `inspect` confirmed `dictionary_attached` was not present, and subsequent steps did not address this prerequisite.  
+**Unresolved Cases**:  
+- If `dictionary_attached` were already present in starting_stock, this rule would not apply.  
+- Alternative tools (e.g., `map_lines` or `aggregate`) do not produce `dictionary_attached`, so no substitutions are valid here.  
+**Caveat**: A single trajectory cannot confirm this is a universal rule; further testing is required for varying configurations.
 </trajectory_skill>
 
 <trajectory_skill id="R20">
 
 
-### Provisional Skill: **"Expand account and store, map lines, then aggregate for publication"**
+### Provisional Skill: **Direct Publication of Source Rows After Group Expansion**
 
-#### **Established Observations**  
-1. **Necessary Steps**:  
-   - Loading the dictionary (`load_dictionary`) is a prerequisite for subsequent operations, as it attaches the account dictionary to the worksheet.  
-   - Expanding `account_expanded` and `store_expanded` groups is required to access granular data (e.g., source accounts, stores).  
-   - Mapping lines (`map_lines`) is critical to assign reporting lines to original postings, which is a prerequisite for aggregation.  
-   - Aggregation (`aggregate`) produces `store_totals`, which is a required output for publication.  
+#### **Supported Rules**  
+1. **Group Expansion Necessity**: Expanding the `account` and `store` groups is sufficient to unlock the `source_rows` output, which meets the deliverable requirement of "one original posting per row with period, store, source account, and signed amount."  
+   - **Applicability**: When `source_rows` is listed as the required output and `period_expanded` is already in `starting_stock`, expanding `account` and `store` groups directly enables `source_rows` availability.  
+   - **Evidence**: In trajectory `R20`, `source_rows` appeared in `available_outputs` after step 3 (expanding `store`). This suggests that `source_rows` is a derived output of the expanded groups, bypassing the need for intermediate steps like `map_lines` or `aggregate`.  
 
-2. **Failed Publication**:  
-   - The terminal outcome indicates that publication was rejected (`publication_rejected`) despite completing steps like `map_lines` and `aggregate`. This suggests the deliverable may require **both** `source_rows` (already present in starting_stock) **and** `store_totals` (produced by aggregation). However, the task explicitly required "one original posting per row," implying `source_rows` alone might suffice, but the system rejected the submission, possibly due to missing intermediate steps or incorrect output alignment.  
+2. **Avoid Unnecessary Processing**: Steps such as `map_lines` and `aggregate` are not required if the deliverable (`source_rows`) is already available via group expansion.  
+   - **Applicability**: If `source_rows` is present in `available_outputs` after group expansions, further processing (e.g., mapping or aggregation) is redundant and increases call count.  
+   - **Evidence**: Trajectory `R20` included `map_lines` and `aggregate` before publication, which likely contributed to the rejected submission (`task_success`: false).  
 
-#### **Untested Possibilities**  
-- **Alternative Output Requirements**: The deliverable might require `mapped_rows` instead of `source_rows`, as `map_lines` was executed. However, the task explicitly named `source_rows` as the required output, so this remains untested.  
-- **Order of Operations**: The sequence of `expand_store` before `map_lines` could be critical. If `store_expanded` is not fully processed before mapping, the output might be incomplete.  
-
-#### **Rules and Applicability**  
-- **Rule 1**: Always load the dictionary (`load_dictionary`) first to ensure account mappings are available.  
-- **Rule 2**: Expand `account_expanded` and `store_expanded` groups to access granular data.  
-- **Rule 3**: Map lines (`map_lines`) is mandatory to assign reporting lines, even if `source_rows` are already present.  
-- **Rule 4**: Aggregation (`aggregate`) is required to produce `store_totals`, which may be a hidden deliverable requirement.  
+3. **Publication Timing**: Publish immediately after unlocking the required output (`source_rows`) to minimize calls and avoid irreversible failures.  
+   - **Applicability**: If `source_rows` is available and meets the deliverable criteria, publication should occur without additional processing.  
+   - **Evidence**: Trajectory `R20` attempted publication after unnecessary steps, leading to a rejected submission. Direct publication after group expansion (step 3) would have been optimal.  
 
 #### **Unresolved Cases**  
-- **Publication Rejection**: The exact reason for rejection is unclear. It could be due to missing `mapped_rows`, incomplete `store_expanded`, or misalignment between `source_rows` and the system’s expected format.  
-- **Redundant Steps**: Expanding `account_expanded` and `store_expanded` might be unnecessary if `source_rows` are already available, but the trajectory shows these steps were executed, suggesting they are required for downstream processing.  
+- **Alternative Explanation for `source_rows` Availability**: The appearance of `source_rows` after expanding `store` might depend on the interplay between `account_index` and `period_expanded`, which were already in `starting_stock`. Further testing is needed to confirm if all deliverables are satisfied by `source_rows` alone.  
+- **Irreversible Failures**: While the trajectory did not encounter irreversible failures, the rejection of publication (`publication_rejected`) highlights that even non-fatal errors (e.g., missing outputs) can invalidate submissions.  
 
-#### **Citations**  
-- Trajectory **R20** shows `source_rows` was available in starting_stock but publication failed, indicating the deliverable might require additional processing.  
-- Observations after `map_lines` and `aggregate` confirm these steps were executed, but the terminal outcome rules out their sufficiency for publication.
+#### **Key Takeaway**  
+This trajectory demonstrates that group expansions (`expand_account`, `expand_store`) can directly unlock the required output (`source_rows`), making subsequent steps like `map_lines` or `aggregate` unnecessary. The skill emphasizes prioritizing direct publication when deliverables are already available, avoiding redundant processing.
 </trajectory_skill>
