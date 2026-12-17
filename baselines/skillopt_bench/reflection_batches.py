@@ -10,34 +10,12 @@ from skillopt.gradient import reflect as upstream_reflect
 from skillopt.model import openai_compatible_backend as backend
 from skillopt.optimizer import clip
 from skillopt.optimizer.skill import apply_patch_with_report
-from skillopt.prompts import load_prompt
 from skillopt.utils.json_utils import extract_json
 
-
-EDIT_PROTOCOL = "current_skill_public_rules_v3"
-
-
-def analyst_prompt(name, current_skill):
-    prompt = load_prompt(name)
-    if current_skill.strip():
-        return prompt
-    # The surrounding example has placeholders, so decode just its edits array.
-    start = prompt.index("[", prompt.index('"edits":'))
-    _, length = json.JSONDecoder().raw_decode(prompt[start:])
-    example = '[{"op": "append", "content": "<new Markdown rule>"}]'
-    return prompt[:start] + example + prompt[start + length:]
+from .instance_prompts import analyst_prompt, merge_prompt, ranking_prompt
 
 
-def edit_instructions(current_skill):
-    scope = ("Only the document under 'Current Skill' is editable. The historical task prompts, "
-             "observations, actions and feedback are read-only evidence for reusable rules. ")
-    if not current_skill.strip():
-        return scope + ("Current Skill is empty. Create the first draft using only append edits. "
-                        'Each edit has the form {"op":"append","content":"<new Markdown rule>"}. '
-                        "Omit the target field. "
-                        "An empty edits array is valid if the evidence warrants no addition.")
-    return scope + ("Use append for new text. For insert_after, replace or delete, copy the exact "
-                    "target text from the current skill document.")
+EDIT_PROTOCOL = "instance_rules_v4"
 
 
 def patch_problem(value, current_skill=""):
@@ -84,7 +62,6 @@ def reflection_json(content):
 
 def reflect(items, predictions, folder, note, current_skill="", *, minibatch_size=4,
             edit_budget=4, seed=42, workers=1):
-    note = note + "\n" + edit_instructions(current_skill)
     patch_dir = folder / "patches"
     logs = folder / "reflection_attempts"
     logs.mkdir(parents=True, exist_ok=True)
@@ -175,24 +152,25 @@ def merge_for_skill(current_skill, failures, successes, *, workers=1, public_rul
     # Reject an unusable reply inside that call so its native concatenation fallback
     # can preserve the already validated input patches.
     chat = aggregate.chat_optimizer
-    instruction = (
-        "Public rules of the benchmark task:\n" + public_rules +
-        "\n\nMerge for new cases in this same instance. The reader will not have the histories. "
-        "Combine complementary evidence in the supplied patches. Preserve supported conditions, "
-        "outcomes and exceptions when consolidating similar edits. A concrete rule can generalize "
-        "within this instance. If the evidence leaves alternatives open, state what is established "
-        "and what remains uncertain. Avoid replacing usable rules with instructions to rediscover them.\n"
-        + edit_instructions(current_skill)
-    )
 
-    def scoped_chat(*, system, **kwargs):
-        text, usage = chat(system=system + "\n" + instruction, **kwargs)
+    def load_merge_prompt(name):
+        return merge_prompt(name, current_skill, public_rules)
+
+    def scoped_chat(*, system, user, **kwargs):
+        # The pinned final merge puts its failure-first policy in the user message too.
+        # Replace only the generated header, never the draft or the serialized patches.
+        prefix = f"## Current Skill\n{current_skill}\n\n## Two pre-merged patch groups to combine\n"
+        if user.startswith(prefix):
+            _, _, groups = user[len(prefix):].partition("\n\n")
+            user = prefix + "Group 1 (failed trajectories)\nGroup 2 (successful trajectories)\n\n" + groups
+        text, usage = chat(system=system, user=user, **kwargs)
         problem = patch_problem({"patch": extract_json(text)}, current_skill)
         if problem:
             raise ValueError(problem)
         return text, usage
 
-    with patch.object(aggregate, "chat_optimizer", scoped_chat):
+    with (patch.object(aggregate, "load_prompt", load_merge_prompt),
+          patch.object(aggregate, "chat_optimizer", scoped_chat)):
         merged = aggregate.merge_patches(current_skill, failures, successes, workers=workers)
     problem = patch_problem({"patch": merged}, current_skill)
     if problem:
@@ -201,19 +179,7 @@ def merge_for_skill(current_skill, failures, successes, *, workers=1, public_rul
 
 
 def rank_for_skill(skill, merged, budget, rules):
-    chat = clip.chat_optimizer
-
-    def rank_chat(*, system, **kwargs):
-        return chat(system=(
-            "Public rules of the benchmark task:\n" + rules +
-            "\n\nApply the ranking criteria to new cases in this same instance. The reader will "
-            "have the skill without the histories. A supported instance rule counts as generalizable. "
-            "Judge the value of each edit by what it adds beyond the public instructions and current "
-            "skill. Prefer edits that let the reader make a decision over reminders to infer it later.\n\n"
-            + system
-        ), **kwargs)
-
-    with patch.object(clip, "chat_optimizer", rank_chat):
+    with patch.object(clip, "load_prompt", return_value=ranking_prompt(rules)):
         return clip.rank_and_select(skill, merged, max_edits=budget)
 
 

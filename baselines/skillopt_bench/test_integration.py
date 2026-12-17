@@ -113,6 +113,44 @@ def fixture_worker():
 
 
 class OfflineIntegration(unittest.TestCase):
+    def test_instance_prompts_reach_optimizer(self):
+        from .run import main
+
+        requests = []
+
+        def record(client, request, **kwargs):
+            requests.append(tuple(m["content"] for m in json.loads(request.content)["messages"]))
+            return response(client, request, **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            argv = ["skillopt", "train", "workflow", "--instance", "W01", "--out", tmp,
+                    "--base-url", "http://fixture.invalid/v1"]
+            with patch.object(sys, "argv", argv), patch.object(sys, "path", sys.path.copy()), \
+                    patch.object(httpx.Client, "send", record):
+                main()
+            frozen = Path(tmp) / "workflow/W01/frozen"
+            settings = json.loads((frozen / "frozen.json").read_bytes())["settings"]
+            self.assertEqual(settings["edit_protocol"], "instance_rules_v4")
+
+        reflections = [(s, u) for s, u in requests if "### Trajectory" in u]
+        self.assertEqual(len(reflections), 6)
+        for system, user in reflections:
+            self.assertIn("observable conditions -> exact decision or effect", system)
+            self.assertIn("single observation", system)
+            self.assertIn("each failed trajectory" if "## Failed Trajectories" in user
+                          else "each successful trajectory", system)
+
+        failure, success, final, ranking = requests[6:]
+        self.assertIn("Merge patches from failed trajectories", failure[0])
+        self.assertIn("Merge patches from successful trajectories", success[0])
+        self.assertIn("Neither source has automatic priority", final[0])
+        groups = json.loads(final[1].split("Group 2 (successful trajectories)\n\n", 1)[1])
+        self.assertEqual([len(group["edits"]) for group in groups], [5, 5])
+        self.assertIn("Prioritize concrete rules", ranking[0])
+        for system, user in requests:
+            self.assertNotRegex(system, r"(?i)generaliz|prevalent.pattern|common failure|broadly applicable|generality")
+            self.assertNotRegex(user, r"(?i)failure-driven, high priority|success-driven, lower priority")
+
     def test_state_transitions_and_ledger_feedback(self):
         from report_refresh_env.grouped import public_interface
 

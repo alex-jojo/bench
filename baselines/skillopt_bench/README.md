@@ -45,6 +45,10 @@ when switching from an earlier protocol.
 
 ## Edit and retry behavior
 
+The [instance prompts](instance_prompts.py) ask both analysts to infer concrete conditions and effects for the current instance. One observation can establish a transition or rule out an option. The analysts put that evidence in `patch.reasoning` and the rule in the skill edit. The two group merges and the final merge preserve exceptions and resolve conflicting claims using the reported evidence. When edits exceed the budget, ranking favors missing decisions, dependencies and transitions. The prompts are shared across all environments.
+
+The training receipt identifies this version as `instance_rules_v4`. Use a fresh output directory when switching prompt versions.
+
 Only the current skill is editable. With an empty draft, analysts can append Markdown rules or return an empty edits array. With a populated draft, insertions, replacements and deletions must quote an existing anchor. The merger checks the same rules. If a merge reply is unusable, upstream SkillOpt falls back to the validated input edits.
 
 Each reflection batch records its training IDs, request and final response or error in `reflection_attempts/`. Incomplete or invalid replies are retried up to three attempts per invocation. Rerun the same training command after an unresolved batch to reuse its completed siblings and earlier rounds. A completed run publishes `frozen/SKILL.md` and its SHA-256. Only the separate `eval` command runs the held-out cases.
