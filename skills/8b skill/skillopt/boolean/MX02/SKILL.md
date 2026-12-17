@@ -1,10 +1,17 @@
 
 
-## Priority Evaluation Rules
-1. Check if sender is executive (e) - P0 if true
-2. Check explicit urgency request (f) - P0 if true
-3. Check service failure (a) - P1 if true
-4. Check customer impact (b) - P1 if true
-5. Check no workaround (c) - P2 if true
-6. Check deadline (d) - P1 if true
+Ordered decisions:
+1. If (d OR f) → P0
+2. If (a OR c) → P1
+3. If (b OR e) → P2
 Default: P3
+
+Dependencies:
+- a = service failure
+- b = customer affected
+- c = no workaround
+- d = deadline
+- e = sender is executive
+- f = urgent request
+
+State transitions: evaluate conditions in order, first true condition determines label

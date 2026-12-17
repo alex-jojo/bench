@@ -5,6 +5,8 @@ Files are grouped by method, family and instance.
 
 The original snapshot dates to December 3, 2026. On December 17, 2026 (UTC+8), Qwen3-8B regenerated all 192 [qwen_one](qwen_one/) skills at benchmark revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each skill comes from a single prompt containing 20 public training trajectories for that instance.
 
+On December 17, 2026 (UTC+8), Qwen3-8B regenerated eight [SkillOpt](skillopt/) skills using the [instance_rules_v4 prompts](https://github.com/alex-jojo/bench/blob/80305b8bfd66e09b5534accbac29e93cc3f751d2/baselines/skillopt_bench/instance_prompts.py). The batch covered MX01, MX02, GB01, GB02, W01, W02, P01 and P02 with 20 public training trajectories each. The other 184 SkillOpt files retain their original versions. This batch did not include held-out evaluation.
+
 | Method | What it contains | Complete groups | Partial groups | Unavailable groups |
 | --- | --- | ---: | ---: | ---: |
 | [qwen_one](qwen_one/) | One instance skill induced from twenty pooled training trajectories. | 192 | 0 | 0 |

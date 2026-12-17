@@ -1,18 +1,17 @@
 
 
-## Condition Priority Rules
-1. Check for service failure (a) first - this always triggers P0
-2. If no service failure, check if sender is executive (e) - triggers P1
-3. If no executive, check for deadline (d) or urgent request (f) - triggers P1
-4. If none, check for business impact (b) or no workaround (c) - triggers P2
-5. Default to P3 if all conditions fail
+Ordered decisions:
+1. If (e AND f), then P0
+2. If (a AND b), then P1
+3. If (c AND d), then P2
+Default: P3
 
-## Fact Mapping Guide
-- Service failure: Look for 'failed' in technical team confirmation
-- Business impact: Check if customer work is blocked or affected
-- No workaround: Verify explicit statement about no workaround
-- Deadline: Identify specific date/time requirements
-- Urgent request: Detect 'immediate', 'urgent', or 'act now' language
-- Executive: Confirm sender role is VP+, C-level, or equivalent
+## Dependencies
+- P0 requires executive sender (e) and urgent request (f)
+- P1 requires service failure (a) and customer impact (b)
+- P2 requires no workaround (c) and deadline (d)
+- P3 is default when none of the above apply
 
-If the email states a deadline (d) and no service failure, assign P0. If urgent request (f) and customer impact (b) are both present, assign P1. If sender is executive (e) or explicitly requests urgent action (f), assign P2.
+Ordered decisions: (f OR e) → P0, (b AND c) → P1, (a AND d) → P2, default → P3
+
+Selection: P0 if (f OR e), P1 if (b AND c), P2 if (a AND d), else P3

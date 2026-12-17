@@ -1,11 +1,21 @@
 
 
-Always apply state changes using the original board configuration from before any clicks in the step.
+## Glyph Transition Rules
 
-## Cell State Verification
-Always check the current value (0/1) of a cell before clicking, as transition rules vary based on pre-click state. Verify neighboring cells' states when glyph behavior depends on context.
+### g1
+- **If value is 0**: Flip self to 1. Toggle right neighbor (B→C, E→F, H→I) using neighbor_table_00_01_10_11 with (clicked, neighbor) = 00/01 values
+- **If value is 1**: Flip self to 0. Toggle left neighbor (A→B, D→E, G→H) using neighbor_table_00_01_10_11 with (clicked, neighbor) = 10/11 values
 
-Check the clicked cell's value (0/1) before applying transition rules for same-glyph buttons.
+### g2
+- **If value is 0**: Flip self to 1. Toggle cell below (C→D, F→G, I→none) using neighbor_table_00_01_10_11 with (clicked, neighbor) = 00/01 values
+- **If value is 1**: Flip self to 0. Set all neighbors to 1 using neighbor_table_00_01_10_11 with (clicked, neighbor) = 10/11 values
 
-## Strategic Click Management
-Calculate required clicks before starting. Prioritize glyphs with documented transition rules and optimize click sequences to match goal states within remaining actions.
+### g3
+- **If value is 0**: Flip self to 1. Toggle right neighbor (B→C, E→F, H→I) using neighbor_table_00_01_10_11 with (clicked, neighbor) = 00/01 values
+- **If value is 1**: Flip self to 0. Toggle left neighbor (A→B, D→E, G→H) using neighbor_table_00_01_10_11 with (clicked, neighbor) = 10/11 values
+
+## Neighbor Update Logic
+For each neighbor, use neighbor_table_00_01_10_11 with (clicked, neighbor) = 00, 01, 10, 11. The entry is the neighbor's final value. Apply all changes simultaneously using the original board state.
+
+## Neighbor Table (00/01/10/11)
+- (0,0) → 1, (0,1) → 1, (1,0) → 1, (1,1) → 0

@@ -1,13 +1,17 @@
 
 
-## Sequential Processing
-Execute tools in a logical sequence that builds required outputs, following the order implied by the task's acceptance rules.
+## Product Acceptance Rule
+To submit a product, all outputs in the required_output list must be completed. For product-luma, this includes: output:assemble_unit, output:package_unit, output:calibrate_bench, output:form_core, output:treat_core. Missing any of these causes publication_rejected.
 
-## Check Available Outputs
-Before performing any processing step, use the inspect tool to verify all required inputs are available in available_outputs. If any prerequisites are missing, prioritize completing them before proceeding.
+## Assemble Unit Prerequisite
+The assemble_unit tool requires both output:form_core and output:treat_core to be completed before execution. Missing either prerequisite causes missing_processing_prerequisite.
 
-## Utilize Starting Stock
-Always check starting_stock for pre-existing outputs. Use these as inputs for subsequent processing steps whenever possible to avoid redundant operations.
+## Dependency: assemble_unit
+- **Required inputs**: output:calibrate_bench
+- **Produced output**: output:assemble_unit
+- **Acceptance condition**: Must have completed `calibrate_bench` before executing `assemble_unit`.
 
-## Inspect Before Processing
-Always check available_outputs and episode_completed_operations before initiating new processing steps to confirm prerequisites are met.
+## form_core dependency
+- **requires**: output:shape_joint and output:calibrate_bench
+- **produces**: output:form_core
+- **acceptance**: both inputs must be available before execution

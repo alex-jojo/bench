@@ -1,13 +1,20 @@
 
 
-## Prerequisite Check
-Before executing any tool or submitting, inspect available_outputs and verify all required inputs are present. Cross-reference tool requirements with current outputs. For critical steps, explicitly confirm prerequisites are met using the inspect tool. Validate submission tool compatibility based on the task type.
+## Execution Order
+- Process tools in prerequisite order: `treat_core` → `form_core` → `activate_joint` → `shape_joint` → `calibrate_bench` → `assemble_unit` → `tune_unit`
+- For direct outputs: inspect → process → inspect → submit
 
-## Processing Order
-Always execute processing steps in the required sequence to generate all necessary outputs before submission. Reuse available outputs from starting_stock and previous operations.
+## workflow dependencies
+- `treat_core` requires `activate_joint` from starting_stock
+- `finish_work_order` requires all outputs in `required_output` list
+- `shape_joint` requires `activate_joint`
+- `assemble_unit` requires `form_core` and `activate_joint`
+- `tune_unit` requires `assemble_unit`
+- `package_unit` requires `assemble_unit` and `calibrate_bench`
 
-### Inspect Before Processing
-Always inspect initial state to identify available outputs and determine required processing steps before initiating operations.
+## Submission Rules
+- Use `finish_work_order` for product acceptance tasks
+- Use `deliver` for delivery tasks
+- Submission requires all outputs in the target's acceptance rule to be available
 
-## Final Submission
-Use the finish_work_order tool exclusively after completing all required processing steps. Ensure all outputs in the acceptance rule are available before submission.
+Dependencies: Inspection is required before and after processing steps to confirm available_outputs and episode_completed_operations.

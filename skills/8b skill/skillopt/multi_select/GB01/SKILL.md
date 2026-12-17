@@ -1,18 +1,12 @@
 
 
-## Required Items Policy
-1. Check order attributes: birthday, member, first_order, gift_wrap, courier.
-2. Apply fixed rules:
-   - birthday → include birthday card (c)
-   - gift_wrap → include decorative ribbon (e) and brand sticker (x)
-   - courier → include extra cushioning pad (f)
-   - first_order → include tasting sample (d)
-   - Never include coaster (y) or cushioning pad (f) unless explicitly required by policy
+## Required Items
+- **Always pack**: `a` (Tea) and `b` (Cookies)
+- **If birthday is true**: Pack `c` (Birthday card)
+- **If courier is true**: Pack `f` (Extra cushioning pad); otherwise, pack `d` (Tasting sample)
+- **If gift_wrap is true**: Pack `e` (Decorative ribbon). If `member` is also true, pack `x` (Brand sticker)
 
-## Packing Protocol
-- Pack only items identified in Required Items Policy.
-- Verify box contains exactly one unit of each required item and no others before sealing.
+## Validation
+- Box must contain exactly one unit of every required item and no other items.
 
-Seal the box only after all required items have been packed and confirmed by reward feedback.
-
-Pack each required item exactly once before sealing. Use reward feedback to confirm successful inclusion of required items.
+## Note: Overlapping conditions (e.g., member and first_order both requiring a/b) are allowed, but the final box must contain only required items.

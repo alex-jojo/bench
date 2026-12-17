@@ -1,13 +1,35 @@
 
 
-## Click Prioritization
-Prioritize clicks that reduce the number of differing cells between current state and goal. Before clicking, evaluate how the move affects the goal state difference. Prioritize actions that reduce this difference most significantly. Simulate each click's effect using the original board state to avoid unintended consequences.
+## Glyph Transition Rules
 
-## Budget Management
-Track remaining clicks strictly. If less than 3 clicks remain, perform exhaustive state analysis before next action. Reserve at least one click for final adjustments if remaining clicks are fewer than differing cells. Avoid redundant moves. If budget is low, focus on critical transformations that directly match goal patterns.
+### g1 (A, H, I)
+- If clicked cell is 0:
+  - Flip self to 1
+  - Apply neighbor_table_00_01_10_11 for (clicked=0, neighbor=original value) to B/D/F (for A), G/I (for H), D/F (for I)
+- If clicked cell is 1:
+  - Flip self to 0
+  - Apply neighbor_table_00_01_10_11 for (clicked=1, neighbor=original value) to B/D/F (for A), G/I (for H), D/F (for I)
 
-## Glyph-State Interaction
-Always verify the target cell's state (0/1) before clicking to apply the correct transition rule for its glyph type. Same glyphs may behave differently based on their current state.
+### g3 (B, C, D)
+- If clicked cell is 0:
+  - Flip self to 1
+  - Apply neighbor_table_00_01_10_11 for (clicked=0, neighbor=original value) to A/C/E (for B), A/D (for C), B/E/G (for D)
+- If clicked cell is 1:
+  - Flip self to 0
+  - Apply neighbor_table_00_01_10_11 for (clicked=1, neighbor=original value) to A/C/E (for B), A/D (for C), B/E/G (for D)
 
-## Simultaneous State Application
-Apply all changes based on the original board state from before the click. Execute transitions using the pre-click state to ensure correct simultaneous updates across the grid.
+### g2 (E, F, G)
+- If clicked cell is 0:
+  - Flip self to 1
+  - Apply neighbor_table_00_01_10_11 for (clicked=0, neighbor=original value) to D/F/H (for E), C/E/H (for F), E/H (for G)
+- If clicked cell is 1:
+  - Flip self to 0
+  - Apply neighbor_table_00_01_10_11 for (clicked=1, neighbor=original value) to D/F/H (for E), C/E/H (for F), E/H (for G)
+
+## State Update Constraints
+
+- Apply all changes simultaneously using original board state
+- Clip boundary interactions (no out-of-bounds effects)
+- No chained clicks (single action per step)
+- Neighbor updates use (clicked, neighbor) = 00, 01, 10, 11 lookup table
+- Terminal reward is 1 if colors match goal and clicks are exhausted
