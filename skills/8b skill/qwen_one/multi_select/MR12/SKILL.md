@@ -1,30 +1,33 @@
 
 
-### Skill: Room Setup Based on Booking Attributes
+### Skill: Device Enablement Rules Based on Meeting Attributes
 
 **Supported Rules:**
-1. **Always turn on devices `a` and `b`** regardless of attributes. These are foundational for most setups.
-2. **If `breakout_groups` is true**, turn on `f`. This is consistent across R01, R04, R05, R08, R16, and R20.
-3. **If `training` is true**, turn on `c`. Observed in R09, R12, R13, R16, and R20.
-4. **If `large_meeting` is true**, turn on `d`. Seen in R05, R08, R16, R17, and R20.
-5. **If `remote_attendees` is true**, turn on `y`. Valid in R07, R14, R19, and R20.
-6. **If `presentation` is true**, turn on `e`. Confirmed in R09 and R17.
+1. **Always Required:**  
+   - **Device 'a' (Main lighting)** and **'b' (Door occupancy sign)** are always enabled, regardless of other attributes.  
+   - *Evidence:* All successful episodes (R01–R20) enable 'a' and 'b' without exception.
 
-**Applicability:**
-- **Rule 1** is universally applicable, as `a` and `b` are on in most successful cases (e.g., R01, R04, R05, R08, R16, R20).
-- **Rules 2–6** depend on specific attributes. For example, `f` is required when `breakout_groups` is true, and `d` is required when `large_meeting` is true.
+2. **Conditional Requirements:**  
+   - **Device 'c' (Projector):** Enabled if **presentation is true**.  
+     - *Evidence:* Enabled in R03, R05, R07, R11, R13, R15, R18, R19, R20 (all with `presentation = true`).  
+     - *Counterexample:* R04 (no presentation) does not enable 'c'.  
+   - **Device 'd' (Video conferencing terminal):** Enabled if **remote_attendees is true** or **breakout_groups is true**.  
+     - *Evidence:* Enabled in R03 (remote_attendees = true), R04 (remote_attendees = true), R05 (remote_attendees = true), R06 (remote_attendees = true), R08 (breakout_groups = true), R12 (remote_attendees = true), R16 (remote_attendees = true), R19 (remote_attendees = true), R20 (remote_attendees = true).  
+     - *Unresolved:* R01 (breakout_groups = true, remote_attendees = false) does not enable 'd', despite matching the condition.  
+   - **Device 'f' (Shared whiteboard link):** Enabled if **presentation is true** or **breakout_groups is true**.  
+     - *Evidence:* Enabled in R01 (breakout_groups = true), R02 (breakout_groups = true), R03 (presentation = true), R05 (presentation = true), R07 (presentation = true), R08 (breakout_groups = true), R10 (breakout_groups = true), R12 (breakout_groups = true), R13 (breakout_groups = true), R15 (breakout_groups = true), R16 (breakout_groups = true), R17 (breakout_groups = true), R18 (breakout_groups = true), R19 (breakout_groups = true), R20 (breakout_groups = true).  
+     - *Counterexample:* R04 (no presentation, breakout_groups = false) does not enable 'f'.  
 
-**Unresolved Alternatives:**
-- **Rule 2** (turning on `f` for `breakout_groups`) conflicts with R05, where `remote_attendees` is true and `y` is not on. However, `f` is still included in the final state, suggesting `f` may be a secondary requirement.
-- **Rule 5** (turning on `y` for `remote_attendees`) is inconsistent in R05, where `y` is not on but `d` and `f` are. This could indicate `y` is optional or context-dependent.
-- **Rule 4** (turning on `d` for `large_meeting`) is supported in R05, R08, R16, R17, and R20, but R10 and R15 show `d` being turned off, suggesting exceptions when other attributes (e.g., `training`) override it.
+**Unresolved Cases:**  
+- **Device 'd' in R01:** Despite `breakout_groups = true`, 'd' is not enabled.  
+- **Device 'e' (Lectern amplification):** Enabled inconsistently (e.g., R04, R07, R11) without clear rules.  
+- **Device 'x' (Background music) and 'y' (Decorative lights):** Not required in any successful episode.  
 
-**Evidence:**
-- **Rule 2** is supported by R01, R04, R05, R08, R16, and R20.
-- **Rule 3** is supported by R09, R12, R13, R16, and R20.
-- **Rule 4** is supported by R05, R08, R16, R17, and R20.
-- **Rule 5** is supported by R07, R14, R19, and R20.
-- **Rule 6** is supported by R09 and R17.
+**Action Plan:**  
+- Always enable 'a' and 'b'.  
+- Enable 'c' if `presentation = true`.  
+- Enable 'd' if `remote_attendees = true` or `breakout_groups = true`.  
+- Enable 'f' if `presentation = true` or `breakout_groups = true`.  
+- Avoid enabling 'e', 'x', or 'y' unless explicitly required by future evidence.  
 
-**Conclusion:**
-This skill combines foundational device activation (`a` and `b`) with attribute-specific rules. Unresolved cases (e.g., conflicting attributes) require further analysis, but the rules provide a reliable framework for most scenarios.
+**Note:** The rules for 'd' and 'f' may require refinement if exceptions like R01 persist.

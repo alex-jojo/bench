@@ -1,43 +1,31 @@
 
 
-### Reusable Skill for Room Setup
+### Reusable Skill for Device Selection
 
 **Supported Rules:**
-1. **Breakout Groups (True):** Turn on **a** and **b**.  
-   - *Evidence:* R01, R04, R05, R09, R10, R13, R15, R16, R17, R19, R20 all show **a** and **b** on when `breakout_groups` is true.  
-   - *Counterexample:* R03 (training true, breakout_groups true) also turned on **a** and **b**, but task failed due to other factors (e.g., device **y** not handled).  
+1. **Always enable devices `a` (Main lighting)` and `b` (Door occupancy sign)`**  
+   - **Applicability:** Required in all cases across all historical records.  
+   - **Evidence:** All successful and failed trajectories include `a` and `b` in the final on-list.  
+   - **Unresolved:** No counterexamples found for this rule.
 
-2. **Training (True):** Turn on **c** and **e**.  
-   - *Evidence:* R02, R03, R09, R10, R13, R14, R16, R18, R19, R20 show **c** and **e** on when `training` is true.  
-   - *Counterexample:* R02 failed despite these devices being on, likely due to missing **f** or other constraints.  
+2. **Enable `c` (Projector)` if `presentation` is true**  
+   - **Applicability:** Required when `presentation` is explicitly planned.  
+   - **Evidence:** Trajectories with `presentation=true` (e.g., R01, R02, R04, R09, R10, R14) consistently enable `c`.  
+   - **Counterexample:** R07 (no presentation) does not enable `c`, but it is not a failure case.  
 
-3. **Large Meeting (True):** Turn on **d**.  
-   - *Evidence:* R02, R04, R06, R09, R10, R13, R14, R16, R17, R19, R20 show **d** on when `large_meeting` is true.  
-   - *Counterexample:* R01 (large_meeting false) did not require **d**.  
+3. **Enable `d` (Video conferencing terminal)` if `remote_attendees` is true**  
+   - **Applicability:** Required for remote participation.  
+   - **Evidence:** All trajectories with `remote_attendees=true` (e.g., R02, R04, R05, R06, R08, R10, R13, R15, R18, R19, R20) enable `d`.  
+   - **Unresolved:** R03 (remote_attendees=true, breakout_groups=true) enabled `d` but failed, possibly due to extra devices (e.g., `x`).  
 
-4. **Remote Attendees (True):** Turn on **d** and **f**.  
-   - *Evidence:* R05, R07, R10, R14, R15, R18, R19, R20 show **d** and **f** on when `remote_attendees` is true.  
-   - *Counterexample:* R05 (remote_attendees true) required **d** and **f**, but **x** was turned off.  
-
-5. **Presentation (True):** Turn on **c**.  
-   - *Evidence:* R02, R06, R09, R11, R12, R13, R14, R16, R17, R18, R19, R20 show **c** on when `presentation` is true.  
-   - *Counterexample:* R06 (presentation true) required **c**, but **x** was added unnecessarily.  
+4. **Enable `f` (Shared whiteboard link)` if `breakout_groups` is true**  
+   - **Applicability:** Required for splitting into smaller groups.  
+   - **Evidence:** Trajectories with `breakout_groups=true` (e.g., R03, R05, R06, R08, R10, R12, R16) enable `f`.  
+   - **Counterexample:** R19 (breakout_groups=false) enabled `f` but failed, suggesting potential exceptions.  
 
 **Unresolved Alternatives:**  
-- **Device **f**:** Required when `training` or `remote_attendees` is true (e.g., R01, R04, R05).  
-- **Device **x**:** Turned off when `remote_attendees` is true (e.g., R05, R07).  
-- **Device **y**:** Turned off in some cases (e.g., R03, R07) but not consistently.  
+- **Device `e` (Lectern amplification):** Enabled in some training sessions (e.g., R01) but not others (e.g., R05). No clear rule linking it to attributes.  
+- **Device `x` (Background music) and `y` (Decorative lights):** Enabled inconsistently; no consistent rule.  
 
-**Action Plan:**  
-- Set **a** and **b** if `breakout_groups` is true.  
-- Set **c** and **e** if `training` is true.  
-- Set **d** if `large_meeting` or `remote_attendees` is true.  
-- Set **f** if `remote_attendees` is true.  
-- Turn off any initially on devices not required by the above rules.  
-
-**Citations:**  
-- R01, R04, R05, R09, R10, R13, R15, R16, R17, R19, R20 (breakout_groups → **a**, **b**).  
-- R02, R03, R09, R10, R13, R14, R16, R18, R19, R20 (training → **c**, **e**).  
-- R02, R04, R06, R09, R10, R13, R14, R16, R17, R19, R20 (large_meeting → **d**).  
-- R05, R07, R10, R14, R15, R18, R19, R20 (remote_attendees → **d**, **f**).  
-- R02, R06, R09, R11, R12, R13, R14, R16, R17, R18, R19, R20 (presentation → **c**).
+**Final Recommendation:**  
+Enable `a` and `b` always. For other devices, use the rules above. Avoid enabling `e`, `x`, or `y` unless explicitly required by the task. Verify the final on-list matches the required devices before calling `ready()`.

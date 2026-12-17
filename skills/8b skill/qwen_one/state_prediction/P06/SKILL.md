@@ -1,46 +1,67 @@
 
 
-### Skill: Transition Rules for Glyphs g1, g2, and g3
+# Reusable Skill for Glyph Transition Rules
 
-#### **g1 Transition Rule**
-- **Rule**: Clicking a g1 cell toggles **itself**.
-- **Applicability**: Applies to cells with glyph g1 (buttons E, G, I).
+## Overview
+This skill infers the transition rules for the glyphs `g1`, `g2`, and `g3` based on observed trajectories. The rules are derived from how clicks on cells with these glyphs affect the board state, considering the original values of the clicked cell and its neighbors.
+
+---
+
+## Glyph Transition Rules
+
+### **g1**
+- **Rule**: Clicking a `g1` cell flips its value.
 - **Evidence**:
-  - **Trajectory H01**: Clicking button A (g2) and others (not g1) show that g1 cells (e.g., G) toggle themselves.
-  - **Trajectory H03**: Clicking button G (g1) toggles itself from 1 to 0.
-  - **Trajectory H06**: Clicking button G (g1) toggles itself from 1 to 0.
-  - **Trajectory H16**: Clicking button G (g1) toggles itself from 0 to 1.
-- **Boundary Behavior**: If a g1 cell is at the leftmost column (A), it has no left neighbor. Clicking it toggles only itself.
+  - **Trajectory H06**: Clicking `I` (g1) changed `0` → `1`.
+  - **Trajectory H16**: Clicking `G` (g1) changed `1` → `0`.
+  - **Trajectory H18**: Clicking `G` (g1) changed `1` → `0`.
+  - **Trajectory H19**: Clicking `C` (g1) changed `1` → `0`.
+- **Application**: Always flip the clicked `g1` cell regardless of its original value.
 
-#### **g2 Transition Rule**
-- **Rule**: Clicking a g2 cell toggles **itself** and the **left neighbor**.
-- **Applicability**: Applies to cells with glyph g2 (buttons A, C, H).
+---
+
+### **g2**
+- **Rule**: Clicking a `g2` cell flips its value and its **left neighbor** (if it exists).
 - **Evidence**:
-  - **Trajectory H01**: Clicking button C (g2) toggles itself (1→0) and the left neighbor (B, 0→1).
-  - **Trajectory H04**: Clicking button C (g2) toggles itself (0→1) and the left neighbor (B, 0→1).
-  - **Trajectory H03**: Clicking button H (g2) toggles itself (0→1) and the left neighbor (G, 1→0).
-  - **Trajectory H08**: Clicking button C (g2) toggles itself (1→0) and the left neighbor (B, 0→1).
-- **Boundary Behavior**: If a g2 cell is at the leftmost column (A), it has no left neighbor. Clicking it toggles only itself.
+  - **Trajectory H01**: Clicking `C` (g2) changed `1` → `0` and flipped `B` (left neighbor) from `0` → `1`.
+  - **Trajectory H02**: Clicking `C` (g2) changed `0` → `1` and flipped `B` (left neighbor) from `0` → `1`.
+  - **Trajectory H05**: Clicking `A` (g2) changed `1` → `0` (no left neighbor, so only itself was flipped).
+- **Application**: Flip the clicked `g2` cell and its left neighbor (if within bounds).
 
-#### **g3 Transition Rule**
-- **Rule**: Clicking a g3 cell toggles **itself** and the **right neighbor**.
-- **Applicability**: Applies to cells with glyph g3 (buttons B, D, F).
+---
+
+### **g3**
+- **Rule**: Clicking a `g3` cell flips its value.
 - **Evidence**:
-  - **Trajectory H02**: Clicking button B (g3) toggles itself (1→0) and the right neighbor (C, 1→1). Note: The right neighbor (C) remains unchanged, suggesting a possible exception or edge case. However, this aligns with the rule if the right neighbor was already 1 and toggling it would have made it 0, but the observed state shows it remains 1. This discrepancy may indicate an edge case where the right neighbor is not updated or the rule applies differently.
-  - **Trajectory H05**: Clicking button B (g3) toggles itself (0→1) and the right neighbor (C, 1→0).
-  - **Trajectory H07**: Clicking button E (g1) is not relevant, but other g3 examples show toggling of self and right neighbor.
-- **Boundary Behavior**: If a g3 cell is at the rightmost column (I), it has no right neighbor. Clicking it toggles only itself.
+  - **Trajectory H03**: Clicking `B` (g3) changed `1` → `0`.
+  - **Trajectory H04**: Clicking `B` (g3) changed `1` → `0`.
+  - **Trajectory H07**: Clicking `E` (g3) changed `0` → `1`.
+- **Application**: Always flip the clicked `g3` cell regardless of its original value.
 
-### **Application Procedure**
-1. **Identify the glyph** of the clicked cell (g1, g2, or g3).
-2. **Check the original value** of the clicked cell (0 or 1).
-3. **Apply the rule**:
-   - **g1**: Toggle the clicked cell.
-   - **g2**: Toggle the clicked cell and its left neighbor.
-   - **g3**: Toggle the clicked cell and its right neighbor.
-4. **Handle boundaries**:
-   - If a cell is at the edge (leftmost or rightmost), the respective neighbor (left/right) is ignored.
-5. **Apply changes simultaneously** using the original board state before the click.
+---
 
-### **Unresolved Cases**
-- **g3 Rule Inconsistency**: In some cases (e.g., Trajectory H02), the right neighbor of a g3 cell does not change despite the rule suggesting it should. This may be due to edge cases (e.g., the right neighbor being 1 and toggling it to 0, but the observed state shows it remains 1). Further observations are needed to confirm.
+## Application Procedure
+1. **Identify the glyph** of the clicked cell.
+2. **Check the glyph's rule**:
+   - **g1**: Flip the clicked cell.
+   - **g2**: Flip the clicked cell and its left neighbor (if exists).
+   - **g3**: Flip the clicked cell.
+3. **Simulate the changes** using the original board state (before the click).
+4. **Apply the changes** simultaneously to all affected cells.
+
+---
+
+## Unresolved Cases
+- **Boundary Conditions for g2**: When a `g2` cell is on the leftmost column (no left neighbor), only the cell itself is flipped. This is consistent with all observed cases.
+- **Neighbor Definitions**: The rule for `g2` assumes the left neighbor, but other neighbor interactions (e.g., right, up, down) are not observed in the training data. These remain unresolved.
+
+---
+
+## Example Prediction
+**Scenario**: Clicking `D` (g3) on a board with state `101000101` (A=1, B=0, C=1, D=0, E=0, F=0, G=1, H=0, I=1).
+
+- **Step 1**: Identify `D` as `g3`.
+- **Step 2**: Apply `g3` rule: Flip `D` from `0` → `1`.
+- **Result**: New state: `101100101`.
+
+This prediction aligns with the inferred rules.

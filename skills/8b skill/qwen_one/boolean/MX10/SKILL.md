@@ -1,28 +1,28 @@
 
 
-Based on the historical submissions and feedback, the priority determination follows these rules:
-
-1. **P0 (Urgent)**: If the email reports a service failure (a) **and** the customer's business is affected (b) or no workaround is available (c), **or** a deadline is stated (d), **or** the sender is an executive (e) **or** the email explicitly requests urgent action (f).  
-   - *Example*: H07 (service failure + urgent request) → P0.
-
-2. **P1 (High)**: If a deadline is stated (d) **but** no service failure, customer impact, or urgent request.  
-   - *Example*: H13 (no service failure, no deadline, no urgent request) → P3 (default), but H13's correct label is P1. This rule may need refinement.
-
-3. **P2 (Medium)**: If the sender is an executive (e) **or** the email explicitly requests urgent action (f), **but** no service failure, customer impact, or deadline.  
-   - *Example*: H03 (customer blocked, no workaround, executive sender) → P2.
-
-4. **P3 (Low)**: Default if none of the above conditions apply.  
-   - *Example*: H01 (no service failure, no deadline, but urgent request) → P3 (correct label).
+**Skill for Email Priority Determination**  
+**Instance-Specific Guidance**:  
+- **P0 (Urgent)** is assigned if:  
+  - The email reports a service failure (`a`) **and** either a deadline (`d`) or urgent request (`f`) is explicitly stated.  
+- **P1 (High)** is assigned if:  
+  - The customer's business is affected (`b`) **and** either no workaround (`c`) or a deadline (`d`) is present.  
+- **P2 (Medium)** is assigned if:  
+  - The sender is an executive (`e`) **or** an urgent request (`f`) is explicitly stated (but not covered by P0).  
+- **P3 (Low)** is the default if none of the above conditions are met.  
 
 **Unresolved Alternatives**:  
-- The interaction between deadlines (d) and urgent requests (f) requires clarification. For example, H02 (deadline + urgent) was labeled P2 (incorrect), while H07 (urgent + service failure) was P0. This suggests that service failure (a) overrides other factors for P0.  
-- The role of executives (e) and urgent requests (f) as separate triggers for P2 may need further validation.  
+- Cases where `a` is true but no deadline/urgent request exist (e.g., H13) may require additional criteria to differentiate between P1 and P3.  
+- Conflicts arise when `b` and `c` are true but no deadline or urgent request, requiring further analysis of implicit urgency.  
 
-**Skill for Future Cases**:  
-- **Priority Rules**:  
-  1. **P0**: Service failure (a) **and** (customer impact (b) OR no workaround (c) OR deadline (d) OR urgent request (f)).  
-  2. **P1**: Deadline (d) **but** no service failure, customer impact, or urgent request.  
-  3. **P2**: Executive sender (e) **or** urgent request (f) **but** no service failure, customer impact, or deadline.  
-  4. **P3**: Default.  
-- **Guidance**: Prioritize based on the combination of service failure, customer impact, deadlines, and urgency. Executives and urgent requests trigger P2 unless overridden by P0 conditions.  
-- **Unresolved**: Clarify how deadlines and urgent requests interact when service failure is absent.
+**Example Trajectories**:  
+- **H07** (P0): `a=T`, `d=T`, `f=T` → P0.  
+- **H13** (P1): `a=T`, `b=T`, `d=F`, `f=F` → P1.  
+- **H03** (P2): `b=T`, `c=T`, `f=T` → P2.  
+- **H05** (P3): `a=T`, `b=T`, `c=T`, `d=F`, `f=F` → P3.  
+
+**Rule Application**:  
+Evaluate conditions in order:  
+1. If `a` and (`d` or `f`), assign **P0**.  
+2. Else, if `b` and (`c` or `d`), assign **P1**.  
+3. Else, if `e` or `f`, assign **P2**.  
+4. Else, default to **P3**.

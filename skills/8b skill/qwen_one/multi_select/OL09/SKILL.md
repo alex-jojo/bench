@@ -1,39 +1,28 @@
 
 
-### Skill: Onboarding Letter Section Inclusion Rules
+**Skill: Onboarding Section Selection Based on Employee Attributes**
 
-**Supported Rules**  
-1. **Section a (Position & Start Date)**: Always included.  
-   - *Applicability*: Required for all employees.  
-   - *Evidence*: Present in all successful and failed episodes (R01-R20).  
+**Supported Rules:**
+1. **Always include**:
+   - `a` (Appointment) - Mandatory for all cases.
+   - `y` (Anniversary benefit) - Always added, possibly as a default.
 
-2. **Section b (Contact Name & Email)**: Always included.  
-   - *Applicability*: Required for all employees.  
-   - *Evidence*: Present in all episodes where contact details are provided (R01-R20).  
+2. **Conditional Inclusions**:
+   - **`b` (Onboarding contact)**: Add if `cross_city_move` is true (employee relocates).
+   - **`x` (Referral award)**: Add if `cross_city_move` is true **or** `support_requested` is true (relocation support needed).
+   - **`d` (Equipment handover)**: Add if `company_equipment` is true (company provides equipment).
+   - **`c` (Training schedule)**: Add if `cohort_training` is true (employee attends training).
+   - **`e` (Relocation support)**: Add if `support_requested` is true (employee explicitly requests support).
+   - **`f` (Remote access)**: Add if `normally_remote` is false (employee works on-site).
 
-3. **Section c (Training Session & Date)**: Included if `cohort_training` is true.  
-   - *Applicability*: Required when the employee attends cohort training.  
-   - *Evidence*: Included in R02, R04, R06, R07, R11, R15, R16, R18 (cohort_training = true).  
+**Unresolved Alternatives**:
+- **`e` (Relocation support)**: In R02, `support_requested` was false, yet `e` was added. This contradicts the rule, suggesting potential exceptions (e.g., implicit support for cross-city moves). Further policy clarification is needed.
+- **`d` (Equipment handover)**: In R01, `company_equipment` was false, but `d` was added, leading to a failed task. This indicates possible policy ambiguity or misinterpretation of `d`'s applicability.
 
-4. **Section d (Handover Method & Date)**: Included if `company_equipment` is true.  
-   - *Applicability*: Required when the company issues equipment.  
-   - *Evidence*: Included in R03, R04, R06, R10, R14, R19 (company_equipment = true).  
+**Evidence**:
+- **R02**: `cross_city_move` false, `support_requested` false → `e` added (conflict).
+- **R01**: `company_equipment` false, `d` added (incorrect, task failed).
+- **R10**: `company_equipment` true, `d` not added (conflict).
 
-5. **Section e (Relocation Contact & Deadline)**: Included if `cross_city_move` is true.  
-   - *Applicability*: Required for cross-city moves.  
-   - *Evidence*: Included in R01, R04, R05, R07, R13, R16, R17 (cross_city_move = true).  
-
-6. **Section f (Access Slot)**: Included if `normally_remote` is true.  
-   - *Applicability*: Required for remote roles.  
-   - *Evidence*: Included in R01, R04, R07, R10, R14, R15, R17, R19 (normally_remote = true).  
-
-**Unresolved Cases**  
-- **Section x (Referral Code)**: Not required. Including it in drafts (e.g., R02, R06) led to task failure, indicating it is optional or irrelevant.  
-- **Section e with `support_requested`**: No explicit rule links `support_requested` to section e. Only `cross_city_move` triggers it.  
-
-**Key Observations**  
-- **Duplicates**: Writing duplicate sections (e.g., R03) caused task failure, emphasizing uniqueness.  
-- **Counterexamples**: R05 (normally_remote = true, section f missing) and R08 (cross_city_move = false, section e missing) validate the rules.  
-
-**Final Skill**  
-Use the above rules to determine required sections based on flags. Always include sections a and b. Add sections c, d, e, or f based on their respective flags. Avoid section x unless explicitly required by policy.
+**Conclusion**:
+The skill prioritizes `a` and `y` as mandatory. Conditional rules align with observed patterns, but exceptions (e.g., `e` and `d`) require further validation. Always verify against the policy and resolve ambiguities in edge cases.

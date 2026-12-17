@@ -3,42 +3,36 @@
 ### Reusable Skill: Floor-Plan Construction Workflow
 
 **Supported Rules:**
-1. **Door Position Resolution**  
-   - **Applicability:** Required output is `door_positions`.  
-   - **Sequence:**  
-     - `split_intersections` → `weld_endpoints` → `resolve_door_positions`.  
-   - **Unresolved Cases:** If `wall_axes` or `split_axes` are missing, `resolve_door_positions` may fail.  
+1. **Preprocessing Sequence**:  
+   - **Split Intersections** and **Weld Endpoints** to create a coherent wall network (`split_intersections` → `weld_endpoints`).  
+   - **Trace Rooms** to identify room boundaries (`trace_rooms`).  
+   - **Resolve Door Positions** to locate openings in model coordinates (`resolve_door_positions`).  
 
-2. **Floor Slab Generation**  
-   - **Applicability:** Required output is `floor_slabs`.  
-   - **Sequence:**  
-     - `trace_rooms` → `build_floor_slabs`.  
-   - **Unresolved Cases:** If `room_boundaries` are missing, `build_floor_slabs` may fail.  
+2. **Component-Specific Steps**:  
+   - **Build Floor Slabs** after tracing rooms (`build_floor_slabs`).  
+   - **Build Wall Footprints** and **Extrude Walls** to create wall solids (`build_wall_footprints` → `extrude_walls`).  
+   - **Cut Openings** after resolving door positions to finalize walls with openings (`cut_openings`).  
 
-3. **Wall Model with Openings**  
-   - **Applicability:** Required output is `walls_with_openings`.  
-   - **Sequence:**  
-     - `build_wall_footprints` → `extrude_walls` → `cut_openings`.  
-   - **Unresolved Cases:** If `wall_solids` are missing, `cut_openings` may fail.  
+3. **Publication Condition**:  
+   - **Publish** only when all required outputs (e.g., `door_positions`, `floor_slabs`, `walls_with_openings`) are present in the inventory.  
 
-4. **General Preprocessing**  
-   - **Applicability:** For tasks requiring `assembled_plan` or `metric_mosaic`.  
-   - **Sequence:**  
-     - `split_intersections` → `weld_endpoints` → `trace_rooms` (if rooms are needed).  
-   - **Unresolved Cases:** If `assembled_plan` is missing, `stitch_sheets` or `calibrate_mosaic` may be required first.  
+**Applicability**:  
+- **Door Position Table (R01, R07, R13)**: Requires `resolve_door_positions` directly.  
+- **Room Floors (R03, R11)**: Requires `trace_rooms` → `build_floor_slabs`.  
+- **Wall Model (R05, R12)**: Requires `build_wall_footprints` → `extrude_walls` → `cut_openings`.  
+- **Complete Model (R10, R14, R19)**: Combines all steps: preprocessing → component building → openings → publication.  
 
-**Counterexamples:**  
-- **R02 (Wall Model Failure):** Missed `build_wall_footprints` or `extrude_walls`, leading to rejected publication.  
-- **R06 (Floor Slab Failure):** Skipped `trace_rooms`, causing incomplete inventory for `build_floor_slabs`.  
-- **R08 (Wall Model Failure):** `build_wall_footprints` failed due to missing `assembled_plan` or `metric_mosaic`.  
+**Unresolved Cases**:  
+- **Missing Starting Stock**: Trajectories like R08 failed due to missing `wall_footprints` (e.g., `stitch_sheets` was used but not sufficient).  
+- **Order Dependency**: R02 failed because `cut_openings` was applied before resolving door positions.  
+- **Alternative Paths**: Some workflows (e.g., R05) bypass `resolve_door_positions` if openings are already defined.  
 
-**Resolutions:**  
-- Ensure all prerequisites (e.g., `wall_axes`, `room_boundaries`, `wall_solids`) are present before critical steps.  
-- Validate inventory via `inspect` before publishing to avoid irreversible failures.  
-- Reorder steps if starting stock varies (e.g., use `stitch_sheets`/`calibrate_mosaic` for fragmented inputs).  
+**Example Rule Chain**:  
+1. `split_intersections` → `weld_endpoints` → `trace_rooms` → `resolve_door_positions` → `build_floor_slabs` → `build_wall_footprints` → `extrude_walls` → `cut_openings` → `publish`.  
 
-**Unresolved Alternatives:**  
-- For `complete_model`, the sequence `build_floor_slabs` → `build_wall_footprints` → `extrude_walls` → `cut_openings` is optimal, but some trajectories (e.g., R04) failed due to missing intermediate outputs.  
-- `trace_rooms` may be optional for certain tasks, but its absence risks incomplete floor slabs or wall footprints.  
+**Citations**:  
+- **R01**: Door positions via `resolve_door_positions` alone.  
+- **R05**: Walls_with_openings via `cut_openings` after extrusion.  
+- **R10**: Complete model via full preprocessing + component building.  
 
-This skill balances efficiency with robustness, prioritizing critical steps while accounting for variations in starting stock and task requirements.
+This skill balances common preprocessing steps with target-specific actions, ensuring adaptability across different deliverables. Unresolved cases highlight the need for dynamic adjustments based on starting stock and task requirements.

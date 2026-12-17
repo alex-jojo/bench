@@ -1,20 +1,29 @@
 
 
-Based on the historical submissions and feedback, the promotion rules can be inferred as follows:
+**Skill for Promotion Selection:**
 
-**Skill:**  
-Prioritize promotions based on the order day (Saturday/Sunday) first. If not applicable, check for store-brand items with a subtotal ≥ CNY 200. If neither, check if the order was placed via app with a subtotal ≥ CNY 200. Default to "No promotion" if none of the conditions are met.  
+**Rule:**  
+The promotion is determined by evaluating conditions in order. The first true condition triggers the corresponding label. If none are true, the default is "No promotion."  
+
+**Conditions and Labels Mapping:**  
+1. **Double points** applies if:  
+   - **(a AND c AND d)** → First order, via app, subtotal ≥200  
+   - **(b AND d AND e)** → Member, subtotal ≥200, includes store-brand item  
+
+2. **CNY 20 off** applies if:  
+   - **(d AND f)** → Subtotal ≥200 and placed on Saturday/Sunday  
+
+3. **Free shipping** applies if:  
+   - **(e AND f)** → Includes store-brand item and placed on Saturday/Sunday  
 
 **Unresolved Alternatives:**  
-- Cases where the subtotal ≥ CNY 200 but no store-brand item or app placement (e.g., H19) may require additional conditions not explicitly captured in the data.  
-- Conflicts arise when multiple conditions overlap (e.g., Saturday + store-brand item).  
+- H02 (a, c, d, but feedback incorrect) suggests possible additional constraints (e.g., membership status or order day).  
+- H13 (e, f, but label CNY 20 off) indicates ambiguity in conditions for store-brand items.  
 
 **Instance-Specific Guidance:**  
-- **CNY 20 off** applies to Saturday/Sunday orders (f = true).  
-- **Double points** applies to orders with subtotal ≥ CNY 200 and either store-brand items (e = true) or app placement (c = true).  
-- **No promotion** is the default when none of the above conditions are met.  
+Prioritize conditions (a, c, d) for Double points. If unmet, check (b, d, e). For CNY 20 off, prioritize (d, f). Free shipping requires (e, f). Default to "No promotion" otherwise.  
 
-**Supporting Trajectories:**  
-- H08, H13, H14, H16, H18 (CNY 20 off via Saturday).  
-- H06, H09, H10, H11, H19 (Double points via subtotal ≥ 200 + store-brand/app).  
-- H04, H05, H17 (No promotion for non-matching conditions).
+**Example:**  
+- H06: (a, c, d) → Double points (correct).  
+- H13: (e, f) → CNY 20 off (correct).  
+- H02: (a, c, d) → Double points (incorrect, suggesting additional constraints).

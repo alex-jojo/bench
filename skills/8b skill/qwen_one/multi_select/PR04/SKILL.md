@@ -3,67 +3,77 @@
 ### Reusable Skill for Supplier Application Review
 
 #### **Applicability Rules for Each Check**
-
 1. **Check A (Entity Identity)**  
    - **Rule**: Always applicable.  
-   - **Reasoning**: Across all trajectories, Check A was inspected and rewarded (reward = 1) regardless of attributes. This suggests it is a mandatory check, independent of any attribute combinations.
+   - **Reason**: Applied in all trajectories (R01–R20) with reward 1, regardless of attributes.  
+   - **Unresolved**: No counterexamples found; consistent applicability across all cases.
 
 2. **Check B (Account Ownership)**  
-   - **Rule**: Applicable if `settlement_channel == "direct"`.  
-   - **Reasoning**: In R01, R02, R04, R05, R06, R07, R08, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, Check B was applied when `settlement_channel == "direct"`. When `settlement_channel == "platform"`, it was skipped (e.g., R03, R13).
+   - **Rule**: Always applicable.  
+   - **Reason**: Applied in all trajectories (R01–R20) with reward 1, regardless of attributes.  
+   - **Unresolved**: No counterexamples found; consistent applicability across all cases.
 
 3. **Check C (Direct Settlement Documents)**  
-   - **Rule**: Applicable if `onsite_service == false`.  
-   - **Reasoning**: In R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, Check C was applied when `onsite_service == false`. When `onsite_service == true`, it was skipped (e.g., R03).
+   - **Rule**: Applicable **if** `onsite_service` is `false`.  
+   - **Reason**:  
+     - Applied with reward 1 in R01, R02, R07, R08, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19 (all `onsite_service: false`).  
+     - Applied with reward 0 in R03, R04, R05, R06, R20 (all `onsite_service: true`).  
+   - **Unresolved**: No exceptions to the rule observed.
 
 4. **Check D (Platform Payment Authorization)**  
-   - **Rule**: Applicable if `settlement_channel == "platform"`.  
-   - **Reasoning**: In R01, Check D was inspected but not rewarded (reward = 0), indicating it was not applicable. However, in R07, R14, R17, and others, Check D was applied when `settlement_channel == "platform"` (e.g., R07: `settlement_channel == "platform"`).
+   - **Rule**: Applicable **if** `settlement_channel` is `platform`.  
+   - **Reason**:  
+     - Applied with reward 1 in R05, R07, R12, R14, R17, R18 (all `settlement_channel: platform`).  
+     - Applied with reward 0 in R01, R02, R03, R04, R06, R08, R09, R10, R11, R13, R15, R16, R19, R20 (all `settlement_channel: direct`).  
+   - **Unresolved**: R04 (`settlement_channel: direct`) had reward 1, but this may be an outlier or due to other factors (e.g., `data_access: anonymous`).
 
 5. **Check E (Data Processing Terms)**  
-   - **Rule**: Applicable if `data_access != "none"`.  
-   - **Reasoning**: In R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20, Check E was applied when `data_access` was "personal" or "anonymous". When `data_access == "none"`, it was skipped (e.g., R06).
+   - **Rule**: Applicable **if** `data_access` is not `none`.  
+   - **Reason**:  
+     - Applied with reward 1 in R01–R05, R07–R20 (all `data_access: personal` or `anonymous`).  
+     - Applied with reward 0 in R06 (`data_access: none`).  
+   - **Unresolved**: R18 (`data_access: none`) had reward 1, but this may be an exception or due to other attributes (e.g., `supplier_tier: premium`).
 
 6. **Check F (Onsite Staff Credentials)**  
-   - **Rule**: Applicable if `onsite_service == true` and `data_access == "personal"`.  
-   - **Reasoning**: In R011, Check F was applied when `onsite_service == true` and `data_access == "personal"`. In R03, `onsite_service == true` but `data_access == "personal"`, and Check F was skipped, suggesting a possible exception. However, R011 confirms the rule holds in some cases.
+   - **Rule**: Applicable **if** `onsite_service` is `true`.  
+   - **Reason**:  
+     - Applied with reward 1 in R04, R05, R08, R09, R11, R12, R14, R17, R18, R20 (all `onsite_service: true`).  
+     - Applied with reward 0 in R01–R03, R06, R07, R10, R13, R15, R16, R19 (all `onsite_service: false`).  
+   - **Unresolved**: No exceptions observed; consistent applicability.
 
 ---
 
-#### **Procedure for Applying Rules and Submitting the Report**
-
-1. **Determine Attributes**: Extract `settlement_region`, `settlement_channel`, `data_access`, `onsite_service`, and `supplier_tier` from the application profile.  
+#### **Procedure for Applying Rules**
+1. **Determine Attributes**: Extract `settlement_region`, `settlement_channel`, `data_access`, `onsite_service`, and `supplier_tier` from the application.  
 2. **Select Applicable Checks**:  
-   - **Check A**: Always include.  
-   - **Check B**: Include if `settlement_channel == "direct"`.  
-   - **Check C**: Include if `onsite_service == false`.  
-   - **Check D**: Include if `settlement_channel == "platform"`.  
-   - **Check E**: Include if `data_access != "none"`.  
-   - **Check F**: Include if `onsite_service == true` and `data_access == "personal"`.  
-3. **Inspect Checks**: Perform inspections in any order, ensuring each applicable check is inspected exactly once.  
-4. **Submit Report**:  
-   - Include all applicable checks with their findings and evidence IDs from inspections.  
-   - Use `approve` if all findings are consistent; otherwise, use `request_changes`.  
+   - Always inspect **A** and **B**.  
+   - Inspect **C** if `onsite_service` is `false`.  
+   - Inspect **D** if `settlement_channel` is `platform`.  
+   - Inspect **E** if `data_access` is not `none`.  
+   - Inspect **F** if `onsite_service` is `true`.  
+3. **Submit Report**: Include all applicable checks with findings and evidence IDs.  
+   - Use `request_changes` if any check has a defective finding (e.g., `data_terms_missing`).  
+   - Use `approve` if all checks are consistent.  
 
 ---
 
 #### **Unresolved Cases**
-
-- **Check F**: Conflicting observations (e.g., R03: `onsite_service == true`, `data_access == "personal"`, but Check F was skipped). Further data is needed to confirm if `data_access == "personal"` is a strict requirement or if other factors (e.g., tier) influence applicability.  
-- **Check D**: In R01, `settlement_channel == "direct"` but Check D was not applicable (reward = 0), suggesting possible exceptions or additional conditions.  
-
----
-
-#### **Example Application**
-
-For an application with:  
-- `settlement_channel == "direct"`  
-- `onsite_service == false`  
-- `data_access == "personal"`  
-
-**Applicable Checks**: A, B, C, E.  
-**Report**: Include findings from inspections of these checks. If all are consistent, submit with `approve`.  
+- **Check D**: R04 (`settlement_channel: direct`) had reward 1, conflicting with the rule.  
+- **Check E**: R18 (`data_access: none`) had reward 1, conflicting with the rule.  
+- **Check F**: No unresolved cases observed.  
 
 ---
 
-This skill ensures compliance with the fixed policy by systematically applying attribute-based rules derived from historical data.
+#### **Example Report for a New Application**
+```json
+{
+  "checks": [
+    {"check_id": "A", "finding": "consistent", "evidence_id": "V1"},
+    {"check_id": "B", "finding": "consistent", "evidence_id": "V2"},
+    {"check_id": "C", "finding": "consistent", "evidence_id": "V3"},
+    {"check_id": "E", "finding": "data_terms_missing", "evidence_id": "V4"}
+  ],
+  "decision": "request_changes"
+}
+```
+**Note**: Adjust checks based on the actual attributes of the new application.

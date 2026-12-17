@@ -1,29 +1,34 @@
 
 
-### Reusable Skill: Installation Dependency Sequence
+### Skill: Sequential Component Installation with Prerequisite Checks
 
-**Rules:**
-1. **Prerequisite Order:** Install components in the sequence: `runtime → glyph → font → text → layout → pdf → [required_component]`. This sequence ensures all dependencies are met before installing the target component.
-2. **Skip Existing Components:** If the starting stock already includes any components in the sequence (e.g., `runtime_ready`), skip them to avoid redundant installation.
-3. **Submit After Final Component:** Only submit the work order after the required component is installed and all prerequisites are satisfied.
+**Supported Rules:**  
+1. **Prerequisite Chain Installation:**  
+   - For any target component (e.g., `export_ready`, `font_ready`), install components in the order:  
+     `runtime → glyph → font → text → layout → pdf → [target]`.  
+   - Each component depends on all prior components in the chain.  
+   - **Example:** To install `export_ready`, ensure `runtime_ready`, `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, and `pdf_ready` are installed first.  
 
-**Applicability:**
-- **Success Cases:** Trajectories like `CU02-R01` (Export) and `CU02-R09` (PDF) followed the sequence successfully.
-- **Failure Cases:** Trajectories like `CU02-R02` (Export) failed because missing prerequisites (e.g., `layout`, `pdf`) were skipped.
+2. **Skip Already Installed Prerequisites:**  
+   - If a prerequisite (e.g., `runtime_ready`) is already present in `starting_stock`, skip reinstallation.  
+   - **Example:** In `CU02-R02`, `runtime_ready` was pre-existing, so `glyph` was installed next, but `export` failed due to missing `font` and `text`.  
 
-**Unresolved Alternatives:**
-- **Component-Specific Dependencies:** Some components (e.g., `preview`, `screen`) may require additional steps not in the base sequence. For example, `preview` required `screen` in `CU02-R11`, which is not part of the base sequence.
-- **Starting Stock Variations:** If starting stock includes non-sequential components (e.g., `runtime` and `layout`), the sequence must be adjusted to ensure all dependencies are met.
+3. **Independent Reordering of Non-Prerequisite Steps:**  
+   - Non-prerequisite components (e.g., `screen`, `print`, `raster`) can be installed after the core chain if needed, but their installation may fail without prior dependencies.  
+   - **Example:** `CU02-R16` failed to install `print` because `screen` was not in the core chain.  
 
-**Example Workflow:**
-For a task requiring `export_ready`:
-1. Install `runtime` (if not present).
-2. Install `glyph`.
-3. Install `font`.
-4. Install `text`.
-5. Install `layout`.
-6. Install `pdf`.
-7. Install `export`.
-8. Submit.
+4. **Submission Only After All Required Outputs Are Ready:**  
+   - Submit only after the target component (e.g., `export_ready`) and all prerequisites are installed.  
+   - **Example:** `CU02-R01` succeeded by installing all prerequisites before submitting.  
 
-This skill ensures minimal calls by reusing existing components and adhering to dependency order, avoiding irreversible failures.
+**Unresolved Cases:**  
+- **Ambiguity in Non-Core Dependencies:**  
+  - Components like `preview`, `raster`, or `screen` may require additional prerequisites beyond the core chain (e.g., `screen` needs `layout` and `text` in `CU02-R17`).  
+  - **Action:** Explicitly verify dependencies for non-core components using `inspect` before installation.  
+
+- **Overlapping Prerequisite Chains:**  
+  - Some components (e.g., `pdf`) may share dependencies with others (e.g., `layout`).  
+  - **Action:** Prioritize the core chain for the target component, then handle additional dependencies as needed.  
+
+**Key Takeaway:**  
+Install components in the core sequence (`runtime → glyph → font → text → layout → pdf → target`) and validate prerequisites with `inspect` to avoid failures. Submit only when all required outputs are ready.

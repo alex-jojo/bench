@@ -1,13 +1,22 @@
 
 
-The skill is to determine the team based on the path's structure, prioritizing specific directory patterns. 
+The skill involves determining the team based on directory and filename patterns. Here's the derived rule:
 
-**Skill:**  
-If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, the team is `@example/payments`. If the path starts with `sdk/tests/` and contains `generated` and `models`, the team is `@example/quality`. If the path starts with `sdk/tests/` and contains `generated` (but not `models`), the team is `@example/sdk-tooling`. Otherwise, the default is `@example/core`.  
+1. **Check for `payments` in the directory**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, the team is **@example/payments**.  
+   *Example*: `sdk/tests/payments/v2/custom/codecs/refund_codec.test.ts` → payments.
 
-**Unresolved Alternatives:**  
-- Paths in `sdk/src/` or `sdk/tests/` with non-`payments` directories (e.g., `orders`) may require additional checks for `generated` or `models` to determine the team.  
-- Cases where `generated` and `models` coexist in non-test paths (e.g., `sdk/src/`) need explicit rules to avoid ambiguity.  
+2. **Check for `generated` in the directory**:  
+   - If the path contains `generated` and `models`, the team is **@example/quality**.  
+   - If the path contains `generated` but not `models`, the team is **@example/sdk-tooling**.  
+   *Examples*:  
+   - `sdk/tests/orders/v2/generated/models/dispatch.test.ts` → quality.  
+   - `sdk/src/orders/v1/generated/codecs/dispatch_codec.py` → sdk-tooling.
 
-**Instance-Specific Guidance:**  
-Prioritize checking for `payments` directories first. For test files (`sdk/tests/`), use `generated` and `models` to differentiate between `@example/quality` and `@example/sdk-tooling`. Default to `@example/core` for all other cases.
+3. **Check for `models` in the directory**: If the path contains `models` but not `generated`, the team is **@example/quality**.  
+   *Example*: `sdk/tests/orders/v2/generated/models/dispatch.test.ts` → quality (already covered in step 2).
+
+4. **Default**: If none of the above apply, the team is **@example/core**.  
+   *Example*: `sdk/src/orders/v1/custom/models/dispatch.py` → core.
+
+**Unresolved Alternatives**:  
+- H02 (`sdk/tests/payments/v1/custom/codecs/refund_codec.test.ts`) was labeled `@example/core` despite being in the `payments` directory. This may indicate an exception (e.g., version `v1` maps to core) or a missing rule for `.test.ts` files. Further data is needed to clarify.

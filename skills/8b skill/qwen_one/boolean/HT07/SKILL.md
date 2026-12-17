@@ -1,19 +1,15 @@
 
 
 ```markdown
-# Skill: Hotel Selection Based on Trip Conditions
+## Skill: Hotel Selection Based on Trip Conditions
 
-**Guidance:**  
-The correct hotel is determined by evaluating the first true condition from the ordered list of facts: **a (meeting after 09:00), b (intercity train arrival), c (three+ consecutive nights), d (arrival ≥22:00), e (first visit), f (multiple travelers)**. The mapping to hotels is as follows:  
-- **a = Qinglan Hotel**  
-- **b = Yunbo Hotel**  
-- **c = Hechuan Hotel**  
-- **d = Songting Hotel**  
-- **e = Hechuan Hotel**  
-- **f = Songting Hotel**  
-If none are true, default to **Qinglan Hotel**.  
+**Guidance:**
+- **Condition a (Meeting before 09:00):** Select **Songting Hotel**.
+- **Condition c (Three consecutive nights):** Select **Yunbo Hotel**.
+- **Condition d (Arrival after 22:00 on check-in date):** Select **Hechuan Hotel**.
+- **Default:** If none of the above, select **Qinglan Hotel**.
 
-**Unresolved Alternatives:**  
-- Conflicts arise when multiple conditions are true (e.g., **a** and **d**).  
-- The priority order (a > b > c > d > e > f) may not align with all examples (e.g., H07, H19).  
+**Unresolved Alternatives:**
+- Conflicts arise when multiple conditions overlap (e.g., `c` and `a` both true). Prioritize `a` over `c` based on feedback.
+- Edge cases (e.g., `d` and `e` interactions) require further data to refine rules.
 ```

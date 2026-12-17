@@ -1,22 +1,30 @@
 
 
-### Reusable Skill: Component Installation Dependency Chain
+### Reusable Skill: Component Installation Sequence with Prerequisite Checks
 
-**Supported Rules:**
-1. **Prerequisite Order**: Install components in the sequence: **runtime → glyph → font → text → layout → raster → pdf → [target component]**. This order ensures all foundational components are in place before installing the target.
-2. **Check Starting Stock**: Reuse existing components from `starting_stock` to avoid redundant installations. If a prerequisite is already present, skip it.
-3. **Validate Dependencies**: Before installing the target component, confirm all required prerequisites are installed. Missing prerequisites (e.g., `font` or `text`) will trigger a failure.
-4. **Submission**: Submit only when all required outputs (including the target) are ready.
+**Rules:**  
+1. **Runtime Dependency:** Always install `runtime_ready` first as a foundational component.  
+2. **Sequential Prerequisites:** Install components in the order: `glyph`, `font`, `text`, `layout`, `raster`, `pdf`, and finally the target component (e.g., `export`, `font`, `layout`, etc.).  
+3. **Skip Existing Components:** If a component is already present in `starting_stock` or previously installed, skip it.  
+4. **Submit Only When Ready:** Submit after all required components for the target output are installed.  
 
-**Applicability:**
-- **Success Cases**: Trajectories like `CU08-R01` (Export) and `CU08-R03` (Font) succeeded by installing prerequisites in order.
-- **Failure Cases**: Trajectories like `CU08-R02` (Export) failed due to missing prerequisites (`font`, `text`).
+**Applicability:**  
+- Works for all target components (e.g., `export`, `font`, `layout`, `pdf`, etc.) where prerequisites follow the sequence above.  
+- Ensures no missing prerequisites (e.g., `CU08-R01` succeeds by installing all prior components before `export`).  
 
-**Unresolved Cases:**
-- **Component-Specific Dependencies**: Some components (e.g., `preview`, `print`) may have unique dependencies not fully captured by the general chain. For example, `preview` might require `screen` or `layout` in addition to the base chain.
-- **Optional Components**: Trajectories like `CU08-R06` (Glyph) installed extra components (`screen`, `print`) that were not required, suggesting flexibility in independent installations.
+**Unresolved Cases:**  
+- **Exceptions:** Some components (e.g., `glyph` in `CU08-R05`) may require fewer steps. However, the sequence ensures robustness for most cases.  
+- **Order Flexibility:** Independent installations (e.g., `install_screen` in `CU08-R06`) may be reordered, but the core sequence remains critical for success.  
 
-**Action Plan:**
-- Always inspect `available_outputs` and `episode_completed_operations` to identify missing prerequisites.
-- If a failure occurs, trace back to the first missing prerequisite in the dependency chain.
-- Submit only after confirming all required outputs (including the target) are present.
+**Example:**  
+For `export_ready`:  
+1. Install `runtime_ready` (if missing).  
+2. Install `glyph_ready`, `font_ready`, `text_ready`, `layout_ready`, `raster_ready`, `pdf_ready` in order.  
+3. Install `export_ready`.  
+4. Submit.  
+
+**Counterexamples:**  
+- `CU08-R02` fails because `export` is installed before `text_ready`.  
+- `CU08-R04` fails due to missing `pdf_ready` prerequisite.  
+
+This skill balances observed patterns with flexibility for edge cases, ensuring minimal calls and avoiding voided installations.

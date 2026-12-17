@@ -1,30 +1,40 @@
 
 
-Based on the analysis of historical submissions and feedback, the skill involves prioritizing specific directory structures and file naming patterns to determine team ownership. Here's the derived skill:
+Based on the analysis of the historical submissions and feedback, the skill involves determining the team ownership based on specific directory and filename patterns. Here's the derived skill:
 
 ---
 
 ### **Skill: Determine Team Ownership Based on Path Patterns**
-1. **Priority 1 (Payments Team):**  
-   If the path starts with `sdk/src/payments/` (exactly), the file belongs to `@example/payments`.  
-   *Example:* `sdk/src/payments/v2/custom/codecs/refund_codec.ts` → `@example/payments`.
 
-2. **Priority 2 (Quality Team):**  
-   If the path starts with `sdk/tests/` (exactly), the file belongs to `@example/quality`.  
-   *Example:* `sdk/tests/payments/v2/custom/codecs/refund_codec.test.ts` → `@example/quality`.
+**Rules:**
+1. **Payments Team**  
+   - If the path starts with `sdk/src/payments/` (i.e., the immediate directory after `sdk/src/` is `payments`).  
+   - Example: `sdk/src/payments/v2/custom/codecs/refund_codec.ts` → `@example/payments`.
 
-3. **Priority 3 (Core Team):**  
-   If any directory component is `generated`, `v2`, or `models` (at any depth), the file belongs to `@example/core`.  
-   *Example:* `sdk/src/orders/v1/generated/models/dispatch.ts` → `@example/core`.
+2. **Quality Team**  
+   - If the path starts with `sdk/tests/`.  
+   - Example: `sdk/tests/payments/v2/custom/codecs/refund_codec.test.ts` → `@example/quality`.  
+   - **Exception:** If the path contains `generated`, `v2`, or `models`, the team may override this rule (see below).
 
-4. **Default (SDK-Tooling Team):**  
-   If none of the above conditions are met, the file belongs to `@example/sdk-tooling`.  
-   *Example:* `sdk/src/orders/v1/custom/codecs/dispatch_codec.py` → `@example/sdk-tooling`.
+3. **SDK-Tooling Team**  
+   - If the path contains `generated` (at any depth) **and** the path is in `src/`.  
+   - Example: `sdk/src/payments/v1/generated/models/refund.py` → `@example/sdk-tooling`.  
+   - **Note:** If the path contains `v2` or `models`, it may still fall under this team if the `generated` directory is present.
 
----
+4. **Core Team**  
+   - If the path contains `models` (at any depth) **and** the path is in `src/`.  
+   - Example: `sdk/src/orders/v1/generated/models/dispatch.ts` → `@example/core`.  
+   - **Note:** This rule may conflict with `generated` or `v2` directories, requiring further context.
 
-### **Unresolved Alternatives**
-- **Ambiguity in `generated`/`v2`/`models`**: Files in `generated` directories might sometimes belong to `@example/sdk-tooling` (e.g., H04). However, the pattern of `generated` directories consistently aligns with `@example/core` in most cases.  
-- **Edge Cases**: Files in `sdk/tests/` with `generated` or `models` (e.g., H10) are labeled `@example/quality`, suggesting that `tests` takes precedence over `generated`/`models` in this context.  
+**Unresolved Alternatives:**  
+- **Conflicts with `v2` and `models`:** Some paths (e.g., `sdk/src/payments/v2/generated/models/refund.py`) are classified under `@example/sdk-tooling` or `@example/core`, but the exact rule for prioritizing `v2` or `models` is unclear.  
+- **Testing Paths:** Paths in `tests/` may occasionally fall under `@example/sdk-tooling` or `@example/core` if they include `v2` or `models`, but this is not consistently documented.  
+- **Generated Directories:** The presence of `generated` in `src/` paths consistently maps to `@example/sdk-tooling`, but this may override other rules like `models`.
 
-This skill leverages the hierarchy of conditions (payments > tests > generated/v2/models) and defaults to `@example/sdk-tooling` for unclassified paths.
+**Guidance:**  
+- Prioritize the **Payments** and **Quality** teams for paths in `src/payments/` and `tests/`, respectively.  
+- Use **SDK-Tooling** for paths with `generated` in `src/`.  
+- Use **Core** for paths with `models` in `src/`.  
+- Resolve conflicts by checking for `v2` or `models` in paths with `generated` or `models`.  
+
+This skill leverages the observed patterns in the data, but some edge cases remain ambiguous.

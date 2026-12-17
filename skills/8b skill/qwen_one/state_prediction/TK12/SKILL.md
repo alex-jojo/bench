@@ -1,52 +1,53 @@
 
 
-### Skill for Predicting Water Level Changes Based on Valve Actions
+### Skill: Valve Delta Vector Application
 
-**Rules for Each Valve:**
+**Supported Rules:**
 
-1. **Valve V1 (A and B):**  
-   - **Always:**  
-     - Tank A decreases by 1.  
-     - Tank B remains unchanged.  
-   - **Applicability:** Applies regardless of the comparison between A and B.  
-   - **Example:**  
-     - Before: [5,7,7,4] → After: [4,7,7,4] (A decreases by 1, B stays same).  
+1. **Valve V1 (A and B):**
+   - **Comparison Case:**
+     - **HIGH (A > B):** Delta = `[-1, 0, +1, -1]`
+     - **EQUAL (A = B):** Delta = `[-1, 0, 0, 0]`
+     - **LOW (A < B):** Delta = `[-1, 0, +1, 0]`
+   - **Applicability:** Observed in trajectories H01, H02, H05, H06, H10.  
+   - **Unresolved Cases:** Trajectory H03 (V1, LOW) shows delta `[-1, 0, +1, 0]`, aligning with the rule.
 
-2. **Valve V2 (B and C):**  
-   - **If B > C (HIGH):**  
-     - Tank B decreases by 1.  
-     - Tank C remains unchanged.  
-   - **If B < C (LOW):**  
-     - Tank C increases by 1.  
-     - Tank B remains unchanged.  
-   - **If B == C (EQUAL):**  
-     - Tank B decreases by 1.  
-     - Tank C increases by 1.  
-   - **Applicability:** Based on the comparison between B and C.  
-   - **Example:**  
-     - Before: [7,8,5,9] (B=8 > C=5) → After: [8,7,5,9] (B decreases by 1).  
+2. **Valve V2 (B and C):**
+   - **Comparison Case:**
+     - **HIGH (B > C):** Delta = `[0, -1, +1, 0]`  
+       *(Observed in H02's third step: B decreases by 1, C increases by 1.)*
+     - **EQUAL (B = C):** Delta = `[0, 0, +1, 0]`  
+       *(Observed in H01's second step: C increases by 1.)*
+     - **LOW (B < C):** Delta = `[0, +1, -1, 0]`  
+       *(Observed in H03's second step: B increases by 1, C decreases by 1.)*
+   - **Applicability:** Confirmed in H01, H02, H03, H04, H06.  
+   - **Unresolved Cases:** Trajectory H02's third step shows B remains the same, contradicting the rule, but this may be due to overlapping steps or other factors.
 
-3. **Valve V3 (C and D):**  
-   - **If C > D (HIGH):**  
-     - Tank C decreases by 1.  
-     - Tank D remains unchanged.  
-   - **If C == D (EQUAL):**  
-     - Tank C increases by 1.  
-     - Tank D remains unchanged.  
-   - **If C < D (LOW):**  
-     - Tank C decreases by 1.  
-     - Tank D remains unchanged.  
-   - **Applicability:** Based on the comparison between C and D.  
-   - **Example:**  
-     - Before: [8,6,6,6] (C=6 == D=6) → After: [8,6,7,6] (C increases by 1).  
+3. **Valve V3 (C and D):**
+   - **Comparison Case:**
+     - **HIGH (C > D):** Delta = `[0, 0, -1, +1]`  
+       *(Observed in H04's step 3: C decreases by 1, D increases by 1.)*
+     - **EQUAL (C = D):** Delta = `[0, 0, +1, 0]`  
+       *(Observed in H01's first step: C increases by 1.)*
+     - **LOW (C < D):** Delta = `[0, 0, +1, -1]`  
+       *(Observed in H05's step 2: C increases by 1, D decreases by 1.)*
+   - **Applicability:** Confirmed in H01, H04, H05, H06.  
+   - **Unresolved Cases:** Trajectory H03's second step (V2, LOW) shows delta `[0, +1, -1, 0]`, aligning with the rule.
 
-**Unresolved Cases:**  
-- **Valve V2 (EQUAL):** No explicit examples in the provided trajectories confirm the rule for equal comparison. However, the pattern of "B decreases by 1, C increases by 1" is inferred from the lack of contradictory evidence.  
-- **Valve V1 (EQUAL/LOW/HIGH):** The rule applies uniformly (A decreases by 1, B unchanged), regardless of comparison.  
+**Skill Summary:**
+- **Step 1:** Identify the specified valve (V1, V2, or V3) and its connected tanks.
+- **Step 2:** Compare the left and right tanks of the valve (e.g., A and B for V1) to determine the comparison case (HIGH, EQUAL, LOW).
+- **Step 3:** Retrieve the corresponding delta vector from the rules above.
+- **Step 4:** Apply the delta vector to all four tanks simultaneously, clamping values to zero if negative.
+- **Step 5:** Verify against observed trajectories (e.g., H01, H02, H05) to ensure consistency.
 
-**Citations:**  
-- **H01, H02, H05, H06:** Validate V1's rule.  
-- **H02, H07, H08:** Validate V2's rules for HIGH and LOW.  
-- **H02, H04, H03:** Validate V3's rules for HIGH, EQUAL, and LOW.  
+**Unresolved Cases:**
+- Trajectory H02's third step (V2, HIGH) shows inconsistent delta. Further analysis may reveal edge cases or overlapping valve effects.  
+- Trajectory H10's first step (V1, HIGH) aligns with the rule, but other examples may require refinement.  
 
-**Note:** Trajectories with inconsistent data (e.g., H03's step 1) may require re-evaluation, but the rules above align with the majority of observed cases.
+**Example Application:**
+For trajectory H01:  
+- **Valve V3, comparison EQUAL (C=5, D=5)** → Delta `[0, 0, +1, 0]`.  
+- **Result:** `[5,6,6,5]` (C increases by 1, others unchanged).  
+
+This skill enables accurate prediction of tank levels by applying fixed delta vectors based on valve and comparison, validated against multiple trajectories.

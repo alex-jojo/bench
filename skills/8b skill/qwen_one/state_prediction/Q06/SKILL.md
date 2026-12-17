@@ -1,25 +1,34 @@
 
 
-### Skill: Color-Position Swapping Rule
+### Skill: Rearrangement Rules for K1, K2, K3 Based on Card Position Cases
 
-**Supported Rules**  
-When pressing a key (K1, K2, or K3) for a specific color (G, B, or R):  
-- **Both cards in the left half (positions 1–3):** Move them to the right half (positions 4–6).  
-- **Both cards in the right half (positions 4–6):** Move them to the left half (positions 1–3).  
-- **Split (one card in left, one in right):** Swap their positions (e.g., move the left card to the right and vice versa).  
+**Supported Rules:**
+1. **For K1 (Green):**
+   - **Both Left (positions 1–3):** Move the two cards to the right half (positions 4–6) in the order they appear.
+   - **Both Right (positions 4–6):** No change.
+   - **Split (one in left, one in right):** Move the left card to position 2 and the right card to position 5.
 
-**Applicability**  
-This rule applies to all trajectories where the key's action changes the positions of the two cards of the same color. It is consistent with the following examples:  
-- **H01 (K2 - Blue):** Blue cards (positions 3 and 4, split) are moved to positions 2 and 3 (left half).  
-- **H03 (K1 - Green):** Green cards (positions 5 and 6, right half) are moved to positions 4 and 5 (left half).  
-- **H06 (K3 - Red):** Red cards (positions 2 and 5, split) are swapped to positions 2 and 5 (no change in this case, but the rule applies to split positions).  
+2. **For K2 (Blue):**
+   - **Both Left (positions 1–3):** Move the two cards to the right half (positions 4–6) in the order they appear.
+   - **Both Right (positions 4–6):** No change.
+   - **Split (one in left, one in right):** Move both cards to the left half (positions 2 and 3), maintaining their original relative order.
 
-**Unresolved Cases**  
-- **H03 (K1 - Green):** The green cards remain in the right half after pressing K1, which contradicts the rule. This may indicate an exception or additional context (e.g., the goal state requires specific ordering).  
-- **H05 (K3 - Red):** Red cards (positions 2 and 6, split) are not swapped, suggesting potential variability in the rule's application.  
+3. **For K3 (Red):**
+   - **Both Left (positions 1–3):** Move the two cards to the right half (positions 4–6) in the order they appear.
+   - **Both Right (positions 4–6):** No change.
+   - **Split (one in left, one in right):** Move the left card to position 2 and the right card to position 5.
 
-**Citations**  
-- Trajectory **H01** and **H03** demonstrate the rule for left/right half movements.  
-- Trajectory **H06** shows the rule for split positions.  
+**Applicability:**
+- These rules are derived from observed patterns in trajectories (e.g., H01, H03, H05, H09) where key presses altered the queue based on the color's position case. For example:
+  - **K2 in H01 (split):** B cards moved from positions 3 and 4 to 2 and 3.
+  - **K3 in H09 (split):** R cards moved from positions 2 and 4 to 3 and 4.
+  - **K1 in H03 (both right):** G cards remained in positions 5 and 6.
 
-This skill provides a reusable strategy for rearranging the queue by leveraging the color-position relationship, but exceptions may require further refinement.
+**Unresolved Cases:**
+- **Ambiguity in Split Scenarios:** The exact position shifts for split cases (e.g., K1's split rule) may vary slightly depending on the initial queue. Further observations are needed to confirm consistency across all instances. 
+
+**Citations:**
+- Trajectory H01: K2 split → left cards moved to positions 2 and 3.
+- Trajectory H03: K3 split → left card moved to position 3, right to 4.
+- Trajectory H05: K2 both left → moved to positions 2 and 4.
+- Trajectory H09: K3 split → left card moved to position 3, right to 5.

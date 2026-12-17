@@ -1,23 +1,32 @@
 
 
-### Skill: Card Rearrangement Based on Color Case
+### Skill: Rearrangement Rules for Keys K1, K2, K3
 
-**Supported Rules**  
-When pressing a key (K1: R, K2: B, K3: G), determine the case of the two cards of that color:  
-- **BOTH_LEFT**: Swap the two cards.  
-- **BOTH_RIGHT**: Swap the two cards.  
-- **SPLIT**: Move the **rightmost** card to the right half (position 6) and leave the left card in the left half.  
+**Supported Rules:**
 
-**Applicability**  
-This rule applies when the two cards of the color are in the same half (BOTH_LEFT/BOTH_RIGHT) or split (one in each half). The same key and case always use the same rearrangement rule.  
+1. **K1 (Red):**  
+   - **Action:** Swap the two Red cards in the queue.  
+   - **Applicability:** Always swap the two Red cards, regardless of their positions.  
+   - **Example:** In `H01`, pressing K1 swaps R4 (position 1) and R8 (position 4).  
 
-**Unresolved Cases**  
-- **Ambiguity in SPLIT Behavior**: In some trajectories (e.g., H01, H03), the split case resulted in swapping cards, while in others (e.g., H03), the right card was moved to the right half. This suggests potential variations in behavior for different keys or cases, which require further observation.  
+2. **K2 (Blue):**  
+   - **Action:**  
+     - **If split (SPLIT):** Swap the two Blue cards.  
+     - **If both in same half (BOTH_LEFT or BOTH_RIGHT):** Move the **later** Blue card to the end of the queue.  
+   - **Applicability:** Depends on the positions of the two Blue cards.  
+   - **Example:**  
+     - In `H01` (SPLIT), pressing K2 swaps B7 (position 3) and B2 (position 6).  
+     - In `H02` (BOTH_RIGHT), pressing K2 moves B12 (position 6) to position 5.  
 
-**Citations**  
-- **BOTH_LEFT Swap**: H01 (R cards in positions 1 and 3 swapped to 1 and 3).  
-- **BOTH_RIGHT Swap**: H01 (G cards in positions 4 and 5 swapped to 4 and 5).  
-- **SPLIT Right Card Movement**: H03 (G card at position 2 moved to position 6).  
-- **SPLIT Swap**: H01 (B cards in positions 3 and 6 swapped to 3 and 6).  
+3. **K3 (Green):**  
+   - **Action:** Swap the two Green cards in the queue.  
+   - **Applicability:** Always swap the two Green cards, regardless of their positions.  
+   - **Example:** In `H03`, pressing K3 swaps G16 (position 1) and G62 (position 2).  
 
-**Note**: The skill assumes consistent rules for each key and case. Unresolved variations may require additional trajectories for refinement.
+**Unresolved Cases:**  
+- **K2 (Blue) in BOTH_RIGHT:** When both Blue cards are in the second half (positions 4–6), the rule to move the later card to the end may not consistently apply (e.g., `H02` shows movement to position 5 instead of 6). Further observations are needed to confirm the exact behavior.  
+
+**Citations:**  
+- `H01`, `H02`, `H03`, `H06`, `H07`, `H09`, `H12`, `H15`, `H16`, `H19`, `H20` provide evidence for the rules.  
+
+**Note:** This skill assumes that the "later" card in the same half is the one further to the right. Adjustments may be required for edge cases.

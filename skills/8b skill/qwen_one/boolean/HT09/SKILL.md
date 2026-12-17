@@ -1,27 +1,24 @@
 
 
-**Skill for Hotel Selection:**
-
-1. **Priority Rule (a > b > c):**  
-   - **First Check:** If the first meeting starts **strictly before 09:00** (a = true), select **Songting Hotel**.  
-   - **Second Check:** If the lead guest arrives via **train** (b = true), select **Qinglan Hotel**.  
-   - **Third Check:** If the stay includes **three or more consecutive nights** (c = true), select **Yunbo Hotel**.  
-   - **Default:** If none of the above apply, select **Hechuan Hotel**.
-
-2. **Unresolved Alternatives:**  
-   - Cases where **a = true** but the correct hotel is not **Songting** (e.g., H03) suggest additional factors (e.g., arrival time, number of people) may influence the choice.  
-   - **Train arrival (b)** sometimes maps to **Yunbo** (e.g., H07) or **Qinglan** (e.g., H01), requiring further refinement.  
-   - **Three-night stays (c)** often map to **Yunbo**, but exceptions exist (e.g., H18).  
+```markdown
+## Skill: Hotel Selection Based on Meeting Time, Arrival Method, and Stay Duration
 
 **Guidance:**  
-- Prioritize **a** (meeting time) first.  
-- Use **b** (train arrival) as a secondary condition.  
-- Apply **c** (night count) only if a and b are false.  
-- Default to **Hechuan** when all conditions fail, but verify for edge cases.  
+Prioritize conditions in the order of **a (meeting before 09:00)**, **d (arrival after 22:00)**, **b (train arrival)**, and default to **Hechuan Hotel** if none apply.  
 
-**Example Mapping:**  
-- **H01:** a = false, b = true → **Qinglan Hotel** (correct).  
-- **H02:** a = true → **Songting Hotel** (correct).  
-- **H03:** a = true → **Songting Hotel** (incorrect, suggesting additional constraints).  
-- **H07:** a = true, b = true → **Yunbo Hotel** (correct, overriding a).  
-- **H18:** c = true → **Hechuan Hotel** (correct, overriding a and b).
+**Unresolved Alternatives:**  
+- Conflicts arise when multiple conditions overlap (e.g., meeting before 09:00 and arrival after 22:00).  
+- Exceptions exist for stays of 3 nights (c) or first visits (e), which may override default logic.  
+
+**Rule Mapping:**  
+1. **If `a` is true (meeting before 09:00):** Select **Songting Hotel**.  
+2. **Else if `d` is true (arrival after 22:00):** Select **Qinglan Hotel**.  
+3. **Else if `b` is true (train arrival):** Select **Yunbo Hotel**.  
+4. **Default:** Select **Hechuan Hotel**.  
+
+**Supporting Trajectories:**  
+- H01, H02, H05, H11 (a → Songting).  
+- H01, H04, H12, H19 (d → Qinglan).  
+- H07, H12, H17 (b → Yunbo).  
+- H18, H20 (default → Hechuan).  
+```

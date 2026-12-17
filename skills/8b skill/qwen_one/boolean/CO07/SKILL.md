@@ -1,20 +1,12 @@
 
 
-Based on the historical submissions, the team ownership is determined by the following priority rules:
+Based on the historical submissions and the observed patterns, the skill to determine the team ownership is as follows:
 
-1. **Generated Files**: If the path contains the directory `generated` at any depth, the team is **@example/core**.
-2. **Payments Directories**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, the team is **@example/payments**.
-3. **Custom/Codecs**: If the path contains `custom` or `codecs` in the directory structure (excluding `generated`), the team is **@example/quality**.
-4. **Default**: If none of the above conditions apply, the team is **@example/sdk-tooling**.
+**Skill:**  
+If the path is in the `payments` directory (a), the team is `@example/payments`. If the path is in `sdk/tests/` and contains `generated`, `v2`, or `models` (c, d, e), the team is `@example/sdk-tooling`. If the path is in `sdk/tests/` without these directories, the team is `@example/quality`. For all other cases, the team is `@example/core`.
 
-**Unresolved Alternatives**:  
-- The presence of `models` in the path sometimes conflicts with other conditions (e.g., `sdk/tests/payments/...` with `models` may default to core, but some cases require exceptions).  
-- The exact priority of `generated` vs. other directories (e.g., `models`, `custom`) may need further refinement.  
+**Unresolved Alternatives:**  
+- The presence of `models` in `sdk/tests/orders/` paths (e.g., H03) may occasionally override the default behavior, but this is inconsistent and requires further validation.  
+- The role of `.py` files (fact f) in determining team ownership remains ambiguous, as no clear pattern emerged from the examples.  
 
-**Instance-Specific Guidance**:  
-- Prioritize `generated` files as core.  
-- Use `payments` directories for payments.  
-- Default to quality for `custom`/`codecs` in test directories.  
-- Reserve `sdk-tooling` for paths not matching the above.  
-
-This skill leverages directory structure and file naming patterns to map paths to teams, with `generated` and `payments` directories taking precedence.
+This skill aligns with the majority of cases, though exceptions like H03 suggest potential edge cases that need additional refinement.

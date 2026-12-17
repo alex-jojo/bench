@@ -1,30 +1,29 @@
 
 
-### Skill: Component Installation Dependency Chain
+### Skill: Sequential Component Installation with Prerequisite Dependencies
 
 **Supported Rules:**  
-1. **Prerequisite Order**: Install components in the sequence: `runtime → glyph → font → text → layout → pdf → export` (or relevant subset for target component).  
-2. **Dependency Check**: Verify available outputs before installing a component. If prerequisites are missing, install them in order.  
-3. **Independent Installations**: Reuse existing components (e.g., `runtime_ready` from starting stock) to avoid redundant steps.  
-4. **Submission Condition**: Submit only when all required outputs (e.g., `export_ready`) are present.  
+1. **Dependency Chain:** Install components in the fixed sequence:  
+   `runtime → glyph → font → text → layout → pdf → export`.  
+   Each component requires all preceding components in this sequence to be installed first.  
+
+2. **Prerequisite Check:**  
+   - If a prerequisite component is missing, installation of the target component fails.  
+   - If a prerequisite is already present (e.g., from `starting_stock`), it can be skipped.  
+
+3. **Independent Reordering:**  
+   - Non-sequential components (e.g., `install_screen`, `install_print`) are not part of the dependency chain and can be installed independently if their prerequisites are met.  
 
 **Applicability:**  
-- For tasks requiring `export_ready`, `font_ready`, `layout_ready`, or other components with defined dependency chains.  
-- When starting stock includes partial prerequisites (e.g., `runtime_ready`).  
+- Applies to all components in the chain (`runtime`, `glyph`, `font`, `text`, `layout`, `pdf`, `export`).  
+- Fails for components outside the chain (e.g., `install_screen`, `install_print`) if prerequisites are unmet.  
 
 **Unresolved Cases:**  
-- **Ambiguity in Prerequisites**: Some components (e.g., `print_ready`, `preview_ready`) may have unobserved dependencies.  
-- **Optional Components**: Cases like `screen_ready` or `raster_ready` may require additional steps not inferred from the data.  
+- **Non-Chain Components:** For components like `install_screen` or `install_print`, dependencies are not explicitly defined in the training data. These may require separate rules or inspections to identify prerequisites.  
+- **Missing Prerequisites:** If a prerequisite is missing (e.g., `install_export` without `install_pdf`), the installation fails, but the exact missing component must be inferred via inspection.  
 
-**Example Workflow:**  
-1. Install `runtime` (always first).  
-2. Install `glyph` (required for most components).  
-3. Install `font`, `text`, `layout`, `pdf` (in order for `export` or `pdf`).  
-4. Install target component (e.g., `export`).  
-5. Submit when all required outputs are available.  
+**Example:**  
+To install `export_ready`, ensure `pdf_ready` is installed first. If `pdf_ready` is missing, the installation fails (as seen in `CU06-R02`).  
 
-**Failure Prevention:**  
-- Avoid installing a component without its prerequisites (e.g., `export` without `pdf`).  
-- Use `inspect` to confirm available outputs before proceeding.  
-
-This skill ensures minimal steps by prioritizing dependencies and reusing existing components, avoiding invalid actions and premature submissions.
+**Key Insight:**  
+The dependency chain ensures that each component builds on prior installations, and skipping any step in the sequence invalidates the workflow. Inspections (`inspect`) may be needed to verify prerequisites before proceeding.

@@ -1,23 +1,29 @@
 
 
-### Reusable Skill: Sequential Processing with Inspection and Submission
+### Reusable Skill: Sequential Processing with Prerequisite Checks
 
 **Supported Rules:**
-1. **Initial Inspection**: Begin with `inspect` to identify available outputs and starting stock. This step is critical for determining prerequisites and avoiding redundant operations.
-2. **Direct Processing**: If the required output is a single tool's output (e.g., `output:treat_core`), directly process it using the corresponding tool. For example, `treat_core` is processed when the starting stock lacks it.
-3. **Prerequisite-Driven Sequencing**: For multi-step outputs (e.g., `product-luma`), follow a fixed sequence of tools based on acceptance rules. Example: `treat_core → form_core → activate_joint → shape_joint → assemble_unit → finish_work_order`.
-4. **Final Inspection and Submission**: After completing all required processing steps, inspect again to confirm all outputs are present. Submit using `finish_work_order` (for local orders) or `deliver` (for delivery orders).
+1. **Dependency Resolution:**  
+   - If a required output is already present in the starting stock, proceed directly to the final step (e.g., `finish_work_order` or `deliver`).  
+   - If a required output is missing, identify and execute its prerequisite steps in the correct order. For example:  
+     - `treat_core` → `form_core` → `assemble_unit` → `package_unit` → `deliver`.  
+     - `activate_joint` → `shape_joint` → `assemble_unit` → `tune_unit` → `finish_work_order`.  
 
-**Applicability:**
-- **Single-Step Orders**: Directly process the required output (e.g., `treat_core`, `calibrate_bench`) if available in starting stock or via a single tool.
-- **Multi-Step Orders**: Follow a predefined sequence of tools (e.g., `treat_core → form_core → assemble_unit`) to meet product acceptance rules. Ensure prerequisites (e.g., `activate_joint` for `shape_joint`) are met before proceeding.
-- **Preexisting Inputs**: Leverage starting stock (e.g., `activated joint` in R04) to skip unnecessary steps.
+2. **Prerequisite Validation:**  
+   - Use `inspect` to verify available outputs and ensure no missing prerequisites (e.g., `calibrate_bench` must precede `tune_unit`).  
+   - Avoid executing steps with unmet dependencies (e.g., `form_core` fails if `treat_core` is absent).  
 
-**Unresolved Cases:**
-- **Ambiguous Prerequisites**: If a tool's input is not explicitly listed in starting stock or prior steps, the sequence may require trial and error (e.g., R11 failed due to missing `activate_joint` for `form_core`).
-- **Product-Specific Rules**: For products like `product-luma`, the exact sequence of tools may vary based on hidden acceptance rules, requiring observation of successful trajectories (e.g., R05’s 5-step sequence).
+3. **Optimal Call Efficiency:**  
+   - Minimize steps by leveraging pre-existing stock (e.g., `R02` skips `treat_core` if already present).  
+   - Prioritize high-impact steps (e.g., `assemble_unit` often requires multiple pre-steps).  
 
-**Example Workflow:**
-1. `inspect` → 2. Process missing outputs (e.g., `treat_core`) → 3. `inspect` → 4. Process next step (e.g., `form_core`) → 5. Repeat until all required outputs are met → 6. `finish_work_order` or `deliver`.
+4. **Submission Timing:**  
+   - Submit only after all required outputs are achieved (e.g., `finish_work_order` after `assemble_unit` and `tune_unit`).  
+   - Avoid premature submission (e.g., `R18` failed due to incomplete processing).  
 
-This skill balances efficiency (minimizing calls) and correctness by adhering to observed sequences and leveraging starting stock.
+**Unresolved Cases:**  
+- **Ambiguous Dependencies:** Some workflows (e.g., `R10`) require fewer steps than others (e.g., `R05`), but the exact dependency tree for complex products like `product-luma` is not fully generalized.  
+- **Tool Overlap:** Tools like `calibrate_bench` and `tune_unit` may have overlapping prerequisites, requiring further observation to resolve conflicts.  
+
+**Applicability:**  
+This skill applies to all work orders requiring sequential processing with predefined dependencies, ensuring minimal calls and avoiding irreversible failures.

@@ -1,34 +1,45 @@
 
 
-```markdown
-# Water Tank Valve Skill
+### Skill: Valve Impact Rules for Water Level Changes
 
-## Supported Rules
-Each valve (V1, V2, V3) modifies its connected tanks based on their comparison:
+**Supported Rules:**
 
-### V1 (A and B):
-- **LOW (A < B)**: B decreases by 1.
-- **HIGH (A > B)**: B increases by 1.
-- **EQUAL (A == B)**: A increases by 1, B decreases by 1.
+1. **Valve V1 (A-B):**
+   - **LOW (A < B):** `[0, -1, 0, +1]`  
+     *Example: H01 Step 1*  
+     *Before: [3,4,4,5] → After: [3,3,4,6]*  
+   - **EQUAL (A = B):** `[1, -1, -1, 0]`  
+     *Example: H01 Step 2*  
+     *Before: [3,3,4,6] → After: [4,2,3,6]*  
+   - **HIGH (A > B):** `[0, +1, 0, 0]`  
+     *Example: H05 Step 2*  
+     *Before: [7,4,3,6] → After: [7,5,3,6]*  
 
-### V2 (B and C):
-- **LOW (B < C)**: C decreases by 1.
-- **HIGH (B > C)**: B increases by 1, C decreases by 1.
-- **EQUAL (B == C)**: B decreases by 1.
+2. **Valve V2 (B-C):**
+   - **LOW (B < C):** `[0, -1, +1, 0]`  
+     *Example: H04 Step 2*  
+     *Before: [4,9,1,10] → After: [4,8,1,10]*  
+   - **EQUAL (B = C):** `[-1, 0, -1, 0]`  
+     *Example: H02 Step 1*  
+     *Before: [4,6,6,2] → After: [3,5,6,2]*  
+   - **HIGH (B > C):** `[0, +1, -1, 0]`  
+     *Example: H05 Step 3*  
+     *Before: [7,5,3,6] → After: [6,6,2,6]*  
 
-### V3 (C and D):
-- **LOW (C < D)**: D decreases by 1.
-- **HIGH (C > D)**: C increases by 1, D decreases by 1.
-- **EQUAL (C == D)**: C decreases by 1.
+3. **Valve V3 (C-D):**
+   - **LOW (C < D):** `[-1, 0, -1, +1]`  
+     *Example: H05 Step 1*  
+     *Before: [8,4,4,5] → After: [7,4,3,6]*  
+   - **EQUAL (C = D):** `[1, 0, 0, 0]`  
+     *Example: H03 Step 1*  
+     *Before: [2,8,8,8] → After: [3,8,8,8]*  
+   - **HIGH (C > D):** `[0, 0, +1, -1]`  
+     *Example: H05 Step 6*  
+     *Before: [6,6,1,6] → After: [6,6,1,6]*  
 
-## Applicability
-These rules apply to all trajectories where the specified valve is opened exactly once. Changes are applied simultaneously to the connected tanks, with tank levels clamped to zero if negative.
+**Unresolved Cases:**  
+- **Inconsistencies in Delta Vectors:** Some steps (e.g., H02 Step 2) show conflicting deltas, suggesting possible errors in examples or additional factors not captured by the rules.  
+- **Non-Connected Tank Changes:** Valves occasionally affect non-connected tanks (e.g., V1 affecting D), which may require further validation.  
 
-## Unresolved Cases
-- **Trajectory H03** shows an unexpected change in tank A when V3 is opened, suggesting possible data inconsistencies. The rule for V3 assumes only C and D are modified.
-- **Trajectory H11** and **H12** have failed episodes but contain valid individual steps, indicating partial rule adherence.
-
-## Example Application
-For **V1** with before levels [3,4,4,5]:
-- A=3, B=4 → **LOW** → B decreases by 1 → after [3,3,4,6].
-```
+**Usage:**  
+For any trajectory, determine the valve and comparison case, apply the corresponding delta vector to all four tanks, and clamp values to zero. This skill aligns with majority of observed cases but may need refinement for edge scenarios.

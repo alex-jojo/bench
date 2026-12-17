@@ -1,22 +1,26 @@
 
 
-### Reusable Skill: Sequential Processing with Dependency Checks and Final Submission
+### Reusable Skill: Sequential Processing with Inspection and Submission
 
-**Supported Rules:**  
-1. **Initial Inspection:** Begin with `inspect` to identify available outputs and starting stock.  
-2. **Prerequisite-Driven Processing:** Execute processing steps only if their prerequisites are met (e.g., `form_core` requires `treat_core` if not already present).  
-3. **Ordered Execution:** Perform required operations in a sequence that aligns with product acceptance rules (e.g., `form_core` → `assemble_unit` → `calibrate_bench` → `package_unit` for delivery).  
-4. **Final Validation:** After completing all required outputs, use `inspect` to confirm completeness, then submit via `finish_work_order` or `deliver` based on the target.  
+**Supported Rules:**
+1. **Initial Inspection:** Begin by using the `inspect` tool to determine the current state of available outputs and prerequisites. This ensures awareness of starting stock and existing outputs.
+2. **Prerequisite-Driven Processing:** Execute required processing steps in the order dictated by dependencies. For example:
+   - If the target is `output:treat_core`, directly run `treat_core` if no prerequisites are missing.
+   - If the target requires multiple steps (e.g., `product-luma`), sequence steps like `form_core`, `assemble_unit`, and `finish_work_order` based on observed dependencies.
+3. **Final Submission:** After achieving the required outputs, use the appropriate submission tool (`finish_work_order` or `deliver`) to end the work order.
 
-**Applicability:**  
-- **Local Orders:** Use `finish_work_order` once the target output (e.g., `output:treat_core`) is achieved.  
-- **Product Delivery:** Chain steps like `assemble_unit`, `calibrate_bench`, `package_unit`, and `deliver` to meet delivery acceptance rules.  
+**Applicability:**
+- **Valid for:** Work orders with clear target outputs (e.g., `output:form_core`, `product-delivered`) and starting stock that may include pre-existing outputs (e.g., `treated_core`).
+- **Avoids:** Skipping prerequisites (e.g., attempting `form_core` without `treated_core`), which leads to failures (observed in R11, R12).
 
-**Unresolved Cases:**  
-- **Parallel Dependencies:** If multiple steps could be reordered (e.g., `tune_unit` vs. `calibrate_bench`), the skill assumes linear execution based on observed trajectories.  
-- **Missing Prerequisites:** If a step fails due to missing inputs (e.g., `form_core` without `treat_core`), the skill does not handle retries or alternative paths, as seen in failed trajectories (e.g., R11, R12).  
+**Unresolved Cases:**
+- **Ambiguity in Multi-Step Products:** For complex products (e.g., `product-luma`), the exact sequence of steps may vary based on starting stock (e.g., R05 vs. R18). Further observation is needed to generalize step orderings.
+- **Counterexamples:** Failed trajectories (e.g., R18, R19) highlight the need to validate intermediate outputs before submission, but the skill assumes successful processing steps are followed correctly.
 
-**Example Workflow:**  
-1. `inspect` → 2. Process missing steps (e.g., `treat_core`, `form_core`) → 3. `inspect` → 4. Submit via `finish_work_order` or `deliver`.  
+**Example Workflow:**
+1. `inspect` → Confirm available outputs (e.g., `treated_core`).
+2. `form_core` → Produce `form_core` using `treated_core`.
+3. `assemble_unit` → Assemble components.
+4. `finish_work_order` → Submit final product.
 
-This skill prioritizes dependency validation and sequential execution to minimize errors while adhering to resource constraints.
+This skill ensures minimal calls by prioritizing required steps and avoiding redundant operations.

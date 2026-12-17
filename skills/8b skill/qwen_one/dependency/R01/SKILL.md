@@ -1,41 +1,37 @@
 
 
-### Reusable Skill: **Target-Specific Toolchain Execution with Dependency Checks**
+### Reusable Skill: **Group Expansion and Mapping Workflow**
 
-#### **Supported Rules**
-1. **Direct Mapping Rule**  
-   - **If** the required output is `period_expanded`, `store_expanded`, `account_expanded`, or `dictionary_attached`, **use** the corresponding tool:  
-     - `expand_period` → `period_expanded`  
-     - `expand_store` → `store_expanded`  
-     - `expand_account` → `account_expanded`  
-     - `load_dictionary` → `dictionary_attached`  
-   - **Applicability**: Trajectories like **R01**, **R02**, **R03**, **R04** directly use these tools for their required outputs.  
-   - **Unresolved Case**: If the starting stock already includes the output (e.g., `dictionary_attached` in R04), avoid redundant steps.  
+**Supported Rules:**
+1. **Group Expansion Dependency**:  
+   - Expand the outermost required group (e.g., `period_expanded`, `store_expanded`, `account_expanded`) first.  
+   - **Applicability**: Required when the target output involves materializing a group (e.g., "Hand off the worksheet with the period key materialized").  
+   - **Counterexample**: Trajectory `R11` failed to expand `store_expanded` after missing prerequisites (e.g., `dictionary_attached`).  
 
-2. **Dependency Chain Rule**  
-   - **If** the required output is `mapped_rows`, **execute**:  
-     1. `load_dictionary` (to attach the dictionary)  
-     2. `expand_account` (to materialize source account codes)  
-     3. `map_lines` (to assign reporting lines)  
-   - **Applicability**: Trajectories like **R05**, **R06**, **R10** follow this chain.  
-   - **Unresolved Case**: If `account_expanded` is already available (e.g., from R03), skip `expand_account`.  
+2. **Dictionary Loading for Mapping**:  
+   - Load the dictionary (`load_dictionary`) before mapping lines (`map_lines`).  
+   - **Applicability**: Required for tasks involving reporting lines (e.g., "Deliver original postings with a reporting line").  
+   - **Counterexample**: Trajectory `R12` failed to load the dictionary before attempting to expand `store_expanded`.  
 
-3. **Aggregation Rule**  
-   - **If** the required output is `store_totals`, **execute**:  
-     1. `map_lines` (to generate `mapped_rows`)  
-     2. `aggregate` (to compute totals by grouping keys)  
-   - **Applicability**: Trajectories like **R07**, **R10** use this sequence.  
-   - **Unresolved Case**: If `mapped_rows` is missing, ensure prior steps (e.g., `load_dictionary`, `expand_account`) are completed.  
+3. **Aggregation After Mapping**:  
+   - Aggregate (`aggregate`) only after mapping lines (`map_lines`) and ensuring all source data is processed.  
+   - **Applicability**: Required for totals (e.g., "Deliver one signed total per period, store").  
+   - **Counterexample**: Trajectory `R17` failed to aggregate after mapping lines, leading to publication rejection.  
 
-4. **Validation Rule**  
-   - **Always** inspect the worksheet (`inspect`) before and after critical steps to confirm available outputs and avoid irreversible failures (e.g., **R11**, **R12** failures due to missing prerequisites).  
+4. **Publish Only When Ready**:  
+   - Publish (`publish`) only after all required outputs (e.g., `mapped_rows`, `store_totals`, `period_expanded`) are available.  
+   - **Applicability**: Ensures the worksheet meets the delivery requirements.  
+   - **Counterexample**: Trajectory `R18` published prematurely, resulting in rejection.  
 
-#### **Applicability and Unresolved Cases**
-- **Applicability**: Rules apply across all trajectories where the required output is explicitly defined (e.g., `period_expanded` in R01, `mapped_rows` in R05).  
-- **Unresolved Cases**:  
-  - **Order of expansions**: Some trajectories expand `period`, `store`, and `account` in sequence (e.g., R03, R08), while others prioritize different groups (e.g., R05).  
-  - **Optional steps**: Trajectories like R09 and R14 fail due to missing prerequisites (e.g., `index_accounts` not executed), highlighting the need for dependency checks.  
-  - **Publication timing**: Ensure all required outputs are present before publishing (e.g., R08’s rejected publication due to missing `mapped_rows`).  
+**Unresolved Cases**:  
+- **Order of Independent Expansions**: Trajectories like `R02` and `R08` expand `period` and `store` in parallel, but the skill assumes sequential expansion unless explicitly stated.  
+- **Prerequisite Checks**: Some trajectories (e.g., `R09`, `R14`) failed due to missing prerequisites, highlighting the need for explicit `inspect` steps to validate availability.  
 
-#### **Skill Summary**
-This skill enables efficient execution by mapping required outputs to specific tools, enforcing dependency chains, and validating intermediate states. It prioritizes minimal steps while avoiding irreversible errors through inspections and prerequisite checks. Unresolved cases (e.g., expansion order, optional steps) require further context-specific analysis.
+**Applicability**:  
+This skill works for tasks requiring group expansion, dictionary integration, and mapping/aggregation. It avoids redundant steps (e.g., re-expanding groups already in `starting_stock`) and prioritizes prerequisites to prevent irreversible failures.  
+
+**Example**:  
+For a "Store handoff" task, the workflow would be:  
+1. `expand_store` → 2. `index_accounts` → 3. `load_dictionary` → 4. `map_lines` → 5. `aggregate` → 6. `publish`.  
+
+**Note**: Adjust steps based on `starting_stock` and required output. Always use `inspect` to verify prerequisites before critical operations.

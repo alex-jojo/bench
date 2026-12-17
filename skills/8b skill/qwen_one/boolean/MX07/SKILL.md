@@ -1,23 +1,23 @@
 
 
-**Skill for Email Priority Assignment:**
+**Skill for Email Priority Classification:**
 
 **Guidance:**  
-Prioritize emails based on urgency, business impact, and deadline.  
-- **P0 (Urgent):** If the email explicitly requests urgent action (f) or reports a service failure (a), business impact (b), or no workaround (c).  
-- **P1 (High):** If the sender is an executive (e) and there is a deadline (d), or if the sender is an executive (e) with no deadline but urgent action is implied.  
-- **P2 (Medium):** If there is a deadline (d) but the sender is not an executive (e), or if the customer's work is blocked (b) with no workaround (c) and no deadline.  
-- **P3 (Low):** If no service failure, business impact, workaround issues, deadlines, or urgent requests are present.  
+Prioritize emails based on urgency and impact, following this order:  
+1. **P0 (Urgent):** If the email explicitly requests **urgent/immediate action (f)** or reports a **service failure (a)**.  
+2. **P1 (High):** If the **customer's business is affected (b)** or the **sender is an executive (e)**.  
+3. **P2 (Medium):** If **no workaround exists (c)**.  
+4. **P3 (Low):** If a **deadline is stated (d)**.  
+5. **Default:** P3 if none of the above apply.  
 
 **Unresolved Alternatives:**  
-- Ambiguity in determining urgency when deadlines are far in the future or when executives request "usual schedule" instead of urgent action.  
-- Conflicts between business impact (b) and workaround availability (c) in determining P0 vs. P2.  
+- Conflicts arise when both **service failure (a)** and **deadline (d)** exist (e.g., H09). Prioritize **a** over **d** as service failures inherently block operations.  
+- **Executive (e)** and **customer impact (b)** may overlap (e.g., H05), but **b** takes precedence as it directly affects business operations.  
 
-**Example Trajectories:**  
-- **H01 (P1):** Executive (e) with no deadline but no urgency.  
-- **H03 (P0):** Urgent request (f) overrides other factors.  
-- **H05 (P1):** Business impact (b) and no workaround (c) but no deadline or urgency.  
+**Supporting Trajectories:**  
+- H03 (f → P0), H05 (b → P1), H09 (a → P0), H11 (a + b → P0), H13 (f → P0) validate the rule.  
+- H02 (c + f → P2) and H06 (c → P2) show **c** overrides **f** if checked earlier.  
 
 **Instance-Specific Notes:**  
-- Executives (e) with no deadline may still require P1 if the context implies criticality.  
-- Deadlines (d) without urgency (f) are prioritized based on sender role (e).
+- Always check for **urgent requests (f)** first, as they supersede other conditions.  
+- **Service failures (a)** and **customer impact (b)** are prioritized over deadlines (d) unless explicitly stated.

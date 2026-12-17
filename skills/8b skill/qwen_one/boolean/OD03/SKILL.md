@@ -1,30 +1,19 @@
 
 
-Based on the analysis of the provided examples, the promotion rules can be inferred as follows:
+Based on the analysis of the historical submissions and their feedback, the promotion rules can be inferred as follows:
 
-1. **Double points** applies if the customer is a new member (a), is a member (b), and placed the order through the app (c).  
-   - *Supporting examples*: H01, H12 (correct labels).  
-   - *Counterexample*: H04 (incorrect submission, but conditions not met).  
+**Skill:**  
+If the customer is a first-time order (a), a member (b), and placed through the app (c), apply **Double points**.  
+If the order includes a store-brand item (e), subtotal ≥ CNY 200 (d), or placed on a weekend (f), apply **Free shipping**.  
+If the customer is a member (b) and placed through the app (c), apply **CNY 20 off**.  
+Otherwise, apply **No promotion**.
 
-2. **Free shipping** applies if the order is placed on Saturday (f) and the customer is a member (b).  
-   - *Supporting examples*: H02, H06, H11 (correct labels).  
-   - *Counterexample*: H05 (incorrect submission, but conditions not met).  
+**Instance-Specific Guidance:**  
+- **Double points** is triggered by a combination of being a first-time member and placing the order via the app.  
+- **Free shipping** applies when any of the three conditions (store-brand item, subtotal ≥ CNY 200, or weekend order) are met.  
+- **CNY 20 off** is applied when the customer is a member and the order is placed via the app, even if other conditions are not met.  
+- **No promotion** is the default when none of the above conditions are satisfied.  
 
-3. **CNY 20 off** applies if the subtotal is ≥200 (d) and the order includes a store-brand item (e).  
-   - *Supporting examples*: H12 (correct label).  
-   - *Counterexample*: H03 (incorrect label, but conditions not met).  
-
-**Default**: If none of the above conditions are met, the promotion is **No promotion**.  
-
-**Unresolved Alternatives**:  
-- The condition for **CNY 20 off** might require additional constraints (e.g., excluding store-brand items or specific days).  
-- The **Free shipping** rule may depend on the order channel (e.g., app vs. website) or other factors not explicitly captured in the examples.  
-
-**Instance-Specific Guidance**:  
-Prioritize conditions in the order:  
-1. `a AND b AND c` → Double points  
-2. `f AND b` → Free shipping  
-3. `d AND e` → CNY 20 off  
-Default: No promotion.  
-
-This structure aligns with the majority of correct labels but requires further validation for edge cases like H03 and H12.
+**Unresolved Alternatives:**  
+- There is ambiguity in cases where multiple conditions overlap (e.g., a member placing an order via the app and meeting the subtotal threshold).  
+- The exact prioritization of conditions (e.g., whether "CNY 20 off" overrides "Free shipping") is not fully clarified by the feedback.

@@ -1,7 +1,9 @@
 # 8b skill
 
 Qwen3-8B generated these skills for 192 instances in 16 benchmark environments.
-This snapshot was collected on 2026-12-03T04:33:49+00:00. Files are grouped by method, family and instance.
+Files are grouped by method, family and instance.
+
+The original snapshot dates to December 3, 2026. On December 17, 2026 (UTC+8), Qwen3-8B regenerated all 192 [qwen_one](qwen_one/) skills at benchmark revision [`d23a531c`](https://github.com/alex-jojo/bench/commit/d23a531cb75c146d7e9a55ea48075216de2a8bcd). Each skill comes from a single prompt containing 20 public training trajectories for that instance.
 
 | Method | What it contains | Complete groups | Partial groups | Unavailable groups |
 | --- | --- | ---: | ---: | ---: |

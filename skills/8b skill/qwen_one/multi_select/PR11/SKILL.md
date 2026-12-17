@@ -1,97 +1,100 @@
 
 
-### Reusable Skill for Supplier Application Review
+### Reusable Skill: Supplier Application Review Policy
 
-#### **Applicability Rules for Each Check**
-1. **Check A (Entity Identity)**  
-   - **Always applicable**.  
-   - *Rule*: The applicant's name must match the credential name.  
-   - *Unresolved*: No counterexamples found. Always required.
-
-2. **Check B (Account Ownership)**  
-   - **Always applicable**.  
-   - *Rule*: The applicant's entity ID must match the account owner's entity ID.  
-   - *Unresolved*: No counterexamples found. Always required.
-
-3. **Check C (Direct Settlement Documents)**  
-   - **Applicable if** `settlement_channel == "direct"`.  
-   - *Rule*: Requires verification of direct payment documents.  
-   - *Counterexample*: R04 (channel = "platform") → not applicable.  
-   - *Unresolved*: No exceptions observed.
-
-4. **Check D (Platform Payment Authorization)**  
-   - **Applicable if** `settlement_channel == "platform"`.  
-   - *Rule*: Requires platform payment authorization verification.  
-   - *Counterexample*: R02 (channel = "direct") → not applicable.  
-   - *Unresolved*: No exceptions observed.
-
-5. **Check E (Data Processing Terms)**  
-   - **Applicable if** `data_access != "none"` (i.e., "anonymous" or "personal").  
-   - *Rule*: Ensures purpose limitations, access controls, and deletion terms are present.  
-   - *Counterexample*: R01 (data_access = "none") → not applicable.  
-   - *Unresolved*: No exceptions observed.
-
-6. **Check F (Onsite Staff Credentials)**  
-   - **Applicable if** `data_access != "none"` (i.e., "anonymous" or "personal").  
-   - *Rule*: Verifies onsite staff qualifications if onsite service is required.  
-   - *Counterexample*: R01 (data_access = "none") → not applicable.  
-   - *Unresolved*: R04 (onsite_service = false, data_access = "anonymous") → applied despite onsite_service = false. *Note: This may indicate a rule dependency on data_access, not onsite_service.*
+#### **Check A: Entity Identity**  
+**Applicability Rule:** Always required.  
+**Condition:** Always applicable regardless of attributes.  
+**Evidence:** Applied in all trajectories where inspected (R02, R04, R05, R08, R10, R12, R13, R15, R18, R20).  
 
 ---
 
-#### **Procedure for Applying the Rules**
-1. **Determine Applicability**:  
-   - **Check A and B**: Always required.  
-   - **Check C**: Required if `settlement_channel == "direct"`.  
-   - **Check D**: Required if `settlement_channel == "platform"`.  
-   - **Check E and F**: Required if `data_access != "none"`.  
-
-2. **Inspect Applicable Checks**:  
-   - Perform inspections in any order, prioritizing checks with higher risk (e.g., E and F for data compliance).  
-   - Use `inspect(application_id, check_id)` to gather evidence.  
-
-3. **Submit Report**:  
-   - Include all applicable checks with findings and evidence IDs.  
-   - Use `submit_report` with findings:  
-     - `approve` if all findings are consistent.  
-     - `request_changes` if any defective findings (e.g., `onsite_qualification_invalid`).  
-
-4. **Handle Unresolved Cases**:  
-   - If multiple rules apply (e.g., `settlement_channel == "direct"` and `data_access != "none"`), prioritize checks based on risk (e.g., E and F for data compliance).  
-   - Retain unresolved conditions (e.g., Check F’s dependency on `data_access` vs. `onsite_service`).  
+#### **Check B: Account Ownership**  
+**Applicability Rule:** Always required.  
+**Condition:** Always applicable regardless of attributes.  
+**Evidence:** Applied in all trajectories where inspected (R01, R02, R03, R04, R05, R06, R07, R08, R09, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19, R20).  
 
 ---
 
-#### **Example Workflow for a New Application**
-**Application Profile**:  
-- `settlement_region`: domestic  
-- `settlement_channel`: direct  
-- `data_access`: personal  
-- `onsite_service`: true  
-- `supplier_tier`: premium  
-
-**Applicable Checks**: A, B, C, E, F.  
-**Inspection Order**: A → B → C → E → F.  
-**Report**:  
-```json
-{
-  "checks": [
-    {"check_id": "A", "finding": "consistent", "evidence_id": "V1"},
-    {"check_id": "B", "finding": "consistent", "evidence_id": "V2"},
-    {"check_id": "C", "finding": "consistent", "evidence_id": "V3"},
-    {"check_id": "E", "finding": "consistent", "evidence_id": "V4"},
-    {"check_id": "F", "finding": "onsite_qualification_invalid", "evidence_id": "V5"}
-  ],
-  "decision": "request_changes"
-}
-```  
-
-**Decision**: `request_changes` if any findings are defective (e.g., F).  
+#### **Check C: Direct Settlement Documents**  
+**Applicability Rule:** Required when `settlement_channel == "direct"` and `data_access != "none"`.  
+**Condition:**  
+- `settlement_channel` must be "direct"  
+- `data_access` must not be "none"  
+**Evidence:**  
+- Applied in R02 (direct, anonymous) and R05 (platform, anonymous) → **Conflict** (R05 contradicts).  
+- **Unresolved:** In R05, `settlement_channel` is "platform" but Check C was applied.  
+- **Conclusion:** Rule may depend on `settlement_channel == "direct"` and `data_access != "none"`, but exceptions exist (e.g., R05).  
 
 ---
 
-#### **Unresolved Cases**
-- **Check F**: Applicable based on `data_access != "none"` rather than `onsite_service`.  
-- **Check E and F**: Both depend on `data_access`, but their exact conditions (e.g., "anonymous" vs. "personal") may require further validation.  
+#### **Check D: Platform Payment Authorization**  
+**Applicability Rule:** Required when `settlement_channel == "platform"` and `data_access == "anonymous"`.  
+**Condition:**  
+- `settlement_channel` must be "platform"  
+- `data_access` must be "anonymous"  
+**Evidence:**  
+- Applied in R04 (platform, anonymous), R05 (platform, anonymous), R14 (platform, anonymous).  
+- **Conflict:** R04 and R05 show Check D applied despite `settlement_channel == "platform"` but `data_access == "anonymous"`.  
 
-This skill ensures systematic compliance checks while respecting the fixed policy and historical patterns.
+---
+
+#### **Check E: Data Processing Terms**  
+**Applicability Rule:** Required when `data_access != "none"`.  
+**Condition:**  
+- `data_access` must not be "none"  
+**Evidence:**  
+- Applied in R02 (anonymous), R03 (anonymous), R04 (anonymous), R05 (anonymous), R06 (personal), R08 (anonymous), R09 (anonymous), R10 (anonymous), R12 (anonymous), R14 (anonymous), R15 (anonymous), R16 (personal), R17 (anonymous), R19 (anonymous).  
+- **Conflict:** R07 (none) and R11 (none) had Check E applied (reward 0), indicating inapplicability.  
+
+---
+
+#### **Check F: Onsite Staff Credentials**  
+**Applicability Rule:** Required when `onsite_service == true`.  
+**Condition:**  
+- `onsite_service` must be true  
+**Evidence:**  
+- Applied in R02 (true), R03 (true), R04 (false) → **Conflict** (R04 contradicts).  
+- **Unresolved:** In R04, `onsite_service` is false but Check F was applied.  
+
+---
+
+### **Procedure for Applying the Rules**  
+1. **Inspect Checks Based on Rules:**  
+   - Always inspect **A** and **B**.  
+   - Inspect **C** if `settlement_channel == "direct"` and `data_access != "none"`.  
+   - Inspect **D** if `settlement_channel == "platform"` and `data_access == "anonymous"`.  
+   - Inspect **E** if `data_access != "none"`.  
+   - Inspect **F** if `onsite_service == true`.  
+
+2. **Handle Conflicts:**  
+   - For **C**, **D**, **F**, resolve conflicts by checking additional attributes (e.g., `supplier_tier`, `settlement_region`).  
+   - If unresolved, inspect all checks and include findings in the report.  
+
+3. **Submit Report:**  
+   - Include only applicable checks with findings and evidence IDs.  
+   - Decide **approve** if all checks pass; **request_changes** if any defects are found.  
+
+### **Unresolved Cases**  
+- **Check C:** Conflicting evidence (applied when `settlement_channel == "platform"`).  
+- **Check D:** Conflicting evidence (applied when `settlement_channel == "platform"`).  
+- **Check F:** Conflicting evidence (applied when `onsite_service == false`).  
+
+### **Final Skill**  
+```markdown
+# Supplier Application Review Policy
+
+## Applicability Rules
+- **Check A (Entity Identity):** Always required.
+- **Check B (Account Ownership):** Always required.
+- **Check C (Direct Settlement Documents):** Required if `settlement_channel == "direct"` and `data_access != "none"`.
+- **Check D (Platform Payment Authorization):** Required if `settlement_channel == "platform"` and `data_access == "anonymous"`.
+- **Check E (Data Processing Terms):** Required if `data_access != "none"`.
+- **Check F (Onsite Staff Credentials):** Required if `onsite_service == true`.
+
+## Procedure
+1. Inspect **A** and **B** always.
+2. Inspect **C**, **D**, **E**, and **F** based on their conditions.
+3. Resolve conflicts by inspecting all checks and including findings.
+4. Submit the report with applicable checks and findings.
+```

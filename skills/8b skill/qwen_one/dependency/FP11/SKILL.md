@@ -1,39 +1,34 @@
 
 
-### Reusable Skill: Floor-Plan Processing Pipeline
+### Reusable Skill: Floor and Wall Construction Workflow
 
 **Supported Rules:**  
-1. **Calibration and Assembly**:  
-   - **Rule**: If `east_metric` or `west_metric` are missing, calibrate the respective sheets first.  
-   - **Applicability**: Required for `assembled_plan` (via `stitch_sheets`).  
-   - **Counterexample**: R08 failed when `calibrate_east_sheet` was skipped due to incomplete starting stock.  
+1. **Calibration and Assembly:**  
+   - **Rule:** Begin by calibrating both east and west sheets (`calibrate_east_sheet`, `calibrate_west_sheet`) to create a unified `assembled_plan`.  
+   - **Applicability:** Required for all tasks involving coordinate alignment (e.g., `floor_slabs`, `walls_with_openings`).  
+   - **Counterexample:** Trajectory R08 failed when skipping calibration, leading to missing `west_metric`.  
 
-2. **Wall Network Construction**:  
-   - **Rule**: Extract wall axes (`extract_wall_axes`), split intersections (`split_intersections`), and weld endpoints (`weld_endpoints`) to form a coherent wall network.  
-   - **Applicability**: Mandatory for room boundary detection (`trace_rooms`).  
-   - **Counterexample**: R011 failed due to premature `resolve_door_positions` without a valid wall network.  
+2. **Axis Processing:**  
+   - **Rule:** Extract wall axes (`extract_wall_axes`), split intersections (`split_intersections`), and weld endpoints (`weld_endpoints`) to form a coherent `wall_network`.  
+   - **Applicability:** Mandatory for room boundary identification and wall structure creation.  
+   - **Counterexample:** R04 failed to trace rooms due to missing `wall_network`.  
 
-3. **Room Boundary Identification**:  
-   - **Rule**: Trace rooms (`trace_rooms`) after wall network construction to generate `room_boundaries`.  
-   - **Applicability**: Required for floor slab creation (`build_floor_slabs`) and door position resolution.  
-   - **Counterexample**: R015 failed to publish due to missing `room_boundaries` from skipped `trace_rooms`.  
+3. **Room and Structure Generation:**  
+   - **Rule:** Trace rooms (`trace_rooms`) to identify boundaries, then build floor slabs (`build_floor_slabs`) or walls (`build_wall_footprints`, `extrude_walls`).  
+   - **Applicability:** Required for delivering `floor_slabs` or `walls_with_openings`.  
+   - **Counterexample:** R02 skipped wall extrusion, resulting in incomplete `wall_solids`.  
 
-4. **Target-Specific Branching**:  
-   - **Rule**:  
-     - For **floor slabs**: Use `build_floor_slabs` after `trace_rooms`.  
-     - For **walls with openings**: Build wall footprints (`build_wall_footprints`), extrude walls (`extrude_walls`), resolve door positions (`resolve_door_positions`), and cut openings (`cut_openings`).  
-     - For **door positions**: Resolve positions after wall network and room boundaries are established.  
-   - **Applicability**: Depends on the `required_output` (e.g., `floor_slabs`, `walls_with_openings`, `door_positions`).  
-   - **Counterexample**: R02 failed publication because `walls_with_openings` was missing `door_positions`.  
+4. **Opening and Finalization:**  
+   - **Rule:** Resolve door positions (`resolve_door_positions`) and cut openings (`cut_openings`) only after walls are fully extruded.  
+   - **Applicability:** Critical for `walls_with_openings` but optional for `floor_slabs`.  
+   - **Counterexample:** R05 succeeded by including these steps, while R04 failed due to premature publication.  
 
-5. **Final Validation**:  
-   - **Rule**: Use `publish` only when all required outputs (e.g., `floor_slabs`, `walls_with_openings`, `door_positions`) are present.  
-   - **Applicability**: Ensures submission only after complete processing.  
-   - **Counterexample**: R04 rejected publication due to missing `walls_with_openings`.  
+**Unresolved Cases:**  
+- **Missing Starting Stock:** Trajectories like R08 failed when required inputs (e.g., `wall_footprints`) were absent.  
+- **Order Variability:** Some tasks (e.g., `complete_model`) require additional steps (e.g., `build_wall_footprints`) not needed for `floor_slabs`.  
 
-**Unresolved Cases**:  
-- **Variation in Starting Stock**: Trajectories like R08 and R11 failed due to incomplete initial inputs (e.g., missing `east_metric`). The skill assumes starting stock completeness unless explicitly stated.  
-- **Order of Operations**: Conflicting paths exist (e.g., R02 vs. R05) for wall extrusion vs. door resolution. The skill prioritizes `build_wall_footprints` and `extrude_walls` for walls_with_openings but leaves door resolution as a separate branch.  
+**Key Observations:**  
+- **Common Sequence:** Calibration → Assembly → Axis Processing → Room Tracing → Structure Building → Final Output.  
+- **Failure Patterns:** Missing intermediates (e.g., `wall_network`) or incomplete steps (e.g., skipping wall extrusion) lead to publication rejections.  
 
-**Skill Summary**:  
-This skill outlines a modular pipeline for floor-plan processing, emphasizing calibration, wall network construction, room tracing, and target-specific workflows. It accounts for common failures by enforcing sequential dependencies and validating outputs before submission. Unresolved variations (e.g., starting stock gaps) require case-specific adjustments.
+**Applicability:** This skill applies to tasks requiring aligned plans, room boundaries, and structural elements, with adjustments for specific deliverables (e.g., floors vs. walls with openings).

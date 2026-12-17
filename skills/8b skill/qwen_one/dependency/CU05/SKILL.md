@@ -1,26 +1,37 @@
 
 
-### Skill: Component Installation Sequence with Prerequisite Checks
+### Reusable Skill: Installation Dependency Chain for Component Readiness
 
-**Supported Rules:**
-1. **Dependency Chain Order**: Install components in the sequence: `runtime → glyph → font → text → layout → pdf → export` (and similar chains for other components like `raster`, `screen`, etc.). Each component depends on all preceding components in the chain.
-2. **Prerequisite Validation**: Before installing a component, ensure all its prerequisites (as per the dependency chain) are already installed. Missing prerequisites trigger a `missing_processing_prerequisite` failure.
-3. **Skip Existing Components**: If the starting stock already contains a component in the chain, skip it and proceed to the next required component.
-4. **Single-Use Installation**: Installing a component that is already ready or missing prerequisites voids the image. Avoid redundant installations.
-5. **Submission Condition**: Submit only when all required outputs are ready. Independent installations can be reordered, but dependencies must be respected.
+**Rules:**
+1. **Prerequisite Order**: Install components in the sequence:  
+   `Runtime → Glyph → Font → Text → Layout → PDF → Target Component`  
+   (e.g., `Export`, `Font`, `Glyph`, etc.).  
+   - **Runtime** is always the first step.  
+   - Subsequent components depend on all prior ones in the chain.  
 
-**Applicability:**
-- Works for all component installations (e.g., `export`, `font`, `layout`, `pdf`, etc.) where dependencies follow a linear chain.
-- Respects starting stock (e.g., `runtime_ready` already present in some cases).
+2. **Skip Existing Components**: If a component is already present in `starting_stock` or previously installed, skip it.  
+   - Example: If `runtime_ready` is already available, bypass `install_runtime`.  
 
-**Unresolved Cases:**
-- **Non-Linear Dependencies**: If a component depends on non-consecutive prerequisites (e.g., `preview` depends on `raster` but not `text`), the rule may not apply directly. Further evidence is needed to generalize.
-- **Optional Prerequisites**: Some failures (e.g., `install_preview` in CU05-R08) suggest dependencies beyond the chain. Additional training data would clarify these edge cases.
+3. **Validate Prerequisites**: Ensure all dependencies for the target component are installed before attempting to install it.  
+   - **Failure Condition**: If a prerequisite is missing (e.g., `Font` required for `Export`), the installation will fail.  
 
-**Example Workflow:**
-1. Check starting stock (e.g., `runtime_ready` already present).
-2. Install `glyph`, `font`, `text`, etc., in order.
-3. Verify each step’s success before proceeding.
-4. Submit when the target component (e.g., `export_ready`) is ready.
+4. **Independent Installations**: Reorder non-dependent steps (e.g., `install_preview` or `install_raster`) if they do not affect the target component’s prerequisites.  
 
-This skill ensures minimal calls by avoiding redundant steps and adhering to dependency constraints, leveraging observed success patterns from the trajectories.
+5. **Submission**: Submit only after all required outputs (e.g., `export_ready`, `font_ready`) are installed.  
+
+**Unresolved Cases**:  
+- **Ambiguity in Dependencies**: Some components (e.g., `Preview`, `Raster`) may have non-linear dependencies not covered by the core chain.  
+- **Starting Stock Variations**: Cases where starting stock includes components outside the core chain (e.g., `runtime_ready` + `Glyph`) may require additional checks.  
+
+**Example Application**:  
+For `Export` installation:  
+1. Install `Runtime` (if not present).  
+2. Install `Glyph`, `Font`, `Text`, `Layout`, `PDF` sequentially.  
+3. Install `Export`.  
+4. Submit.  
+
+**Failure Mitigation**:  
+- Use `inspect` to verify available outputs before installing the target component.  
+- Avoid installing the target component if any prerequisite is missing.  
+
+This skill ensures minimal calls by prioritizing prerequisites and reusing existing components, avoiding irreversible failures.

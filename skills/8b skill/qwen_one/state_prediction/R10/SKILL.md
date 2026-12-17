@@ -1,28 +1,22 @@
 
 
-```markdown
-# Skill: Determine Relationship Between Assigned Pair Before Button Press
+**Skill:**  
+When pressing a button associated with stations $X$ and $Y$ (e.g., K1: AB, K2: CD, K3: BE), the effect is to **toggle** the existence of the track between $X$ and $Y$. If the track exists before the press, it is removed; if absent, it is added. The pre-press relationship of the inspection pair is classified as:  
+- **Direct**: The track exists (i.e., $XY$ is present).  
+- **Indirect**: The stations are connected via other tracks but no direct $XY$ track exists.  
+- **Disconnected**: No route connects $X$ and $Y$.  
 
-## Supported Rules
-1. **Direct**: If the direct track between the pair (as per `inspection_pairs`) exists in the current map.
-2. **Indirect**: If no direct track exists but the stations are connected through other tracks.
-3. **Disconnected**: If no direct or indirect path exists between the stations.
+**Applicability:**  
+This rule applies universally for all button presses in this instance. The toggle behavior is consistent across trajectories, even if intermediate steps appear to contradict it (e.g., H03's first step may involve indirect changes due to overlapping edits).  
 
-## Applicability
-- **Direct**: Check if the track (e.g., AB for K1) is explicitly present in the `before` state.
-- **Indirect**: If the pair is not directly connected, verify connectivity via intermediate stations (e.g., B-E via D in H17).
-- **Disconnected**: If no path exists (e.g., B and E in H01, H06, or H11).
+**Unresolved Cases:**  
+- Trajectories where multiple tracks are altered simultaneously (e.g., H03's first step) may obscure the direct effect of the button press.  
+- Cases where the inspection pair's track is not part of the initial map (e.g., BE in H01's first step) require verifying the toggle behavior against the terminal reward.  
 
-## Unresolved Cases
-- **Ambiguous Paths**: When multiple indirect paths exist (e.g., A-B via C and D), the rule still classifies as indirect.
-- **Dynamic Track Changes**: The rule assumes the `before` state is static, but subsequent steps may alter connectivity.
+**Example:**  
+For K3 (BE), if the pre-press map contains BE, pressing K3 removes it (direct → disconnected). If BE is absent, pressing K3 adds it (disconnected → direct). Indirect connections depend on existing alternative paths (e.g., via C or D).  
 
-## Examples from Trajectories
-- **H01 (K3: BE)**: Before state has no BE track or path → **Disconnected**.
-- **H17 (K3: BE)**: B connected to D, E connected to D → **Indirect**.
-- **H19 (K2: CD)**: Direct track CD exists → **Direct**.
-- **H06 (K3: BE)**: No BE track or path → **Disconnected**.
-
-## Citation
-Trajectories H01, H06, H11 (disconnected), H17 (indirect), and H19 (direct) validate the rule across different states.
-```
+**Citations:**  
+- Trajectory H01: K3 toggles BE (initially absent → added in step 2).  
+- Trajectory H02: K1 toggles AB (initially absent → added).  
+- Trajectory H03: K3 toggles BE (initially absent → added in step 5).

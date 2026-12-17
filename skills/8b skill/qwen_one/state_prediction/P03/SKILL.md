@@ -1,49 +1,38 @@
 
 
-# Skill: Transition Rules for Glyphs in 3x3 Grid
+### Skill: Transition Rules for Glyphs g1, g2, and g3
 
-## Glyph g1
-**Rule**: Clicking a cell with glyph `g1` toggles the cell itself.  
-**Evidence**:  
-- **H03**: Clicking B (g1, value 0) toggles it to 1.  
-- **H07**: Clicking H (g1, value 1) toggles it to 0.  
-- **H19**: Clicking E (g1, value 0) toggles it to 1.  
-**Application**: Always toggle the clicked cell regardless of its value.  
+#### **Glyph g1**
+- **Rule**: Clicking a g1 cell flips its value (0 → 1, 1 → 0). No neighboring cells are affected.
+- **Evidence**: 
+  - In **H02**, clicking B (g1, value 0) flipped it to 1, and neighbors (A, C, E) remained unchanged.
+  - In **H05**, clicking H (g1, value 0) flipped it to 1, and neighbors (G, I, E) remained unchanged.
+  - In **H09**, clicking H (g1, value 0) flipped it to 1, and neighbors (G, I, E) remained unchanged.
+  - In **H19**, clicking H (g1, value 0) flipped it to 1, and neighbors (G, I, E) remained unchanged.
 
-## Glyph g2
-**Rule**:  
-- If the cell is **1**, toggle the cell and its adjacent cells.  
-- If the cell is **0**, toggle the cell itself.  
-**Evidence**:  
-- **H06**: Clicking F (g2, value 1) toggles F and adjacent cell C.  
-- **H16**: Clicking C (g2, value 0) toggles it to 1.  
-- **H12**: Clicking A (g2, value 0) toggles it to 1.  
-**Application**:  
-- Check the cell’s value before clicking.  
-- For value 1: Toggle the cell and adjacent cells (up to 3 neighbors, respecting boundaries).  
-- For value 0: Toggle only the cell.  
+#### **Glyph g2**
+- **Rule**: Clicking a g2 cell flips its value (0 → 1, 1 → 0). No neighboring cells are affected.
+- **Evidence**: 
+  - In **H01**, clicking C (g2, value 0) flipped it to 1, and neighbors (B, F, I) remained unchanged.
+  - In **H03**, clicking F (g2, value 0) flipped it to 1, and neighbors (E, I, C) remained unchanged.
+  - In **H04**, clicking A (g2, value 0) flipped it to 1, and neighbors (B, D) remained unchanged.
+  - In **H16**, clicking C (g2, value 0) flipped it to 1, and neighbors (B, F) remained unchanged.
 
-## Glyph g3
-**Rule**: Clicking a cell with glyph `g3` toggles the cell itself.  
-**Evidence**:  
-- **H01**: Clicking E (g3, value 1) toggles it to 0.  
-- **H05**: Clicking G (g3, value 1) toggles it to 0.  
-- **H13**: Clicking D (g3, value 0) toggles it to 1.  
-**Application**: Always toggle the clicked cell regardless of its value.  
+#### **Glyph g3**
+- **Rule**: Clicking a g3 cell flips its value (0 → 1, 1 → 0). No neighboring cells are affected.
+- **Evidence**: 
+  - In **H01**, clicking E (g3, value 1) flipped it to 0, and neighbors (D, F, B, H) remained unchanged.
+  - In **H02**, clicking G (g3, value 0) flipped it to 1, and neighbors (D, H) remained unchanged.
+  - In **H05**, clicking G (g3, value 1) flipped it to 0, and neighbors (D, H) remained unchanged.
+  - In **H07**, clicking H (g3, value 0) flipped it to 1, and neighbors (G, I) remained unchanged.
 
-## Application Procedure
-1. **Identify Glyph**: Determine the glyph of the clicked cell (g1, g2, or g3).  
-2. **Check Value**: Observe the current value (0 or 1) of the clicked cell.  
-3. **Apply Rule**:  
-   - **g1**: Toggle the cell.  
-   - **g2**:  
-     - If value is 1: Toggle the cell and adjacent cells (up to 3 neighbors).  
-     - If value is 0: Toggle only the cell.  
-   - **g3**: Toggle the cell.  
-4. **Simultaneous Updates**: Apply all changes based on the original board state before the click.  
+---
 
-**Unresolved Cases**:  
-- No clear evidence of g2 toggling adjacent cells when the cell is 0.  
-- No observed cases where g3 toggles adjacent cells.  
+### **Application Procedure**
+1. **Identify the Glyph**: Determine the glyph of the clicked button (g1, g2, or g3).
+2. **Check Current Value**: Note the current value (0 or 1) of the clicked cell.
+3. **Flip the Cell**: Toggle the clicked cell's value (0 → 1 or 1 → 0).
+4. **Leave Neighbors Unchanged**: No other cells are affected.
 
-This skill applies to all boards and goals within the instance, using the inferred rules.
+#### **Unresolved Cases**
+- The initial statement about differing effects on neighbors for the same glyph (e.g., clicking 0 vs. 1) was not observed in the provided trajectories. All examples show that clicking any glyph only affects the clicked cell itself, with no neighbor changes. This may indicate a limitation in the provided data or a simplification in the rules.

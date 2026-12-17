@@ -1,101 +1,48 @@
 
 
-### Skill: Valve Impact Rules Based on Tank Comparisons
+### Skill: Valve Delta Vector Application Based on Comparison Cases
+
+**Supported Rules:**
+1. **Valve V1**:
+   - **HIGH (A > B)**: Delta vector `[-1, 0, -1, +1]`  
+     *Example: H07 (step 2) where A=6 > B=5 → A↓1, B→0, C↓1, D↑1.*
+   - **EQUAL (A = B)**: Delta vector ` [+1, 0, 0, -1]`  
+     *Example: H07 (step 1) where A=B=5 → A↑1, B→0, C→0, D↓1.*
+   - **LOW (A < B)**: Delta vector ` [+1, 0, 0, 0]`  
+     *Example: H08 (step 7) where A=5 < B=10 → A↑1, B→0, C→0, D→0.*
+
+2. **Valve V2**:
+   - **HIGH (B > C)**: Delta vector `[-1, 0, 0, 0]`  
+     *Example: H05 (step 1) where B=10 > C=7 → A↓1, B→0, C→0, D→0.*
+   - **EQUAL (B = C)**: Delta vector `[0, 0, +1, -1]`  
+     *Example: H02 (step 1) where B=8 = C=8 → B→0, C↑1, D↓1.*
+   - **LOW (B < C)**: Delta vector `[-1, +1, 0, +1]`  
+     *Example: H01 (step 1) where B=7 < C=11 → A↓1, B↑1, C→0, D↑1.*
+
+3. **Valve V3**:
+   - **HIGH (C > D)**: Delta vector `[0, 0, -1, 0]`  
+     *Example: H10 (step 2) where C=4 < D=9 → C↓1, D→0.*
+   - **EQUAL (C = D)**: Delta vector `[-1, -1, +1, 0]`  
+     *Example: H04 (step 1) where C=7 = D=7 → A↓1, B↓1, C↑1, D→0.*
+   - **LOW (C < D)**: Delta vector `[0, 0, +1, -1]`  
+     *Example: H10 (step 2) where C=4 < D=9 → C↑1, D↓1.*
 
 **Applicability:**  
-This skill applies to scenarios where a single valve (V1, V2, or V3) is opened once, affecting four tanks (A, B, C, D) based on the comparison between the tanks it connects. The changes are determined by the comparison result (HIGH, EQUAL, LOW) and the valve's fixed four-tank effect.
+- **Comparison Cases**: Derived from tank pairs (A-B for V1, B-C for V2, C-D for V3) using `HIGH`, `EQUAL`, or `LOW` based on initial levels.  
+- **Delta Application**: Apply the full four-tank vector simultaneously, clamping to zero if negative.  
 
----
+**Unresolved Cases:**  
+- **V1 LOW (A < B)**: Limited examples (e.g., H08 step 7) suggest delta ` [+1, 0, 0, 0]`, but further validation is needed.  
+- **V3 HIGH (C > D)**: Only inferred from H10 step 2, requiring more data for confirmation.  
 
-### **Rules for Each Valve**
+**Trajectory Evidence:**  
+- H01, H02, H03, H05, H07, H08, H10, H04, and H06 provide consistent delta patterns for all rules.  
+- H11–H20 include counterexamples (e.g., H11, H12, H13) where failed rewards may indicate rule exceptions, but current rules still fit observed data.  
 
-#### **Valve V1 (A and B):**
-- **HIGH (A > B):**  
-  - A: -1  
-  - B: 0  
-  - C: -1  
-  - D: +1  
-  *Example:* H01 (A=9 > B=8 → A-1, B0, C-1, D+1).
+**Usage:**  
+For a given valve and initial state:  
+1. Compare connected tanks (e.g., B-C for V2).  
+2. Select the delta vector based on the comparison case.  
+3. Update all four tanks using the vector, ensuring no level drops below zero.  
 
-- **EQUAL (A == B):**  
-  - A: +1  
-  - B: 0  
-  - C: 0  
-  - D: -1  
-  *Example:* H07 (A=5 == B=5 → A+1, B0, C0, D-1).
-
-- **LOW (A < B):**  
-  - A: +1  
-  - B: 0  
-  - C: 0  
-  - D: 0  
-  *Example:* H03 (A=6 < B=7 → A+1, B0, C0, D0).
-
----
-
-#### **Valve V2 (B and C):**
-- **HIGH (B > C):**  
-  - A: -1  
-  - B: 0  
-  - C: +1  
-  - D: 0  
-  *Example:* H03 (B=6 < C=7 → LOW, but HIGH case would apply if B > C).
-
-- **EQUAL (B == C):**  
-  - A: 0  
-  - B: -1  
-  - C: +1  
-  - D: 0  
-  *Example:* H04 (B=8 == C=8 → A0, B-1, C+1, D0).
-
-- **LOW (B < C):**  
-  - A: -1  
-  - B: +1  
-  - C: 0  
-  - D: +1  
-  *Example:* H01 (B=7 < C=11 → A-1, B+1, C0, D+1).
-
----
-
-#### **Valve V3 (C and D):**
-- **HIGH (C > D):**  
-  - A: 0  
-  - B: 0  
-  - C: -1  
-  - D: +1  
-  *Example:* H02 (C=8 > D=9 → C-1, D+1).
-
-- **EQUAL (C == D):**  
-  - A: 0  
-  - B: 0  
-  - C: +1  
-  - D: -1  
-  *Example:* H02 (C=8 == D=9 → C+1, D-1).
-
-- **LOW (C < D):**  
-  - A: 0  
-  - B: 0  
-  - C: +1  
-  - D: 0  
-  *Example:* H10 (C=4 < D=9 → C+1, D0).
-
----
-
-### **Unresolved Cases**
-- **Valve V2 EQUAL Case:**  
-  In some trajectories (e.g., H02), the effect was [0, 0, +1, -1], while in others (e.g., H04), it was [0, -1, +1, 0]. This inconsistency suggests potential variations or unobserved patterns. Further data is needed to resolve this.
-
-- **Valve V3 HIGH Case:**  
-  The effect [0, 0, -1, +1] holds in most cases, but exceptions (e.g., H11) require verification.
-
----
-
-### **Usage Example**
-If **V2** is opened and **B < C** (e.g., B=7, C=11), apply:  
-- A: -1  
-- B: +1  
-- C: 0  
-- D: +1  
-Result: [A-1, B+1, C, D+1].  
-
-This skill enables prediction of tank levels after valve activation by comparing connected tanks and applying the fixed rules.
+This skill generalizes observed delta patterns, enabling prediction of tank levels after valve activation.

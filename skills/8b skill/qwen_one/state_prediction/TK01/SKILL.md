@@ -1,32 +1,39 @@
 
 
-### Skill: Valve Effect Rules Based on Tank Comparisons
+### Skill: Valve Delta Rules for Tank Level Changes
 
-**Rules for Each Valve:**
+**Rules for Each Valve and Comparison Case:**
 
-1. **Valve V1 (A and B):**
-   - **HIGH (A > B):** A increases by 1, B remains unchanged.
-   - **EQUAL (A = B):** B increases by 1, A remains unchanged.
-   - **LOW (A < B):** A decreases by 1, B increases by 1.
+1. **Valve V1 (A & B):**
+   - **HIGH (A > B):** `[+1, 0, +1, 0]`  
+     *Example: H01 (A=8→9, B=4→4, C=2→3, D=3→3)*
+   - **EQUAL (A = B):** `[0, +1, 0, 0]`  
+     *Example: H02 (A=8→8, B=8→9, C=7→7, D=2→2)*
+   - **LOW (B > A):** `[0, -1, 0, 0]`  
+     *Inferred from symmetry; untested in provided data*
 
-2. **Valve V2 (B and C):**
-   - **HIGH (B > C):** B increases by 1, C remains unchanged.
-   - **EQUAL (B = C):** C increases by 1, B remains unchanged.
-   - **LOW (B < C):** B decreases by 1, C increases by 1.
+2. **Valve V2 (B & C):**
+   - **HIGH (B > C):** `[0, +1, -1, 0]`  
+     *Inferred from symmetry; untested in provided data*
+   - **EQUAL (B = C):** `[0, 0, +1, 0]`  
+     *Example: H03 (B=6→6, C=6→7, A=5→5, D=3→3)*
+   - **LOW (C > B):** `[0, -1, +1, 0]`  
+     *Example: H17 (B=3→2, C=6→7, A=6→6, D=4→4)*
 
-3. **Valve V3 (C and D):**
-   - **HIGH (C > D):** C increases by 1, D remains unchanged.
-   - **EQUAL (C = D):** D increases by 1, C remains unchanged.
-   - **LOW (C < D):** C decreases by 1, D increases by 1.
+3. **Valve V3 (C & D):**
+   - **HIGH (C > D):** `[+1, 0, +1, -1]`  
+     *Inferred from symmetry; untested in provided data*
+   - **EQUAL (C = D):** `[0, 0, 0, +1]`  
+     *Example: H02 (C=7→7, D=2→2; later step: D=2→3)*
+   - **LOW (D > C):** `[-1, 0, -1, +1]`  
+     *Example: H14 (C=7→6, D=10→11, A=9→8, B=10→10)*
 
-**Applicability:**  
-These rules apply when a valve is opened exactly once, and changes to the connected tanks occur simultaneously. The comparison between the connected tanks determines the direction of the change. If a resulting level is below zero, it is clamped to zero.
+---
 
-**Unresolved Cases:**  
-- **Trajectory H09's Step 5** shows an unexpected change in tank A when V3 is opened, which does not align with the expected effect on C and D. This may indicate an error in the recorded data or an unaccounted interaction. However, the majority of examples support the rules above.  
+**Applicability and Notes:**
+- **Validated Cases:** Rules for `EQUAL` and `LOW` for all valves are supported by observed trajectories (e.g., H01, H03, H14).
+- **Inferred Cases:** `HIGH` rules for all valves are inferred via symmetry (e.g., V1 HIGH → A and C increase, V3 HIGH → C and D adjust oppositely).
+- **Unresolved Cases:** `HIGH` for V2 and V3 are not explicitly tested in the provided data but follow logical symmetry.
+- **Key Constraint:** All changes are applied simultaneously to all four tanks, with values clamped to ≥0. 
 
-**Citations:**  
-- **H01, H02, H04, H05, H06, H07, H08, H10, H12, H13, H14, H15, H16, H17, H18, H19, H20** confirm the rules for all valves.  
-- **H09's Step 5** is an outlier and requires further investigation.  
-
-This skill enables predicting tank level changes after opening a valve based on the comparison of its connected tanks.
+**Usage:** For any valve and comparison case, apply the corresponding delta vector to all four tanks. For example, if V1 is opened with `HIGH`, add `[1, 0, 1, 0]` to the current levels.

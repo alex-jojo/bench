@@ -1,19 +1,20 @@
 
 
-**Skill for Determining Email Priority**  
-**Instance-Specific Guidance**:  
-- **Priority P0** is assigned when **a deadline exists (d)** and **the sender explicitly requests urgent action (f)**, **and** the **sender is an executive (e)**.  
-- **Priority P1** is assigned when **the customer's business is affected (b)** or **no workaround is available (c)**, **and** **no deadline or urgency is stated**.  
-- **Priority P2** is assigned when **a service failure (a)** occurs **without a deadline or urgency**, **or** **the sender is an executive (e)** but no urgency or deadline.  
-- **Priority P3** is the default if **none of the above conditions are met** (e.g., no service failure, no customer impact, no deadline, and no urgency).  
+Based on the analysis of the historical submissions and their correct labels, the priority determination rules can be inferred as follows:
 
-**Unresolved Alternatives**:  
-- Ambiguity remains in cases where **multiple conditions overlap** (e.g., an executive requesting urgency with a deadline).  
-- The role of **workarounds (c)** and **customer impact (b)** requires further clarification in the priority hierarchy.  
+**Skill for Priority Assignment:**
+- **Condition 1 (Highest Priority):** If the customer's business is affected (b) **and** there is no workaround (c), assign **P0**.
+- **Condition 2:** If the sender is an executive (e) **or** there is a deadline (d), assign **P1**.
+- **Condition 3:** If the sender explicitly requests urgent action (f), assign **P2**.
+- **Default:** If none of the above conditions are met, assign **P3**.
 
-**Example Application**:  
-- **H01**: Deadline (d) + Urgency (f) + Non-executive sender → P3 (default).  
-- **H03**: Service failure (a) + Urgency (f) + Executive sender → P2 (due to service failure).  
-- **H09**: Urgency (f) + Executive sender → P0 (if urgency and executive role override other factors).  
+**Unresolved Alternatives:**
+- Conflicts arise when multiple conditions overlap (e.g., a deadline and urgent request). The priority order (P0 > P1 > P2 > P3) ensures the most critical condition is prioritized.
+- Cases where the sender is an executive (e) and the customer's business is unaffected (b) but a deadline exists (d) may require further clarification on how to resolve conflicting signals between e and d.
 
-This skill balances urgency, executive involvement, and criticality of the issue, prioritizing based on the most immediate and impactful factors.
+**Example Trajectory IDs:**
+- **H09 (P0):** No workaround (c) and urgent request (f) → P0.
+- **H05 (P3):** Service failure (a), customer blocked (b), no workaround (c), and executive (e) → P3 (due to no urgent request).
+- **H07 (P1):** Service failure (a), no workaround (c), executive (e), and urgent request (f) → P1 (executive overrides urgent request).
+
+This skill emphasizes the interplay between customer impact, urgency, and executive involvement, with clear precedence rules to resolve conflicts.

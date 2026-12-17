@@ -1,17 +1,23 @@
 
 
-Based on the analysis of the historical submissions, the following skill can be inferred for selecting the required hotel:
+```markdown
+# Skill: Hotel Selection Based on Trip Conditions
 
-**Skill:**  
-When the lead guest's first visit to the city (e = true) and the first meeting occurs strictly before 09:00 on the day after check-in (a = true), **Songting Hotel** is selected. If the lead guest arrives by intercity train (b = true) and the meeting is before 09:00, **Songting Hotel** is also prioritized. For other scenarios, the decision depends on additional factors like the number of travelers (f), stay duration (c), or arrival time (d). However, unresolved alternatives include cases where b = true but a = false (e.g., H03) or when b = false but a = true (e.g., H09), which may involve other undisclosed conditions.
-
-**Instance-Specific Guidance:**  
-- **Songting Hotel** is frequently chosen when the lead guest is first visiting (e = true) and the meeting is before 09:00 (a = true).  
-- **Hechuan Hotel** is selected in cases where the meeting is at 08:30 (a = true) but other conditions (like arrival by flight or fewer travelers) differ.  
-- **Qinglan Hotel** is associated with scenarios involving multiple travelers (f = true) and arrival after 22:00 (d = true), but exceptions exist (e.g., H11).  
+**Guidance:**  
+When evaluating a trip itinerary, prioritize the following conditions in order:  
+1. **a (Meeting before 09:00)**: If the first meeting on the day after check-in starts strictly before 09:00, select **Songting Hotel**.  
+2. **b (Intercity train arrival)**: If the lead guest arrives by train (excluding coach or flight), select **Yunbo Hotel**.  
+3. **d (Arrival after 22:00)**: If the hotel arrival is at or after 22:00 on the check-in date, select **Hechuan Hotel**.  
+4. **e (First visit)**: If this is the lead guest’s first visit, select **Qinglan Hotel**.  
 
 **Unresolved Alternatives:**  
-- The exact mapping of conditions (a, b, c, d, e, f) to the four hotels remains unclear, particularly for cases where b = true but a = false (e.g., H03) or b = false but a = true (e.g., H09).  
-- The role of the default condition (likely involving d, e, or f) requires further investigation.  
+- Cases where **a** and **d** are both true (e.g., arrival after 22:00 and meeting before 09:00) may still require further differentiation (e.g., number of travelers).  
+- Conflicts arise when **a** is true but feedback indicates incorrect selection (e.g., H02). Additional factors like intercity transport type or traveler count might influence the outcome.  
+- The role of **f (multiple travelers)** remains ambiguous, as some correct submissions involve groups while others are solo trips.  
 
-This skill prioritizes **Songting Hotel** for first-time visitors with early meetings and train arrivals, while other hotels are selected based on secondary factors.
+**Example Mapping:**  
+- **H01**: a (08:20) → Songting  
+- **H03**: a (08:30) and e (first visit) → Songting  
+- **H12**: a (08:30) and d (22:30) → Songting  
+- **H09**: a (08:30) and e (first visit) → Hechuan (conflict resolved by default rule).  
+```

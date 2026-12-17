@@ -1,37 +1,30 @@
 
 
-### Skill: Component Installation Sequence for Target Component
+### Skill: Sequential Component Installation for Target Output
 
 **Supported Rules:**
-1. **Prerequisite Order**: Install components in the sequence `runtime → glyph → font → text → layout → pdf → [target]` (adjust based on target).  
-   - Example: For `export`, install `runtime`, `glyph`, `font`, `text`, `layout`, `pdf`, then `export`.  
-   - Example: For `font`, install `runtime`, `glyph`, then `font`.  
-   - Example: For `screen`, install `runtime`, `glyph`, then `screen`.  
+1. **Prerequisite Chain Installation**: To install a target component (e.g., `export_ready`, `font_ready`), install components in the fixed sequence:  
+   `runtime → glyph → font → text → layout → pdf → [target]`.  
+   This sequence ensures all prerequisites are met before the target component is installed.  
+   - **Example**: For `export_ready`, install `runtime`, `glyph`, `font`, `text`, `layout`, `pdf`, then `export`.  
+   - **Example**: For `font_ready`, install `runtime`, `glyph`, then `font`.
 
-2. **Dependency Check**: Ensure all prerequisites for the target component are installed before attempting installation.  
-   - Missing prerequisites (e.g., `font` before `layout`) cause `candidate_void` failures.  
+2. **Skip Preexisting Components**: If a component in the sequence is already present in `starting_stock` or previously installed, skip it.  
+   - **Example**: If `runtime_ready` is already available, skip it when installing `glyph` or later components.
 
-3. **Reuse Existing Outputs**: Skip components already present in `starting_stock` (e.g., `runtime` in `CU04-R02`).  
+3. **Validation Check**: If any component in the sequence is missing, the target component cannot be installed.  
+   - **Failure Case**: Installing `export` without `pdf` (e.g., in `CU04-R02`) results in a `missing_processing_prerequisite` error.
 
-4. **Submission Condition**: Submit only when all required outputs (including the target) are installed.  
+4. **Independent Reordering**: If the target component is not part of the full chain (e.g., `screen_ready`), install only the components required for its prerequisites.  
+   - **Example**: For `screen_ready`, install `runtime`, `glyph`, then `screen` (if no further dependencies exist).
 
-**Unresolved Cases**:  
-- **Ambiguity in Sequences**: Some components (e.g., `raster`, `print`, `preview`) may have unique prerequisite chains not fully observed.  
-- **Optional Components**: Cases like `screen` or `preview` may require additional steps (e.g., `screen` → `preview`) not explicitly tested.  
+**Unresolved Cases:**
+- **Ambiguity in Target-Specific Chains**: Some components (e.g., `preview_ready`, `print_ready`) may have unique prerequisite chains not fully inferred from the data.  
+- **Partial Dependencies**: Cases like `CU04-R14` (installing `print_ready` after `font`, `glyph`, `runtime`) failed due to missing `layout` or `pdf`, indicating potential additional prerequisites.
 
-**Observations**:  
-- Successful workflows follow strict prerequisite order.  
-- Failed workflows (e.g., `CU04-R02`, `CU04-R04`) skipped required steps (e.g., `font`, `text`, `layout`).  
-- `inspect` is optional but useful for verifying prerequisite availability.  
+**Application Guidance:**
+- Always inspect `available_outputs` to skip preexisting components.  
+- Submit only after installing all required components in the sequence.  
+- Avoid installing components outside the chain unless explicitly validated (e.g., `screen` in `CU04-R17`).  
 
-**Applicability**:  
-- Use this skill for any target component requiring a chain of dependencies.  
-- Adjust the sequence based on the target (e.g., `print` requires `raster` after `pdf`).  
-
-**Example**:  
-For `layout` installation:  
-1. Install `runtime`, `glyph`, `font`, `text`.  
-2. Install `layout`.  
-3. Submit.  
-
-This ensures all prerequisites are met, avoiding `candidate_void` failures.
+This skill ensures minimal calls by reusing existing outputs and adhering to prerequisite order, avoiding irreversible failures.

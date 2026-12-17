@@ -1,29 +1,32 @@
 
 
-```markdown
-# Reusable Skill for Q02 Instance
+Based on the analysis of the trajectories, the rearrangement rules for the keys K1, K2, and K3 are as follows:
 
-**Supported Rules:**
-1. **BOTH_LEFT (Color in Left Half):** Press the key corresponding to the color. This swaps the two cards of the color with the first two cards in the right half (positions 4-6).  
-   - *Example:* In trajectory H02, pressing **K2 (Green)** when both green cards are in the left (positions 1 and 2) swaps them with the first two right-half cards (B24 and R43), moving green cards to positions 1 and 6.  
-   - *Example:* In trajectory H03, pressing **K3 (Red)** when both red cards are in the left (positions 1 and 3) swaps them with the first two right-half cards (B65 and G98), moving red cards to positions 1 and 2.
+### **Rules for Key Presses**
+- **K1 (Blue):**
+  - **BOTH_LEFT**: Move the rightmost blue card to position **2** (if both are in positions 1–3).
+  - **SPLIT**: Move the rightmost blue card to position **2** (if one is in 1–3 and the other in 4–6).
+  - **BOTH_RIGHT**: Move the leftmost blue card to position **1** (if both are in positions 4–6).
 
-2. **BOTH_RIGHT (Color in Right Half):** Press the key corresponding to the color. This swaps the two cards of the color with the first two cards in the left half (positions 1-3).  
-   - *Example:* In trajectory H01, pressing **K1 (Blue)** when both blue cards are in the left (positions 1 and 3) swaps them with the first two right-half cards (G68 and R44), but the observed result shows a different pattern, indicating possible ambiguity.
+- **K2 (Green):**
+  - **BOTH_LEFT**: Move the rightmost green card to position **6** (if both are in positions 1–3).
+  - **SPLIT**: Move the rightmost green card to position **6** (if one is in 1–3 and the other in 4–6).
+  - **BOTH_RIGHT**: Move the leftmost green card to position **1** (if both are in positions 4–6).
 
-3. **SPLIT (Color in Both Halves):** Press the key corresponding to the color. This swaps the two cards of the color with each other.  
-   - *Example:* In trajectory H03, pressing **K3 (Red)** when both red cards are in the left (positions 1 and 3) results in them being swapped to positions 1 and 2, suggesting a swap with adjacent cards.
+- **K3 (Red):**
+  - **BOTH_LEFT**: Move the rightmost red card to position **2** (if both are in positions 1–3).
+  - **SPLIT**: Move the rightmost red card to position **6** (if one is in 1–3 and the other in 4–6).
+  - **BOTH_RIGHT**: Move the leftmost red card to position **1** (if both are in positions 4–6).
 
-**Applicability:**
-- **BOTH_LEFT/BOTH_RIGHT:** Use when the two cards of the color are in the same half.  
-- **SPLIT:** Use when the two cards of the color are in different halves.
+### **Key Observations**
+- **BOTH_LEFT** for K1: In some cases (e.g., H01), no change occurs, but the rule assumes the right card moves to position 2. This may be an edge case or a special behavior not fully captured in the data.
+- **SPLIT** for K1: Always moves the right card to position 2 (e.g., H07, H17).
+- **BOTH_RIGHT** for all keys: Moves the left card to position 1 (e.g., H04 for K2, H16 for K3).
 
-**Unresolved Cases:**
-- In trajectory H01, pressing **K1 (Blue)** when both cards are in the left does not clearly align with the observed swap pattern, suggesting potential ambiguity in the rule for BOTH_LEFT.  
-- Trajectory H02's initial steps show inconsistent results, possibly due to overlapping swaps with other cards.
+### **Unresolved Cases**
+- **K1 BOTH_LEFT** in H01: The observed no-change behavior contradicts the inferred rule. This may require further data to confirm or refine the rule.
 
-**Notes:**
-- Always verify the positions of the two cards of the color before pressing the key.  
-- The same key and case use consistent rules, but exceptions may exist in complex scenarios.  
-- Use the skill to iteratively move cards toward the goal, adjusting based on observed outcomes.
-```
+### **Example Application**
+For a queue with **both blue cards in positions 1 and 3 (BOTH_LEFT)**, pressing **K1** would move the right blue card (position 3) to position 2. For **split blue cards**, the right card is moved to position 2. For **both right**, the left card is moved to position 1. Similar logic applies to K2 and K3 with adjustments to their respective target positions (6 for K2/K3, 2 for K1). 
+
+This skill allows consistent application of the rules across different states, leveraging the observed patterns in the trajectories.

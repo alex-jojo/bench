@@ -1,18 +1,21 @@
 
 
-Based on the historical submissions, the promotion is determined by the first true condition in a specific order. The conditions and their corresponding promotions are as follows:
-
-- **Double points** applies if the order is placed through the **App (c)**.
-- **CNY 20 off** applies if the customer is a **Member (b)**.
-- **Free shipping** applies if the order is placed on **Saturday/Sunday (f)**.
-- **No promotion** is the default if none of the above conditions are met, though it also applies when the order includes a **store-brand item (e)**.
-
-**Skill:**  
-If the order is placed via the **App (c)**, apply **Double points**. If the customer is a **Member (b)**, apply **CNY 20 off**. If the order is placed on **Saturday/Sunday (f)**, apply **Free shipping**. Otherwise, default to **No promotion**.  
-
-**Unresolved Alternatives:**  
-- Conflicts arise when multiple conditions are true (e.g., a Member placing an order on Saturday). The order of checking conditions (e.g., c > b > f > e) is critical but not explicitly defined in the data.  
-- The role of **store-brand items (e)** as a condition for "No promotion" remains ambiguous, as it overlaps with other promotions in some cases.  
+**Skill for Promotion Selection:**
 
 **Guidance:**  
-Prioritize checking conditions in the order: **App (c)** → **Member (b)** → **Saturday/Sunday (f)** → **store-brand item (e)**. Use "No promotion" as the default if none of these are met.
+Promotions are determined by evaluating conditions in the following order:  
+1. **Double points** applies if the order is via the app (`c`), or the customer is a member (`b`), or it's the customer's first order (`a`).  
+2. **CNY 20 off** applies if the subtotal is ≥ CNY 200 (`d`), includes a store-brand item (`e`), or placed on Saturday/Sunday (`f`).  
+3. **Free shipping** applies only if the order is placed on Saturday/Sunday (`f`) and none of the above conditions for Double points or CNY 20 off are met.  
+4. **No promotion** is the default if none of the above conditions are satisfied.  
+
+**Unresolved Alternatives:**  
+- Conflicts arise when multiple conditions overlap (e.g., an order placed on Saturday with a subtotal ≥200). The priority order (Double points > CNY 20 off > Free shipping) resolves such cases.  
+- The exact mapping of conditions to labels depends on the instance's specific conditions, requiring careful alignment of facts.  
+
+**Example Trajectory:**  
+- **H03** (member, subtotal ≥200, store-brand): `d` (subtotal) triggers "CNY 20 off".  
+- **H05** (Saturday): `f` triggers "Free shipping".  
+- **H06** (app): `c` triggers "Double points".  
+
+**Key Insight:** Prioritize app usage and membership for Double points, and subtotal/store-brand for CNY 20 off. Saturday/Sunday triggers Free shipping only if other conditions fail.

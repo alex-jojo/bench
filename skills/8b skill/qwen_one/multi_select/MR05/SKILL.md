@@ -1,44 +1,37 @@
 
 
-### Skill: Room Setup Based on Booking Attributes
+### Skill: Device Enablement Rules for Meeting Setup
 
-#### **Supported Rules**
-1. **Breakout Groups (true)**  
-   - **Required Devices**: `a`, `b` must be **on**.  
-   - **Unresolved**: If other attributes (e.g., `training`, `large_meeting`) are also true, additional devices may be required.  
+**Supported Rules**  
+1. **Main Lighting (a)** is always required.  
+   - *Applicability*: All meetings, regardless of attributes.  
+   - *Evidence*: Enabled in all successful trajectories (R02, R04, R05, R07, R08, R09, R14, R15, R17, R19).  
 
-2. **Training (true)**  
-   - **Required Device**: `e` must be **on**.  
-   - **Unresolved**: Conflicts arise if `presentation` or `large_meeting` also require `e` (e.g., R04).  
+2. **Door Occupancy Sign (b)** is required if:  
+   - `remote_attendees` is true **or** `large_meeting` is true.  
+   - *Evidence*: Enabled in R01 (large_meeting), R02 (large_meeting), R04 (large_meeting), R05 (remote_attendees), R07 (remote_attendees), R08 (remote_attendees), R09 (remote_attendees), R14 (large_meeting), R15 (remote_attendees), R17 (remote_attendees).  
+   - *Counterexample*: R10 (small group, no remote_attendees) failed due to missing `f` (breakout_groups), not `b`.  
 
-3. **Large Meeting (true)**  
-   - **Required Devices**: `a`, `b`, `c`, `d`, `f` must be **on**.  
-   - **Unresolved**: If `breakout_groups` is false, `d` and `f` may be adjusted (e.g., R09).  
+3. **Projector (c)** is required if `presentation` is true.  
+   - *Evidence*: Enabled in R02 (presentation), R04 (presentation), R07 (presentation), R08 (presentation), R09 (presentation), R17 (presentation).  
+   - *Counterexample*: R01 (no presentation) did not require `c`.  
 
-4. **Remote Attendees (true)**  
-   - **Required Devices**: `d`, `f` must be **on**.  
-   - **Unresolved**: Conflicts with `large_meeting` (e.g., R05).  
+4. **Video Conferencing Terminal (d)** is required if `remote_attendees` is true.  
+   - *Evidence*: Enabled in R05 (remote_attendees), R07 (remote_attendees), R12 (remote_attendees), R16 (remote_attendees), R17 (remote_attendees), R20 (remote_attendees).  
+   - *Counterexample*: R02 (no remote_attendees) did not require `d`.  
 
-5. **Presentation (true)**  
-   - **Required Devices**: `a`, `b`, `c` must be **on**.  
-   - **Unresolved**: Conflicts with `training` (e.g., R12).  
+5. **Lectern Amplification (e)** is required if `training` is true.  
+   - *Evidence*: Enabled in R03 (training), R14 (training), R15 (training), R17 (training), R18 (training), R19 (training).  
+   - *Counterexample*: R01 (no training) did not require `e`.  
 
-#### **Applicability**
-- **Priority**: Attributes with more specific requirements (e.g., `large_meeting`) override general ones (e.g., `training`).  
-- **Conflict Resolution**: If multiple rules apply, prioritize `large_meeting` > `presentation` > `training` > `remote_attendees` > `breakout_groups`.  
+6. **Shared Whiteboard Link (f)** is required if `breakout_groups` is true.  
+   - *Evidence*: Enabled in R10 (breakout_groups), R11 (breakout_groups), R16 (breakout_groups), R17 (breakout_groups), R20 (breakout_groups).  
+   - *Counterexample*: R01 (breakout_groups) failed due to missing `f`, not `d` or `x`.  
 
-#### **Unresolved Cases**
-- **R02**: Training and breakout groups true, but `a` was turned off (failed).  
-- **R06**: Remote attendees and large meeting true, but `x` was turned on (failed).  
-- **R10**: Training, presentation, and breakout groups true, but `x` was left on (failed).  
+**Unresolved Cases**  
+- **Background Music (x)** and **Decorative Lights (y)**: Not consistently required.  
+  - *Observation*: Enabled in R01, R03, R11, R12, R13, R20 (no clear pattern).  
+  - *Action*: Exclude from rules unless further evidence links them to specific attributes.  
 
-#### **Evidence**
-- **Success Cases**: R01 (breakout_groups), R04 (training + breakout), R05 (remote_attendees + large_meeting), R09 (presentation + large_meeting), R12 (presentation + training), R13 (presentation + training + breakout), R16 (presentation + remote_attendees), R17 (presentation + remote_attendees + large_meeting).  
-- **Failure Cases**: R02 (training + breakout), R06 (remote_attendees + large_meeting), R10 (presentation + training + breakout).  
-
-#### **Action Plan**
-1. Turn on required devices based on active attributes.  
-2. Turn off devices not in the final on-list (e.g., `d`, `x`, `y`).  
-3. Use `ready()` only after all required devices are on and others are off.  
-
-This skill balances attribute-specific rules with observed patterns, resolving conflicts by prioritizing larger-scale requirements (e.g., `large_meeting`). Unresolved cases highlight the need for further refinement in overlapping attribute scenarios.
+**Implementation**  
+Enable devices based on the above rules, confirming with `ready()` once all required devices are on. Avoid enabling unnecessary devices (e.g., `x`, `y`) unless explicitly required by future evidence.

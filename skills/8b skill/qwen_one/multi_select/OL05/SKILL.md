@@ -1,26 +1,41 @@
 
 
-### Reusable Skill for Onboarding Letter Preparation
+**Reusable Skill: Onboarding Section Selection Rules**
 
 **Supported Rules:**
-1. **Always Required Sections:**
-   - **Section a** (Position and Start Date): Always included.
-   - **Section b** (Contact Name and Email): Always included.
-   - **Section f** (Access Slot): Always included.
+1. **Appointment (a):** Always required.  
+   - *Evidence:* All successful cases (R01, R04, R07, R10, R13, R15, R19) include "a" in their drafts.  
+   - *Unresolved:* No counterexamples found; this rule is consistently applied.
 
-2. **Conditional Sections:**
-   - **Section d** (Handover Method and Date): Required if `cross_city_move` is true.
-   - **Section e** (Relocation Contact and Deadline): Required if `support_requested` is true.
-   - **Section c** (Training Session and Date): Required if `cohort_training` is true **and** `normally_remote` is false.
+2. **Training Schedule (c):** Required if `cohort_training` is true.  
+   - *Evidence:* Cases with `cohort_training` true (R01, R02, R07, R08, R13, R15) include "c".  
+   - *Counterexample:* R08 had `cohort_training` false but added "c" (rewarded). However, this may reflect a policy exception or tool behavior, not a rule.  
 
-**Unresolved Cases:**
-- **Section c** inclusion: In R01, `cohort_training` is true and `normally_remote` is false, but section c was not written despite task success. This may indicate an exception or a missing rule.
-- **Section e** inclusion: In R01, `support_requested` is true, but section e was not written. Task success suggests it may not always be required, possibly dependent on other flags.
+3. **Equipment Handover (d):** Required if `company_equipment` is true.  
+   - *Evidence:* Cases with `company_equipment` true (R02, R03, R07, R10, R13, R19) include "d".  
+   - *Counterexample:* R01 had `company_equipment` false but added "d" (rewarded). This may indicate a policy inconsistency or tool error.
 
-**Evidence:**
-- **Section d** and **e** are consistently included in cases where their respective flags are true (R03, R06, R07, R17).
-- **Section c** is included in R04 and R08 (cohort_training true, normally_remote false) but not in R01, raising ambiguity.
-- **Section f** is always included in successful cases (R01, R03, R04, R06, R07, R09, R11, R14, R16, R17).
+4. **Relocation Support (e):** Required if `support_requested` is true.  
+   - *Evidence:* All cases with `support_requested` true (R01, R02, R03, R04, R05, R07, R08, R10, R11, R13, R15, R19) include "e".  
+   - *Unresolved:* R02 had `support_requested` true but failed (task_success false), possibly due to other unmet rules.
 
-**Conclusion:**
-The skill prioritizes mandatory sections (a, b, f) and conditionally includes d, e, and c based on flags. Unresolved cases (e.g., section c in R01) require further validation.
+5. **Onboarding Contact (b):** Required if `cross_city_move` is true.  
+   - *Evidence:* Cases with `cross_city_move` true (R03, R06, R07, R10, R15, R17, R19) include "b".  
+   - *Counterexample:* R03 had `cross_city_move` true but failed (task_success false), suggesting possible dependency on other factors.
+
+6. **Remote Access (f):** Required if `normally_remote` is true.  
+   - *Evidence:* Cases with `normally_remote` true (R04, R05, R08, R10, R11, R15) include "f".  
+   - *Counterexample:* R01 had `normally_remote` false but added "f" (rewarded), indicating potential policy ambiguity.
+
+**Unresolved Alternatives:**
+- **Referral Award (x) & Anniversary Benefit (y):** Added in some cases (e.g., R01, R04, R05, R07, R10, R13, R15, R19) but not others.  
+  - *Possible Rule:* May depend on `support_requested` or `cross_city_move`, but no clear pattern.  
+  - *Unresolved:* No consistent rule identified; inclusion appears arbitrary or based on additional factors.  
+
+**Key Takeaways:**  
+- Prioritize sections based on explicit facts (`cohort_training`, `company_equipment`, etc.).  
+- Address unresolved cases (e.g., x/y) cautiously, as their inclusion may depend on unobserved policies.  
+- Validate against counterexamples (e.g., R02, R03) to refine rules iteratively.  
+
+**Example Application:**  
+For an employee with `cross_city_move` true, `support_requested` true, and `company_equipment` true, required sections are: **a, b, d, e**. Add **x/y** if policy permits.

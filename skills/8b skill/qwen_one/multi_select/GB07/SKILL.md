@@ -1,29 +1,34 @@
 
 
-```markdown
-# Gift Box Packing Skill
+### Gift-Packing Skill
 
-## Applicability Rules
-- **a (Tea)**: Always required.
-- **b (Cookies)**: Always required.
-- **c (Birthday card)**: Required if `birthday` is true.
-- **d (Tasting sample)**: Required if `gift_wrap` is true or `courier` is false (unresolved ambiguity in R03 and R13).
-- **e (Decorative ribbon)**: Required if `gift_wrap` is true or `birthday` is true (unresolved in R03).
-- **f (Extra cushioning pad)**: Required if `courier` is true or `first_order` is true (unresolved in R02, R04, R10, R13, R14, R17).
-- **x (Brand sticker)**: Required if `member` is true and `gift_wrap` is true (unresolved in R15).
-- **y (Coaster)**: Required if `first_order` is true or `gift_wrap` is false (unresolved in R08, R09, R12, R14, R19).
+#### Applicability Rules
+- **a (Tea)**: Always required.  
+- **b (Cookies)**: Always required.  
+- **c (Birthday card)**: Required if `birthday` is true.  
+- **d (Tasting sample)**: Required if `first_order` is true or `courier` is true.  
+- **e (Decorative ribbon)**: Required if `gift_wrap` is true.  
+- **f (Extra cushioning pad)**: Required if `first_order` is true or `courier` is true.  
+- **x (Brand sticker)**: Required if `member` is true and `gift_wrap` is true.  
+- **y (Coaster)**: Required if `first_order` is true and `gift_wrap` is true.  
 
-## Packing & Sealing Procedure
-1. **Always pack** `a` and `b`.
-2. **Pack `c`** if `birthday` is true.
-3. **Pack `d`** if `gift_wrap` is true or `courier` is false.
-4. **Pack `e`** if `gift_wrap` is true or `birthday` is true.
-5. **Pack `f`** if `courier` is true or `first_order` is true.
-6. **Pack `x`** if `member` is true and `gift_wrap` is true.
-7. **Pack `y`** if `first_order` is true or `gift_wrap` is false.
-8. **Seal** the box after confirming all required items are included and no extras are present.
+#### Packing and Sealing Procedure
+1. Pack **a** and **b** first (always included).  
+2. Add **c** if `birthday` is true.  
+3. Add **e** if `gift_wrap` is true.  
+4. Add **d** or **f** based on `first_order` or `courier` (if either is true).  
+5. Add **x** if `member` and `gift_wrap` are both true.  
+6. Add **y** if `first_order` and `gift_wrap` are both true.  
+7. Seal the box after confirming all required items are included.  
 
-## Unresolved Uncertainty
-- **d** and **e** may have edge cases where their inclusion depends on combinations of attributes not fully captured by current rules.
-- **x** and **y** show inconsistent patterns across records, requiring further validation.
-```
+#### Unresolved Uncertainty
+- **d** and **f** may overlap in inclusion conditions (e.g., both require `first_order` or `courier`). Further data is needed to distinguish.  
+- **x** and **y** depend on interactions between `member`, `first_order`, and `gift_wrap`, but exceptions exist (e.g., R03 includes **c** without `gift_wrap`).  
+
+#### Cited Examples
+- **R02**: `birthday`/`gift_wrap` true → includes **c**, **e**.  
+- **R03**: `first_order` true → includes **d**, **f**.  
+- **R18**: `member`/`gift_wrap` true → includes **x**.  
+- **R13**: `gift_wrap` true → includes **e**.  
+
+This skill balances observed patterns with constraints, preserving unresolved ambiguities where multiple rules apply.

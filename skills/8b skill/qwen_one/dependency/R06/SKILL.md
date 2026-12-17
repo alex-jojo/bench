@@ -1,33 +1,50 @@
 
 
-**Skill: Sequential Processing Based on Required Output and Prerequisites**
+### Reusable Skill: **Process and Publish Based on Required Output Dependencies**
 
-**Rules:**
-1. **Inspect Initial State**: Begin by using `inspect` to identify available outputs and required tools.
-2. **Determine Required Output**: Map the target to the appropriate tool(s) based on the following:
-   - **`account_expanded`**: Use `expand_account`.
-   - **`period_expanded`**: Use `expand_period`.
-   - **`store_expanded`**: Use `expand_store`.
-   - **`account_index`**: Use `index_accounts` (ensure `dictionary_attached` is present if required).
-   - **`mapped_rows`**: Use `index_accounts` → `map_lines` (requires `account_index` and `dictionary_attached`).
-   - **`store_totals`**: Use `index_accounts` → `map_lines` → `aggregate` (requires `account_index`, `mapped_rows`, and `dictionary_attached`).
-   - **`dictionary_attached`**: Use `load_dictionary`.
-3. **Check Prerequisites**: If a prerequisite (e.g., `dictionary_attached`) is missing, load it first.
-4. **Execute Steps in Order**: Perform tools sequentially, ensuring each prerequisite is fulfilled before proceeding.
-5. **Publish**: Once the required output is achieved, use `publish`.
+#### **Supported Rules**
+1. **Inspect First**: Begin by using `inspect` to identify available outputs and determine missing prerequisites.  
+   - *Applicability*: All trajectories start with `inspect` to validate initial state.  
+   - *Counterexample*: R11–R13 failed due to skipping `inspect` or acting on incomplete prerequisites.
 
-**Applicability:**
-- **Success Cases**: Trajectories like R01–R10 demonstrate successful execution by following this order, e.g., `expand_account` → `publish` for `account_expanded`, or `index_accounts` → `map_lines` → `aggregate` for `store_totals`.
-- **Failure Cases**: Trajectories like R11–R20 fail due to missing prerequisites (e.g., `load_dictionary` before `expand_period`) or incorrect ordering (e.g., `expand_period` before `load_dictionary`).
+2. **Expand Groups for Key Materialization**:  
+   - If the required output is `account_expanded`, `period_expanded`, or `store_expanded`, use `expand_account`, `expand_period`, or `expand_store` respectively.  
+   - *Applicability*: R01–R03, R08, R10.  
+   - *Counterexample*: R13 failed when `expand_store` was applied prematurely without required inputs.
 
-**Unresolved Cases:**
-- **Ambiguity in Dependencies**: Some workflows (e.g., R03) expand multiple groups (`account`, `period`, `store`) even when only one is required. This may depend on downstream dependencies not explicitly documented.
-- **Optional Steps**: Expansions like `expand_period` in R03 may be necessary for subsequent steps, but their inclusion is not strictly required for the target output.
+3. **Index Accounts for Mapping**:  
+   - If the required output is `account_index`, use `index_accounts` after ensuring `account_expanded` and `dictionary_attached` are available.  
+   - *Applicability*: R04, R05, R06, R10.  
+   - *Counterexample*: R12 failed due to applying `index_accounts` without `dictionary_attached`.
 
-**Example Workflow for `mapped_rows`:**
-1. `inspect` → confirm `dictionary_attached` is present.
-2. `index_accounts` → build `account_index`.
-3. `map_lines` → assign reporting lines.
-4. `publish` → submit `mapped_rows`.
+4. **Map Lines for Reporting**:  
+   - If the required output is `mapped_rows`, use `map_lines` after `index_accounts` and `expand_store` (if needed).  
+   - *Applicability*: R05, R06, R07, R10.  
+   - *Counterexample*: R15 failed due to applying `map_lines` without `index_accounts`.
 
-This skill ensures minimal calls by prioritizing required outputs and prerequisite checks, avoiding redundant steps.
+5. **Aggregate for Totals**:  
+   - If the required output is `store_totals`, use `aggregate` after `map_lines` and ensuring grouping keys (period, store, reporting line) are expanded.  
+   - *Applicability*: R07, R10.  
+   - *Counterexample*: R17 failed due to applying `aggregate` without `map_lines`.
+
+6. **Load Dictionary for Account Mapping**:  
+   - If the required output involves account dictionaries (e.g., `dictionary_attached`), use `load_dictionary` early to enable subsequent steps like `index_accounts`.  
+   - *Applicability*: R04, R06, R09.  
+   - *Counterexample*: R14 failed due to skipping `load_dictionary` before `map_lines`.
+
+7. **Publish Only When Required Output is Available**:  
+   - Confirm the required output exists in `available_outputs` before calling `publish`.  
+   - *Applicability*: All successful trajectories (R01–R03, R04–R07, R08–R10).  
+   - *Counterexample*: R11–R13 failed due to premature or missing outputs.
+
+#### **Unresolved Alternatives**
+- **Order of Expansions**: For tasks requiring multiple expansions (e.g., `expand_account`, `expand_period`, `expand_store`), the sequence may vary based on dependencies (e.g., R05 vs. R06).  
+- **Dictionary Loading**: Some workflows require `load_dictionary` early (R04, R06), while others assume it’s already supplied (R01, R02).  
+- **Aggregation Triggers**: `aggregate` depends on mapped rows and grouping keys, but its placement (before/after `map_lines`) may vary (R07 vs. R10).
+
+#### **Key Observations**
+- **Prerequisite Checks**: All successful workflows validate prerequisites via `inspect` before proceeding.  
+- **Minimal Steps**: Optimal paths (e.g., R03, R07) avoid redundant steps by reusing existing outputs.  
+- **Failure Patterns**: Errors stem from missing prerequisites (e.g., R11–R13) or incorrect tool order (e.g., R15, R17).  
+
+This skill balances efficiency and correctness by prioritizing prerequisite validation and tool ordering based on the required output.

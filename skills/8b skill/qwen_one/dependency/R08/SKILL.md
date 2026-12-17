@@ -1,31 +1,31 @@
 
 
-### Reusable Skill: **Systematic Expansion and Prerequisite-Driven Processing**
+**Reusable Skill: Sequential Expansion, Mapping, and Aggregation for Worksheet Delivery**
 
-#### **Supported Rules**
-1. **Inspection First**: Begin with `inspect` to identify missing outputs and available resources.  
-   - *Applicability*: All trajectories start with `inspect` to validate prerequisites.  
-   - *Counterexamples*: Trajectories like **R11** failed due to skipping inspection, leading to invalid steps.
+**Supported Rules:**
+1. **Inspect First:** Begin with `inspect` to identify available outputs and remaining resources. This ensures prerequisite checks and avoids redundant steps.
+2. **Expand Required Groups:** Expand the outermost groups (e.g., `period`, `account`, `store`) based on the target output. For example:
+   - `period_expanded` requires `expand_period`.
+   - `account_expanded` requires `expand_account`.
+   - `store_expanded` requires `expand_store`.
+3. **Load Dictionary if Missing:** Use `load_dictionary` if the `dictionary_attached` output is not already present. This is critical for mapping lines (`map_lines`) and ensuring accurate reporting.
+4. **Index Accounts if Needed:** If the target involves `mapped_rows` or `store_totals`, use `index_accounts` to link source accounts to supplier records.
+5. **Map Lines for Detail Outputs:** For tasks requiring `mapped_rows` (e.g., reporting-line detail), execute `map_lines` after loading the dictionary and expanding relevant groups.
+6. **Aggregate for Totals:** For targets like `store_totals`, apply `aggregate` after mapping lines to produce grouped totals.
+7. **Publish When Ready:** Submit the worksheet via `publish` only after all required outputs (e.g., `period_expanded`, `mapped_rows`, `store_totals`) are available.
 
-2. **Expand Outermost Groups First**: Expand `period`, `store`, or `account` groups in sequence, prioritizing outermost groups.  
-   - *Applicability*: Trajectories like **R03** (store handoff) expand `period`, `account`, then `store`.  
-   - *Counterexamples*: **R13** failed by expanding `store` before `period`, causing a void.
+**Applicability:**
+- **Period/Account/Store Expansion:** Directly applicable to tasks requiring expanded group keys (e.g., `period_expanded`, `account_expanded`).
+- **Reporting-Line Detail:** Requires `load_dictionary`, `expand_account`, `expand_period`, and `map_lines` to assign reporting lines to source accounts.
+- **Store Totals:** Needs `load_dictionary`, `map_lines`, and `aggregate` to compute totals by period, store, and reporting line.
 
-3. **Load Dictionary Before Mapping**: If `mapped_rows` is required, load the dictionary (`load_dictionary`) before `map_lines`.  
-   - *Applicability*: **R05** and **R06** use `load_dictionary` before `map_lines`.  
-   - *Counterexamples*: **R17** failed by attempting `aggregate` without `load_dictionary`.
+**Unresolved Cases:**
+- **Order of Expansions:** Some trajectories (e.g., R03) expand `period`, `account`, and `store` sequentially, while others (e.g., R07) prioritize `load_dictionary` and `map_lines` first. The skill assumes sequential expansion of required groups but may need adjustment based on dependencies.
+- **Optional Steps:** If starting_stock includes `dictionary_attached` or `account_index`, steps like `load_dictionary` or `index_accounts` may be skipped, but the skill does not explicitly account for this. Users must verify starting stock availability.
 
-4. **Aggregate After Mapping**: For `store_totals`, use `aggregate` after `map_lines` and `load_dictionary`.  
-   - *Applicability*: **R07** (store close schedule) follows `map_lines` → `aggregate`.  
-   - *Counterexamples*: **R15** failed by skipping `map_lines` before `aggregate`.
+**Counterexamples:**
+- **R11/R12:** Failed due to incorrect order (e.g., expanding `account` before `load_dictionary`). The skill emphasizes inspecting first to avoid such errors.
+- **R17:** Failed during `aggregate` due to missing `dictionary_attached`. The skill ensures `load_dictionary` is executed before aggregation.
 
-5. **Publish Only When All Required Outputs Are Present**: Confirm the required output (e.g., `period_expanded`, `account_expanded`, `store_expanded`, `dictionary_attached`, `mapped_rows`, `store_totals`) is available before `publish`.  
-   - *Applicability*: **R01–R08** and **R10** succeed by ensuring prerequisites.  
-   - *Counterexamples*: **R18** failed due to missing `store_expanded` before `publish`.
-
-#### **Unresolved Cases**
-- **Order of Expansions**: Some trajectories (e.g., **R03**) expand `period`, `account`, then `store`, while others (e.g., **R08**) expand `period`, `account`, then `store`. However, **R13** failed by expanding `store` before `period`, suggesting that the order of expansion depends on the required output's dependencies.  
-- **Prerequisite Checks**: Trajectories like **R11** and **R12** failed by applying steps without verifying prerequisites (e.g., `expand_account` without `account_index`). The skill must ensure all prerequisites (e.g., `account_index` for `expand_account`) are met before proceeding.
-
-#### **Skill Summary**
-This skill enables efficient processing by systematically inspecting the worksheet, expanding groups in the correct order, loading necessary dictionaries, and mapping lines when required. It avoids redundant steps and ensures prerequisites are met before applying operations, leading to successful publication. Unresolved cases involve determining the exact order of expansions and verifying all dependencies, which may vary based on the required output.
+**Conclusion:**  
+This skill provides a structured sequence for processing worksheets, ensuring dependencies are met and outputs are generated in the correct order. It balances generality with flexibility, accommodating varied targets while avoiding common pitfalls like incorrect step order or missing prerequisites.

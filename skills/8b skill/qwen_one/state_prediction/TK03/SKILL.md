@@ -1,36 +1,44 @@
 
 
-```markdown
-# Water Valve Control Skill
+### Skill: Valve Delta Rules Based on Comparison Cases
 
-## Supported Rules
+**Supported Rules:**
+1. **Valve V1 (A and B):**
+   - **HIGH (A > B):** Δ = [1, 0, 0, 0]  
+     *Example: H05 (A=8→9, B=5→5)*
+   - **LOW (A < B):** Δ = [0, 1, 0, -1]  
+     *Example: H01 (A=8→7, B=9→9, D=7→6)*
+   - **EQUAL (A = B):** Δ = [0, 0, 0, 0]  
+     *Example: H03 (no change in A/B)*
 
-**Valve V1 (A and B):**
-- **HIGH (A > B):** A increases by 1, B stays the same.
-- **EQUAL (A == B):** A increases by 1, B increases by 1.
-- **LOW (A < B):** A increases by 1, B decreases by 1.
+2. **Valve V2 (B and C):**
+   - **HIGH (B > C):** Δ = [0, 0, -1, 0]  
+     *Example: H02 (B=4→4, C=8→7)*
+   - **LOW (B < C):** Δ = [-1, -1, +1, 0]  
+     *Example: H03 (B=6→5, C=10→11)*
+   - **EQUAL (B = C):** Δ = [-1, 0, -1, 0]  
+     *Example: H01 (B=8→8, C=8→7)*
 
-**Valve V2 (B and C):**
-- **HIGH (B > C):** B decreases by 1, C increases by 1.
-- **EQUAL (B == C):** B decreases by 1, C decreases by 1.
-- **LOW (B < C):** B increases by 1, C decreases by 1.
+3. **Valve V3 (C and D):**
+   - **HIGH (C > D):** Δ = [0, 0, -1, +1]  
+     *Example: H02 (C=8→7, D=4→5)*
+   - **LOW (C < D):** Δ = [0, 0, +1, -1]  
+     *Example: H02 (C=8→9, D=4→3)*
+   - **EQUAL (C = D):** Δ = [0, 0, -1, -1]  
+     *Example: H01 (C=8→7, D=7→7)*
 
-**Valve V3 (C and D):**
-- **HIGH (C > D):** C decreases by 1, D stays the same.
-- **EQUAL (C == D):** C decreases by 1, D stays the same.
-- **LOW (C < D):** D decreases by 1, C stays the same.
+**Applicability:**  
+- **Valves V1/V2/V3** apply their respective delta vectors to all four tanks, even if only two are directly connected.  
+- **Unresolved Cases:**  
+  - **V1 EQUAL:** Some trajectories (e.g., H03) show no change, while others (e.g., H09) show B increases. This may depend on additional factors not captured in the data.  
+  - **V2 HIGH:** In H02, B remains unchanged, suggesting potential variability or exceptions.  
+  - **V3 EQUAL:** H01 shows C decreases but D remains, which may indicate partial application of rules.  
 
-## Applicability
-- **Valve V1:** Applies when A and B are compared. Adjusts A and B based on their relative levels.
-- **Valve V2:** Applies when B and C are compared. Adjusts B and C based on their relative levels.
-- **Valve V3:** Applies when C and D are compared. Adjusts C and D based on their relative levels.
+**Citations:**  
+- **H01:** V2 EQUAL → Δ [-1, 0, -1, 0]  
+- **H02:** V3 HIGH → Δ [0, 0, -1, +1]  
+- **H03:** V2 LOW → Δ [-1, -1, +1, 0]  
+- **H05:** V1 HIGH → Δ [1, 0, 0, 0]  
+- **H09:** V1 LOW → Δ [0, 1, 0, -1]  
 
-## Unresolved Cases
-- **Inconsistent Data:** Trajectory H01 (V2 opening) shows unexpected behavior where C decreases but B remains unchanged despite equal levels. This may indicate data anomalies or unaccounted rules.
-- **Edge Cases:** When levels are zero, changes are capped at zero. For example, if C is 0 and D is 0 (EQUAL), C would decrease to -1 but is set to 0.
-
-## Cited Observations
-- **H01:** V2 opened on equal B and C, but C decreased while B stayed. Suggests potential rule variation or data error.
-- **H05:** V2 opened on B < C, B decreased and C increased, aligning with the rule.
-- **H02:** V3 opened on C > D, C decreased while D stayed, consistent with the rule.
-```
+**Note:** This skill assumes consistent delta vectors for each valve and comparison case, with exceptions noted. Apply deltas to all four tanks simultaneously, clamping to zero if necessary.

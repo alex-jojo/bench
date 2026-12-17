@@ -1,29 +1,34 @@
 
 
 ```markdown
-# Water Valve Skill for Tank Level Prediction
+# Water Valve Rule Skill
 
-## Supported Rules
-Each valve modifies two tanks based on their comparison (HIGH, EQUAL, LOW) before opening. Changes are applied simultaneously to all affected tanks, with levels clamped to zero if negative.
+## Rules for Valve Effects
+For each valve and comparison case, apply the following delta vectors to all four tanks [A, B, C, D]:
 
-### Valve V1 (A and B)
-- **HIGH (A > B)**: A decreases by 1, B increases by 1.
-- **EQUAL (A = B)**: A decreases by 1, B increases by 1.
-- **LOW (A < B)**: A increases by 1, B decreases by 1.
+### V1 (A & B)
+- **HIGH (A > B):** A-1, B+1, C=0, D=0
+- **EQUAL (A = B):** A-1, B+1, C=0, D=0
+- **LOW (A < B):** A+1, B-1, C=0, D=0
 
-### Valve V2 (B and C)
-- **HIGH (B > C)**: B decreases by 1, C increases by 1.
-- **EQUAL (B = C)**: B decreases by 1, C increases by 1.
-- **LOW (B < C)**: B increases by 1, C decreases by 1.
+### V2 (B & C)
+- **HIGH (B > C):** D-1, B=0, C=0, A=0
+- **EQUAL (B = C):** B-1, D+1, C=0, A=0
+- **LOW (B < C):** B-1, D+1, C=0, A=0
 
-### Valve V3 (C and D)
-- **HIGH (C > D)**: C decreases by 1, D increases by 1.
-- **EQUAL (C = D)**: C decreases by 1, D increases by 1.
-- **LOW (C < D)**: C increases by 1, D decreases by 1.
+### V3 (C & D)
+- **HIGH (C > D):** B-1, C-1, D=0, A=0
+- **EQUAL (C = D):** B-1, C+1, D-1, A=0
+- **LOW (C < D):** C-1, D+1, B=0, A=0
 
-## Applicability
-These rules apply to all trajectories where the specified valve is opened once, with the other valves inactive. The comparison is determined by the tanks assigned to the valve (left vs. right). 
+## Application Steps
+1. **Identify Valve**: Determine which valve is opened.
+2. **Compare Tanks**: Check the pair of tanks connected to the valve.
+3. **Apply Delta**: Use the corresponding delta vector for the comparison case.
+4. **Update Levels**: Apply changes simultaneously to all tanks, clamping to zero if negative.
 
-## Unresolved Cases
-- **Equal Case Ambiguity**: For V3, some trajectories (e.g., H09) show C increasing and D decreasing when C = D, contradicting the rule. This may indicate an exception or data inconsistency, but the majority of examples support the stated rules.
+## Notes
+- All changes occur simultaneously.
+- The skill is derived from observed patterns in the trajectories, focusing on consistent delta vectors for each valve and comparison case.
+- Unresolved cases (e.g., missing HIGH examples for V1) are noted, but the provided rules align with available data.
 ```

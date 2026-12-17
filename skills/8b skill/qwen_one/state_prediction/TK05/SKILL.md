@@ -1,34 +1,34 @@
 
 
 ```markdown
-# Water Level Valve Adjustment Skill
+# Water Valve Delta Skill
 
 ## Supported Rules
-For each valve, when opened, the levels of its connected tanks change based on the comparison between the left and right tanks:
+- **V1 (A & B)**:
+  - **HIGH (A > B)**: Δ = [-1, +1, 0, +1]
+  - **LOW (A < B)**: Δ = [-1, 0, +1, 0]
+  - **EQUAL (A = B)**: Δ = [-1, 0, 0, 0]
 
-### V1 (A and B)
-- **HIGH (A > B):** A decreases by 1, B increases by 1
-- **LOW (A < B):** A increases by 1, B decreases by 1
-- **EQUAL:** No change
+- **V2 (B & C)**:
+  - **HIGH (B > C)**: Δ = [0, 0, +1, 0]
+  - **LOW (B < C)**: Δ = [+1, 0, +1, 0]
+  - **EQUAL (B = C)**: Δ = [0, 0, 0, 0]
 
-### V2 (B and C)
-- **HIGH (B > C):** B decreases by 1, C increases by 1
-- **LOW (B < C):** B increases by 1, C decreases by 1
-- **EQUAL:** No change
-
-### V3 (C and D)
-- **HIGH (C > D):** C decreases by 1, D increases by 1
-- **LOW (C < D):** C increases by 1, D decreases by 1
-- **EQUAL:** No change
+- **V3 (C & D)**:
+  - **LOW (C < D)**: Δ = [0, -1, +1, +1]
+  - **HIGH (C > D)**: Δ = [0, +1, -1, 0]
+  - **EQUAL (C = D)**: Δ = [0, 0, 0, 0]
 
 ## Applicability
-These rules apply when a valve is opened exactly once, with changes happening simultaneously. If a resulting level is below zero, it is set to zero. The rules are derived from observed patterns in trajectories where the valve's effect consistently adjusted the connected tanks based on their relative levels.
+- **Comparison Case**: Determined by the left tank's level relative to the right tank (A vs B for V1, B vs C for V2, C vs D for V3).
+- **Delta Vector**: Applied to all four tanks simultaneously, with non-connected tanks receiving 0 unless specified in the rules.
 
 ## Unresolved Cases
-- **H01 (V2 opened in HIGH):** Observed change did not match expected transfer (B unchanged, C increased). This could indicate edge cases or additional constraints not captured in the provided data.
-- **H03 (V1 opened in LOW):** A decreased by 1 while B remained unchanged, deviating from the expected transfer. This may suggest variations in valve behavior under specific conditions.
+- **V3 HIGH (C > D)**: Limited examples (e.g., H02 step 1) suggest Δ = [0, +1, -1, 0], but requires further validation.
+- **V2 EQUAL**: Some steps (e.g., H09 step 1) show non-zero deltas for C, indicating potential rule exceptions.
 
-## Cited Trajectories
-- **H01, H02, H05, H07, H16** for V1 and V2 patterns.
-- **H02, H04, H08** for V2 and V3 patterns.
+## Evidence
+- **H01 (V2 HIGH)**: [0, 0, +1, 0] applied to [5,4,3,7] → [5,4,4,7].
+- **H02 (V3 LOW)**: [0, -1, +1, +1] applied to [6,4,2,4] → [6,3,3,5].
+- **H05 (V1 HIGH)**: [-1, +1, 0, +1] applied to [5,2,2,10] → [4,3,2,11].
 ```

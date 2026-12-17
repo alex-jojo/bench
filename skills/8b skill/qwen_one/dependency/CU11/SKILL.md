@@ -1,33 +1,44 @@
 
 
-### Skill: Installation Dependency Chain for Target Components
+### Skill: Install Components in Dependency Order with Prerequisite Checks
 
-**Supported Rules**  
-1. **Runtime First**: Always install `runtime_ready` as the first step.  
-2. **Glyph Dependency**: Install `glyph_ready` after `runtime_ready`.  
-3. **Font Requirement**: Install `font_ready` after `glyph_ready` for most targets (e.g., `export`, `pdf`, `screen`).  
-4. **Layout and PDF Prerequisites**: Install `layout_ready` and `pdf_ready` sequentially after `font_ready` for `export`, `pdf`, and `screen`.  
-5. **Target Installation**: Install the required component (e.g., `export`, `font`, `layout`) after completing the prerequisite chain.  
-6. **Submission**: Submit only after all required outputs are available.  
+**Supported Rules:**  
+1. **Base Dependency Chain:**  
+   - **Runtime** is a mandatory prerequisite for all components.  
+   - **Glyph** is required for **Font**, **Layout**, **PDF**, **Text**, **Print**, **Raster**, and **Screen**.  
+   - **Font** is required for **Layout**, **PDF**, **Text**, **Print**, **Raster**, and **Screen**.  
+   - **Layout** is required for **PDF**, **Text**, **Print**, **Raster**, and **Screen**.  
 
-**Applicability**  
-- **Success Cases**: Trajectories like `CU11-R01` (export) and `CU11-R09` (pdf) follow this chain.  
-- **Failure Cases**: Trajectories like `CU11-R02` (export) fail due to missing prerequisites (e.g., `font_ready`, `layout_ready`).  
+2. **Order of Installation:**  
+   - Always install **Runtime** first.  
+   - Install **Glyph** next, unless already present.  
+   - Install **Font** after **Glyph** (if not present).  
+   - Install **Layout** after **Font** (if not present).  
+   - Install the target component only after its prerequisites are met.  
 
-**Unresolved Cases**  
-- **Text Installation**: `CU11-R19` skips `layout` and `pdf`, suggesting `text_ready` may not require them.  
-- **Screen Installation**: `CU11-R17` includes `pdf_ready` before `screen_ready`, but `CU11-R18` fails without `pdf_ready`.  
+3. **Prerequisite Validation:**  
+   - Skip components already in **starting_stock**.  
+   - Fail if a required prerequisite is missing (e.g., installing **Export** without **Font** or **Layout**).  
 
-**Action Plan**  
-- Verify prerequisite dependencies for each target via `inspect` before installation.  
-- Reorder steps if starting stock includes pre-installed components (e.g., `runtime_ready` in `CU11-R02`).  
-- Avoid installing the target component until all prerequisites in the chain are complete.  
+4. **Submission:**  
+   - Submit only after the target component is installed and all prerequisites are confirmed.  
 
-**Example Workflow**  
-1. `install_runtime` → 2. `install_glyph` → 3. `install_font` → 4. `install_layout` → 5. `install_pdf` → 6. `install_target` → 7. `submit_installation`.  
+**Unresolved Cases:**  
+- **Ambiguity in Dependencies:** Some components (e.g., **Preview**, **Print**) may require additional prerequisites not explicitly tied to the chain (e.g., **Text** or **Raster**).  
+- **Optional Components:** Cases like **Screen** or **Preview** may depend on non-linear prerequisites (e.g., **PDF** or **Layout**) not covered in the base chain.  
 
-**Counterexamples**  
-- `CU11-R04` fails to install `pdf_ready` due to missing `font_ready`.  
-- `CU11-R16` fails to install `raster_ready` after `layout_ready` without `pdf_ready`.  
+**Example Workflow:**  
+For **Export**:  
+1. Install **Runtime** (if not present).  
+2. Install **Glyph** (if not present).  
+3. Install **Font** (if not present).  
+4. Install **Layout** (if not present).  
+5. Install **PDF** (if not present).  
+6. Install **Export**.  
+7. Submit.  
 
-This skill balances observed patterns with flexibility for edge cases, ensuring minimal calls while avoiding irreversible failures.
+**Failure Avoidance:**  
+- If **Runtime** is missing, installation fails (e.g., **CU11-R02**).  
+- If **Font** is missing before **Export**, installation fails (e.g., **CU11-R04**).  
+
+This skill ensures minimal calls by reusing existing components and avoiding invalid installations.

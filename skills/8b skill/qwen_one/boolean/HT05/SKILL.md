@@ -1,14 +1,25 @@
 
 
 ```markdown
-## Skill for Hotel Selection
+## Skill: Hotel Selection Based on Trip Conditions
 
-**Guidance:**
-- **Qinglan Hotel** is selected when the lead guest is visiting for the first time (e = true), the first meeting starts strictly before 09:00 (a = true), and the hotel arrival is at or after 22:00 on the check-in date (d = true).
-- **Hechuan Hotel** is chosen when the lead guest is visiting for the first time (e = true), the first meeting starts before 09:00 (a = true), but the arrival is before 22:00 (d = false), or when the lead guest has visited before (e = false) and the trip involves a train arrival (b = true) with a stay of three consecutive nights (c = true).
-- **Songting Hotel** is selected when the trip involves a train arrival (b = true) and the stay is three consecutive nights (c = true).
-- **Yunbo Hotel** is the default when none of the above conditions apply, typically when the arrival is at or after 22:00 (d = true) but the lead guest has visited the city before (e = false) or when the trip involves a train arrival (b = true) with a non-consecutive stay (c = false).
+**Guidance:**  
+Use the following priority rules to select the contract hotel:  
+1. **If the first meeting starts strictly before 09:00 (a = true)** → **Qinglan Hotel**.  
+2. **If the lead guest arrives by train (b = true)** → **Yunbo Hotel**.  
+3. **If the booking covers at least three consecutive nights (c = true)** → **Hechuan Hotel**.  
+4. **Default (if all above are false)** → **Songting Hotel**.  
 
-**Unresolved Alternatives:**
-- The exact prioritization of conditions (a, b, c, d, e, f) remains ambiguous, as some cases (e.g., H05) contradict direct mappings. Further data may clarify if train arrival (b) interacts differently with other factors like meeting time (a) or stay duration (c).
-```
+**Unresolved Alternatives:**  
+- Cases where multiple conditions are true (e.g., a and c) may require re-evaluation of priority.  
+- Ambiguity in the default rule when arrival times (d) or other factors (e, f) are critical but not explicitly mapped.  
+``` 
+
+**Supporting Trajectories:**  
+- H02 (a = true → Qinglan) ✅  
+- H04 (b = true → Yunbo) ✅  
+- H05 (c = true → Hechuan) ✅  
+- H16 (default → Yunbo) ❌ (conflict with rule 4).  
+- H19 (c = true → Hechuan) ✅  
+
+**Note:** The skill prioritizes a, b, and c in that order, but exceptions exist (e.g., H16), requiring further refinement.

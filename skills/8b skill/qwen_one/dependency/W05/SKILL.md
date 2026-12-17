@@ -1,26 +1,42 @@
 
 
-### Reusable Skill: Sequential Processing with Inspection and Submission
+### Reusable Skill: Core-Driven Assembly Workflow
 
 **Supported Rules:**
-1. **Dependency Order:** Process steps in the order of dependencies. For example, `treat_core` must precede `form_core`, which precedes `shape_joint`, and so on. This ensures prerequisites are met before initiating subsequent steps.
-2. **Inspection After Each Step:** After performing a processing operation, inspect the workpiece to confirm the output is available. This validates intermediate results and prevents errors from missing prerequisites.
-3. **Submission Condition:** Use `finish_work_order` for local targets (e.g., `output:form_core`) or `deliver` for delivery orders (e.g., `delivered`) only when all required outputs are confirmed via inspection.
-4. **Prerequisite Check:** If a step fails due to missing prerequisites (e.g., `missing_processing_prerequisite`), skip the step and proceed to the next required operation. This avoids invalid operations that scrap the workpiece.
+1. **Direct Output Production:**  
+   - If the required output is already present in the starting stock (e.g., `output:treat_core` in R02), directly proceed to the final submission.  
+   - Example: `treat_core` → `finish_work_order` (R01), `form_core` → `finish_work_order` (R02).
 
-**Applicability:**
-- **Single-Step Tasks:** Directly apply the processing step (e.g., `treat_core` for `output:treat_core`) followed by inspection and submission.
-- **Multi-Step Tasks:** Follow the dependency chain (e.g., `treat_core` → `form_core` → `assemble_unit` → `deliver`) with inspections after each step.
-- **Preexisting Inputs:** If starting stock includes required inputs (e.g., `activated_joint`), skip redundant steps and proceed to dependent operations.
+2. **Sequential Processing with Dependencies:**  
+   - For outputs requiring prior steps (e.g., `form_core` depends on `treat_core`), follow the chain:  
+     `inspect` → `treat_core` → `form_core` → `assemble_unit` → `package_unit` → `deliver` (R08).  
+   - If intermediate outputs are missing (e.g., `shape_joint` without `activate_joint`), fail (R11, R12).  
 
-**Unresolved Cases:**
-- **Ambiguous Dependencies:** Some workflows (e.g., `tune_unit` in R16) require additional steps not strictly tied to prior outputs. Further observation is needed to determine if these are optional or mandatory.
-- **Submission Tool Choice:** Distinguishing between `finish_work_order` and `deliver` requires explicit rules based on target types (local vs. product delivery), which are not fully resolved in the data.
+3. **Prerequisite Validation:**  
+   - Always use `inspect` to verify available outputs and completed operations before initiating a new step.  
+   - Avoid missing prerequisites (e.g., `tune_unit` without `calibrate_bench` or `assemble_unit` in R16, R17).  
 
-**Example Workflow:**
-1. **Inspect** starting stock to identify available outputs.  
-2. **Process** required steps in dependency order (e.g., `treat_core`, `form_core`, `shape_joint`).  
-3. **Inspect** after each step to confirm outputs.  
-4. **Submit** using `finish_work_order` or `deliver` once all target outputs are achieved.  
+4. **Optimized Call Efficiency:**  
+   - Minimize calls by reusing outputs (e.g., `assemble_unit` uses `activate_joint` and `form_core` from starting stock in R05).  
+   - Submit only after all required outputs are achieved (e.g., `package_unit` → `deliver` in R08).  
 
-This skill balances efficiency (minimizing calls) with correctness (ensuring prerequisites are met), avoiding scrap risks from invalid operations.
+**Unresolved Cases:**  
+- **Ambiguous Dependencies:**  
+  - Some workflows (e.g., R05) require multiple steps (`treat_core` → `form_core` → `shape_joint` → `assemble_unit`) without explicit rules.  
+  - **Resolution:** Assume sequential dependencies unless stated otherwise.  
+
+- **Product Delivery Variability:**  
+  - R08 and R09 require packaging (`package_unit`) before delivery, while R06 skips packaging.  
+  - **Resolution:** Follow the target’s acceptance rule (e.g., `deliver` requires `package_unit` in R08).  
+
+**Applicability:**  
+This skill applies to work orders requiring core-based assembly (e.g., `form_core`, `treat_core`, `assemble_unit`) with clear input-output dependencies. It avoids redundant steps and ensures prerequisites are met via `inspect`.  
+
+**Example Workflow:**  
+1. `inspect` → 2. `treat_core` (if missing) → 3. `form_core` → 4. `shape_joint` → 5. `assemble_unit` → 6. `package_unit` → 7. `deliver`.  
+
+**Counterexamples:**  
+- Missing steps (R11, R12) or incorrect order (R16) result in failures.  
+- Direct submission without prerequisites (R19) leads to rejection.  
+
+This skill balances efficiency with dependency checks, ensuring optimal completion while avoiding irreversible errors.

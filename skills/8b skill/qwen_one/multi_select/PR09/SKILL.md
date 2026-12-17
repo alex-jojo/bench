@@ -2,79 +2,61 @@
 
 ### Reusable Skill for Supplier Application Review
 
-#### **Check A: Entity Identity**  
-**Applicability Rule**: Always applicable.  
-**Rule**: `always_required`.  
-**Evidence**: Inspected in all trajectories (R01–R20) with reward 1.  
-**Unresolved**: No counterexamples found; consistent across all cases.  
+#### **Applicability Rules**
+1. **Check A (Entity Identity)**  
+   - **Always required**.  
+   - **Rule**: Applicable for all applications, regardless of attributes.  
+   - **Evidence**: All inspected instances (R01–R20) show reward 1 for Check A, indicating universal applicability.  
+
+2. **Check B (Account Ownership)**  
+   - **Always required**.  
+   - **Rule**: Applicable for all applications, regardless of attributes.  
+   - **Evidence**: All inspected instances (R01–R20) show reward 1 for Check B, indicating universal applicability.  
+
+3. **Check C (Direct Settlement Documents)**  
+   - **Conditional**: Applicable **only if** `settlement_channel` is **direct** and `data_access` is **not none**.  
+   - **Unresolved**: Conflicting evidence in R08 and R09 (both `settlement_channel` = direct, `data_access` = anonymous, but reward varies).  
+   - **Evidence**:  
+     - **Applicable**: R09 (reward 1), R10 (reward 1).  
+     - **Not Applicable**: R02 (reward 0), R04 (reward 0), R08 (reward 0).  
+
+4. **Check D (Platform Payment Authorization)**  
+   - **Conditional**: Applicable **only if** `settlement_channel` is **platform**.  
+   - **Rule**: Directly tied to `settlement_channel`.  
+   - **Evidence**:  
+     - **Applicable**: R03 (reward 1), R06 (reward 1), R17 (reward 1).  
+     - **Not Applicable**: R02 (reward 0), R04 (reward 0), R07 (reward 0).  
+
+5. **Check E (Data Processing Terms)**  
+   - **Conditional**: Applicable **if** `data_access` is **not none** **or** `supplier_tier` is **premium**.  
+   - **Unresolved**: Conflicting evidence in R07 (reward 0, `data_access` = none, `tier` = standard) and R15 (reward 0, `data_access` = anonymous, `tier` = standard).  
+   - **Evidence**:  
+     - **Applicable**: R01 (reward 1), R04 (reward 1), R05 (reward 1), R08 (reward 1), R10 (reward 1), R12 (reward 1), R18 (reward 1), R20 (reward 1).  
+     - **Not Applicable**: R07 (reward 0), R13 (reward 0), R15 (reward 0), R19 (reward 0).  
+
+6. **Check F (Onsite Staff Credentials)**  
+   - **Conditional**: Applicable **only if** `onsite_service` is **true**.  
+   - **Rule**: Directly tied to `onsite_service`.  
+   - **Evidence**:  
+     - **Applicable**: R03 (reward 1), R04 (reward 1), R08 (reward 1), R09 (reward 1), R10 (reward 1), R12 (reward 1), R14 (reward 1), R15 (reward 1), R18 (reward 1), R19 (reward 1), R20 (reward 1).  
+     - **Not Applicable**: R16 (reward 0, `onsite_service` = false).  
 
 ---
 
-#### **Check B: Account Ownership**  
-**Applicability Rule**: Always applicable.  
-**Rule**: `always_required`.  
-**Evidence**: Inspected in all trajectories (R01–R20) with reward 1.  
-**Unresolved**: No counterexamples found; consistent across all cases.  
+#### **Procedure for Applying Rules**
+1. **Inspect Checks A and B** for all applications (always required).  
+2. **Inspect Check D** if `settlement_channel` is **platform**.  
+3. **Inspect Check F** if `onsite_service` is **true**.  
+4. **Inspect Check C** if `settlement_channel` is **direct** and `data_access` is **not none** (unresolved, but follow this rule unless conflicting evidence arises).  
+5. **Inspect Check E** if `data_access` is **not none** or `supplier_tier` is **premium** (unresolved, but follow this rule unless conflicting evidence arises).  
 
----
+#### **Unresolved Cases**
+- **Check C**: Conflicting results when `settlement_channel` = direct and `data_access` = anonymous.  
+- **Check E**: Conflicting results when `data_access` = none or anonymous and `supplier_tier` = standard.  
 
-#### **Check C: Direct Settlement Documents**  
-**Applicability Rule**: Required when `settlement_channel == "direct"`.  
-**Rule**: `if settlement_channel == "direct"`.  
-**Evidence**:  
-- **Applicable**: R02 (reward 0, but inspection failed), R04 (reward 0), R10 (reward 1), R14 (reward 0), R16 (reward 1), R20 (reward 1).  
-- **Inapplicable**: R01, R03, R05, R06, R07, R08, R09, R11, R12, R13, R15, R17, R18, R19.  
-**Unresolved**: Conflicting rewards in R02 and R04 (applicable but reward 0).  
+#### **Example Report Submission**
+For an application with `settlement_channel` = platform, `onsite_service` = true, and `data_access` = personal:  
+- **Applicable Checks**: A, B, D, F.  
+- **Decision**: `approve` if all findings are consistent; `request_changes` if any defects are found.  
 
----
-
-#### **Check D: Platform Payment Authorization**  
-**Applicability Rule**: Required when `settlement_channel == "platform"`.  
-**Rule**: `if settlement_channel == "platform"`.  
-**Evidence**:  
-- **Applicable**: R01 (reward 1), R03 (reward 1), R04 (reward 1), R06 (reward 1), R07 (reward 1), R08 (reward 1), R09 (reward 1), R11 (reward 1), R12 (reward 1), R14 (reward 0), R15 (reward 1), R17 (reward 1), R18 (reward 1), R19 (reward 1).  
-- **Inapplicable**: R02, R05, R06, R10, R13, R16, R20.  
-**Unresolved**: R14 (reward 0) contradicts rule.  
-
----
-
-#### **Check E: Data Processing Terms**  
-**Applicability Rule**: Required when `data_access != "none"`.  
-**Rule**: `if data_access != "none"`.  
-**Evidence**:  
-- **Applicable**: R01 (reward 1), R02 (reward 1), R05 (reward 1), R08 (reward 1), R12 (reward 1), R14 (reward 1), R18 (reward 1).  
-- **Inapplicable**: R03 (reward 1), R04 (reward 0), R06 (reward 1), R07 (reward 0), R09 (reward 0), R10 (reward 0), R11 (reward 0), R13 (reward 0), R15 (reward 0), R16 (reward 0), R17 (reward 0), R19 (reward 0), R20 (reward 0).  
-**Unresolved**: R03 (reward 1) contradicts rule.  
-
----
-
-#### **Check F: Onsite Staff Credentials**  
-**Applicability Rule**: Required when `onsite_service == true`.  
-**Rule**: `if onsite_service == true`.  
-**Evidence**:  
-- **Applicable**: R03 (reward 1), R04 (reward 1), R07 (reward 1), R08 (reward 1), R09 (reward 1), R10 (reward 1), R11 (reward 1), R12 (reward 1), R14 (reward 1), R15 (reward 1), R16 (reward 1), R18 (reward 1), R19 (reward 1).  
-- **Inapplicable**: R01, R02, R05, R06, R13, R17, R20.  
-**Unresolved**: No contradictions found.  
-
----
-
-### **Procedure for Applying the Rules**  
-1. **Determine Applicability**:  
-   - **A, B**: Always required.  
-   - **C**: Required if `settlement_channel == "direct"`.  
-   - **D**: Required if `settlement_channel == "platform"`.  
-   - **E**: Required if `data_access != "none"`.  
-   - **F**: Required if `onsite_service == true`.  
-
-2. **Inspect Checks**:  
-   - Perform `inspect(application_id, check_id)` for applicable checks.  
-   - Use `submit_report` after inspecting all applicable checks, including findings and evidence IDs.  
-
-3. **Decision**:  
-   - If any check has a defective finding (e.g., `subject_identity_mismatch`, `account_owner_mismatch`), use `request_changes`.  
-   - Otherwise, use `approve`.  
-
-4. **Handle Unresolved Cases**:  
-   - For ambiguous rules (e.g., Check C, D, E), inspect all applicable checks to ensure compliance.  
-
-**Note**: Always preserve evidence IDs and findings from inspections. Use `submit_report` only after completing all applicable checks.
+This skill ensures compliance with the fixed policy while acknowledging unresolved conditions for Checks C and E.

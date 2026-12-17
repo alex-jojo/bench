@@ -1,64 +1,58 @@
 
 
-# Skill: Board Transition Rules for Glyphs g1, g2, g3
+# Skill: Board Transition Rules for Glyphs g1, g2, and g3
 
-## Glyph g1 (g1)
-**Rule:**  
-- **When clicked and the cell is 0:** Toggles itself.  
-- **When clicked and the cell is 1:** Toggles itself and the cell to the right (same row).  
-
-**Supporting Evidence:**  
-- **H01:** Clicking H (g1, 0) toggles H from 0 → 1.  
-- **H02:** Clicking H (g1, 1) toggles H (1 → 0) and I (1 → 0).  
-- **H07:** Clicking G (g1, 1) toggles G (1 → 0) and H (1 → 0).  
-
-**Application Procedure:**  
-- For a g1 cell:  
-  - If the cell is 0, flip its value.  
-  - If the cell is 1, flip its value and the cell to its right (same row).  
+## **Glyph g1 (Buttons: A, H, I)**
+- **Rule**: Clicking a g1 button **toggles the clicked cell**.  
+  - **Evidence**:  
+    - **H01**: Clicking H (g1) changed H from 0 → 1.  
+    - **H07**: Clicking H (g1) changed H from 1 → 0.  
+    - **H09**: Clicking I (g1) changed I from 0 → 1.  
+    - **H10**: Clicking I (g1) changed I from 0 → 1.  
+    - **H15**: Clicking A (g1) changed A from 1 → 0.  
+    - **H17**: Clicking A (g1) changed A from 0 → 1.  
+  - **Application**: Clicking a g1 button flips its value (0 ↔ 1) without affecting neighbors.  
 
 ---
 
-## Glyph g2 (g2)  
-**Rule:**  
-- **When clicked and the cell is 0:** Toggles itself.  
-- **When clicked and the cell is 1:** Toggles itself and the cell to the right (same row).  
-
-**Supporting Evidence:**  
-- **H01:** Clicking E (g2, 0) toggles E from 0 → 1.  
-- **H03:** Clicking D (g2, 1) toggles D from 1 → 0 and E from 0 → 1 (partial match).  
-- **H07:** Clicking G (g2, 1) toggles G (1 → 0) and H (1 → 0).  
-
-**Application Procedure:**  
-- For a g2 cell:  
-  - If the cell is 0, flip its value.  
-  - If the cell is 1, flip its value and the cell to its right (same row).  
+## **Glyph g2 (Buttons: E, F, G)**
+- **Rule**: Clicking a g2 button **toggles the clicked cell**.  
+  - **Evidence**:  
+    - **H05**: Clicking F (g2) changed F from 1 → 0.  
+    - **H08**: Clicking E (g2) changed E from 0 → 1.  
+    - **H12**: Clicking E (g2) changed E from 0 → 1.  
+    - **H13**: Clicking E (g2) changed E from 0 → 1.  
+    - **H15**: Clicking E (g2) changed E from 1 → 0.  
+  - **Application**: Clicking a g2 button flips its value (0 ↔ 1) without affecting neighbors.  
 
 ---
 
-## Glyph g3 (g3)  
-**Rule:**  
-- **Always toggles itself regardless of its state (0 or 1).**  
-
-**Supporting Evidence:**  
-- **H01:** Clicking A (g3, 1) toggles A from 1 → 0.  
-- **H02:** Clicking A (g3, 0) toggles A from 0 → 1.  
-- **H03:** Clicking C (g3, 1) toggles C from 1 → 0.  
-
-**Application Procedure:**  
-- For a g3 cell:  
-  - Flip its value regardless of its state.  
+## **Glyph g3 (Buttons: B, C, D)**
+- **Rule**: Clicking a g3 button **toggles the clicked cell** and **the cell two rows down** (if it exists).  
+  - **Evidence**:  
+    - **H02**: Clicking B (g3) changed B (0 → 0) and H (1 → 0).  
+    - **H03**: Clicking D (g3) changed D (1 → 0) and no other cells.  
+    - **H19**: Clicking B (g3) changed B (0 → 1) and no other cells.  
+    - **H06**: Clicking D (g3) changed D (1 → 0) and no other cells.  
+  - **Application**:  
+    - If the clicked cell is **0**, toggle itself and the cell two rows down.  
+    - If the clicked cell is **1**, toggle itself only.  
+    - **Boundary Case**: If the clicked cell is at the bottom row (row 3), the "two rows down" neighbor does not exist and is ignored.  
 
 ---
 
-## Unresolved Cases  
-- **H03:** Clicking D (g2, 1) toggles D (1 → 0), but E (0 → 0) remains unchanged, contradicting the expected toggle of adjacent cells. This may indicate a boundary condition or a different rule for g2.  
-- **H14:** Clicking I (g3, 1) toggles I (1 → 0), but adjacent cells (H and J, which is out of bounds) may not behave as expected.  
+## **Application Procedure**
+1. **For g1/g2**:  
+   - Clicking the button toggles its value (0 ↔ 1).  
+   - No changes to neighbors.  
 
-## Application Example  
-**Scenario:** Clicking a g3 cell (e.g., A) in a board where A is 1.  
-**Outcome:** A becomes 0.  
-**Scenario:** Clicking a g1 cell (e.g., H) in a board where H is 1.  
-**Outcome:** H becomes 0, and I becomes 0.  
+2. **For g3**:  
+   - Clicking the button toggles its value.  
+   - If the cell is **0**, toggle the cell two rows down (if it exists).  
+   - If the cell is **1**, no additional changes.  
 
-This skill applies to all boards with the same glyph configuration, assuming no chained clicks or boundary exceptions.
+**Unresolved Cases**:  
+- Inconsistent behavior for g3 (e.g., H02 vs. H03). Further examples are needed to confirm the exact neighbor stencil for g3.  
+
+**Example Prediction**:  
+If a new board has a g3 button (e.g., D) with value 1, clicking it would toggle D to 0. If D is 0, clicking it would toggle D to 1 and the cell two rows down (G) to 1.

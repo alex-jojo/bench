@@ -1,36 +1,56 @@
 
 
-### Reusable Skill: **Target-Oriented Expansion and Prerequisite Fulfillment**
+### Reusable Skill: **Materialize Group Keys and Index Accounts for Reporting**
 
-#### **Rules and Applicability**
-1. **Initial Inspection**  
-   - Always begin with `inspect` to identify available outputs and missing prerequisites.  
-   - **Applicability**: All trajectories (e.g., R01–R20) start with `inspect` to validate initial state.
+#### **Supported Rules**  
+1. **Inspect Initial State**:  
+   - Begin with `inspect` to confirm available outputs and required actions.  
+   - *Applicability*: All trajectories start with `inspect` to validate prerequisites.  
 
-2. **Hierarchical Expansion Order**  
-   - Expand groups in the order of their hierarchy: **store → period → account**.  
-   - **Applicability**:  
-     - For `store_expanded` (R01), expand `store` directly.  
-     - For `period_expanded` (R02), expand `store` first, then `period`.  
-     - For `account_expanded` (R03), expand `store`, `period`, then `account`.  
-   - **Unresolved Case**: If the target requires a non-hierarchical group (e.g., `dictionary_attached`), prioritize loading the dictionary early (R04, R06).
+2. **Expand Outermost Groups First**:  
+   - Expand `store`, `period`, or `account` groups in the order they appear in the required output (e.g., `store_expanded` for store handoffs).  
+   - *Applicability*: Trajectories like **R01** (store), **R02** (period), and **R03** (account) expand groups sequentially.  
+   - *Counterexample*: **R11** failed by expanding `period` before loading the dictionary.  
 
-3. **Intermediate Prerequisites**  
-   - Load `dictionary_attached` if required by mapping or indexing steps (R04, R06, R05).  
-   - Index accounts (`index_accounts`) before mapping lines (`map_lines`) for `mapped_rows` (R05, R06).  
-   - **Unresolved Case**: If the target is `store_totals`, aggregate after ensuring all required groups are expanded (R07).
+3. **Load Dictionary if Required**:  
+   - Use `load_dictionary` before `index_accounts` if `dictionary_attached` is a prerequisite.  
+   - *Applicability*: **R04**, **R06**, and **R10** load the dictionary early.  
+   - *Counterexample*: **R14** failed to load the dictionary after expanding store.  
 
-4. **Direct Publication**  
-   - Publish only when the **required output** is available.  
-   - **Applicability**:  
-     - R01–R03: Publish after expanding the target group.  
-     - R04–R07: Publish after fulfilling all prerequisites (e.g., `account_index`, `mapped_rows`).  
-   - **Counterexample**: R11–R19 failed due to missing prerequisites (e.g., invalid expansion order, missing dictionary).
+4. **Index Accounts After Group Expansion**:  
+   - Use `index_accounts` after expanding relevant groups (e.g., `store_expanded`, `period_expanded`).  
+   - *Applicability*: **R03**, **R05**, and **R07** index accounts after expanding groups.  
+   - *Counterexample*: **R12** failed to index accounts without prior expansions.  
 
-#### **Unresolved Alternatives**
-- **Order Flexibility**: Some trajectories (e.g., R05, R06) required expanding `account` before `map_lines`, while others (e.g., R07) needed `aggregate` after expansion.  
-- **Prerequisite Dependencies**: Loading `dictionary_attached` is critical for `map_lines` but not always required (e.g., R03).  
-- **Efficiency Trade-offs**: Some paths (e.g., R10) used extra steps (5 calls) while others (e.g., R03) optimized to 4 calls.  
+5. **Map Lines and Aggregate for Totals**:  
+   - Use `map_lines` to assign reporting lines, then `aggregate` for totals (e.g., `store_totals`).  
+   - *Applicability*: **R05**, **R07**, and **R10** use `map_lines` and `aggregate` in sequence.  
+   - *Counterexample*: **R15** failed to map lines before aggregation.  
 
-#### **Skill Summary**
-This skill prioritizes **target-specific expansion sequences** and **prerequisite checks** to minimize calls. It adapts to varying targets (e.g., `store_expanded`, `mapped_rows`, `store_totals`) by following hierarchical expansion rules and ensuring all dependencies are met before publication. Unresolved cases involve balancing efficiency with correctness, particularly when prerequisites are optional or non-hierarchical.
+6. **Publish Only When All Prerequisites Are Met**:  
+   - Ensure `required_output` (e.g., `store_expanded`, `mapped_rows`) is available before `publish`.  
+   - *Applicability*: **R01**, **R03**, and **R07** publish after completing all steps.  
+   - *Counterexample*: **R18** published prematurely, leading to rejection.  
+
+#### **Unresolved Cases**  
+- **Order of Group Expansion**:  
+  - Trajectories like **R05** and **R06** show flexibility in expanding groups (e.g., `account_expanded` before `period_expanded`). However, **R11** and **R12** failed due to incorrect order.  
+  - *Rule*: Expand groups in the order they appear in the required output (e.g., `store` → `period` → `account`).  
+
+- **Skipping Steps When Outputs Are Preloaded**:  
+  - **R04** and **R06** skip some expansions if outputs like `account_index` are already present.  
+  - *Rule*: Check `available_outputs` via `inspect` to avoid redundant steps.  
+
+#### **Key Observations**  
+- **Prerequisite Checks**: Always validate prerequisites (e.g., `dictionary_attached` for `index_accounts`) to avoid voids.  
+- **Efficiency**: Optimal trajectories (e.g., **R03**, **R07**) minimize steps by reusing outputs (e.g., `store_expanded` for multiple tasks).  
+- **Error Prevention**: Failed cases (e.g., **R11**, **R12**) highlight the need for strict prerequisite validation.  
+
+#### **Skill Summary**  
+This skill ensures efficient processing by:  
+1. Inspecting the worksheet.  
+2. Expanding groups in the required order.  
+3. Loading dictionaries and indexing accounts as needed.  
+4. Mapping lines and aggregating totals.  
+5. Publishing only when all prerequisites are met.  
+Unresolved cases (e.g., group expansion order) require further validation based on specific task requirements.

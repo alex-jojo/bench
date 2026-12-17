@@ -1,45 +1,59 @@
 
 
-### Reusable Skill: Component Installation Dependencies and Prerequisite Validation
+### Reusable Skill: Component Installation Sequence with Prerequisite Dependencies
 
-#### **Supported Rules**  
-1. **Prerequisite Chain**:  
-   - To install a component, **runtime_ready** must be installed first.  
-   - **Glyph_ready** is a prerequisite for **font_ready**, **text_ready**, **layout_ready**, **pdf_ready**, **export_ready**, **print_ready**, **raster_ready**, **screen_ready**, and **preview_ready**.  
-   - **Font_ready** is a prerequisite for **text_ready**, **layout_ready**, **pdf_ready**, **export_ready**, **print_ready**, **raster_ready**, and **screen_ready**.  
-   - **Text_ready** is a prerequisite for **layout_ready**, **pdf_ready**, **export_ready**, and **print_ready**.  
-   - **Layout_ready** is a prerequisite for **pdf_ready**, **export_ready**, and **print_ready**.  
-   - **Pdf_ready** is a prerequisite for **export_ready**.  
-   - **Raster_ready** is a prerequisite for **screen_ready** and **preview_ready**.  
-   - **Screen_ready** is a prerequisite for **preview_ready**.  
+#### **Supported Rules**
+1. **Prerequisite Order**:  
+   Install components in the sequence:  
+   `runtime → glyph → font → text → layout → pdf → [target_component]`.  
+   This ensures all dependencies for the target component are met.  
+   - **Runtime** is always the first prerequisite.  
+   - **Glyph** is required for `font`, `text`, `layout`, `pdf`, and `export`.  
+   - **Font** is required for `text`, `layout`, `pdf`, and `export`.  
+   - **Text** is required for `layout`, `pdf`, and `export`.  
+   - **Layout** is required for `pdf` and `export`.  
+   - **PDF** is required for `export`.  
 
-2. **Installation Order**:  
-   - Install components in the order: **runtime → glyph → font → text → layout → pdf → [target component]** (e.g., export, print, etc.).  
-   - Skip components already present in **available_outputs**.  
+2. **Reuse Existing Components**:  
+   If a prerequisite is already present in `starting_stock` or previously installed, skip it.  
+   - Example: If `runtime` is pre-installed (e.g., in `CU03-R02`), proceed to install `glyph` next.  
 
-3. **Validation Before Installation**:  
-   - Use **inspect** to confirm all prerequisites are available before attempting to install the target component.  
-   - Avoid installing a component if its prerequisites are missing, as this voids the image.  
+3. **Independent Installations**:  
+   Install components in parallel if they are not prerequisites for each other (e.g., `screen` or `raster` may be installed independently).  
 
 4. **Submission Condition**:  
-   - Submit only when the **required_output** (e.g., export_ready) is in **available_outputs** and all prerequisites are met.  
+   Submit only after all required outputs (including the target component) are installed.  
 
-#### **Unresolved Cases**  
-- **Ambiguity in Prerequisites**: Some components (e.g., **preview_ready**) depend on **raster_ready** and **screen_ready**, but the exact sequence for these is not explicitly defined in all trajectories.  
-- **Alternative Paths**: Cases like **CU03-R04** and **CU03-R08** show that skipping prerequisites (e.g., installing **pdf_ready** without **layout_ready**) leads to failure, but the skill assumes the correct chain is always followed.  
-- **Pre-Existing Components**: If a prerequisite is already present (e.g., **runtime_ready** in **CU03-R02**), the skill assumes it is valid but requires other prerequisites to be installed.  
+---
 
-#### **Applicability**  
-This skill applies to any task requiring installation of components with dependencies, such as **export_ready**, **font_ready**, or **screen_ready**. It ensures minimal calls by reusing existing outputs and validating prerequisites before installation.  
+#### **Unresolved Cases**
+- **Ambiguity in Dependencies**:  
+  Some components (e.g., `preview`, `print`, `screen`) have non-standard prerequisites (e.g., `raster`, `screen`). These require explicit checks for their dependencies.  
+  - Example: `preview` may require `raster` and `screen` (as seen in `CU03-R16`).  
 
-#### **Example Workflow**  
-1. **Install runtime** (always first).  
-2. **Install glyph** (prerequisite for most components).  
-3. **Install font** (prerequisite for text, layout, etc.).  
-4. **Install text** (prerequisite for layout, pdf, etc.).  
-5. **Install layout** (prerequisite for pdf, export, etc.).  
-6. **Install pdf** (prerequisite for export).  
-7. **Install target component** (e.g., export_ready).  
-8. **Submit** when all required outputs are ready.  
+- **Missing Prerequisites**:  
+  If a prerequisite is missing (e.g., `font` missing in `CU03-R02`), the target component installation fails.  
 
-This skill balances efficiency and correctness by leveraging observed patterns while preserving flexibility for edge cases.
+---
+
+#### **Application Example**
+For a target like `export`:  
+1. Install `runtime` (if not present).  
+2. Install `glyph` (if not present).  
+3. Install `font` (if not present).  
+4. Install `text` (if not present).  
+5. Install `layout` (if not present).  
+6. Install `pdf` (if not present).  
+7. Install `export`.  
+8. Submit.  
+
+This sequence avoids errors like `missing_processing_prerequisite` (e.g., `CU03-R02`).  
+
+---
+
+#### **Key Observations**
+- **Critical Path**: All successful installations followed the `runtime → glyph` sequence.  
+- **Failure Patterns**: Missing prerequisites (e.g., `font` in `CU03-R02`) or incorrect order (e.g., installing `export` before `pdf` in `CU03-R04`) caused failures.  
+- **Efficiency**: Reusing existing components (e.g., `runtime` in `CU03-R02`) reduces steps.  
+
+This skill ensures minimal calls by prioritizing dependencies and reusing pre-installed components.

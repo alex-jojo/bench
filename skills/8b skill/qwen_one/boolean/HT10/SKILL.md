@@ -1,15 +1,24 @@
 
 
-**Skill for Hotel Selection:**
+```markdown
+## Skill: Hotel Selection Based on Arrival Time and Travel Mode
 
-**Priority Rules:**
-1. **Train Arrival (b = true)**: If the lead guest arrives by intercity train (excluding flights, buses, or cars), select **Yunbo Hotel**.
-2. **Early Meeting (a = true) + Late Arrival (d = true)**: If the first meeting is before 09:00 and arrival is after 22:00 on check-in date, select **Hechuan Hotel**.
-3. **Two Travelers (f = true) + Early Meeting (a = true)**: If there are two people and the first meeting is before 09:00, select **Qinglan Hotel**.
-4. **Three Consecutive Nights (c = true)**: If the stay spans three or more nights, select **Qinglan Hotel**.
-5. **Late Arrival (d = true)**: If arrival is after 22:00 on check-in date, select **Songting Hotel**.
-6. **Default**: If none of the above apply, select **Hechuan Hotel**.
+**Guidance:**  
+Prioritize conditions in the order of `a` (meeting before 09:00), `b` (train arrival), `c` (3+ nights), and `d` (arrival after 22:00). Use `e` (first visit) and `f` (group size) as tiebreakers. 
 
-**Unresolved Alternatives:**
-- Cases where **a = true** and **d = true** (e.g., H01, H02) yield conflicting results (Hechuan vs. Songting). Further data is needed to resolve this ambiguity.
-- **Train arrival (b = true)** with **a = true** (e.g., H18) selects Yunbo, but H03 (b = true, a = false) fails, suggesting additional conditions may apply.
+**Rules:**  
+1. **If `a` is true** (meeting before 09:00):  
+   - **Hechuan Hotel** (e.g., H01, H09).  
+2. **Else if `b` is true** (train arrival):  
+   - **Yunbo Hotel** (e.g., H09, H12).  
+3. **Else if `c` is true** (3+ nights):  
+   - **Qinglan Hotel** (e.g., H07, H08, H11).  
+4. **Else if `d` is true** (arrival after 22:00):  
+   - **Songting Hotel** (e.g., H02, H20).  
+5. **Default (fallback):**  
+   - **Songting Hotel** (e.g., H04, H16).  
+
+**Unresolved Alternatives:**  
+- Ambiguity in `d` (arrival after 22:00) when `c` is also true (e.g., H01 vs. H02).  
+- Overlap between `b` and `e` (train + first visit) may require deeper context.  
+```

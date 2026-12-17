@@ -1,24 +1,41 @@
 
 
-### Reusable Skill: Sequential Processing with Inspection and Submission
+### Reusable Skill: Core-Assembly Workflow with Prerequisite Checks
 
-**Supported Rules:**  
-1. **Inspection First:** Begin by inspecting available outputs and completed operations to determine prerequisites.  
-2. **Prerequisite-Driven Processing:** Execute processing steps only if their inputs are available (either from starting stock or prior steps).  
-3. **Order of Operations:** Process in a sequence that satisfies dependencies (e.g., `treat_core` → `form_core` → `assemble_unit`).  
-4. **Submission:** Use `finish_work_order` for local targets or `deliver` for delivery orders once all required outputs are achieved.  
+**Supported Rules and Applicability:**
 
-**Applicability:**  
-- **Local Orders:** Directly produce the required output (e.g., `treat_core`, `form_core`) via single-step processing.  
-- **Product Orders:** Chain multiple steps (e.g., `shape_joint` → `assemble_unit` → `package_unit`) to meet acceptance rules.  
-- **Precondition Handling:** Skip steps if inputs are already present in starting stock (e.g., `activate_joint` preloaded).  
+1. **Initial Stock Inspection**  
+   - **Rule**: Begin with `inspect` to identify available outputs in starting_stock.  
+   - **Applicability**: All work orders (e.g., R01-R10).  
+   - **Unresolved Cases**: If starting_stock contains partial outputs (e.g., R05), infer missing steps via dependencies.
 
-**Unresolved Cases:**  
-- **Ambiguous Dependencies:** Some workflows (e.g., `tune_unit`) require intermediate steps not strictly defined by prerequisites (e.g., `calibrate_bench`).  
-- **Optimal Call Efficiency:** Variations in step order (e.g., `form_core` vs. `shape_joint` first) may affect call count but not success.  
+2. **Sequential Processing Dependencies**  
+   - **Rule**: Execute processing steps in order:  
+     `treat_core → form_core → shape_joint → assemble_unit → calibrate_bench → tune_unit → package_unit`  
+     (If prerequisites are met).  
+   - **Applicability**: Complex product delivery (R05, R08, R10).  
+   - **Counterexamples**:  
+     - R11: Failed due to missing `form_core` prerequisite (skipped `treat_core`).  
+     - R12: Failed due to missing `shape_joint` prerequisite (skipped `form_core`).  
 
-**Example Workflow:**  
-1. Inspect → 2. Process missing prerequisites (e.g., `treat_core`) → 3. Inspect again → 4. Process next step (e.g., `form_core`) → 5. Repeat until target output is achieved → 6. Submit via `finish_work_order` or `deliver`.  
+3. **Submission Based on Target**  
+   - **Rule**: Use `finish_work_order` for local outputs (e.g., `output:form_core` in R02) or `deliver` for delivery orders (e.g., R08).  
+   - **Applicability**: All work orders.  
+   - **Unresolved Cases**: Ambiguity in `product-vela` (R19) requires explicit acceptance rules.
 
-**Key Insight:**  
-The skill prioritizes dynamic dependency resolution via inspection, ensuring minimal redundant steps while adhering to fixed acceptance rules.
+4. **Intermediate Inspection**  
+   - **Rule**: After each processing step, use `inspect` to confirm outputs and track completed operations.  
+   - **Applicability**: All successful trajectories (R01-R10).  
+   - **Counterexamples**: R16 failed due to missing `tune_unit` prerequisite (no inspection before submission).
+
+5. **Prerequisite Enforcement**  
+   - **Rule**: Skip steps if prerequisites are already met (e.g., R03: `activate_joint` directly).  
+   - **Applicability**: Work orders with pre-existing outputs (R03, R04).  
+   - **Unresolved Cases**: R17 required `assemble_unit` before `tune_unit`, but failed due to missing steps.
+
+**Unresolved Alternatives:**  
+- **Ambiguity in Product Acceptance**: R19 and R20 failed due to unclear `product-vela` rules.  
+- **Optimal Call Efficiency**: R05 achieved 100% efficiency by following all steps, while R10 required 8 steps (suboptimal).  
+
+**Skill Summary:**  
+This skill ensures efficient workflow by prioritizing initial stock checks, enforcing sequential dependencies, and using appropriate submission tools. It avoids redundant steps and prevents failures by verifying prerequisites before processing.

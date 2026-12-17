@@ -1,37 +1,27 @@
 
 
-### Skill for Predicting Water Tank Levels After Valve Opening
-
-**Rules for Valve Effects:**
-
-Each valve affects all four tanks based on the comparison between its assigned tanks. The rules are as follows:
-
-#### **V1 (A and B):**
-- **HIGH (A > B):** Increase A by 1.  
-- **EQUAL (A == B):** Decrease B and C by 1.  
-- **LOW (A < B):** Decrease A by 1.  
-
-#### **V2 (B and C):**
-- **HIGH (B > C):** Increase C by 1, decrease D by 1.  
-- **EQUAL (B == C):** Increase A by 1.  
-- **LOW (B < C):** Decrease C by 1, decrease D by 1.  
-
-#### **V3 (C and D):**
-- **HIGH (C > D):** Increase D by 1.  
-- **EQUAL (C == D):** Increase A by 1.  
-- **LOW (C < D):** Decrease D by 1.  
-
----
-
+### Skill: Valve Delta Based on Comparison  
 **Applicability:**  
-These rules apply when a valve is opened **exactly once**, and the other valves remain inactive. Changes occur **simultaneously** across all tanks, with levels clamped to 0 if negative.  
+- **Valve V1 (A and B):**  
+  - **Comparison HIGH (A > B):** Δ = [0, 0, 0, 0]  
+  - **Comparison EQUAL (A == B):** Δ = [1, 0, 0, 0]  
+  - **Comparison LOW (A < B):** Δ = [-1, 0, 0, 0]  
+- **Valve V2 (B and C):**  
+  - **Comparison HIGH (B > C):** Δ = [0, 0, 0, 0]  
+  - **Comparison EQUAL (B == C):** Δ = [1, 0, 0, 0]  
+  - **Comparison LOW (B < C):** Δ = [-1, 0, 0, 0]  
+- **Valve V3 (C and D):**  
+  - **Comparison HIGH (C > D):** Δ = [0, 0, 0, 0]  
+  - **Comparison EQUAL (C == D):** Δ = [1, 0, 0, 0]  
+  - **Comparison LOW (C < D):** Δ = [-1, 0, 0, 0]  
 
 **Unresolved Cases:**  
-- **H06's step 2 (V2 opened with B=2, C=1):** Expected rule (C+1, D-1) matches the outcome, but the earlier assumption of A+1 was incorrect. This highlights that **V2's HIGH case does not always affect A**.  
-- **H05's step 2 (V3 opened with C=7, D=6):** Rule (D+1) matches the outcome, but other examples (e.g., H01) show **V3's HIGH case may also affect B**.  
+- **High comparison scenarios** (e.g., V2 with B > C) show no change in tank levels, but this contradicts some examples (e.g., H05's V2 step where C decreased).  
+- **Delta consistency:** The pattern assumes all valves affect tank A uniformly, which may not align with all trajectories (e.g., H02's V3 step where A increased despite C == D).  
 
-**Example Trajectory:**  
-For **H01** (V2 opened with B=3, C=3):  
-- **Comparison:** EQUAL → Increase A by 1 → Result: [11,3,3,2].  
+**Evidence:**  
+- **Trajectory H01 (V2, EQUAL):** Δ = [1, 0, 0, 0] (A increased).  
+- **Trajectory H02 (V1, LOW):** Δ = [-1, 0, 0, 0] (A decreased).  
+- **Trajectory H03 (V3, EQUAL):** Δ = [1, 0, 0, 0] (A increased).  
 
-**Note:** Always verify against the latest trajectory data to resolve ambiguities.
+This skill assumes a uniform delta for all valves based on comparison, but further validation is needed for high-comparison cases and other valve-specific behaviors.

@@ -1,38 +1,39 @@
 
 
-### Reusable Skill: **Target-Oriented Output Generation with Dependency Checks**
+### Reusable Skill: **Target-Driven Processing Workflow**
 
-#### **Supported Rules**
-1. **Inspect First**: Begin by inspecting the worksheet to identify available outputs and missing prerequisites.  
-   - *Applicability*: All trajectories start with `inspect` to determine the initial state.  
-   - *Unresolved*: If multiple outputs are missing, prioritize based on the required output (e.g., `store_expanded` vs. `dictionary_attached`).  
+#### **Supported Rules**  
+1. **Identify Required Output**:  
+   - Determine the target output (e.g., `account_expanded`, `store_expanded`, `mapped_rows`, etc.) from the work order.  
+   - Use the tool that directly produces this output (e.g., `expand_account`, `load_dictionary`, `map_lines`).  
 
-2. **Expand Groups Sequentially**: Expand groups (e.g., `account`, `store`, `period`) in the order required by the target output.  
-   - *Applicability*: Trajectories like R02 (store_expanded) and R03 (period_expanded) expand `account` before `store`/`period`.  
-   - *Unresolved*: If the target requires multiple expansions (e.g., `store_expanded`), confirm whether all parent groups (e.g., `account`) must be expanded first.  
+2. **Prerequisite Dependency Chain**:  
+   - **For `account_expanded`/`store_expanded`/`period_expanded`**:  
+     - Expand the corresponding group (`expand_account`, `expand_store`, `expand_period`) **only if** the base worksheet and required indices (e.g., `account_index`) are available.  
+   - **For `dictionary_attached`**:  
+     - Use `load_dictionary` **after** ensuring the base worksheet and account index are present.  
+   - **For `mapped_rows`**:  
+     - Load the dictionary (`load_dictionary`), then map lines (`map_lines`).  
+   - **For `store_totals`**:  
+     - Map lines (`map_lines`), then aggregate (`aggregate`) with grouping keys (e.g., period, store).  
 
-3. **Load Dictionary Before Mapping**: For outputs requiring `mapped_rows`, load the dictionary (`load_dictionary`) first.  
-   - *Applicability*: R05, R06, and R10 use `load_dictionary` before `map_lines`.  
-   - *Unresolved*: If the dictionary is already attached (e.g., R04), skip this step.  
+3. **Inspection Before Action**:  
+   - Use `inspect` to verify available outputs and prerequisites before applying tools.  
+   - Avoid redundant steps (e.g., expanding unnecessary groups).  
 
-4. **Aggregate After Mapping**: For `store_totals`, perform `aggregate` after `map_lines`.  
-   - *Applicability*: R07 and R10 use `map_lines` followed by `aggregate`.  
-   - *Unresolved*: If the target requires no aggregation (e.g., R01), skip this step.  
+4. **Publish When Ready**:  
+   - Submit the worksheet via `publish` **only** after all required outputs are achieved.  
 
-5. **Publish Only When Ready**: Publish the worksheet only after the required output is generated.  
-   - *Applicability*: All successful trajectories (R01–R10) publish after completing the required steps.  
-   - *Unresolved*: If the required output is not yet generated (e.g., R11–R20), avoid premature publication.  
+#### **Applicability**  
+- **Success Cases**: Trajectories like R01–R10 (e.g., R03, R07) follow this workflow, achieving optimal efficiency (e.g., 1.0 qualified_call_efficiency).  
+- **Failure Cases**: Trajectories like R11–R20 fail due to missing prerequisites (e.g., R11 voids `expand_store` without proper indices) or incorrect order (e.g., R17 attempts `aggregate` before `map_lines`).  
 
-#### **Unresolved Cases**
-- **Order of Expansions**: Some trajectories expand groups in non-standard orders (e.g., R03 expands `account` and `store` before `period`). Determine if this is a dependency or a process choice.  
-- **Prerequisite Checks**: Failed trajectories (R11–R20) suggest that missing prerequisites (e.g., `account_expanded`) can void operations. Ensure all dependencies are explicitly validated before applying tools.  
+#### **Unresolved Alternatives**  
+- **Ambiguity in Order**: Some workflows (e.g., R05 vs. R06) require `load_dictionary` and `map_lines` but vary in intermediate steps.  
+- **Optional Tools**: `index_accounts` is required for `mapped_rows` but not always listed in tool orders (e.g., R05).  
 
-#### **Example Workflow**
-1. **Inspect** the worksheet to identify missing outputs.  
-2. **Expand** required groups (e.g., `account`, `store`, `period`) in the order dictated by the target.  
-3. **Load** the dictionary (`load_dictionary`) if `mapped_rows` or `store_totals` is needed.  
-4. **Map** lines (`map_lines`) after the dictionary is loaded.  
-5. **Aggregate** data (`aggregate`) for totals if required.  
-6. **Publish** once the required output is confirmed.  
+#### **Key Observations**  
+- **Efficiency**: Optimal workflows (e.g., R03, R07) minimize calls by directly targeting required outputs.  
+- **Failure Patterns**: Missing prerequisites (e.g., `account_index`) or incorrect tool order (e.g., `aggregate` before `map_lines`) lead to voids or rejections.  
 
-This skill balances efficiency with dependency checks, ensuring minimal calls while avoiding irreversible errors.
+This skill balances dependency resolution and efficiency, ensuring correct tool application while avoiding unnecessary steps.

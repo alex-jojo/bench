@@ -1,32 +1,34 @@
 
 
-### Reusable Skill: Component Installation Dependency Chain
+### Skill: Installation Dependency Chain for Component Readiness
 
-**Supported Rules:**
-1. **Runtime is a foundational prerequisite** for all components. Always install `runtime_ready` first unless already present.
-2. **Glyph requires runtime** (`runtime_ready`). Install `glyph_ready` after runtime.
-3. **Font requires runtime and glyph**. Install `font_ready` after both are installed.
-4. **Layout requires font and glyph**. Install `layout_ready` after font and glyph.
-5. **PDF requires font, layout, and glyph**. Install `pdf_ready` after font, layout, and glyph.
-6. **Export requires font, layout, pdf, and glyph**. Install `export_ready` after all four.
-7. **Text requires runtime, glyph, and font**. Install `text_ready` after these.
-8. **Raster requires runtime, glyph, font, and text**. Install `raster_ready` after these.
-9. **Screen requires runtime, glyph, font, text, and raster**. Install `screen_ready` after these.
-10. **Print requires runtime, glyph, font, text, raster, and layout**. Install `print_ready` after these.
-11. **Preview requires runtime, glyph, font, text, raster, layout, and screen**. Install `preview_ready` after these.
+**Supported Rules**  
+1. **Dependency Order**: Components must be installed in a predefined sequence:  
+   - **Runtime** → **Glyph** → **Font** → **Layout** → **Text** → **PDF** → **Target Component** (e.g., Export, Screen, etc.).  
+   - This order ensures all prerequisites are met before installing the target component.  
 
-**Applicability:**
-- **Success Cases**: Trajectories like `CU12-R01`, `CU12-R03`, `CU12-R05`, `CU12-R07`, `CU12-R09`, `CU12-R11`, `CU12-R13`, `CU12-R15`, `CU12-R17`, `CU12-R19` followed the dependency chain correctly.
-- **Failure Cases**: Trajectories like `CU12-R02`, `CU12-R04`, `CU12-R06`, `CU12-R08`, `CU12-R10`, `CU12-R12`, `CU12-R14`, `CU12-R16`, `CU12-R18`, `CU12-R20` failed due to missing prerequisites (e.g., installing `export_ready` before `font_ready`, `layout_ready`, or `pdf_ready`).
+2. **Reuse Existing Components**: If a prerequisite (e.g., `runtime_ready`) is already present in `starting_stock`, skip its installation.  
 
-**Unresolved Cases:**
-- **Ambiguity in Dependencies**: Some components (e.g., `preview_ready`, `print_ready`) require additional prerequisites not explicitly listed in the trajectories. For example, `preview_ready` in `CU12-R08` failed after installing `raster_ready`, suggesting `preview_ready` may require `layout_ready` or `screen_ready` as well.
-- **Optional Components**: Trajectories like `CU12-R03` (font installation) skipped `layout_ready` and `pdf_ready`, implying some components may have optional dependencies depending on the target.
+3. **Validation Check**: Before installing a component, verify that all its dependencies are already installed. Missing dependencies cause installation failures (e.g., `missing_processing_prerequisite`).  
 
-**Action Strategy:**
-- **Check Available Outputs**: Use `inspect` to verify existing components.
-- **Install Prerequisites Sequentially**: Follow the dependency chain (runtime → glyph → font → layout → text → raster → screen → preview → print → pdf → export).
-- **Skip Already Installed Components**: Avoid redundant installations to save work units.
-- **Submit Only When All Required Outputs Are Ready**: Ensure the target component’s prerequisites are fully met before calling `submit_installation`.
+4. **Submission Condition**: Submit only when the **required_output** is ready and all dependencies are satisfied.  
 
-This skill ensures minimal calls by prioritizing prerequisites and reusing existing components, avoiding irreversible failures due to missing dependencies.
+**Unresolved Cases**  
+- **Variability in Dependencies**: Some components (e.g., **Screen**) require additional steps (e.g., **Raster**) not covered in the core chain.  
+- **Optional Components**: Cases like **Preview** or **Print** may require extra dependencies (e.g., **Raster**, **Layout**) not explicitly outlined in the core sequence.  
+
+**Applicability**  
+- **Success**: Trajectories like `CU12-R01` (Export) and `CU12-R03` (Font) follow the dependency chain successfully.  
+- **Failure**: Trajectories like `CU12-R02` (Export) fail due to missing dependencies (e.g., **Font**).  
+
+**Example Workflow**  
+1. Install `runtime_ready`.  
+2. Install `glyph_ready`.  
+3. Install `font_ready`.  
+4. Install `layout_ready`.  
+5. Install `text_ready`.  
+6. Install `pdf_ready`.  
+7. Install `export_ready` (or other target component).  
+8. Submit.  
+
+**Note**: Adjust the chain based on the specific target component's dependencies (e.g., **Screen** requires **Raster**). Always inspect available outputs before proceeding.

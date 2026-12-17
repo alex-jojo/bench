@@ -1,47 +1,32 @@
 
 
-```markdown
-### Skill: Valve Effect Rules for Tank Level Changes
+### Skill: Predicting Water Level Changes Based on Valve Actions
 
-**Rules for Each Valve and Comparison Case:**
-
+**Supported Rules:**
 - **Valve V1 (A and B):**
-  - **HIGH (A > B):**  
-    - A increases by 1  
-    - C decreases by 1  
-    - D increases by 1  
-  - **EQUAL (A == B):**  
-    - B increases by 1  
-  - **LOW (A < B):**  
-    - B decreases by 1  
-    - D increases by 1  
-
+  - **HIGH (A > B):** Δ = [1, 0, 0, 1]
+  - **EQUAL (A = B):** Δ = [0, 1, 0, 0]
+  - **LOW (A < B):** Δ = [0, 1, 0, 1]
+  
 - **Valve V2 (B and C):**
-  - **HIGH (B > C):**  
-    - A increases by 1  
-    - B decreases by 1  
-    - D decreases by 1  
-  - **EQUAL (B == C):**  
-    - B decreases by 1  
-    - D increases by 1  
-  - **LOW (B < C):**  
-    - D increases by 1  
-
+  - **HIGH (B > C):** Δ = [0, 1, -1, 0]
+  - **EQUAL (B = C):** Δ = [0, -1, 0, 1]
+  - **LOW (B < C):** Δ = [0, 0, 1, 1]
+  
 - **Valve V3 (C and D):**
-  - **HIGH (C > D):**  
-    - B increases by 1  
-    - C decreases by 1  
-  - **EQUAL (C == D):**  
-    - A increases by 1  
-    - B increases by 1  
-    - D decreases by 1  
-  - **LOW (C < D):**  
-    - D decreases by 1  
+  - **HIGH (C > D):** Δ = [0, 1, -1, 0]
+  - **EQUAL (C = D):** Δ = [1, 1, 0, -1]
+  - **LOW (C < D):** Δ = [0, 0, 0, 0]
 
-**Applicability:**  
-These rules apply to all trajectories where the specified valve is opened exactly once, with changes applied simultaneously to all four tanks based on the comparison of the valve's assigned tanks.  
-**Unresolved Cases:**  
-No unresolved cases identified in the training data. All examples align with the derived rules.  
-**Citations:**  
-Trajectories H01-H20 validate the rules through consistent changes in tank levels.  
-```
+**Applicability:**
+- **Comparison Case:** Determined by the assigned tanks of the valve. For example, V1 compares A and B, V2 compares B and C, V3 compares C and D.
+- **Delta Application:** The delta vector is applied to **all four tanks** simultaneously, even if the valve only affects two. This ensures consistent updates across all tanks during each valve action.
+
+**Unresolved Cases:**
+- **Inconsistencies in Delta Vectors:** Some trajectories (e.g., H03 step 5 for V1) show conflicting deltas for the same comparison case. These may stem from edge cases or unobserved patterns. Further evidence is needed to refine rules for such scenarios.
+
+**Example Trajectory (H01):**
+- **Step 1 (V3, EQUAL):** Δ = [1, 1, 0, -1] → [5,2,6,6] → [6,3,6,5]
+- **Step 2 (V3, HIGH):** Δ = [0, 1, -1, 0] → [6,3,6,5] → [6,4,5,5]
+
+**Note:** This skill assumes fixed delta vectors per valve and comparison case, derived from observed trajectories. Unresolved cases (e.g., V1 LOW with Δ [0,-1,0,1]) require further validation.

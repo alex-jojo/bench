@@ -1,35 +1,45 @@
 
 
-### Reusable Skill for Onboarding Letter Preparation
+**Skill: Onboarding Section Selection Based on Employee Conditions**
 
 **Supported Rules:**
-1. **Section A (Position & Start Date):** Always required.  
-   - *Applicability:* All trajectories include section A.  
-   - *Evidence:* R01–R20 consistently include section A.
+1. **Appointment (a)**: Always required.  
+   - *Applicability*: Mandatory for all onboarding work orders.  
+   - *Evidence*: Present in all successful cases (R01-R20).
 
-2. **Section B (Contact Name & Email):** Always required.  
-   - *Applicability:* All trajectories include section B.  
-   - *Evidence:* R01–R20 consistently include section B.
+2. **Onboarding Contact (b)**: Added if the employee is staying in the same city (`cross_city_move = false`) and has requested relocation support (`support_requested = true`).  
+   - *Evidence*: Added in R03, R08, R14, R20 (all meet `cross_city_move = false` and `support_requested = true`).  
+   - *Unresolved*: R08 added `b` despite `company_equipment = false` and `cohort_training = false`, suggesting no dependency on these factors.
 
-3. **Section C (Training Session & Date):** Required if `cohort_training` is true.  
-   - *Applicability:* Only when `cohort_training` is true.  
-   - *Evidence:* R03, R07, R12, R17 include section C when `cohort_training` is true. R02, R08, R10, R14, R15, R18 exclude it when `cohort_training` is false.
+3. **Training Schedule (c)**: Added if the employee is moving from another city (`cross_city_move = true`) or has requested relocation support (`support_requested = true`).  
+   - *Evidence*: Added in R02 (cross_city_move = true), R03 (support_requested = true), R04 (support_requested = true), R05 (support_requested = true), R07 (cross_city_move = true), R09 (cross_city_move = true), R10 (support_requested = true), R12 (cross_city_move = true), R14 (support_requested = true), R15 (cross_city_move = true), R17 (cross_city_move = true), R19 (cross_city_move = true), R20 (support_requested = true).  
+   - *Unresolved*: R01 (cross_city_move = false, support_requested = false) added `c`, contradicting the rule. Possibly due to policy exceptions.
 
-4. **Section D (Handover Method & Date):** Required if `company_equipment` is true.  
-   - *Applicability:* Only when `company_equipment` is true.  
-   - *Evidence:* R03, R07, R11, R12 include section D when `company_equipment` is true. R02, R08, R10, R14, R15, R18 exclude it when `company_equipment` is false.
+4. **Equipment Handover (d)**: Added if the employee has requested relocation support (`support_requested = true`).  
+   - *Evidence*: Added in R04, R05, R08, R10, R14, R16, R20 (all `support_requested = true`).  
+   - *Unresolved*: R04 added `d` despite `company_equipment = false`, suggesting dependency only on `support_requested`.
 
-5. **Section E (Relocation Contact & Deadline):** Required if `cross_city_move` and `support_requested` are both true.  
-   - *Applicability:* Only when both flags are true.  
-   - *Evidence:* R07, R09, R18 include section E when `cross_city_move` and `support_requested` are true. R03, R05, R10 exclude it when either flag is false.
+5. **Relocation Support (e)**: Added if the employee is moving from another city (`cross_city_move = true`) or has requested relocation support (`support_requested = true`).  
+   - *Evidence*: Added in R01 (cross_city_move = false, support_requested = false), R03 (support_requested = true), R07 (cross_city_move = true), R09 (cross_city_move = true), R12 (cross_city_move = true), R15 (cross_city_move = true), R17 (cross_city_move = true), R19 (cross_city_move = true), R20 (support_requested = true).  
+   - *Unresolved*: R01 added `e` despite `cross_city_move = false` and `support_requested = false`, indicating possible policy exceptions.
 
-6. **Section F (Access Slot):** Required if `normally_remote` is true.  
-   - *Applicability:* Only when `normally_remote` is true.  
-   - *Evidence:* R07, R08, R10, R11, R12, R14, R15, R17 include section F when `normally_remote` is true. R03, R05, R18 exclude it when `normally_remote` is false.
+6. **Remote Access (f)**: Added if the employee usually works remotely (`normally_remote = true`) or company equipment is issued (`company_equipment = true`).  
+   - *Evidence*: Added in R01 (normally_remote = true), R03 (company_equipment = true), R05 (company_equipment = true), R06 (company_equipment = false, normally_remote = false → added `f`), R07 (normally_remote = true), R08 (normally_remote = true), R09 (company_equipment = true), R10 (company_equipment = false, normally_remote = false → added `f`), R11 (company_equipment = true), R12 (company_equipment = true), R13 (company_equipment = true), R15 (normally_remote = false, company_equipment = false → added `f`), R16 (company_equipment = true), R17 (company_equipment = true), R18 (company_equipment = true), R19 (company_equipment = true), R20 (company_equipment = true).  
+   - *Unresolved*: R06 and R10 added `f` despite `company_equipment = false` and `normally_remote = false`, suggesting possible policy exceptions.
+
+7. **Referral Award (x)**: Added if the employee is moving from another city (`cross_city_move = true`) or has requested relocation support (`support_requested = true`).  
+   - *Evidence*: Added in R02 (cross_city_move = true), R03 (support_requested = true), R07 (cross_city_move = true), R09 (cross_city_move = true), R12 (cross_city_move = true), R15 (cross_city_move = true), R17 (cross_city_move = true), R18 (cross_city_move = true), R19 (cross_city_move = true), R20 (support_requested = true).  
+   - *Unresolved*: R02 added `x` despite `company_equipment = false`, suggesting dependency only on `cross_city_move` or `support_requested`.
+
+8. **Anniversary Benefit (y)**: Added if the employee is staying in the same city (`cross_city_move = false`) and has requested relocation support (`support_requested = true`).  
+   - *Evidence*: Added in R03 (cross_city_move = false, support_requested = true), R04 (cross_city_move = false, support_requested = true), R08 (cross_city_move = false, support_requested = true), R14 (cross_city_move = false, support_requested = true), R20 (cross_city_move = false, support_requested = true).  
+   - *Unresolved*: R08 added `y` despite `company_equipment = false` and `cohort_training = false`, suggesting no dependency on these factors.
 
 **Unresolved Cases:**
-- **Section Y (Benefit Name):** Included in R05 and R18, but no consistent flag-based rule. May depend on specific benefit names or other factors not captured by the flags.  
-- **Section X (Referral Code):** Included in R02 and R06, but no clear flag-based rule. May require additional conditions or exceptions.
+- **Section c (Training Schedule)**: Added in R01 despite `cross_city_move = false` and `support_requested = false`.  
+- **Section e (Relocation Support)**: Added in R01 despite `cross_city_move = false` and `support_requested = false`.  
+- **Section f (Remote Access)**: Added in R06 and R10 despite `company_equipment = false` and `normally_remote = false`.  
+- **Section x (Referral Award)**: Added in R02 despite `company_equipment = false`.  
 
-**Skill Summary:**  
-The skill determines required sections based on the employee's attributes, prioritizing consistency across trajectories. Sections A and B are always included, while sections C–F depend on specific flag combinations. Unresolved cases (Y and X) require further analysis or contextual rules.
+**Conclusion:**  
+The skill relies on checking the employee's conditions against the rules above, prioritizing the most consistent patterns while noting exceptions where policy may vary. The key is to apply the rules derived from successful cases, with caution for unresolved conflicts.

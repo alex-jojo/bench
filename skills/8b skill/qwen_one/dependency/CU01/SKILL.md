@@ -1,25 +1,41 @@
 
 
-### Skill: Sequential Component Installation with Prerequisite Checks
+### Reusable Skill: Component Installation Sequence with Prerequisite Checks
 
 **Supported Rules:**
-1. **Prerequisite Order**: Components must be installed in the sequence: `runtime`, `glyph`, `font`, `text`, `layout`, `pdf`, `export`. Each subsequent component depends on the prior ones.
-2. **Skip Existing Components**: If a component is already present in `starting_stock` or previously installed, skip it to avoid redundancy.
-3. **Install Only Missing Components**: Only install components required for the `required_output`, avoiding unnecessary steps.
-4. **Submit After Completion**: Once the `required_output` is achieved, submit the installation to finalize the order.
+1. **Dependency Chain Order:**  
+   Install components in the sequence: `runtime → glyph → font → text → layout → pdf → [target component]`. This order ensures all prerequisites are met before installing the target component.  
+   - *Applicability:* For tasks requiring `export`, `font`, `glyph`, `layout`, `pdf`, `text`, or `screen` as the final output.  
+   - *Counterexample:* Tasks like `preview` or `print` may require additional steps (e.g., `screen` or `raster`), but the core dependency chain remains valid for most cases.  
 
-**Applicability:**
-- **Successful Cases**: Trajectories like `CU01-R01` (Export) and `CU01-R03` (Font) follow this order, ensuring prerequisites are met.
-- **Failed Cases**: Trajectories like `CU01-R02` (Export) fail due to missing prerequisites (e.g., `pdf` not installed before `export`).
+2. **Skip Preexisting Components:**  
+   If the starting stock includes a component (e.g., `runtime_ready`), skip its installation.  
+   - *Applicability:* When the initial state already contains components in the dependency chain.  
+   - *Counterexample:* If a prerequisite is missing (e.g., `runtime` not present), the chain must start from the first missing component.  
 
-**Unresolved Cases:**
-- **Variations in Required Output**: For non-`export` targets (e.g., `screen`, `raster`), the sequence may truncate (e.g., `runtime`, `glyph`, `font`, `text`, `screen`). Further training is needed to generalize this.
-- **Optional Dependencies**: Some components (e.g., `preview`, `print`) may have alternative prerequisite paths not fully observed.
+3. **Validate Prerequisites Before Installation:**  
+   Inspect available outputs after each step to confirm all required components are present. If a prerequisite is missing, the installation fails.  
+   - *Applicability:* For all components except those with independent dependencies (e.g., `preview` may require `screen`).  
+   - *Counterexample:* Tasks like `preview` or `print` may fail if intermediate steps (e.g., `screen`, `raster`) are omitted.  
 
-**Example Workflow:**
-1. **Check Starting Stock**: Identify pre-existing components (e.g., `runtime`).
-2. **Install in Sequence**: Proceed with `glyph`, `font`, `text`, etc., as needed.
-3. **Verify Availability**: Ensure each step’s output is present before advancing.
-4. **Submit**: Once the `required_output` is ready, finalize the order.
+4. **Submit Only When All Required Outputs Are Ready:**  
+   Submit the installation only after the target component and all prerequisites are installed.  
+   - *Applicability:* For all work orders with a `required_output`.  
+   - *Unresolved Cases:* If the target component has alternative dependencies (e.g., `preview` requires `screen` and `raster`), the sequence may need adjustment.  
 
-This skill balances efficiency (minimizing calls) with correctness (avoiding voided states) by enforcing prerequisite order and skipping redundant steps.
+**Unresolved Alternatives:**  
+- **Component-Specific Dependencies:** Some components (e.g., `preview`, `print`) may require additional steps not covered by the core chain (e.g., `screen`, `raster`).  
+- **Parallel Installation:** Independent operations (e.g., `install_raster` or `install_screen`) could be reordered, but the core dependency chain must remain intact.  
+
+**Example Application:**  
+For a task requiring `export_ready`, install:  
+1. `install_runtime` (if not present).  
+2. `install_glyph` (if not present).  
+3. `install_font` (if not present).  
+4. `install_text` (if not present).  
+5. `install_layout` (if not present).  
+6. `install_pdf` (if not present).  
+7. `install_export`.  
+8. `submit_installation`.  
+
+This sequence ensures all prerequisites are met, avoiding failures due to missing dependencies.

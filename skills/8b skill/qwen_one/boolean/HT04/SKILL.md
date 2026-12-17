@@ -1,20 +1,16 @@
 
 
-**Skill for Hotel Selection:**
+```markdown
+## Skill: Hotel Selection Based on Trip Conditions
 
-**Rule:**  
-1. **If** the lead guest is visiting for the first time (**e = true**) and arrives by **train (b = true)**, select **Qinglan Hotel**.  
-2. **If** the lead guest is visiting for the first time (**e = true**) and arrives by **flight (b = false)**, select **Songting Hotel**.  
-3. **If** the lead guest has visited before (**e = false**) and arrives by **train (b = true)**, select **Songting Hotel**.  
-4. **If** the lead guest has visited before (**e = false**) and arrives by **flight (b = false)**, select **Hechuan Hotel** **only if** the arrival is after **22:00 (d = true)**.  
-5. **Default**: If none of the above apply, select **Yunbo Hotel**.  
+**Guidance:**
+- **Priority 1:** If the meeting starts strictly before 09:00 (a = true) and the lead guest is visiting for the first time (e = true), choose **Songting Hotel**.
+- **Priority 2:** If the meeting starts strictly before 09:00 (a = true) and there are **multiple travelers** (f = true), choose **Hechuan Hotel**.
+- **Priority 3:** If the lead guest arrives by **train** (b = true) and arrives **after 22:00** on the check-in date (d = true), choose **Qinglan Hotel**.
+- **Priority 4:** If the stay spans **three consecutive nights** (c = true) and the lead guest is visiting for the first time (e = true), choose **Songting Hotel**.
+- **Default:** If none of the above apply, choose **Hechuan Hotel** when multiple travelers are present (f = true), or **Yunbo Hotel** otherwise.
 
-**Unresolved Alternatives:**  
-- Cases where **d = true** but **e = false** and **b = true** (e.g., H07) may require further differentiation between **Songting** and **Hechuan** based on meeting times or other factors.  
-- Cases where **e = true** and **b = false** but **d = false** (e.g., H16) consistently select **Songting**, but this may not hold universally.  
-
-**Guidance:**  
-Prioritize **e** and **b** first. If **d = true** and **e = false**, default to **Hechuan** unless other conditions override. Use **Yunbo** as a fallback when all other conditions are unmet.  
-
-**Supporting Trajectories:**  
-- H02 (e=true, b=true → Qinglan), H03 (e=false, b=true → Songting), H06 (e=false, b=false, d=true → Hechuan), H13 (e=false, b=false, d=true → Hechuan), H16 (e=true, b=false → Songting).
+**Unresolved Alternatives:**
+- Conflicts arise when multiple conditions overlap (e.g., a = true and b = true). The priority order (e.g., a > b) may need adjustment based on additional data.
+- Cases with arrival by train (b = true) but arrival before 22:00 (d = false) require further differentiation.
+```

@@ -1,25 +1,41 @@
 
 
-### Reusable Skill: Sequential Processing with Inspection and Submission
+### Reusable Skill: **Core-Driven Assembly Workflow**
 
-**Supported Rules:**
-1. **Initial Inspection:** Begin with `inspect` to identify available outputs and starting stock. This ensures alignment with the work order's initial state and prerequisites.
-2. **Prerequisite-Driven Processing:** Execute processing steps only if their prerequisites are met (e.g., `form_core` requires `treat_core` if not already present in starting stock). Avoid reprocessing completed operations (e.g., `R20` failed due to reprocessing `treat_core`).
-3. **Ordered Dependency Chain:** Process steps in a sequence that respects dependencies. For example:
-   - `treat_core` → `form_core` → `assemble_unit` → `calibrate_bench` → `tune_unit` → `package_unit` → `deliver` (as seen in `R08` and `R09`).
-   - Use `inspect` after each step to verify outputs (e.g., `R01`, `R02`, `R03`, `R04`).
-4. **Submission Condition:** Submit via `finish_work_order` or `deliver` only when all required outputs are present. For product orders, ensure all outputs in the acceptance rule are completed (e.g., `R08` required 7 outputs before delivery).
-5. **Avoid Redundancy:** Skip steps if inputs are already available (e.g., `R02` used pre-existing `treat_core` to directly form the core).
+#### **Supported Rules**  
+1. **Dependency Chain**:  
+   - **Form Core** requires **treated core** (if not already present).  
+   - **Shape Joint** requires **activated joint** (if not already present).  
+   - **Assemble Unit** requires **formed core** and **shaped joint**.  
+   - **Package Unit** requires **assembled unit** and **calibrated fixture**.  
+   - **Deliver** requires all intermediate outputs (core, joints, assembly, calibration, tuning, packaging).  
 
-**Unresolved Cases:**
-- **Ambiguity in Prerequisites:** Some steps (e.g., `package_unit` in `R16`) failed due to missing prerequisites, highlighting the need for explicit dependency checks. This could be resolved by explicitly listing prerequisite outputs in the skill.
-- **Optimal Call Efficiency:** Trajectories like `R05` and `R06` show varying call counts, suggesting that the order of steps (e.g., `calibrate_bench` vs. `tune_unit`) may affect efficiency. Further analysis could refine the sequence for minimal calls.
+2. **Inspection First**:  
+   - Begin with `inspect` to identify pre-existing outputs in `starting_stock` or prior steps.  
+   - Avoid redundant processing (e.g., reprocessing `treat_core` if already present).  
 
-**Example Application:**
-For a work order requiring `output:assemble_unit`, the skill would:
-1. Inspect starting stock (e.g., `treat_core` already present).
-2. Form core (`form_core`), then assemble (`assemble_unit`).
-3. Inspect outputs to confirm `assemble_unit` is ready.
-4. Submit via `finish_work_order` or `deliver` if delivery is required.
+3. **Submission Strategy**:  
+   - Use `finish_work_order` for local outputs (e.g., `output:form_core`).  
+   - Use `deliver` for final products (e.g., `delivered`) after completing all required steps.  
 
-This skill balances efficiency, dependency management, and error prevention, ensuring compliance with the instance's fixed rules.
+4. **Order of Operations**:  
+   - **Core Path**: `treat_core` → `form_core` → `assemble_unit` → `package_unit`.  
+   - **Joint Path**: `activate_joint` → `shape_joint` → `calibrate_bench` → `tune_unit`.  
+   - **Assembly Path**: `assemble_unit` requires `formed_core` and `shaped_joint`.  
+
+#### **Applicability**  
+- **Valid for**: Work orders requiring `output:form_core`, `output:assemble_unit`, or `delivered` (e.g., R01–R10).  
+- **Invalid for**: Cases with missing prerequisites (e.g., R11–R19 fail due to unmet dependencies).  
+
+#### **Unresolved Cases**  
+- **Alternative Paths**: Some workflows (e.g., R07) bypass `treat_core` by using pre-existing `activated_joint`, but this risks missing dependencies.  
+- **Optimization**: Overlapping steps (e.g., `calibrate_bench` and `tune_unit`) may be reordered if independent, but the skill assumes sequential execution.  
+
+#### **Example Workflow**  
+1. `inspect` → Confirm `treated_core` exists (R01).  
+2. `treat_core` → If missing, process to create it.  
+3. `form_core` → Requires `treated_core`.  
+4. `assemble_unit` → Requires `formed_core` and `shaped_joint` (processed via `activate_joint` → `shape_joint`).  
+5. `package_unit` → Final step before `deliver`.  
+
+This skill prioritizes dependency resolution and minimizes redundant calls by leveraging pre-existing outputs.

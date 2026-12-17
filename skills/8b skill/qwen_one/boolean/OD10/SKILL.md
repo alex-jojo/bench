@@ -1,16 +1,23 @@
 
 
+The promotion logic is determined by a combination of conditions, with priority given to specific criteria. The key patterns observed from the historical data are:
+
+1. **CNY 20 off** applies when the order is placed on **Saturday/Sunday (f)** and the customer is a **Member (b)**, **regardless of the subtotal**. This is supported by H03 and H16, where both met these conditions and received the correct label. However, H14 also met these conditions but was incorrectly labeled, suggesting an unresolved ambiguity (e.g., store-brand item exclusion or other hidden criteria).
+
+2. **Double points** is triggered when the customer is a **Member (b)** and the order is placed via the **App (c)**. This aligns with H18 and H20, where these conditions were met and the correct label was "No promotion," indicating a possible contradiction or missing rule.
+
+3. **Free shipping** applies if the **subtotal ≥ 200 (d)** and the order is via the **App (c)**. This is inferred from H13 and H14, though H14's incorrect label suggests additional constraints.
+
+4. **No promotion** is the default when none of the above conditions are met. This is consistent across multiple instances where the conditions for other promotions were not satisfied.
+
+### Skill for Future Cases
 **Skill:**  
-When evaluating promotions, prioritize the following conditions in order:  
-1. **If the order includes a store-brand item (e) and was placed on Saturday (f), apply "CNY 20 off"** (confirmed by H03 and H16).  
-2. **If the customer is a member (b) and the order was placed on Saturday (f), apply "Free shipping"** (e.g., H03, but H03's correct answer is CNY 20 off, suggesting this might not be the case).  
-3. **If the customer placed the order through the app (c) and has no prior orders (a), apply "Double points"** (e.g., H01, but correct answer is "No promotion," indicating this might not align).  
-**Default:** "No promotion" if none of the above conditions are met.  
+If the order is placed on **Saturday/Sunday (f)** and the customer is a **Member (b)**, apply **CNY 20 off**. If the customer is a **Member (b)** and the order is via the **App (c)**, apply **Double points**. If the **subtotal ≥ 200 (d)** and the order is via the **App (c)**, apply **Free shipping**. Otherwise, default to **No promotion**.
 
 **Unresolved Alternatives:**  
-- The interaction between membership status (b) and other conditions (e.g., Saturday) may require further clarification.  
-- The role of the app (c) in determining promotions (e.g., Double points) is ambiguous due to conflicting examples (H01 vs. H03).  
-- The exact combination of facts (e.g., d, e, f) for "CNY 20 off" may involve additional factors not explicitly stated in the examples.  
+- H14's incorrect label for "CNY 20 off" despite meeting all conditions (f, b, d) suggests an unaccounted factor (e.g., store-brand item exclusion).  
+- Conflicts between H03/H16 (correct) and H14 (incorrect) for the same conditions indicate potential missing rules or data anomalies.  
+- The role of the **store-brand item (e)** remains ambiguous, as it appears in some correct and incorrect cases.  
 
 **Guidance:**  
-Focus on the presence of store-brand items (e) and Saturday (f) for "CNY 20 off." For other promotions, prioritize the order of conditions and default to "No promotion" if no explicit rules apply. Verify consistency with examples like H03 and H16, where "CNY 20 off" is correctly applied.
+Prioritize **Saturday/Sunday (f)** and **Member (b)** for **CNY 20 off**, but validate against other conditions (e.g., subtotal, channel) if discrepancies arise.

@@ -1,34 +1,25 @@
 
 
-### Reusable Skill for Onboarding Letter Preparation
+**Skill: Onboarding Section Selection Rules**
 
-**Rules for Section Inclusion:**
+**Supported Rules:**
+1. **Section a (Appointment)** is always required.
+2. **Section b (Onboarding contact)** is required if `cross_city_move` is true **and** `support_requested` is true.
+3. **Section c (Training schedule)** is required if `support_requested` is true.
+4. **Section d (Equipment handover)** is required if `company_equipment` is true.
+5. **Section e (Relocation support)** is required if `support_requested` is true.
+6. **Section f (Remote access)** is required if `normally_remote` is false.
+7. **Section x (Referral award)** is required if `normally_remote` is true **or** `support_requested` is true.
+8. **Section y (Anniversary benefit)** is required if `normally_remote` is true **or** `support_requested` is true.
 
-1. **Always Include:**  
-   - **Section a** (Position & Start Date)  
-   - **Section b** (Contact Name & Email)  
+**Unresolved Cases:**
+- **Section x/y** may be added even when `support_requested` is false (e.g., R06, R20), suggesting possible exceptions or additional criteria not captured in the examples.
+- **Section c** is added in cases where `support_requested` is true, but also in cases where it is false (e.g., R03), indicating potential overlap with other rules.
 
-2. **Conditional Inclusion:**  
-   - **Section c** (Training Session & Date) if `cohort_training` is **true**.  
-   - **Section d** (Handover Method & Date) if `company_equipment` is **true**.  
-   - **Section e** (Relocation Contact & Deadline) if `cross_city_move` is **true** **or** `support_requested` is **true**.  
+**Citations:**
+- **R03** (success): `support_requested` true → added c, f, x.
+- **R06** (success): `support_requested` false → added d, e, x, y.
+- **R07** (success): `support_requested` true → added x, y.
+- **R10** (success): `cross_city_move` true, `support_requested` true → added b, y.
 
-3. **Unresolved Cases:**  
-   - **Section f** (Access Slot) is included when `normally_remote` is **true** and `cross_city_move` is **false**, but this is **inconsistent** across examples (e.g., R01 and R05). Further analysis is needed to resolve this ambiguity.  
-
-**Evidence & Observations:**  
-- **Sections a & b** are always required (present in all successful and failed attempts).  
-- **Section c** correlates with `cohort_training` (present in episodes where `cohort_training` is true).  
-- **Section d** correlates with `company_equipment` (present when `company_equipment` is true).  
-- **Section e** is included when either `cross_city_move` or `support_requested` is true (e.g., R01, R02, R04, R06).  
-- **Section f** inclusion is inconsistent: present in some cases where `normally_remote` is true and `cross_city_move` is false (e.g., R05), but absent in others (e.g., R01).  
-
-**Unresolved Alternatives:**  
-- The rule for **Section f** remains unresolved due to conflicting examples. Further data or clarification is required to determine its exact conditions.  
-
-**Example Application:**  
-For an employee with `normally_remote` = true, `cross_city_move` = false, and `support_requested` = true:  
-- Include sections a, b, e, and f (assuming the unresolved rule applies).  
-- Exclude section f if the ambiguity persists.  
-
-This skill ensures consistent inclusion of required sections based on clear flags while flagging unresolved cases for further review.
+**Notes:** The rules prioritize `support_requested` and `normally_remote` as primary triggers. However, some cases (e.g., R06) show inconsistencies, requiring further validation.

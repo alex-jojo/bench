@@ -1,23 +1,30 @@
 
 
-### Skill: Determine Relationship Based on Track Presence and Connectivity
+### Skill: Button Effect and Relationship Classification
 
-**Rule:**  
-For a given inspection pair (e.g., "AB" for K1), classify the relationship before the button press as follows:  
-1. **Direct**: If the track between the two stations is explicitly present in the `before` state.  
-2. **Indirect**: If the track is absent but the stations are connected via other tracks (e.g., A-C-B for stations A and B).  
-3. **Disconnected**: If the track is absent and no indirect path exists.  
+**Supported Rules:**
+1. **Button Effect:** Each button toggles the presence of the track corresponding to its inspection pair.  
+   - **K1 (AB):** Toggles the track between **A and B**.  
+   - **K2 (CD):** Toggles the track between **C and D**.  
+   - **K3 (BE):** Toggles the track between **B and E**.  
+2. **Relationship Classification (before the press):**  
+   - **Direct:** The inspection pair’s track exists.  
+   - **Indirect:** The stations are connected via other tracks (e.g., paths through intermediate stations).  
+   - **Disconnected:** No route connects the stations (track absent and no indirect path).  
 
 **Applicability:**  
-This rule applies universally across all states and button presses. It leverages the presence of the track (direct) or the existence of alternative paths (indirect) to classify the relationship.  
+- **K1 (AB):** If the track AB exists before pressing, it is removed; if absent, added.  
+- **K2 (CD):** If CD exists, removed; if absent, added.  
+- **K3 (BE):** If BE exists, removed; if absent, added.  
 
 **Unresolved Cases:**  
-- **Ambiguity in Indirect Paths**: When multiple paths exist but the `before` state does not explicitly encode them (e.g., overlapping tracks in complex graphs).  
-- **Dynamic State Changes**: When the `before` state includes tracks that could form indirect paths, but their presence is not explicitly documented (e.g., tracks like AC and BC in H03).  
+- **Indirect Path Ambiguity:** Some trajectories show indirect paths (e.g., A → C → B for AB) even when the direct track is absent. This requires checking for alternative routes, which may depend on the map’s state.  
+- **Button Effect Conflicts:** In some cases, pressing a button alters tracks unrelated to the inspection pair (e.g., K1 adds CE in H01). This suggests potential edge cases where the button’s effect may indirectly influence other tracks, though the primary rule remains toggling the inspection pair’s track.  
 
-**Examples from Trajectories:**  
-- **H01 (K3: BE)**: Before pressing, BE is present → **Direct**.  
-- **H03 (K2: CD)**: CD is absent, but C is connected to B (BC), and B is connected to D (BD) → **Indirect**.  
-- **H02 (K2: CD)**: CD is absent, and no indirect path exists (C is connected to A and B, D is connected to B; but no path between C and D) → **Disconnected**.  
+**Example Trajectories:**  
+- **H01:** Before K3 (BE), BE exists → **direct**. Pressing K3 removes BE.  
+- **H08:** Before K3 (BE), BE is absent → **disconnected**. Pressing K3 adds BE.  
+- **H05:** Before K1 (AB), AB is absent → **disconnected**. Pressing K1 adds AB.  
 
-This skill is reusable for any state and button press, relying on track presence and connectivity analysis.
+**Key Insight:**  
+The button’s effect is deterministic (toggle the inspection pair’s track), but the relationship classification depends on the current map state. Always check for direct tracks first, then indirect paths, and finally disconnection.

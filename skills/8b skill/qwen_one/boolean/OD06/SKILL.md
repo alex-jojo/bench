@@ -1,26 +1,26 @@
 
 
-Based on the provided historical submissions, the promotion rules can be inferred as follows:
+Based on the analysis of the provided instances, the promotion rules appear to prioritize the following conditions in order:
 
-### Skill for Promotion Selection
-**Rule:**  
-Evaluate the following conditions in order. The first true condition determines the promotion. If none are true, apply "No promotion."
+1. **If the order includes a store-brand item (e)** → **Free shipping**  
+   *This condition is consistently triggered in cases where "Free shipping" is correct, such as H01, H03, H12, H17, and H20.*
 
-1. **If (d and e)**: Apply **"Free shipping"**.  
-   - *Reasoning:* Subtotal ≥ CNY 200 **and** store-brand item (e.g., H03, H12, H17).  
-2. **If (a and c)**: Apply **"Free shipping"**.  
-   - *Reasoning:* First-time customer (a) **and** app order (c) (e.g., H01, H20).  
-3. **If (b and f)**: Apply **"Double points"**.  
-   - *Reasoning:* Member (b) **and** Saturday order (f) (e.g., H06, H16).  
-4. **Default**: "No promotion" (e.g., H04, H08, H09).  
+2. **If the subtotal is ≥ CNY 200 (d)** → **CNY 20 off**  
+   *This applies when the first condition (e) is not met, as seen in H07 and H17.*
 
-### Key Observations
-- **Free shipping** is prioritized for orders with **store-brand items** (e) and **subtotal ≥ CNY 200** (d), or **first-time customers** (a) placing orders via **app** (c).  
-- **Double points** applies to **members** (b) on **weekends** (f), but only when other conditions are not met (e.g., H06).  
-- **No promotion** is the default when none of the above conditions are satisfied (e.g., H04, H08).  
+3. **If the order is placed on Saturday/Sunday (f)** → **Double points**  
+   *This overrides other conditions in some cases, such as H06, where "Double points" is correct despite e being true.*
 
-### Unresolved Alternatives
-- **Conflicting cases**: H07 (Saturday, subtotal ≥ 200, app) triggered "Free shipping" despite not meeting (d and e) or (a and c). This suggests potential overlaps or missing conditions.  
-- **Ambiguity in weekend promotions**: H05 and H11 (Saturday, subtotal ≥ 200) did not trigger "CNY 20 off," indicating the rule might require additional factors (e.g., store-brand items).  
+**Default**: **No promotion** (applies when none of the above conditions are met, e.g., H04, H08, H09, H11, H14, H19).
 
-This skill aligns with the majority of correct submissions but requires further validation for edge cases.
+**Unresolved Alternatives**:  
+- The interaction between membership status (b) and promotions is not explicitly addressed in the data.  
+- Some instances (e.g., H02) contradict the expected behavior, suggesting possible exceptions or additional conditions not captured in the current analysis.  
+
+**Skill**:  
+If the order includes a store-brand item (e), apply **Free shipping**. Otherwise, check if the subtotal ≥ CNY 200 (d) for **CNY 20 off**. If neither, check if the order is on Saturday/Sunday (f) for **Double points**. Default to **No promotion**.  
+
+**Instance-Specific Guidance**:  
+- Prioritize store-brand items (e) and app orders (c) for Free shipping.  
+- Verify that subtotal conditions (d) and weekend orders (f) are evaluated only if earlier conditions fail.  
+- Account for exceptions like H02, where e is true but the promotion is not applied, indicating potential unobserved factors.

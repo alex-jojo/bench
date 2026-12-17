@@ -1,18 +1,21 @@
 
 
 ```markdown
-**Skill Induction:**
+## Skill: Hotel Selection Based on Trip Conditions
 
-The correct hotel selection prioritizes conditions based on the following order:
+**Guidance:**  
+Use the following priority order to determine the contract hotel:  
+1. **Condition a (Meeting before 09:00):** If true, select **Qinglan Hotel**.  
+2. **Condition e (First visit to city):** If true, select **Songting Hotel**.  
+3. **Condition f (≥2 travelers):** If true, select **Yunbo Hotel**.  
+4. **Condition d (Arrival after 22:00):** If true, select **Qinglan Hotel**.  
+**Default:** If all above are false, select **Hechuan Hotel**.
 
-1. **If the first meeting starts strictly before 09:00 (a is true)** → **Qinglan Hotel** (observed in H02, H10, H15, H17, H20).
-2. **If the hotel arrival is at or after 22:00 on the check-in date (d is true)** → **Qinglan Hotel** (observed in H10, H15, H17).
-3. **If the lead guest is visiting for the first time (e is true) and there are multiple travelers (f is true)** → **Yunbo Hotel** (observed in H05, H11).
-4. **If the lead guest is visiting for the first time (e is true) and arrives by train (b is true)** → **Songting Hotel** (observed in H03).
-5. **If the stay includes at least three consecutive nights (c is true)** → **Hechuan Hotel** (observed in H07, H14).
-6. **Default** → **Hechuan Hotel** (fallback for unmet conditions).
+**Unresolved Alternatives:**  
+- **Condition b (Train arrival)** might influence outcomes in cases where multiple conditions are true (e.g., H02 vs. H11).  
+- **Condition c (3 consecutive nights)** could interact with other factors (e.g., H05, H15).  
+- **Condition d** may override other conditions if not explicitly prioritized.  
 
-**Unresolved Alternatives:**
-- Conflicts arise when multiple conditions overlap (e.g., `a` and `e` both true). For example, H03 meets `a` and `e` but selects **Songting**, while H02 meets `a` and selects **Qinglan**. This suggests additional criteria (e.g., `b` or `f`) may influence outcomes in such cases.
-- The role of `d` (arrival time) and `c` (stay duration) requires further clarification for edge cases.
+**Supporting Trajectory IDs:**  
+- H02 (a → Qinglan), H03 (e → Songting), H05 (f → Yunbo), H10 (d → Qinglan), H14 (e → Hechuan), H15 (e → Qinglan).  
 ```

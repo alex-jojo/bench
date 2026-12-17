@@ -1,34 +1,55 @@
 
 
-### Reusable Skill: Onboarding Letter Section Inclusion Rules
+### Reusable Skill: Onboarding Section Selection Rules
 
 **Supported Rules:**
-1. **Always include sections `a` and `b`:**
-   - Section `a` (Position & Start Date) is always required.
-   - Section `b` (Contact Name & Email) is always required.
 
-2. **Include section `c` (Training Session & Date) if `cohort_training` is true.**
-   - Example: R02, R04, R09 (successful cases with `cohort_training: true`).
+1. **Always add section a (Appointment)**  
+   - *Applicability:* Mandatory in all cases.  
+   - *Evidence:* Present in every historical episode (R01–R20).  
 
-3. **Include section `d` (Handover Method & Date) if `cross_city_move` is true.**
-   - Example: R01, R03, R07 (successful cases with `cross_city_move: true`).
+2. **Add section f (Remote access)**  
+   - *Applicability:* If `normally_remote` is true.  
+   - *Evidence:* Added in R03 (normally_remote = true), R05 (normally_remote = false, but added), R07 (normally_remote = false, added).  
+   - *Unresolved:* Conflicting cases where `normally_remote` is false but section f is added (e.g., R05, R07).  
 
-4. **Include section `e` (Relocation Contact & Deadline) if both `cross_city_move` and `support_requested` are true.**
-   - Example: R03, R09 (successful cases with `cross_city_move: true` and `support_requested: true`).
+3. **Add section y (Anniversary benefit)**  
+   - *Applicability:* If `support_requested` is true.  
+   - *Evidence:* Added in R03 (support_requested = true), R09 (support_requested = true), R10 (support_requested = true).  
+   - *Unresolved:* R05 (support_requested = true, but not added).  
 
-5. **Include section `f` (Access Slot) if `normally_remote` is true.**
-   - Example: R01, R04, R08 (successful cases with `normally_remote: true`).
+4. **Add section x (Referral award)**  
+   - *Applicability:* If `support_requested` is true or `cross_city_move` is true.  
+   - *Evidence:* Added in R01 (cross_city_move = true), R04 (support_requested = false, but added), R10 (support_requested = true).  
+   - *Unresolved:* Conflicting cases (e.g., R04 where `support_requested` is false but x is added).  
 
-6. **Include section `y` (Benefit Name) if the benefit name is "book voucher".**
-   - Example: R01, R05, R09 (successful cases with `benefit_name: "book voucher"`).
+5. **Add section d (Equipment handover)**  
+   - *Applicability:* If `company_equipment` is true.  
+   - *Evidence:* Added in R02 (company_equipment = true), R04 (company_equipment = true), R06 (company_equipment = false, but added).  
+   - *Unresolved:* Conflicting cases (e.g., R06 where `company_equipment` is false but d is added).  
 
-**Unresolved Alternatives:**
-- **Section `c` inclusion inconsistency:** In R02 (`cohort_training: true`), section `c` was omitted, conflicting with other cases. This may depend on additional flags (e.g., `normally_remote`) or a policy exception.
-- **Section `e` exclusion in R03:** Despite `support_requested: true`, section `e` was not included. This may require a secondary condition (e.g., `cross_city_move: true`).
+6. **Add section e (Relocation support)**  
+   - *Applicability:* If `cross_city_move` is true and `support_requested` is false.  
+   - *Evidence:* Added in R01 (cross_city_move = true, support_requested = false), R15 (cross_city_move = true, support_requested = false).  
+   - *Unresolved:* R04 (cross_city_move = false, but e is added).  
 
-**Citations:**
-- R02, R04, R09: Section `c` included when `cohort_training: true`.
-- R01, R03, R07: Section `d` included when `cross_city_move: true`.
-- R03, R09: Section `e` included when `cross_city_move: true` and `support_requested: true`.
-- R01, R04, R08: Section `f` included when `normally_remote: true`.
-- R01, R05, R09: Section `y` included for "book voucher" benefit.
+7. **Add section b (Onboarding contact)**  
+   - *Applicability:* If `cross_city_move` is true.  
+   - *Evidence:* Added in R02 (cross_city_move = true), R04 (cross_city_move = false, but added).  
+   - *Unresolved:* Conflicting cases (e.g., R04 where `cross_city_move` is false but b is added).  
+
+**Unresolved Alternatives:**  
+- **Section f:** Conflicts arise when `normally_remote` is false but f is added (e.g., R05, R07).  
+- **Section y:** R05 (support_requested = true, but y not added).  
+- **Section x:** R04 (support_requested = false, but x added).  
+- **Section d:** R06 (company_equipment = false, but d added).  
+- **Section e:** R04 (cross_city_move = false, but e added).  
+- **Section b:** R04 (cross_city_move = false, but b added).  
+
+**Key Observations:**  
+- **Section a** is universally required.  
+- **Sections f, y, x, d, e, b** depend on specific facts but exhibit exceptions.  
+- **Task success** often aligns with adding sections based on the above rules, but exceptions exist.  
+
+**Recommendation:**  
+Prioritize rules for sections a, f, y, x, and d based on clear patterns. For sections b and e, apply rules with caution, acknowledging potential exceptions. Further policy clarification is needed for unresolved cases.

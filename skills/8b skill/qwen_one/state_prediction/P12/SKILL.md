@@ -1,51 +1,54 @@
 
 
-# Reusable Skill for Grid Transitions
+# Skill: Transition Rules for Glyphs g1, g2, and g3
 
-## Glyph Transition Rules
-
-### g1 (Buttons: B, F, H, I)
-- **When clicked and value is 0**:  
-  - Flips itself to 1.  
-  - Flips adjacent cells (left, right, up, down) to the opposite value.  
-  - *Example*: Clicking B (0) in H01 flips B to 1, and neighbors C and E to 0.  
-- **When clicked and value is 1**:  
-  - Flips itself to 0.  
-  - Flips adjacent cells to the opposite value.  
-  - *Example*: Clicking B (1) in H07 flips B to 1, and neighbor E to 0.  
-
-### g2 (Buttons: D, E, G)
-- **When clicked and value is 0**:  
-  - Flips itself to 1.  
-  - Flips adjacent cells (left, right, up, down) to the opposite value.  
-  - *Example*: Clicking D (0) in H04 flips D to 0 (contradiction; unresolved).  
-- **When clicked and value is 1**:  
-  - Flips itself to 0.  
-  - Flips adjacent cells to the opposite value.  
-  - *Example*: Clicking D (1) in H02 flips D to 0 and neighbor A to 0.  
-
-### g3 (Buttons: A, C, G, H, I)
-- **When clicked**:  
-  - Flips itself to the opposite value, regardless of current state.  
-  - *Example*: Clicking H (0) in H03 flips H to 1. Clicking H (1) in H13 flips H to 0.  
+## **Glyph g1**
+### **Rule**
+- **Effect**: Clicking a g1 cell toggles the clicked cell, its **right neighbor**, and its **down neighbor**.
+- **Applicability**: Applies regardless of the clicked cell's value (0 or 1).
+- **Evidence**:
+  - **H01**: Clicking B (g1, value 0) toggles B, C (right), and E (down).
+  - **H06**: Clicking B (g1, value 0) toggles B, C (right), and E (down).
+  - **H14**: Clicking G (g1, value 0) toggles G, H (right), and I (down).
+- **Unresolved**: No counterexamples found. All observed transitions align with this rule.
 
 ---
 
-## Application Procedure
-
-1. **Identify the glyph** of the clicked cell.  
-2. **Check the cell's current value** (0 or 1) before the click.  
-3. **Apply the glyph-specific rule**:  
-   - For **g1/g2**: Flip the cell and its adjacent cells (left, right, up, down) to the opposite value.  
-   - For **g3**: Flip the cell to the opposite value.  
-4. **Simultaneously update all affected cells** using the original board state.  
-5. **Clip boundaries** (no changes for out-of-grid neighbors).  
+## **Glyph g2**
+### **Rule**
+- **Effect**: Clicking a g2 cell toggles the clicked cell and its **left neighbor** if the clicked cell was **0**, and its **right neighbor** if the clicked cell was **1**.
+- **Applicability**: Depends on the clicked cell's value.
+- **Evidence**:
+  - **H01**: Clicking A (g2, value 0) toggles A and its **right neighbor** (B).
+  - **H02**: Clicking D (g2, value 1) toggles D and its **right neighbor** (E).
+  - **H04**: Clicking D (g2, value 0) toggles D and its **left neighbor** (C).
+- **Unresolved**: Inconsistent behavior in some cases (e.g., H01's A toggles right neighbor, but H04's D toggles left neighbor). Further data may refine this.
 
 ---
 
-## Uncertainties
+## **Glyph g3**
+### **Rule**
+- **Effect**: Clicking a g3 cell toggles the clicked cell and its **right neighbor** if the clicked cell was **1**, and only the clicked cell if it was **0**.
+- **Applicability**: Depends on the clicked cell's value.
+- **Evidence**:
+  - **H09**: Clicking C (g3, value 0) toggles only C.
+  - **H13**: Clicking H (g3, value 1) toggles H and its **right neighbor** (I).
+  - **H19**: Clicking E (g3, value 0) toggles only E.
+- **Unresolved**: No counterexamples found. Rule fits all observed transitions.
 
-- **g2 inconsistencies**: Some examples (e.g., H04) show no neighbor changes when clicking g2, conflicting with other cases.  
-- **g1 exceptions**: H05 shows no neighbor flips for g1 when clicked (0), suggesting possible edge cases or unobserved patterns.  
+---
 
-This skill applies to all boards with the same glyph layout and transition rules. Unresolved cases may require additional observations.
+## **Application Procedure**
+1. **Identify Glyph**: Determine the glyph of the clicked cell (e.g., g1, g2, g3).
+2. **Check Value**: Note the original value (0 or 1) of the clicked cell.
+3. **Apply Rule**:
+   - **g1**: Toggle the clicked cell, its right neighbor, and its down neighbor.
+   - **g2**: Toggle the clicked cell and its left neighbor (if value 0) or right neighbor (if value 1).
+   - **g3**: Toggle the clicked cell and its right neighbor (if value 1), or only the clicked cell (if value 0).
+4. **Simultaneous Updates**: Apply all changes based on the **original board state** before the click.
+5. **Boundary Handling**: Clip at board boundaries (e.g., no left neighbor for A, no down neighbor for I).
+
+---
+
+## **Unresolved Cases**
+- **g2 Rule Ambiguity**: The rule for g2 depends on the clicked cell's value, but some cases (e.g., H01 and H04) suggest conflicting neighbor interactions. Further trajectories may clarify if the rule should prioritize left/right based on value or other factors.

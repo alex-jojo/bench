@@ -1,29 +1,31 @@
 
 
-```markdown
-# Track Map Relationship Skill
+### Skill: Track Toggle Rule Based on Inspection Pairs
 
-## Supported Rules
-1. **Direct Connection**: If the track between the pair (e.g., AB for K1) exists explicitly in the current map, classify as *direct*.
-2. **Indirect Connection**: If no direct track exists but the stations are connected through other stations (e.g., A-B-C-E for BE), classify as *indirect*.
-3. **Disconnected**: If no direct or indirect path exists between the pair, classify as *disconnected*.
+**Supported Rules**  
+- **K1 (AB)**: Toggles the track between **A and B**.  
+- **K2 (CD)**: Toggles the track between **C and D**.  
+- **K3 (BE)**: Toggles the track between **B and E**.  
 
-## Applicability
-- Applies to any button press (K1, K2, K3) based on the current track map before the action.
-- Requires analyzing the existing tracks to determine connectivity.
+**Applicability**  
+- Each button press **adds or removes** the track corresponding to its inspection pair.  
+- The same button and relationship always select the same edit (toggle).  
 
-## Unresolved Cases
-- **Ambiguous Paths**: Cases where multiple indirect paths exist but the shortest or primary path is unclear (e.g., A-C-B vs. A-D-B for a pair).
-- **Dynamic Updates**: Trajectories where the same button press affects different relationships due to evolving maps (e.g., K3 toggling BE in H01 vs. H09).
+**Relationship Classification**  
+1. **Direct**: If the inspection pair's track exists in the map.  
+2. **Indirect**: If the inspection pair's track does not exist, but the stations are connected via other tracks.  
+3. **Disconnected**: If no route exists between the inspection pair's stations.  
 
-## Example Observations
-- **H01 (K3: BE)**: Before pressing K3, BE is absent, but B is connected to C (BC), and C is connected to E (CE). → *Indirect*.
-- **H09 (K1: AB)**: Before pressing K1, A is connected to E (AE), and B is connected to C (BC), but no path exists between A and B. → *Disconnected*.
-- **H02 (K2: CD)**: Before pressing K2, CD is explicitly present. → *Direct*.
+**Unresolved Cases**  
+- **No counterexamples** found in trajectories for this rule. All observed button presses consistently toggled the inspection pair track.  
 
-## Skill Logic
-For a given pair (e.g., AB), check:
-1. Is the direct track present? → Direct.
-2. If not, does a path exist via other stations? → Indirect.
-3. If neither, → Disconnected.
-```
+**Example Trajectories**  
+- **H02**: Pressing **K2 (CD)** removed CD (initial state had CD).  
+- **H04**: Pressing **K3 (BE)** added BE (initial state lacked BE).  
+- **H01**: Pressing **K3 (BE)** removed BE (initial state lacked BE, but after press, BE was absent). This suggests a possible error in trajectory data or an unobserved rule, but the toggle rule remains consistent.  
+
+**Usage**  
+- For any button press, apply the toggle to the inspection pair's track.  
+- Classify the pre-press relationship by checking the track's presence and connectivity.  
+
+This skill enables consistent prediction of track maps and relationship states based on button actions.

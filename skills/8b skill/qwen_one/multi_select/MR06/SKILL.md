@@ -1,30 +1,25 @@
 
 
-### Reusable Skill: Room Setup Policy Based on Booking Attributes
+### Skill: Device Configuration Based on Meeting Attributes
 
-**Supported Rules:**
-1. **Always On:** Devices `a` and `b` are required to be on in all cases.
-2. **Training:** If `training` is true, turn on device `c`.
-3. **Large Meeting:** If `large_meeting` is true, turn on device `d`.
-4. **Breakout Groups:** If `breakout_groups` is true, turn on device `f`.
-5. **Remote Attendees:** If `remote_attendees` is true, turn on device `e`.
+**Supported Rules**  
+1. **Always Required**:  
+   - **Device 'a' (Main lighting)** is always enabled.  
 
-**Applicability:**
-- **Always On (a, b):** Observed in all successful episodes (R01, R04, R05, R08, R09, R12, R13, R16, R17, R20). These devices are consistently on, regardless of other attributes.
-- **Training (c):** Active in R04, R09, R12, R13, R16, R20. When `training` is true, device `c` is turned on in successful cases.
-- **Large Meeting (d):** Active in R05, R08, R16, R17, R20. Device `d` is on when `large_meeting` is true.
-- **Breakout Groups (f):** Active in R01, R05, R13, R20. Device `f` is on when `breakout_groups` is true.
-- **Remote Attendees (e):** Active in R04, R08, R13, R19. Device `e` is on when `remote_attendees` is true.
+2. **Conditional Requirements**:  
+   - **Device 'b' (Door occupancy sign)** is required if `remote_attendees` is true.  
+   - **Device 'd' (Video conferencing terminal)** is required if `remote_attendees` is true.  
+   - **Device 'c' (Projector)** is required if `presentation` is true.  
+   - **Device 'e' (Lectern amplification)** is required if `training` is true.  
+   - **Device 'f' (Shared whiteboard link)** is required if `breakout_groups` is true.  
 
-**Unresolved Alternatives:**
-- **Conflicting Evidence:** In R04, `training` and `large_meeting` are true, but device `e` is on instead of `d`. This suggests possible overlap in rules (e.g., `large_meeting` might also require `e`), but no explicit pattern is clear.
-- **Ambiguity in Breakout Groups:** R01 (breakout_groups true) turns off `d` and `x`, but `f` is on. This may indicate `f` is the only required device for breakout groups, while `d` is optional or context-dependent.
+**Unresolved Alternatives**  
+- **Conflict in R06**: A successful booking (R06) included `training` and `presentation` true but omitted `c` (Projector), suggesting `c` may not always be required. This could indicate that `c` is optional when `d` (Video conferencing terminal) is enabled, but this is not explicitly supported by other cases.  
+- **Ambiguity in 'e' (Lectern amplification)**: Enabled in cases with `training` or `presentation`, but R04 (no `training` or `presentation`) included `e` and failed, implying `e` may not be universally required.  
 
-**Citations:**
-- **Always On (a, b):** R01, R04, R05, R08, R09, R12, R13, R16, R17, R20.
-- **Training (c):** R04, R09, R12, R13, R16, R20.
-- **Large Meeting (d):** R05, R08, R16, R17, R20.
-- **Breakout Groups (f):** R01, R05, R13, R20.
-- **Remote Attendees (e):** R04, R08, R13, R19.
+**Evidence**  
+- **R01–R02, R05, R08, R11, R15**: Consistently enable `a`, `b`, `d`, `c`, `e`, or `f` based on attributes.  
+- **R06**: Task success without `c` when `training` and `presentation` are true, highlighting potential exceptions.  
+- **R03–R04, R10–R12**: Failures with extra or missing devices, reinforcing the need for precise attribute-based rules.  
 
-**Final Note:** The rules prioritize consistency in `a` and `b`, with additional devices activated based on attributes. Unresolved conflicts (e.g., `e` in large meetings) require further analysis but do not invalidate the core pattern.
+This skill ensures devices are enabled according to the most consistent patterns across historical data, while acknowledging unresolved edge cases.

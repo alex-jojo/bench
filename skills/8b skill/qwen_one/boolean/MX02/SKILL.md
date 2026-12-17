@@ -1,30 +1,24 @@
 
 
-### Skill for Email Priority Assignment
-
-**Instance-Specific Guidance:**  
-Prioritize emails based on the presence of service failure (`a`) combined with critical constraints like no workaround (`c`), deadlines (`d`), or urgent requests (`f`). Executives (`e`) and customer impact (`b`) influence lower priorities. Use the following conditions in order:
-
-1. **P0 (Urgent):**  
-   `(a AND (c OR d OR f))` → Service failure with no workaround, deadline, or urgent request.  
-   *Example: H07, H11, H15.*
-
-2. **P1 (High):**  
-   `(b AND c)` → Customer blocked with no workaround.  
-   *Example: H03, H06, H13.*
-
-3. **P2 (Medium):**  
-   `e` → Sender is an executive.  
-   *Example: H01, H05, H19.*
-
-4. **Default (P3):**  
-   No conditions met.  
-
-**Unresolved Alternatives:**  
-- Ambiguity in cases where `a` is true but no `c`, `d`, or `f` (e.g., H03).  
-- Conflicting priorities when `e` (executive) and `b` (customer impact) coexist.  
+**Skill for Priority Determination:**
 
 **Rule:**  
-Evaluate conditions in order. If `a` with critical constraints (`c`, `d`, `f`) is true → **P0**. If customer impact (`b`) and no workaround (`c`) → **P1**. If sender is executive (`e`) → **P2**. Otherwise, default to **P3**.  
+The priority is determined by the following ordered conditions:  
+1. **(a AND b AND c)** → **P0** (Service failure, customer affected, no workaround)  
+2. **(d AND f)** → **P0** (Deadline + urgent request)  
+3. **(e OR f)** → **P1** (Executive sender or urgent request)  
+4. **Default** → **P3** (No critical factors)  
 
-This skill leverages observed patterns from historical submissions to balance urgency, customer impact, and executive involvement.
+**Supporting Trajectories:**  
+- **H07 (P0):** (c AND d) + f → P0  
+- **H11 (P0):** (a AND b AND c) + d + f → P0  
+- **H15 (P0):** (a AND c AND d) + e → P0  
+- **H03 (P1):** (e) → P1  
+- **H13 (P1):** (a AND e AND f) → P1  
+
+**Unresolved Alternatives:**  
+- Cases where (c AND d) without f (e.g., H15) still trigger P0, suggesting (c AND d) alone may suffice for P0.  
+- Conflicts arise when (e) or (f) alone influence priority, requiring further validation.  
+
+**Guidance:**  
+Prioritize **P0** for critical service failures (a) with customer impact (b), no workaround (c), and deadlines (d) or urgent requests (f). Use **P1** for executive senders (e) or urgent requests (f). Default to **P3** for non-critical issues.

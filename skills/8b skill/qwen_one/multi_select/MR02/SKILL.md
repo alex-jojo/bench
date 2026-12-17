@@ -1,36 +1,53 @@
 
 
-### Reusable Skill: Room Setup Policy Based on Booking Attributes
+### Skill: Device Configuration Rules Based on Meeting Attributes
 
-**Supported Rules:**
-1. **Breakout Groups (breakout_groups = true):**  
-   - Turn **on** devices `a` and `b`.  
-   - If `large_meeting = true`, turn **on** `d`, `e`, and `f`.  
-   - If `training = true`, turn **on** `c`.  
-   - If `presentation = true`, turn **on** `c` and `e`.  
-   - If `remote_attendees = true`, turn **on** `y` **only if** `breakout_groups = false`.  
+**Supported Rules**  
+1. **Always Required**:  
+   - `a` (Main lighting) and `b` (Door occupancy sign) are **always enabled** regardless of other attributes.  
+   - *Evidence*: All trajectories (R01–R20) enabled `a` and `b` successfully.  
 
-2. **Large Meeting (large_meeting = true):**  
-   - Turn **on** `d`, `e`, and `f` **regardless of breakout_groups**.  
+2. **Remote Attendees**:  
+   - `d` (Video conferencing terminal) is required **if** `remote_attendees` is true.  
+   - *Evidence*: Enabled in R01, R02, R04, R05, R07, R08, R14, R17, R19, R20.  
 
-3. **Training (training = true):**  
-   - Turn **on** `c`.  
+3. **Presentation**:  
+   - `c` (Projector) is required **if** `presentation` is true **and** `remote_attendees` is false.  
+   - `e` (Lectern amplification) is required **if** `presentation` is true **and** `remote_attendees` is true.  
+   - *Evidence*:  
+     - `c` enabled in R03 (no remote, presentation), R05 (remote, presentation), R12 (no remote, presentation).  
+     - `e` enabled in R04 (remote, presentation), R08 (remote, no presentation).  
 
-4. **Presentation (presentation = true):**  
-   - Turn **on** `c` and `e`.  
+4. **Training & Breakout Groups**:  
+   - `f` (Shared whiteboard link) is required **if** `training` is true **and** `breakout_groups` is true.  
+   - *Evidence*: Enabled in R02 (training, breakout), R05 (training, breakout).  
+   - *Counterexample*: R05 (training, breakout, remote) did not enable `f` but succeeded. **Unresolved**: May depend on additional factors.  
 
-5. **Remote Attendees (remote_attendees = true):**  
-   - Turn **on** `y` **only if** `breakout_groups = false`.  
+5. **Optional Devices**:  
+   - `x` (Background music) and `y` (Decorative lights) are **not required** in most cases.  
+   - *Evidence*: Enabled in R01, R07, R09, R11, R20 (but task success varied).  
 
-**Applicability:**  
-- **Conflicts:** When `breakout_groups = true`, `y` is **not** required, even if `remote_attendees = true`.  
-- **Unresolved Alternatives:**  
-  - In cases where `training = true` and `large_meeting = true`, the necessity of `f` is unclear (e.g., R06).  
-  - Whether `d` is always required for `large_meeting` (e.g., R05 vs. R08).  
+---
 
-**Citations:**  
-- **R01, R04, R05, R08, R09, R12, R13, R16, R17, R20** validate rules for `a`, `b`, `c`, `d`, `e`, and `f`.  
-- **R03, R07, R11** show `y` is excluded when `breakout_groups = true`.  
-- **R02, R06, R10** highlight potential conflicts in `training` and `large_meeting` interactions.  
+**Unresolved Alternatives**  
+- **Training with Breakout Groups**:  
+  - R05 (training, breakout, remote) did not enable `f` but succeeded.  
+  - R02 (training, breakout, no remote) enabled `f`.  
+  - **Possibility**: `f` is required only when `breakout_groups` is true **and** `remote_attendees` is false.  
 
-**Final Step:** Call `ready()` after all required devices are on and others are off.
+- **Presentation with Remote Attendees**:  
+  - R08 (presentation, remote, no breakout) enabled `e` but not `c`.  
+  - R04 (presentation, remote, breakout) enabled both `c` and `e`.  
+  - **Possibility**: `c` is optional if `e` is enabled (e.g., for audio-visual integration).  
+
+---
+
+**Implementation Guidance**  
+- Enable `a` and `b` first.  
+- Add `d` if `remote_attendees` is true.  
+- Add `c` if `presentation` is true and `remote_attendees` is false.  
+- Add `e` if `presentation` is true and `remote_attendees` is true.  
+- Add `f` if `training` and `breakout_groups` are true (but verify against counterexamples).  
+- Avoid `x` and `y` unless explicitly needed.  
+
+**Note**: Some cases (e.g., R05) may require exceptions or additional context. Use the rules as a baseline and adjust based on task outcomes.

@@ -1,40 +1,19 @@
 
 
-To determine the team that owns a file in this repository, we analyze the path based on a structured set of rules that prioritize certain patterns. The skill derived from the historical submissions is as follows:
+The skill is to determine the team based on the presence of specific directory and file patterns, prioritizing the following conditions:
 
----
+1. **Generated Files**: If the path contains `generated` (at any depth), the team is `@example/core`.  
+2. **Payments Directories**: If the path is in `sdk/src/payments/` or `sdk/tests/payments/`, the team is `@example/payments`.  
+3. **Tests Path**: If the path starts with `sdk/tests/` (excluding payments directories), the team is `@example/quality`.  
+4. **Custom Directories in SDK**: If the path contains `custom` in `sdk/src/` or `sdk/tests/` (excluding payments), the team is `@example/sdk-tooling`.  
+5. **Default**: If none of the above apply, default to `@example/core`.  
 
-### **Skill: Team Ownership Based on Path Patterns**
+**Unresolved Alternatives**:  
+- Conflicts arise when paths in `sdk/tests/payments/` with `generated` (e.g., `H05`) map to `@example/core` despite the `tests/payments` structure.  
+- Ambiguity in `custom` directories for `sdk/src/payments/` (e.g., `H06` vs. `H15`).  
 
-1. **If the path is in `sdk/tests/payments/...` and contains the directory `custom`:**
-   - **Team:** `@example/payments`
-
-2. **If the path is in `sdk/tests/payments/...` and contains the directory `generated`:**
-   - **Team:** `@example/core`
-
-3. **If the path is in `sdk/src/payments/...` and contains the directory `custom`:**
-   - **Team:** `@example/quality`
-
-4. **If the path is in `sdk/src/orders/...` or `sdk/tests/orders/...` and contains the directory `custom`:**
-   - **Team:** `@example/sdk-tooling`
-
-5. **If the path is in `sdk/src/orders/...` or `sdk/tests/orders/...` and contains the directory `generated`:**
-   - **Team:** `@example/core`
-
-6. **Default:**
-   - **Team:** `@example/core`
-
----
-
-### **Unresolved Alternatives**
-- There may be additional factors (e.g., the presence of directories like `codecs` or `models`) that influence team assignment, but these are not consistently observed in the data.
-- The rule for `sdk/tests/payments/...` paths with `generated` directories may occasionally conflict with other patterns (e.g., `H07`), suggesting potential exceptions or deeper contextual rules not captured here.
-
----
-
-### **Guidance**
-- Prioritize checking for `custom` or `generated` directories in specific subpaths.
-- For `sdk/tests/payments/...`, the presence of `custom` or `generated` directories directly determines the team.
-- For `sdk/src/payments/...`, the `custom` directory maps to `@example/quality`.
-- For `sdk/src/orders/...` or `sdk/tests/orders/...`, the `custom` directory maps to `@example/sdk-tooling`, and `generated` maps to `@example/core`.
-- If none of these conditions apply, default to `@example/core`.
+**Guidance**:  
+- Use `generated` as the highest priority for `@example/core`.  
+- `payments` directories override other rules.  
+- `tests` paths (non-payments) default to `@example/quality`.  
+- `custom` in non-payments directories map to `@example/sdk-tooling`.

@@ -1,26 +1,33 @@
 
 
-**Skill for Priority Determination:**
+Based on the provided examples, the priority determination follows these rules:
 
-**Rule:**  
-Evaluate the email in this order:  
-1. **P0** if the email reports a service failure (**a** is true) **OR** the sender is an executive (**e** is true).  
-2. **P1** if a deadline (**d** is true) is explicitly stated.  
-3. **P2** if the sender explicitly requests urgent/immediate action (**f** is true).  
-4. **P3** (default) if none of the above conditions are met.  
+1. **P0 (Urgent)**: 
+   - If the email reports a **service failure (a)**, **customer's business is affected (b)**, **no workaround (c)**, or a **deadline (d)** is stated. 
+   - **OR** if the sender is an **executive (e)** or explicitly asks for **urgent action (f)**, **AND** one of the above conditions (a, b, c, d) is also met.
 
-**Unresolved Alternatives:**  
-- Cases where **e** (executive) and **f** (urgent) coexist may require prioritizing **f** over **e** (e.g., H03).  
-- Ambiguity in **a** (service failure) when the customer is unaffected but the service is critical.  
+2. **P1 (High)**: 
+   - If the **customer's business is affected (b)**, **deadline (d)** is stated, or the sender is an **executive (e)**, **AND** no service failure (a) or urgent request (f) is present.
 
-**Instance-Specific Guidance:**  
-- **P0** is assigned for service failures or executive involvement, even without deadlines.  
-- **P1** is triggered by deadlines, regardless of urgency.  
-- **P2** overrides **P1** if urgency is explicitly requested.  
-- **P3** is the fallback for routine issues with no critical impacts.  
+3. **P2 (Medium)**: 
+   - If the sender explicitly asks for **urgent action (f)** **AND** no service failure (a), customer impact (b), or deadline (d) is present.
 
-**Example Application:**  
-- **H01** (executive sender, no service failure, no deadline): **P0** (via **e**).  
-- **H05** (service failure): **P0** (via **a**).  
-- **H03** (urgent request): **P2** (via **f**).  
-- **H11** (service failure + deadline): **P0** (via **a**).
+4. **P3 (Low)**: 
+   - Default if none of the above conditions apply.
+
+**Skill for Future Cases**:  
+When evaluating an email, prioritize the following in order:  
+1. Check if **a service failure (a)**, **customer impact (b)**, **no workaround (c)**, or **deadline (d)** exists. If so, assign **P0** unless the sender is an **executive (e)** or requests **urgent action (f)**, which also triggers **P0**.  
+2. If **deadline (d)** or **executive (e)** is present but no service failure, customer impact, or urgent request, assign **P1**.  
+3. If **urgent request (f)** is explicitly stated without other critical conditions, assign **P2**.  
+4. Otherwise, default to **P3**.  
+
+**Unresolved Alternatives**:  
+- Ambiguity in cases where **deadline (d)** and **executive (e)** coexist without service failure or customer impact.  
+- Conflicts between **urgent request (f)** and **deadline (d)** in determining priority.  
+
+**Instance-Specific Guidance**:  
+- Prioritize **P0** for any combination of service failure, customer impact, no workaround, or deadline, especially if the sender is an executive or requests urgent action.  
+- Use **P1** for deadlines or executive involvement without critical service issues.  
+- Assign **P2** only for explicit urgent requests without other critical factors.  
+- Default to **P3** for routine updates with no urgency or impact.

@@ -4,24 +4,22 @@
 # Gift Box Packing Skill
 
 ## Applicability Rules
-- **a (Tea)**: Required when `first_order` is true.
-- **b (Cookies)**: Always required.
-- **c (Birthday card)**: Required when `birthday` is true **and** `gift_wrap` is true (unresolved: appears in some `birthday`-true cases without `gift_wrap`).
-- **d (Tasting sample)**: Required when `courier` is true.
-- **e (Decorative ribbon)**: Required when `gift_wrap` is true.
-- **f (Extra cushioning pad)**: Always required.
-- **x (Brand sticker)**: Required when `gift_wrap` is true.
-- **y (Coaster)**: Required when `gift_wrap` is true.
+- **a (Tea)**: Always included
+- **b (Cookies)**: Always included
+- **c (Birthday card)**: Required if `birthday` is true
+- **d (Tasting sample)**: Required if `member` is true
+- **e (Decorative ribbon)**: Required if `gift_wrap` is true
+- **f (Extra cushioning pad)**: Always included
+- **x (Brand sticker)**: Unresolved (appears in failed attempts but not confirmed)
+- **y (Coaster)**: Unresolved (appears in failed attempts but not confirmed)
 
-## Packing & Sealing Procedure
-1. **Pack** items based on the above rules in any order.
-2. **Seal** the box **only** after including exactly one unit of every required item and no others.
+## Packing Procedure
+1. Pack **a**, **b**, and **f** first (always required).
+2. Add **c** if `birthday` is true.
+3. Add **d** if `member` is true.
+4. Add **e** if `gift_wrap` is true.
+5. Seal the box after confirming all required items are included.
 
 ## Unresolved Cases
-- **Item c (Birthday card)**: Conflicts in `birthday`-true cases where `gift_wrap` is false (e.g., R15 includes c with `gift_wrap` false, while R02 excludes c under similar conditions). May depend on `member` status or other unobserved attributes.
-
-## Example Trajectories
-- **R01 (birthday=false, courier=true)**: Includes `b`, `f`, `a` (successful).
-- **R06 (birthday=true, gift_wrap=true)**: Includes `d`, `c`, `b`, `a`, `e` (successful).
-- **R12 (gift_wrap=true, first_order=true)**: Includes `a`, `e`, `b`, `x`, `y` (successful).
+- **x** and **y** may be included in some scenarios (e.g., R03, R07), but no consistent rule governs their inclusion. Further data is needed to confirm their conditions.
 ```

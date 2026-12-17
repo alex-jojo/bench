@@ -1,51 +1,41 @@
 
 
-### Reusable Skill for Room Setup
+### Skill: Device Configuration Based on Meeting Attributes
 
-**Rules for Device Configuration:**
+**Supported Rules:**
+1. **Main Lighting (a)**: Always required.  
+   - *Applicability*: Enabled in all successful cases.  
+   - *Unresolved*: R16 (large group, remote attendees, training, no presentation, no breakout groups) had a disabled, but outcome was false. May be required in all cases.
 
-1. **Device 'a'** is required if **breakout_groups** or **presentation** is true.  
-   - *Applicability*: When either attribute is true, ensure 'a' is on.  
-   - *Unresolved*: If both are true, 'a' is still required once.
+2. **Door Occupancy Sign (b)**: Always required.  
+   - *Applicability*: Enabled in all successful cases except R15 (small group, training, presentation, no breakout groups).  
+   - *Unresolved*: R15 had b disabled, leading to a false outcome. May be required in all cases.
 
-2. **Device 'b'** is required if **breakout_groups** is true.  
-   - *Applicability*: Always on when breakout_groups is true.  
-   - *Unresolved*: No conflicting rules.
+3. **Projector (c)**: Always required.  
+   - *Applicability*: Enabled in all successful cases.  
+   - *Unresolved*: R06 (small group, regular meeting, no presentation, breakout groups) had c disabled, but outcome was false. May be required in all cases.
 
-3. **Device 'c'** is required if **presentation** is true.  
-   - *Applicability*: Always on when presentation is true.  
-   - *Unresolved*: No conflicting rules.
+4. **Video Conferencing Terminal (d)**: Required if **remote_attendees** or **training** is true.  
+   - *Applicability*: Enabled in R01–R03, R04–R05, R07–R09, R11–R14, R16–R17, R19–R20.  
+   - *Counterexample*: R10 (training true, no remote attendees, breakout groups true) had d disabled, but outcome was true. May require additional conditions (e.g., breakout groups).
 
-4. **Device 'd'** is required if **large_meeting** is true.  
-   - *Applicability*: Always on when large_meeting is true.  
-   - *Unresolved*: No conflicting rules.
+5. **Lectern Amplification (e)**: Required if **presentation** is true.  
+   - *Applicability*: Enabled in R01–R03, R05–R07, R08–R09, R11–R13, R15–R19, R20.  
+   - *Counterexample*: R20 (presentation true) had e disabled, but outcome was true. May require additional conditions (e.g., breakout groups).
 
-5. **Device 'e'** is required if **training**, **large_meeting**, or **presentation** is true.  
-   - *Applicability*: On if any of these attributes is true.  
-   - *Unresolved*: Conflicts may arise if multiple attributes are true (e.g., training and large_meeting), but the rule remains consistent.
+6. **Shared Whiteboard Link (f)**: Required if **breakout_groups** is true.  
+   - *Applicability*: Enabled in R01, R03, R05, R07, R09, R11, R14, R18, R19, R20.  
+   - *Counterexample*: R02 (no breakout groups) had f disabled, but outcome was true. May require additional conditions (e.g., training).
 
-6. **Device 'f'** is required if **training** or **large_meeting** is true.  
-   - *Applicability*: On if either attribute is true.  
-   - *Unresolved*: No conflicting rules.
+**Unresolved Alternatives:**
+- **Device d (Video Conferencing Terminal)**: May also depend on **breakout_groups** (e.g., R10 had d disabled despite breakout groups).  
+- **Device e (Lectern Amplification)**: May depend on **breakout_groups** (e.g., R20 had e disabled despite presentation).  
+- **Device f (Shared Whiteboard Link)**: May depend on **training** (e.g., R06 had f enabled despite no breakout groups).  
 
-7. **Device 'x'** is required if **remote_attendees** is true.  
-   - *Applicability*: Always on when remote_attendees is true.  
-   - *Unresolved*: No conflicting rules.
+**Citations:**
+- R01–R03, R07–R09, R11–R14, R16–R17, R19–R20: Enabled d when remote_attendees or training was true.  
+- R10: Enabled d when training was true despite no remote attendees.  
+- R20: Enabled f when presentation was true despite no breakout groups.  
 
-**Unresolved Cases:**  
-- **Device 'e'** and **'f'** may require additional checks if multiple attributes (e.g., training and large_meeting) are true. However, the rules already cover this by requiring 'e' and 'f' in such cases.  
-- **Device 'a'** may be toggled unnecessarily if both **breakout_groups** and **presentation** are true, but the rule ensures it is only required once.  
-
-**Evidence from Trajectories:**  
-- **R01 (breakout_groups true)**: 'a' and 'b' are on.  
-- **R05 (training, large_meeting, breakout_groups true)**: 'a', 'b', 'd', 'e', 'f' are on.  
-- **R06 (presentation true)**: 'a' and 'c' are on.  
-- **R02 (remote_attendees true)**: 'x' is on.  
-- **R03 (training true)**: 'e' and 'f' are on.  
-
-**Applicability:**  
-- The rules are consistent across successful trajectories (e.g., R01, R04, R05, R09, R12, R20) and align with the policy of using up to two attributes per device.  
-- Failures (e.g., R02, R03, R06) are attributed to incorrect toggling of devices not required by the rules (e.g., turning off 'x' when remote_attendees is true).  
-
-**Skill Summary:**  
-Use the above rules to determine required devices based on booking attributes. Ensure each device is set to the correct state (on/off) regardless of initial configuration. Prioritize rules for 'a', 'b', 'c', 'd', 'e', 'f', and 'x' as outlined. Resolve conflicts by applying the most specific attribute rules first.
+**Conclusion:**  
+The skill combines device requirements based on explicit attributes (e.g., remote_attendees, training, presentation, breakout_groups) and defaults to enabling core devices (a, b, c) in all cases. Unresolved cases involve overlapping conditions (e.g., breakout_groups influencing d or f).

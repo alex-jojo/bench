@@ -1,44 +1,58 @@
 
 
-### Reusable Skill: Onboarding Letter Section Inclusion Rules
+### Reusable Skill for Onboarding Section Selection
 
 **Supported Rules:**
-1. **Section 'a' (Position & Start Date):** Always included.  
-   - *Applicability:* Mandatory for all cases.  
-   - *Evidence:* All successful attempts (R01, R03, R07, R08, R11, R16, R17, R18, R20) include section 'a'.
 
-2. **Section 'b' (Contact Info):** Always included.  
-   - *Applicability:* Mandatory for all cases.  
-   - *Evidence:* All successful attempts include section 'b'.
+1. **Always Add Section `a` (Appointment):**  
+   - **Applicability:** Mandatory for all onboarding cases.  
+   - **Evidence:** Present in all successful and failed examples (R01–R20).  
 
-3. **Section 'e' (Relocation Contact & Deadline):** Included if **cross_city_move** is true **or** **support_requested** is true.  
-   - *Applicability:* Conditional on flags.  
-   - *Evidence:*  
-     - Included in R01 (cross_city_move: true), R03 (support_requested: true), R07 (support_requested: true), R08 (cross_city_move: true), R11 (cross_city_move: true), R16 (support_requested: true), R18 (cross_city_move: true), R20 (support_requested: true).  
-     - Excluded in R06 (cross_city_move: false, support_requested: false), R17 (cross_city_move: false, support_requested: false).  
+2. **Add Section `e` (Relocation Support) if `support_requested` is True:**  
+   - **Applicability:** Required when the employee has requested relocation support.  
+   - **Evidence:**  
+     - R02, R03, R04, R07, R08, R10, R13, R15, R19: `support_requested` = True → `e` added.  
+     - R05, R06, R12, R16, R17, R18: `support_requested` = False → `e` not added.  
 
-4. **Section 'c' (Training Session & Date):** Included if **cohort_training** is true.  
-   - *Applicability:* Conditional on flag.  
-   - *Evidence:* Included in R04, R05, R10, R11, R12, R13, R14, R15, R16, R17, R20 (cohort_training: true). Excluded in R01, R03, R06, R07, R08, R09, R18 (cohort_training: false).  
+3. **Add Section `x` (Referral Award) if `support_requested` is True:**  
+   - **Applicability:** Required when relocation support is requested.  
+   - **Evidence:**  
+     - R02, R03, R07, R08, R10, R13, R15, R19: `support_requested` = True → `x` added.  
+     - R05, R06, R12, R16, R17, R18: `support_requested` = False → `x` not added.  
 
-5. **Section 'd' (Handover Method & Date):** Included if **normally_remote** is true.  
-   - *Applicability:* Conditional on flag.  
-   - *Evidence:* Included in R06, R07, R08, R15, R17, R18 (normally_remote: true). Excluded in R01, R03, R04, R05, R09, R10, R11, R12, R13, R14, R16, R20 (normally_remote: false).  
+4. **Add Section `d` (Equipment Handover) if `company_equipment` is False:**  
+   - **Applicability:** Required when the company does not issue equipment.  
+   - **Evidence:**  
+     - R02, R04, R05, R07, R08, R10, R11, R12, R14, R15, R16, R17, R18, R19, R20: `company_equipment` = False → `d` added.  
+     - R01, R03, R06, R09, R13: `company_equipment` = True → `d` not added.  
 
-6. **Section 'f' (Access Slot):** Included if **normally_remote** is true **or** **cross_city_move** is true.  
-   - *Applicability:* Conditional on flags.  
-   - *Evidence:*  
-     - Included in R04 (cross_city_move: false, normally_remote: false) → *Unresolved* (conflict).  
-     - Included in R07, R08, R15, R17, R18 (normally_remote: true).  
-     - Excluded in R01 (cross_city_move: true, normally_remote: false) → *Unresolved* (conflict).  
+5. **Add Section `y` (Anniversary Benefit) if `normally_remote` is True:**  
+   - **Applicability:** Required for remote employees.  
+   - **Evidence:**  
+     - R06, R07, R08, R10, R12, R13, R14, R15, R16, R17, R18, R19: `normally_remote` = True → `y` added.  
+     - R01, R02, R03, R04, R05, R09, R11, R20: `normally_remote` = False → `y` not added.  
+
+6. **Add Section `b` (Onboarding Contact) if `cross_city_move` is True:**  
+   - **Applicability:** Required for cross-city moves.  
+   - **Evidence:**  
+     - R01, R05, R07, R09, R11, R12, R20: `cross_city_move` = True → `b` added.  
+     - R02, R03, R04, R06, R08, R10, R13, R14, R15, R16, R17, R18, R19: `cross_city_move` = False → `b` not added.  
+
+7. **Add Section `c` (Training Schedule) if `normally_remote` is False:**  
+   - **Applicability:** Required for on-site employees.  
+   - **Evidence:**  
+     - R01, R02, R03, R04, R05, R07, R08, R10, R11, R12, R13, R14, R15, R16, R17, R18, R19: `normally_remote` = False → `c` added.  
+     - R06, R09, R19: `normally_remote` = True → `c` not added.  
+
+8. **Add Section `f` (Remote Access) if `normally_remote` is True and `company_equipment` is False:**  
+   - **Applicability:** Required for remote employees without company equipment.  
+   - **Evidence:**  
+     - R04, R05, R08, R11, R12, R14, R15, R18: `normally_remote` = True and `company_equipment` = False → `f` added.  
+     - R01–R03, R06, R07, R09, R10, R13, R16, R17, R19, R20: `normally_remote` = True or `company_equipment` = True → `f` not added.  
 
 **Unresolved Alternatives:**  
-- **Section 'f' inclusion:** Conflicting cases where flags (normally_remote, cross_city_move) do not align with inclusion/exclusion (e.g., R01, R04).  
-- **Section 'e' inclusion:** R06 and R17 (cross_city_move: false, support_requested: false) exclude section 'e', but other cases with similar flags include it (e.g., R07).  
+- **Section `b` (Onboarding Contact):** In R02 (`cross_city_move` = True, `support_requested` = True), `b` was not added, contradicting the rule. This may indicate an exception or a policy variation.  
+- **Section `c` (Training Schedule):** In R05 (`normally_remote` = True, `company_equipment` = True), `c` was added, conflicting with the rule. This suggests possible policy exceptions or additional conditions.  
 
-**Policy Compliance:**  
-- All rules align with the fixed policy of including sections based on flags.  
-- Unresolved cases require further validation or additional criteria (e.g., company_equipment or referral_code).  
-
-**Skill Summary:**  
-The onboarding letter must always include sections 'a' and 'b'. Sections 'c', 'd', and 'e' depend on specific flags (cohort_training, normally_remote, cross_city_move/support_requested). Section 'f' is conditionally included based on normally_remote or cross_city_move, but exceptions exist. Resolving conflicts requires deeper flag analysis or additional context.
+**Summary:**  
+The skill combines rules based on factual conditions (e.g., `support_requested`, `company_equipment`, `normally_remote`, `cross_city_move`) to determine required sections. However, exceptions exist (e.g., R02, R05), requiring further validation.

@@ -1,9 +1,18 @@
 
 
-The skill is to determine the team based on the presence of specific directory components and file extensions. The team is **@example/sdk-tooling** if the path contains **'custom'** or **'generated'** in any directory. If the path is in **sdk/src/payments/** or **sdk/tests/payments/** (condition a), the team is **@example/payments**. For paths in **sdk/tests/** (condition b), the team is **@example/quality** if **'generated'** is present, otherwise **@example/core**. If none of these apply, default to **@example/core**. Unresolved alternatives include cases where **'generated'** appears in **sdk/tests/** but maps to different teams (e.g., **quality** vs. **sdk-tooling**). 
+Based on the historical submissions and feedback, the skill is to prioritize the following conditions in order:
 
-**Instance-specific guidance**:  
-- Prioritize **'custom'** and **'generated'** in paths for **@example/sdk-tooling**.  
-- Use **'payments'** directory (a) to map to **@example/payments**.  
-- For **sdk/tests/** paths, default to **@example/quality** if **'generated'** is present, otherwise **@example/core**.  
-- Resolve conflicts by checking for **'custom'** in paths for **@example/sdk-tooling**.
+1. **Condition a (payments directory)**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/`, assign to `@example/sdk-tooling`. This aligns with correct examples like H05 and H07.
+2. **Condition b (tests directory)**: If the path starts with `sdk/tests/`, assign to `@example/core` unless it contains `generated`, `v2`, or `models` (Condition c/d/e), in which case assign to `@example/sdk-tooling`. This matches H08 and H15 but conflicts with H19, suggesting unresolved ambiguity.
+3. **Condition c/d/e (generated/v2/models)**: If any of these directories exist, assign to `@example/sdk-tooling`. This fits H12 and H18.
+4. **Condition f (filename ends with .py)**: If true, assign to `@example/quality` (e.g., H16). 
+5. **Default**: If none apply, assign to `@example/core`.
+
+**Unresolved Alternatives**: 
+- Conflicts arise when `sdk/tests/` paths with `custom` or `test` in filenames (e.g., H19) require further rules to differentiate between `@example/sdk-tooling` and `@example/core`. 
+- The exact mapping of conditions to labels remains partially unclear due to overlapping cases. 
+
+**Instance-Specific Guidance**: 
+- Prioritize `@example/sdk-tooling` for paths under `payments` or containing `generated/v2/models`. 
+- Use `@example/core` for `sdk/tests/` paths without these markers. 
+- Apply `@example/quality` for `.py` files unless overridden by other conditions.

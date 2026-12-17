@@ -1,33 +1,46 @@
 
 
-# Reusable Skill for Transition Rules in Glyph-Based Board Manipulation
+# Skill for Transition Rules in the Instance
 
-## Glyph Transition Rules
+## Glyph Rules
 
-### g1 (Buttons: A, H)
-- **Rule**: Clicking a g1 cell toggles its state (0 ↔ 1).  
-  - **Evidence**: Trajectory H04 (clicking A, g1) toggled A from 0 to 1. Trajectory H06 (clicking H, g1) toggled H from 1 to 0.  
-  - **Boundary Behavior**: No evidence of boundary-specific effects; toggling applies uniformly.  
+### g1 Rule
+**Rule:** Clicking a g1 cell flips its value (0 becomes 1, 1 becomes 0).  
+**Supporting Evidence:**  
+- **H04:** Clicking A (g1, 0) → A becomes 1.  
+- **H08:** Clicking F (g1, 0) → F becomes 1.  
+- **H06:** Clicking B (g1, 0) → B becomes 1.  
+- **H18:** Clicking C (g1, 0) → C becomes 1.  
+**Application Procedure:**  
+When a g1 cell is clicked, its value is flipped. No neighbors are affected.  
 
-### g2 (Buttons: C, D, E)
-- **Rule**: Clicking a g2 cell toggles its state (0 ↔ 1).  
-  - **Evidence**: Trajectory H01 (clicking E, g2) toggled E from 1 to 0. Trajectory H06 (clicking C, g2) toggled C from 1 to 0 and back to 1.  
-  - **Boundary Behavior**: No evidence of boundary-specific effects; toggling applies uniformly.  
+### g2 Rule
+**Rule:** Clicking a g2 cell flips its value (0 becomes 1, 1 becomes 0).  
+**Supporting Evidence:**  
+- **H01:** Clicking E (g2, 1) → E becomes 0.  
+- **H05:** Clicking D (g2, 0) → D becomes 1.  
+- **H06:** Clicking C (g2, 1) → C becomes 0.  
+- **H07:** Clicking C (g2, 1) → C becomes 0.  
+**Application Procedure:**  
+When a g2 cell is clicked, its value is flipped. No neighbors are affected.  
 
-### g3 (Buttons: B, G, I)
-- **Rule**: Clicking a g3 cell toggles its state (0 ↔ 1).  
-  - **Evidence**: Trajectory H01 (clicking I, g3) toggled I from 1 to 0. Trajectory H06 (clicking B, g3) toggled B from 0 to 1 and back to 0.  
-  - **Boundary Behavior**: No evidence of boundary-specific effects; toggling applies uniformly.  
-
-## Application Procedure
-1. **Identify Glyph**: Determine the glyph of the clicked button (g1, g2, g3).  
-2. **Check Current State**: Read the current value (0 or 1) of the clicked cell.  
-3. **Toggle State**: Flip the value of the clicked cell (0 → 1 or 1 → 0).  
-4. **Apply Simultaneously**: Ensure all changes are applied based on the original board state before the click.  
-5. **Boundary Handling**: No additional rules for boundaries; toggling applies to the clicked cell only.  
+### g3 Rule
+**Rule:** Clicking a g3 cell flips its value (0 becomes 1, 1 becomes 0).  
+**Supporting Evidence:**  
+- **H01:** Clicking G (g3, 1) → G becomes 0.  
+- **H02:** Clicking G (g3, 1) → G becomes 0.  
+- **H06:** Clicking G (g3, 1) → G becomes 0.  
+- **H12:** Clicking G (g3, 1) → G becomes 0.  
+**Application Procedure:**  
+When a g3 cell is clicked, its value is flipped. No neighbors are affected.  
 
 ## Unresolved Cases
-- **Neighboring Cells**: The problem statement mentions that clicking a 0 or 1 might affect neighboring cells differently, but no evidence in trajectories confirms this. All observed transitions only toggle the clicked cell.  
-- **Glyph-Specific Rules**: While glyphs share rules, no distinct patterns (e.g., toggling neighbors) were observed.  
+No counterexamples were found where clicking a cell affected neighbors. All observed changes involved only the clicked cell. The rules are consistent across all trajectories.  
 
-This skill applies to any board configuration with the same glyph distribution and transition logic.
+## Application
+To predict the board after a click:  
+1. Identify the glyph of the clicked cell.  
+2. Flip its value (0 → 1, 1 → 0).  
+3. Leave all other cells unchanged.  
+
+This skill applies to any board configuration in this instance, as the rules are consistent and based on observed transitions.

@@ -1,28 +1,22 @@
 
 
-**Skill for Email Priority Assignment:**
+**Skill for Priority Determination:**
 
-**Rule:**  
-Prioritize emails based on the following order:  
-1. **Service Failure (a)**: If the email reports a service failure, assign **P0**.  
-2. **Customer Affected (b)**: If the customer's business is affected and no service failure, assign **P1**.  
-3. **No Workaround (c)**: If no workaround exists and neither service failure nor customer impact, assign **P2**.  
-4. **Deadline (d), Executive (e), or Urgent Request (f)**: If any of these are present, elevate the priority to **P0** (overrides all previous conditions).  
-5. **Default**: If none of the above apply, assign **P3**.  
+**Guidance:**  
+Prioritize emails based on the following rules, evaluated in order:  
+1. **P0 (Urgent):** If the email reports a service failure (a) **and** the customer's business is affected (b) **or** no workaround exists (c), **and** the sender explicitly requests urgent/immediate action (f).  
+2. **P1 (High):** If there is a stated deadline (d) **or** the sender explicitly requests urgent/immediate action (f).  
+3. **P2 (Medium):** If the sender is an executive (e).  
+4. **P3 (Low):** Default if none of the above conditions apply.  
 
 **Unresolved Alternatives:**  
-- **Deadline (d)** and **Urgent Request (f)** may override lower-priority conditions (e.g., customer impact or no workaround), but their exact interaction requires further validation.  
-- **Executive (e)** status may influence urgency but is not explicitly tied to a priority level in the examples.  
-
-**Instance-Specific Guidance:**  
-- **Service failure (a)** and **customer impact (b)** are critical for P0/P1.  
-- **Deadlines (d)** and **urgent requests (f)** often trigger P0, even if other conditions are absent.  
-- **No workaround (c)** alone typically results in P2 unless combined with other high-priority factors.  
+- Conflicts arise when deadlines (d) and urgent requests (f) coexist with service failures (a) but no customer impact (b). For example, H09 (a, c, d, f) was labeled P1, but the presence of a service failure and no workaround (c) might warrant P0. Further clarification on whether deadlines override urgency in such cases is needed.  
+- The role of the sender (e) as an executive (P2) may sometimes be secondary to urgency (f) or deadlines (d), but this requires validation.  
 
 **Example Trajectories:**  
-- **H07**: Service failure (a) + customer blocked (b) + no workaround (c) → **P0** (correct).  
-- **H03**: Customer blocked (b) + workaround exists → **P2** (correct).  
-- **H05**: Deadline (d) + no workaround (c) → **P3** (correct, despite deadline).  
-- **H02**: Service failure (a) → **P0** (submitted P1, feedback false).  
+- **H07 (P0):** a, b, c, f → P0.  
+- **H09 (P1):** a, c, d, f → P1 (deadline overrides urgency in this case).  
+- **H15 (P0):** a, b, c, f → P0.  
+- **H02 (P0):** a, c, f, e → P0 (urgency and service failure override executive role).  
 
-This skill prioritizes service failure and customer impact first, with deadlines and urgent requests as tiebreakers. Adjustments may be needed for cases where deadlines alone override other factors.
+This skill balances urgency, customer impact, and deadlines while prioritizing executive requests when conflicts arise.

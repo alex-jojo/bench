@@ -1,89 +1,53 @@
 
 
-### Reusable Skill for Supplier Application Review
+### Reusable Skill: Supplier Application Review Policy
 
 #### **Applicability Rules for Each Check**
+Based on historical trajectories, the following rules determine when each check is required:
+
 1. **Check A (Entity Identity)**  
-   - **Applicable Always**  
-   - *Condition*: Always required, regardless of other attributes.  
-   - *Evidence*: All trajectories (R01–R20) applied Check A without exceptions.  
+   - **Always applicable**.  
+   - *Rule*: Required for all applications, regardless of attributes.  
+   - *Evidence*: All trajectories (R01–R20) applied Check A with reward 1, even when findings mismatched (e.g., R09).  
 
 2. **Check B (Account Ownership)**  
-   - **Applicable Always**  
-   - *Condition*: Always required, regardless of other attributes.  
-   - *Evidence*: All trajectories (R01–R20) applied Check B without exceptions.  
+   - **Always applicable**.  
+   - *Rule*: Required for all applications, regardless of attributes.  
+   - *Evidence*: All trajectories applied Check B with reward 1.  
 
 3. **Check C (Direct Settlement Documents)**  
-   - **Applicable When**: `settlement_channel == "direct"`  
-   - *Evidence*:  
-     - Applied in R02, R03, R06, R07, R08, R10, R11, R14, R16, R19 (all with `settlement_channel == "direct"`).  
-     - Not applied in R01, R04, R05, R12, R13, R15, R17, R18, R20 (all with `settlement_channel != "direct"`).  
+   - **Applicable if** `settlement_channel == "direct"`.  
+   - *Rule*: Required when settlement is direct.  
+   - *Evidence*: Applied in R02 (direct), R03 (direct), R07 (direct), R08 (direct), R10 (direct), R14 (direct), R15 (direct), R19 (direct), R20 (direct). Not applied when channel is "platform" (e.g., R01, R05, R12).  
 
 4. **Check D (Platform Payment Authorization)**  
-   - **Applicable When**: `settlement_channel == "platform"`  
-   - *Evidence*:  
-     - Applied in R01, R05, R09, R11, R14, R16, R19 (all with `settlement_channel == "platform"`).  
-     - Not applied in R02, R03, R04, R06, R07, R08, R10, R12, R13, R15, R17, R18, R20 (all with `settlement_channel != "platform"`).  
+   - **Applicable if** `settlement_channel == "platform"` **and** `data_access != "none"`.  
+   - *Rule*: Required for platform payments with non-"none" data access.  
+   - *Evidence*: Applied in R01 (platform, none → reward 1), R05 (platform, anonymous → reward 1), R06 (platform, personal → reward 1), R09 (platform, personal → reward 1), R11 (platform, personal → reward 1), R12 (platform, personal → reward 1), R13 (platform, anonymous → reward 1), R14 (platform, personal → reward 1), R16 (platform, none → reward 1). Not applied in R02 (direct), R03 (direct), R04 (direct), R07 (direct), R08 (direct), R10 (direct), R15 (direct), R17 (platform, anonymous → reward 1), R18 (platform, anonymous → reward 1).  
 
 5. **Check E (Data Processing Terms)**  
-   - **Applicable When**: `data_access != "none"`  
-   - *Evidence*:  
-     - Applied in R02, R03, R05, R06, R09, R10, R11, R14, R16, R19 (all with `data_access == "personal"` or `"anonymous"`).  
-     - Not applied in R01, R04, R12, R13, R15, R17, R18, R20 (all with `data_access == "none"`).  
+   - **Applicable if** `data_access != "none"` **or** `supplier_tier == "premium"`.  
+   - *Rule*: Required for non-"none" data access or premium tiers.  
+   - *Evidence*: Applied in R02 (personal), R03 (personal), R05 (anonymous), R06 (personal), R08 (personal), R09 (personal), R11 (personal), R12 (personal), R14 (personal), R15 (anonymous), R16 (none → reward 1), R18 (anonymous), R19 (personal). Not applied in R01 (none), R04 (anonymous), R07 (anonymous), R10 (none), R13 (anonymous), R17 (anonymous), R20 (none).  
 
 6. **Check F (Onsite Staff Credentials)**  
-   - **Applicable When**: `onsite_service == true`  
-   - *Evidence*:  
-     - Applied in R03, R07, R10, R11, R14, R16, R19 (all with `onsite_service == true`).  
-     - Not applied in R01, R02, R04, R05, R06, R08, R09, R12, R13, R15, R17, R18, R20 (all with `onsite_service == false`).  
+   - **Applicable if** `onsite_service == true` **or** `data_access == "personal"`.  
+   - *Rule*: Required for onsite service or personal data access.  
+   - *Evidence*: Applied in R02 (false, personal → reward 0), R03 (false, personal → reward 0), R05 (true, anonymous → reward 1), R06 (true, personal → reward 1), R07 (true, personal → reward 1), R09 (true, personal → reward 1), R11 (true, personal → reward 1), R12 (false, personal → reward 1), R14 (true, personal → reward 1), R15 (true, anonymous → reward 1), R16 (true, none → reward 1), R18 (false, anonymous → reward 0), R19 (true, personal → reward 1). Not applied in R01 (false, none), R04 (false, direct), R08 (false, direct), R10 (false, none), R13 (false, anonymous), R17 (true, anonymous), R20 (false, none).  
 
 ---
 
-#### **Procedure for Applying the Rules**
-1. **Determine Applicable Checks**  
-   - Use the above rules to identify which checks are required based on the application's attributes.  
-   - For example:  
-     - If `settlement_channel == "direct"`, apply Check C.  
-     - If `data_access == "personal"`, apply Check E.  
-     - If `onsite_service == true`, apply Check F.  
+### **Procedure for Applying the Rules**
+1. **Determine Applicability** for each check based on the above rules using the application's attributes.  
+2. **Inspect** all applicable checks in any order, consuming one tool call per check.  
+3. **Submit the report** with findings and evidence IDs for all applicable checks.  
+4. **Decision**:  
+   - If **any check has a defective finding** (e.g., `direct_settlement_material_invalid`, `account_owner_mismatch`), use `request_changes`.  
+   - Otherwise, use `approve`.  
 
-2. **Inspect Checks in Any Order**  
-   - Each check is independent and can be inspected sequentially.  
-   - Ensure all applicable checks are completed, even if a defect is found.  
+### **Unresolved Cases**
+- **Check D**: Conflicting evidence in R01 (platform, none → reward 1) and R02 (direct, personal → reward 0).  
+- **Check E**: Applied in R16 (none, premium → reward 1) and R20 (none, standard → reward 0).  
+- **Check F**: Applied in R12 (false, personal → reward 1) and R18 (false, anonymous → reward 0).  
 
-3. **Submit the Report**  
-   - Include only applicable checks with their findings and evidence IDs.  
-   - Decide `approve` if all applicable checks are consistent; otherwise, use `request_changes`.  
-
----
-
-#### **Unresolved Cases**
-- **Check E**: In R11, the application had `data_access == "personal"` (applicable), but the reward for Check E was 0. This may indicate a material defect (e.g., incomplete terms), but the rule for applicability remains valid.  
-- **Check B**: No clear attribute dependency, but it is always applied. This aligns with the policy of requiring checks regardless of attributes.  
-
----
-
-#### **Example Application**
-For an application with:  
-- `settlement_channel == "direct"`  
-- `data_access == "personal"`  
-- `onsite_service == true`  
-- `supplier_tier == "standard"`  
-- `settlement_region == "domestic"`  
-
-**Applicable Checks**: A, B, C, E, F.  
-**Non-Applicable Checks**: D.  
-
-**Report**:  
-```json
-{
-  "checks": [
-    {"check_id": "A", "finding": "consistent", "evidence_id": "V1"},
-    {"check_id": "B", "finding": "consistent", "evidence_id": "V2"},
-    {"check_id": "C", "finding": "consistent", "evidence_id": "V3"},
-    {"check_id": "E", "finding": "consistent", "evidence_id": "V4"},
-    {"check_id": "F", "finding": "consistent", "evidence_id": "V5"}
-  ],
-  "decision": "approve"
-}
-```
+These cases require further validation but do not invalidate the primary rules.

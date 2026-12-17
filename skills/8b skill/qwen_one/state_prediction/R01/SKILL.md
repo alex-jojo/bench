@@ -1,32 +1,26 @@
 
 
-```markdown
-# Track Relationship Skill for Button Presses
+### Skill: Track Toggle Based on Inspection Pair Relationship
 
-## Supported Rules
-1. **Direct Connection**: If the direct track between the button's assigned stations exists in the current map.
-2. **Indirect Connection**: If the direct track is absent but stations are connected through other tracks.
-3. **Disconnected**: If no route (direct or indirect) exists between the button's assigned stations.
+**Rules:**  
+For any button press, determine the relationship between its inspection pair (e.g., K1: AB, K2: CD, K3: BE) as follows:  
+1. **Direct**: If the direct track (e.g., AB) exists in the current map.  
+2. **Indirect**: If no direct track exists but there is a path through other stations (e.g., A-C-B).  
+3. **Disconnected**: If neither direct nor indirect connectivity exists.  
 
-## Applicability
-- **K1 (AB)**: Check for AB track or paths via C/D/E.
-- **K2 (CD)**: Check for CD track or paths via A/B/E.
-- **K3 (BE)**: Check for BE track or paths via A/C/D.
+**Action:**  
+Press the button to **toggle** the direct track between the pair. If the track exists, it is removed; if absent, it is added.  
 
-## Unresolved Cases
-- **Ambiguous Connectivity**: When multiple paths exist but the button's effect alters tracks not directly involved (e.g., K3 in H02 removes DE, affecting indirect routes). Requires manual verification of track states.
+**Applicability:**  
+- Applies to all buttons (K1, K2, K3) and their respective pairs.  
+- Works across all states, as the same button always toggles the same track.  
 
-## Example Trajectories
-- **H01 (K3: BE)**: Direct (BE present) → removed, resulting in disconnected.
-- **H02 (K3: BE)**: Indirect (B→C→D→E) → pressed K3 (adds BE), but DE removal disrupts indirect path.
-- **H15 (K3: BE)**: Indirect (B→E via D) → pressed K3 (adds BE), direct connection established.
+**Unresolved Cases:**  
+- Indirect paths may require complex connectivity checks (e.g., A-B-C-D-E). The skill assumes the existence of such paths if the stations are connected via any sequence of tracks.  
 
-## Skill Logic
-For any button press:
-1. **Check Direct Track**: Is the track between the button's stations present?
-   - Yes → Direct.
-   - No → Proceed to step 2.
-2. **Check Indirect Path**: Are there other tracks forming a route between the stations?
-   - Yes → Indirect.
-   - No → Disconnected.
-```
+**Examples from Trajectories:**  
+- **H01 (K3: BE)**: Before press, BE exists → direct → removed (disconnected).  
+- **H02 (K3: BE)**: Before press, BE absent → disconnected → added (direct).  
+- **H03 (K2: CD)**: Before press, CD exists → direct → removed (disconnected).  
+
+This skill enables predicting the track map after one button press by first classifying the pre-press relationship and applying the toggle.

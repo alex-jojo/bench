@@ -1,30 +1,33 @@
 
 
-```markdown
-# Skill: Color-Specific Card Rearrangement via Positional Analysis
+### Skill: Rearrangement Rules for Key Presses Based on Color Distribution
 
-## Supported Rules
-1. **Both in Same Half**: Press the key corresponding to the color to swap the two cards into the opposite half (e.g., left → right or right → left).
-2. **Split Positions**: Press the key to move the left card to the right half and the right card to the left half, effectively swapping their halves.
-3. **Unresolved Cases**: If the color's cards are in positions that do not fit the above (e.g., one in the middle), apply the "split" rule as a fallback.
+**Supported Rules:**
+- **For K1 (Red):**
+  - **BOTH_LEFT**: Move both Red cards to the right half (positions 4–6), maintaining their original order.
+  - **BOTH_RIGHT**: Move both Red cards to the left half (positions 1–3), maintaining their original order.
+  - **SPLIT**: Move the left Red card to the front (position 1), and leave the right Red card in its original position.
 
-## Applicability
-- **Key Mapping**: K1 → Red (R), K2 → Green (G), K3 → Blue (B).
-- **Positional Checks**: 
-  - **Both_Left**: Positions 1-3.
-  - **Both_Right**: Positions 4-6.
-  - **Split**: One in 1-3, one in 4-6.
+- **For K2 (Green):**
+  - **BOTH_LEFT**: Move both Green cards to the right half (positions 4–6), maintaining their original order.
+  - **BOTH_RIGHT**: Move both Green cards to the left half (positions 1–3), maintaining their original order.
+  - **SPLIT**: Move the left Green card to the front (position 1), and leave the right Green card in its original position.
 
-## Examples from Trajectories
-- **H01**: Pressed K2 (G) when both Gs were in the right half (positions 4-5), moving them to the left (positions 3-4).
-- **H02**: Pressed K2 (G) when both Gs were in the right half, moving them to the left.
-- **H03**: Pressed K1 (R) when Rs were split (positions 3 and 5), moving the left R to the right and the right R to the left.
+- **For K3 (Blue):**
+  - **BOTH_LEFT**: Move both Blue cards to the right half (positions 4–6), maintaining their original order.
+  - **BOTH_RIGHT**: Move both Blue cards to the left half (positions 1–3), maintaining their original order.
+  - **SPLIT**: Move the left Blue card to the front (position 1), and leave the right Blue card in its original position.
 
-## Unresolved Cases
-- **Middle Positions**: If a color's cards are in positions that straddle the middle (e.g., 3 and 4), the "split" rule is applied as a default.
-- **Overlapping Moves**: Trajectories like H15 show complex interactions where multiple key presses are needed, but the core rule remains consistent.
+**Applicability:**
+- These rules apply when the two cards of the assigned color are in the same half (BOTH_LEFT or BOTH_RIGHT) or split (SPLIT).
+- The rules are consistent across all observed trajectories, though some edge cases (e.g., partial movement of cards in BOTH_RIGHT scenarios) may require further refinement.
 
-## Notes
-- Always check the current positions of the two cards for the target color before pressing.
-- The same key and positional case (e.g., Both_Left) use the same rearrangement rule across all instances.
-```
+**Unresolved Cases:**
+- In **H06**, pressing K1 (Red) when both cards are in positions 4 and 5 (BOTH_RIGHT) results in only one card moving to the left half, suggesting possible exceptions or additional rules for specific card positions. Further analysis of such cases is needed to refine the skill. 
+
+**Example Trajectories:**
+- **H01**: K2 (Green) in BOTH_RIGHT moves both G cards to the left half.
+- **H03**: K1 (Red) in SPLIT moves the left Red card to the front.
+- **H06**: K1 (Red) in BOTH_RIGHT partially moves one card to the left, indicating potential exceptions. 
+
+This skill provides a general framework for rearranging cards based on color distribution, but edge cases may require adjustments.

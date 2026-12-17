@@ -1,50 +1,55 @@
 
 
-### Reusable Skill: Target-Oriented Operation Sequencing with Dependency Checks
+### Reusable Skill: **Targeted Expansion and Dependency Chain Execution**
 
-**Supported Rules:**
-1. **Direct Expansion Rule**:  
-   - **Applicability**: When the required output is a direct expansion of a group (e.g., `store_expanded`, `period_expanded`, `account_expanded`).  
-   - **Sequence**: Expand the corresponding group (`expand_store`, `expand_period`, or `expand_account`) directly.  
-   - **Example**: For `store_expanded`, perform `expand_store` followed by `publish`.  
+#### **Supported Rules**  
+1. **Direct Expansion for Key Outputs**  
+   - If the required output is `store_expanded`, `period_expanded`, or `account_expanded`, directly apply `expand_store`, `expand_period`, or `expand_account`, respectively.  
+   - **Applicability**: Trajectories like `R01`, `R02`, `R03` show this pattern.  
 
-2. **Dictionary-Driven Mapping Rule**:  
-   - **Applicability**: When the required output involves mapping lines (e.g., `mapped_rows`).  
-   - **Sequence**:  
-     1. Load the account dictionary (`load_dictionary`).  
-     2. Expand the account group (`expand_account`).  
-     3. Map lines to source accounts (`map_lines`).  
-     4. Publish.  
-   - **Example**: For `mapped_rows`, execute `load_dictionary → expand_account → map_lines → publish`.  
+2. **Dictionary Attachment**  
+   - For `dictionary_attached`, use `load_dictionary`.  
+   - **Applicability**: Trajectories `R04`, `R05`, `R06` confirm this.  
 
-3. **Aggregation Rule**:  
-   - **Applicability**: When the required output is a summary (e.g., `store_totals`).  
-   - **Sequence**:  
-     1. Load the account dictionary (`load_dictionary`).  
-     2. Expand the account group (`expand_account`).  
-     3. Map lines to source accounts (`map_lines`).  
-     4. Aggregate data by grouping keys (`aggregate`).  
-     5. Publish.  
-   - **Example**: For `store_totals`, execute `load_dictionary → expand_account → map_lines → aggregate → publish`.  
+3. **Reporting Line Mapping**  
+   - For `mapped_rows`, execute:  
+     - `load_dictionary` (prerequisite for mapping).  
+     - `expand_account` (to materialize source accounts).  
+     - `map_lines` (to assign reporting lines).  
+   - **Applicability**: Trajectories `R05`, `R06`, `R10` follow this sequence.  
 
-4. **Prerequisite-Driven Ordering**:  
-   - **Applicability**: When intermediate outputs (e.g., `account_index`, `source_rows`) are required for downstream steps.  
-   - **Sequence**: Ensure all prerequisites (e.g., `index_accounts`, `expand_store`) are completed before executing dependent tools.  
-   - **Example**: For `account_expanded`, ensure `index_accounts` is completed before `expand_account`.  
+4. **Aggregation for Totals**  
+   - For `store_totals`, execute:  
+     - `load_dictionary` (prerequisite for mapping).  
+     - `map_lines` (to generate mapped rows).  
+     - `aggregate` (to compute totals).  
+   - **Applicability**: Trajectories `R07`, `R10` validate this.  
 
-**Unresolved Cases**:  
-- **Ambiguity in Group Expansion Order**: Some trajectories (e.g., R03) expanded multiple groups (store, period, account) before the required output, but this may not always be necessary. Further analysis of dependencies is needed to generalize this.  
-- **Failed Trajectories**: Cases like R11 and R12 failed due to missing prerequisites (e.g., `index_accounts` or `load_dictionary`), highlighting the need for strict dependency checks.  
+5. **Index Generation**  
+   - For `account_index`, execute:  
+     - `expand_account` (to expose account data).  
+     - `index_accounts` (to build the index).  
+   - **Applicability**: Trajectory `R09` uses this.  
 
-**Applicability**:  
-This skill applies to any task requiring the generation of a specific output (e.g., `store_expanded`, `mapped_rows`, `store_totals`) by following a predefined sequence of tools, ensuring dependencies are met.  
+---
 
-**Example Workflow**:  
-For a target of `mapped_rows`:  
-1. Use `inspect` to confirm `dictionary_attached` is missing.  
-2. Execute `load_dictionary` to attach the dictionary.  
-3. Expand the account group (`expand_account`).  
-4. Map lines (`map_lines`).  
-5. Publish the worksheet.  
+#### **Unresolved Cases**  
+- **Order of Prerequisites**:  
+  - Some tools (e.g., `map_lines`) require both `load_dictionary` and `expand_account` to be completed before execution.  
+  - **Counterexample**: Trajectory `R11` fails by attempting `expand_period` before `load_dictionary`, leading to a void.  
 
-This skill ensures minimal calls by prioritizing required operations and avoiding redundant steps.
+- **Optional Expansions**:  
+  - Expansions like `expand_store` or `expand_period` may not always be required if the required output is derived through other means (e.g., `store_totals` via `aggregate`).  
+  - **Counterexample**: Trajectory `R16` fails by skipping `map_lines` before `aggregate`, causing a void.  
+
+- **Ambiguous Dependencies**:  
+  - For outputs like `source_rows`, the required steps (e.g., `expand_store`, `expand_account`, `index_accounts`) are not explicitly mapped in all cases.  
+
+---
+
+#### **Implementation Guidance**  
+- **Check Available Outputs**: Use `inspect` to verify prerequisites (e.g., `dictionary_attached` before `map_lines`).  
+- **Prioritize Dependencies**: Ensure all prerequisite tools (e.g., `load_dictionary`, `expand_account`) are executed before the target tool.  
+- **Avoid Redundant Steps**: Skip expansions if the required output is already available via other tools (e.g., `store_expanded` directly).  
+
+This skill balances efficiency and correctness by aligning tool execution with required outputs and their dependencies, while preserving flexibility for edge cases.

@@ -1,25 +1,34 @@
 
 
 ```markdown
-# Skill: Rearranging Cards Based on Color and Position
+# Skill: Rearrangement Rules for Keys K1, K2, K3
 
 ## Supported Rules
-1. **Key Press Effect**: Pressing a key swaps the two cards of its associated color. The effect depends on their positions:
-   - **BOTH_LEFT (positions 1-3)**: Swap the two cards to the left (e.g., move the left card to position 1 and the right card to position 2).
-   - **BOTH_RIGHT (positions 4-6)**: Swap the two cards to the right (e.g., move the left card to position 5 and the right card to position 6).
-   - **SPLIT (one in each half)**: Move the left card to the right half and the right card to the left half.
+- **K1 (Red)**: 
+  - **BOTH_LEFT**: Swap the two red cards.
+  - **BOTH_RIGHT**: Swap the two red cards.
+  - **SPLIT**: Move the left red card to the right half, and the right red card to the left half (effectively swapping positions).
+  
+- **K2 (Green)**: 
+  - **BOTH_LEFT**: Swap the two green cards.
+  - **BOTH_RIGHT**: Swap the two green cards.
+  - **SPLIT**: Move the left green card to the right half, and the right green card to the left half (effectively swapping positions).
+  
+- **K3 (Blue)**: 
+  - **BOTH_LEFT**: Swap the two blue cards.
+  - **BOTH_RIGHT**: Swap the two blue cards.
+  - **SPLIT**: Move the left blue card to the right half, and the right blue card to the left half (effectively swapping positions).
 
-2. **Applicability**: This rule applies when the key is pressed, and the two cards of its color are in the same case (BOTH_LEFT, BOTH_RIGHT, SPLIT). The same key and case always use the same rearrangement rule.
+## Applicability
+- **BOTH_LEFT/RIGHT**: When both cards of the color are in the same half (positions 1-3 or 4-6), the key swaps their positions.
+- **SPLIT**: When one card is in the left half and the other in the right, the key swaps their positions by moving the left card to the right and the right card to the left.
 
 ## Unresolved Cases
-- **Split Case Ambiguity**: The exact movement direction for split cases (e.g., left-to-right vs. right-to-left) may vary based on specific trajectories, but the general pattern of swapping across halves is consistent.
+- **Ambiguity in SPLIT Scenarios**: Some trajectories (e.g., H03, H04) show inconsistent behavior when cards are split, suggesting potential variations in rules or additional factors affecting rearrangement. Further analysis with more examples is needed to confirm the exact behavior.
+- **Unchanged Queues**: In some steps (e.g., H03, H07), pressing a key resulted in no visible change, which may indicate either a rule exception or a misinterpretation of the card positions.
 
-## Examples
-- **Trajectory H01**: Pressing K3 (Blue) when both Blues are in positions 2-3 (BOTH_LEFT) moves them to positions 1 and 3.
-- **Trajectory H02**: Pressing K2 (Green) when both Greens are in positions 4-6 (BOTH_RIGHT) swaps them to positions 1 and 5.
-- **Trajectory H04**: Pressing K1 (Red) when split (positions 1 and 4) moves the right Red to position 3 and the left Red remains.
-
-## Notes
-- Always check the positions of the color cards before pressing to determine the case.
-- The same key and case consistently use the same rearrangement rule across trajectories.
+## Evidence
+- **Trajectory H01**: K3 (Blue) swaps both left cards and later splits them.
+- **Trajectory H02**: K2 (Green) swaps both right cards.
+- **Trajectory H04**: K1 (Red) swaps split cards.
 ```

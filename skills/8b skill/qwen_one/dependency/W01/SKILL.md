@@ -1,28 +1,33 @@
 
 
-### Reusable Skill: Sequential Processing with Prerequisite Checks
+### Skill: Sequential Processing with Dependency Checks and Final Submission
 
 **Supported Rules:**  
-1. **Inspection First:** Begin with an `inspect` to identify available outputs and starting stock.  
-2. **Prerequisite-Driven Processing:** Perform steps only if their prerequisites are met (e.g., `form_core` requires `treat_core`).  
-3. **Ordered Execution:** Follow a sequence of steps that build toward the target output (e.g., `treat_core` → `form_core` → `assemble_unit` → `submit`).  
-4. **Submission:** Use `finish_work_order` for product targets or `deliver` for delivery orders once all required outputs are achieved.  
+1. **Dependency-Based Processing Order:**  
+   - Execute processing steps only after their prerequisites are met. For example:  
+     - `treat_core` must be completed before `form_core`.  
+     - `activate_joint` must be completed before `shape_joint`.  
+     - `assemble_unit` requires `form_core`, `activate_joint`, `shape_joint`, and `treat_core`.  
+   - Independent operations (e.g., `calibrate_bench`, `tune_unit`) can be performed at any time, but optimal efficiency requires early execution to avoid bottlenecks.  
 
-**Applicability:**  
-- **Direct Output:** If the required output (e.g., `output:form_core`) is already in starting stock, submit directly.  
-- **Multi-Step Chains:** For complex targets (e.g., `product-nova`), execute steps in dependency order (e.g., `treat_core` → `form_core` → `activate_joint` → `assemble_unit`).  
-- **Error Handling:** Skip invalid steps (e.g., `form_core` without `treat_core`) to avoid irreversible failures.  
+2. **Inspection-Driven Workflow:**  
+   - Begin with `inspect` to identify available outputs from starting stock or prior steps.  
+   - Use this to skip redundant steps (e.g., if `treat_core` is already present, skip it).  
+
+3. **Final Submission:**  
+   - Submit via `finish_work_order` or `deliver` **only after all required outputs** (e.g., `assemble_unit`, `tune_unit`, `package_unit`) are achieved.  
+   - Ensure the target output (e.g., `product-nova`, `delivered`) is fully satisfied by the assembled outputs.  
 
 **Unresolved Cases:**  
-- **Ambiguity in Dependencies:** Some steps (e.g., `assemble_unit`) may depend on non-obvious prerequisites (e.g., `calibrate_bench`).  
-- **Optional Steps:** Trajectories like R08 include `package_unit` before submission, which may vary by instance rules.  
+- **Ambiguity in Prerequisites:** Some steps (e.g., `assemble_unit`) depend on multiple outputs, but the exact dependency chain is inferred from successful trajectories.  
+- **Optional Steps:** Tools like `calibrate_bench` or `tune_unit` may not always be required, but their inclusion improves success rates in complex tasks.  
 
-**Example Workflow:**  
-1. `inspect` → Confirm available outputs.  
-2. If `treat_core` is missing, run `treat_core`.  
-3. Run `form_core` (requires `treat_core`).  
-4. Run `activate_joint` (requires `form_core`).  
-5. Run `assemble_unit` (requires `activate_joint` and `form_core`).  
-6. Submit via `finish_work_order` or `deliver` based on the target.  
+**Example Application:**  
+For a target like `product-nova`, the optimal sequence is:  
+1. `treat_core` → 2. `form_core` → 3. `activate_joint` → 4. `shape_joint` → 5. `assemble_unit` → 6. `calibrate_bench` → 7. `tune_unit` → 8. `package_unit` → 9. `finish_work_order`.  
 
-This skill ensures minimal calls by prioritizing prerequisites and avoiding redundant steps.
+**Key Constraints:**  
+- Repeating a completed operation or using a missing prerequisite scraps the workpiece.  
+- Prioritize steps with no dependencies (e.g., `calibrate_bench`) early to maximize parallelism.  
+
+This skill balances dependency resolution, resource efficiency, and submission timing to minimize calls and avoid failures.

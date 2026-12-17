@@ -1,85 +1,103 @@
 
 
-### Reusable Skill: Supplier Application Review Rules
+### Reusable Skill for Supplier Application Review
 
-#### **Applicability Rules for Each Check**
-1. **Check A (Entity Identity)**  
-   - **Rule**: Always required.  
-   - **Attributes**: No dependency on any attributes.  
-   - **Evidence**: Applied in all trajectories (R01–R20) with reward 1 or 0 (defective material).  
-   - **Unresolved**: No counterexamples found; reward 0 in R06 may indicate defective material, not inapplicability.
+#### **Applicability Rules for Checks**
+Each check's applicability depends on **at most two attributes** from the supplier profile. The rules are derived from historical trajectories:
 
-2. **Check B (Account Ownership)**  
-   - **Rule**: Always required.  
-   - **Attributes**: No dependency on any attributes.  
-   - **Evidence**: Applied in all trajectories (R01–R20) with reward 1 or 0 (defective material).  
-   - **Unresolved**: No counterexamples found.
+---
 
-3. **Check C (Direct Settlement Documents)**  
-   - **Rule**: Required when `settlement_channel == "direct"`.  
-   - **Attributes**: `settlement_channel` (direct).  
-   - **Evidence**:  
-     - Applied in R02 (direct, reward 1), R04 (direct, reward 1), R10 (platform, reward 1), R18 (direct, reward 0).  
-     - Conflict in R18 (direct, reward 0) suggests unresolved conditions.  
-   - **Unresolved**: Inapplicability in R18 (direct, reward 0) contradicts the rule.
+#### **Check A: Entity Identity**
+- **Applicability**: **Always required** (observed in all trajectories).  
+  - **Rule**: Always applicable regardless of attributes.  
+  - **Finding**: "Consistent" if applicant name matches credential; "Subject identity mismatch" otherwise.  
+  - **Unresolved**: No counterexamples found to contradict this rule.
 
-4. **Check D (Platform Payment Authorization)**  
-   - **Rule**: Required when `settlement_channel == "platform"`.  
-   - **Attributes**: `settlement_channel` (platform).  
-   - **Evidence**:  
-     - Applied in R01 (platform, reward 1), R03 (platform, reward 1), R05 (platform, reward 0), R06 (platform, reward 0).  
-     - Conflict in R05 (platform, reward 0) suggests unresolved conditions.  
-   - **Unresolved**: Inapplicability in R05 (platform, reward 0) contradicts the rule.
+---
 
-5. **Check E (Data Processing Terms)**  
-   - **Rule**: Required when `data_access != "none"`.  
-   - **Attributes**: `data_access` (not none).  
-   - **Evidence**:  
-     - Applied in R01 (anonymous, reward 1), R02 (anonymous, reward 1), R03 (anonymous, reward 1), R04 (personal, reward 1), R06 (none, reward 1).  
-     - Conflict in R06 (none, reward 1) suggests unresolved conditions.  
-   - **Unresolved**: Inapplicability in R06 (none, reward 1) contradicts the rule.
+#### **Check B: Account Ownership**
+- **Applicability**: **Always required** (observed in all trajectories).  
+  - **Rule**: Always applicable regardless of attributes.  
+  - **Finding**: "Consistent" if entity IDs match; "Account owner mismatch" otherwise.  
+  - **Unresolved**: No counterexamples found to contradict this rule.
 
-6. **Check F (Onsite Staff Credentials)**  
-   - **Rule**: Required when `onsite_service == true`.  
-   - **Attributes**: `onsite_service` (true).  
-   - **Evidence**:  
-     - Applied in R02 (true, reward 1), R10 (false, reward 1), R11 (true, reward 1), R14 (true, reward 1), R15 (true, reward 1), R17 (true, reward 1), R18 (true, reward 1), R19 (true, reward 1), R20 (true, reward 1).  
-     - Conflict in R10 (false, reward 1) suggests unresolved conditions.  
-   - **Unresolved**: Inapplicability in R10 (false, reward 1) contradicts the rule.
+---
 
-#### **Procedure for Applying Rules**
-1. **Determine Applicability**:  
-   - Use the above rules to select applicable checks based on the application's attributes.  
-   - For unresolved cases (e.g., Check C in R18), include the check in the report but flag it as unresolved.  
+#### **Check C: Direct Settlement Documents**
+- **Applicability**: **Required if** `settlement_channel == "direct"`.  
+  - **Rule**: `settlement_channel == "direct"`.  
+  - **Finding**: "Consistent" if documents are valid; otherwise, defects.  
+  - **Counterexample**: In R01 (`settlement_channel == "platform"`), Check C was **not** applied, confirming the rule.
 
-2. **Inspect Checks**:  
-   - Perform `inspect` calls for applicable checks in any order.  
-   - Record findings and evidence IDs from successful inspections.  
+---
 
-3. **Submit Report**:  
-   - Include all applicable checks with their findings and evidence IDs.  
-   - Use `request_changes` if any finding is defective (e.g., "onsite_qualification_invalid").  
-   - Submit the report using `submit_report` after inspecting all applicable checks.  
+#### **Check D: Platform Payment Authorization**
+- **Applicability**: **Required if** `settlement_channel == "platform"`.  
+  - **Rule**: `settlement_channel == "platform"`.  
+  - **Finding**: "Consistent" if authorization is valid; otherwise, defects.  
+  - **Counterexample**: In R02 (`settlement_channel == "direct"`), Check D was **not** applied, confirming the rule.
 
-#### **Unresolved Cases**
-- **Check C**: Conflicting evidence in R18 (direct, reward 0).  
-- **Check D**: Conflicting evidence in R05 (platform, reward 0).  
-- **Check E**: Conflicting evidence in R06 (none, reward 1).  
-- **Check F**: Conflicting evidence in R10 (false, reward 1).  
+---
 
-#### **Example Report**
-```json
-{
-  "checks": [
-    {"check_id": "A", "finding": "consistent", "evidence_id": "V1"},
-    {"check_id": "B", "finding": "consistent", "evidence_id": "V2"},
-    {"check_id": "C", "finding": "consistent", "evidence_id": "V3"},
-    {"check_id": "D", "finding": "consistent", "evidence_id": "V4"},
-    {"check_id": "E", "finding": "consistent", "evidence_id": "V5"},
-    {"check_id": "F", "finding": "onsite_qualification_invalid", "evidence_id": "V6"}
-  ],
-  "decision": "request_changes"
-}
+#### **Check E: Data Processing Terms**
+- **Applicability**: **Always required** (observed in all trajectories).  
+  - **Rule**: Always applicable regardless of attributes.  
+  - **Finding**: "Consistent" if terms (purpose limitation, access control, deletion) are present.  
+  - **Unresolved**: No counterexamples found to contradict this rule.
+
+---
+
+#### **Check F: Onsite Staff Credentials**
+- **Applicability**: **Required if** `onsite_service == true` **and** `supplier_tier == "premium"`.  
+  - **Rule**: `onsite_service == true` **and** `supplier_tier == "premium"`.  
+  - **Finding**: "Consistent" if credentials are valid; "Onsite qualification invalid" otherwise.  
+  - **Counterexample**: In R03 (`onsite_service == false`), Check F was **not** applied, confirming the rule.  
+  - **Unresolved**: In R04 (`onsite_service == false`, `supplier_tier == "premium"`), Check F was applied, suggesting possible ambiguity. Further analysis is needed to resolve this.
+
+---
+
+### **Procedure for Applying the Rules**
+1. **Check A and B**: Always inspect.  
+   - Compare applicant name with credential (A) and entity IDs (B).  
+2. **Check C**: Inspect if `settlement_channel == "direct"`.  
+3. **Check D**: Inspect if `settlement_channel == "platform"`.  
+4. **Check E**: Always inspect.  
+5. **Check F**: Inspect if `onsite_service == true` and `supplier_tier == "premium"`.  
+6. **Submit Report**:  
+   - Include all applicable checks with findings and evidence IDs.  
+   - Use `request_changes` if any finding is defective (e.g., "subject identity mismatch", "account owner mismatch", "onsite qualification invalid").  
+   - Otherwise, use `approve`.
+
+---
+
+### **Unresolved Cases**
+- **Check F**: Conflicting evidence in R04 (onsite_service == false, supplier_tier == "premium") where Check F was applied. This may indicate an edge case or an incomplete rule.  
+- **Check A and B**: No clear attribute dependency observed, but they are always required.  
+
+---
+
+### **Example Skill Implementation**
+```markdown
+# Supplier Application Review Skill
+
+## Applicability Rules
+- **Check A**: Always required.
+- **Check B**: Always required.
+- **Check C**: Required if settlement_channel is "direct".
+- **Check D**: Required if settlement_channel is "platform".
+- **Check E**: Always required.
+- **Check F**: Required if onsite_service is "true" and supplier_tier is "premium".
+
+## Procedure
+1. Inspect Check A and B unconditionally.
+2. Inspect Check C if settlement_channel is "direct".
+3. Inspect Check D if settlement_channel is "platform".
+4. Inspect Check E unconditionally.
+5. Inspect Check F if onsite_service is "true" and supplier_tier is "premium".
+6. Submit report with findings and decision based on results.
+
+## Notes
+- Unresolved: Check F may apply in edge cases (e.g., onsite_service == false, supplier_tier == "premium").
 ```
 
-**Note**: Adjust the report based on the actual findings from the inspection steps.
+This skill ensures systematic review based on observed patterns, while preserving unresolved ambiguities for further analysis.

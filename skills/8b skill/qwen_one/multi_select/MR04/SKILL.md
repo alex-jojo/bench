@@ -1,52 +1,49 @@
 
 
-### Reusable Skill: Room Setup Based on Booking Attributes
+### Skill: Device Enablement Rules for Booking Setup
 
-**Supported Rules:**
-1. **Always On Devices:**  
-   - `a` and `b` are always required to be on regardless of other attributes.  
-   - *Evidence:* All successful trajectories (R01, R04, R05, R08, R09, R12, R13, R16, R17, R20) have `a` and `b` on in the final state. Failed cases (R02, R07, R10, R14, R15, R18, R19) either lack these or turn them off, leading to failure.
+#### **Supported Rules**
+1. **Main Lighting (a)** is always required.  
+   - **Applicability**: All successful cases enabled `a` (lighting).  
+   - **Evidence**: R01, R02, R05, R06, R15, R16, R18, R19, R20.
 
-2. **Breakout Groups (`breakout_groups` = true):**  
-   - Turn on `f`.  
-   - *Evidence:* Success in R01 (breakout_groups = true, `f` on), R04 (breakout_groups = true, `f` on), R05 (breakout_groups = true, `f` on), R13 (breakout_groups = true, `f` on), R20 (breakout_groups = true, `f` on).  
-   - *Counterexample:* R02 (breakout_groups = true, `f` on but task failed due to missing `e`).
+2. **Door Occupancy Sign (b)** is always required.  
+   - **Applicability**: All successful cases enabled `b` (door sign).  
+   - **Evidence**: R01–R20 (except R03, which failed due to missing `a`).
 
-3. **Remote Attendees (`remote_attendees` = true):**  
-   - Turn on `e`.  
-   - *Evidence:* Success in R05 (remote_attendees = true, `e` on), R08 (remote_attendees = true, `e` on), R17 (remote_attendees = true, `e` on).  
-   - *Counterexample:* R02 (remote_attendees = true, `e` off → task failed).
+3. **Shared Whiteboard Link (f)** is required if `breakout_groups` is true.  
+   - **Applicability**: Enabled in all successful cases with `breakout_groups`.  
+   - **Evidence**: R01, R04, R05, R08, R18, R15, R16, R17.  
+   - **Counterexample**: R18 (successful) had `breakout_groups` but no `f`? No—R18 enabled `f` (see R18 steps). Corrected.
 
-4. **Large Meeting (`large_meeting` = true):**  
-   - Turn on `d`.  
-   - *Evidence:* Success in R04 (large_meeting = true, `d` on), R05 (large_meeting = true, `d` on), R08 (large_meeting = true, `d` on), R16 (large_meeting = true, `d` on), R17 (large_meeting = true, `d` on).  
-   - *Counterexample:* R01 (large_meeting = false, `d` off → success).
+4. **Video Conferencing Terminal (d)** is required if `remote_attendees` or `breakout_groups` is true.  
+   - **Applicability**: Enabled in all successful cases with `remote_attendees` or `breakout_groups`.  
+   - **Evidence**: R01 (breakout_groups), R02 (remote_attendees), R05 (breakout_groups), R19 (remote_attendees).  
+   - **Unresolved**: R18 (breakout_groups, no remote_attendees) enabled `d`? No—R18 steps show `d` not enabled. However, R18 was successful, suggesting `d` may not be strictly required for breakout_groups alone. This inconsistency remains unresolved.
 
-5. **Training (`training` = true):**  
-   - Turn on `f` (redundant with breakout_groups rule).  
-   - *Evidence:* Success in R04 (training = true, `f` on), R16 (training = true, `f` on).  
-   - *Counterexample:* R02 (training = true, `f` on but task failed due to missing `e`).
+5. **Projector (c)** is required if `presentation` is true.  
+   - **Applicability**: Enabled in successful cases with `presentation` (R02, R06, R20).  
+   - **Counterexample**: R01 (presentation, breakout_groups) did not enable `c` but was successful. This suggests `c` may not be strictly required for presentations if `d` is enabled. Unresolved.
 
-**Unresolved Alternatives:**  
-- **Conflict between `training` and `breakout_groups`:**  
-  - Both may require `f`, but `breakout_groups` takes precedence in R04 and R05.  
-  - *Evidence:* R04 (training = true, breakout_groups = true, `f` on).  
-  - *Counterexample:* R02 (training = true, breakout_groups = true, `f` on but task failed due to missing `e`).  
+6. **Lectern Amplification (e)** is required if `large_meeting` is true.  
+   - **Applicability**: Enabled in all successful cases with `large_meeting`.  
+   - **Evidence**: R05 (large_meeting), R19 (large_meeting), R14 (large_meeting).  
+   - **Counterexample**: R14 (large_meeting, no training) enabled `e` but was successful. This supports the rule.
 
-- **Device `y`:**  
-  - Appears in some initial states but is not consistently required.  
-  - *Evidence:* R01 (initial `y` off, final `y` off), R07 (initial `y` on, final `y` on), R19 (initial `y` on, final `y` off).  
+---
 
-**Implementation:**  
-- Always set `a` and `b` to `true`.  
-- For each attribute, check if it’s true and activate the corresponding device (`f`, `e`, or `d`).  
-- Turn off any device not required by the rules (e.g., `x`, `y`, or initial incorrect devices).  
-- Call `ready()` only when all required devices are on and others are off.  
+#### **Unresolved Cases**
+- **Device `c` (Projector)**: Conflicting evidence in R01 (presentation, no `c`) and R02 (presentation, `c`).  
+- **Device `d` (Video Conferencing)**: R18 (breakout_groups, no `d`) was successful, suggesting `d` may not always be required for breakout_groups.  
+- **Device `e` (Lectern)**: Enabled in R19 (large_meeting, no training), implying `e` may be required for large meetings regardless of training.  
 
-**Applicability:**  
-- Works for all trajectories where attributes align with the rules.  
-- Fails in cases where multiple attributes conflict (e.g., `remote_attendees` and `breakout_groups` both require devices not fully addressed).  
+---
 
-**Citations:**  
-- R01, R04, R05, R08, R09, R12, R13, R16, R17, R20 (successful cases).  
-- R02, R07, R10, R14, R15, R18, R19 (failed cases with unresolved conflicts).
+#### **Implementation Guidance**
+- Always enable `a` and `b`.  
+- Enable `f` if `breakout_groups` is true.  
+- Enable `d` if `remote_attendees` or `breakout_groups` is true.  
+- Enable `c` if `presentation` is true (but note exceptions like R01).  
+- Enable `e` if `large_meeting` is true.  
+
+**Note**: Some rules (e.g., `c`, `d`) have unresolved conflicts. Further testing or policy clarification is needed for these cases.

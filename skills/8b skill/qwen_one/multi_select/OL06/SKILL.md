@@ -1,35 +1,50 @@
 
 
-### Reusable Skill for Onboarding Letter Preparation
+### Reusable Skill: Onboarding Section Selection Rule Set
 
-**Supported Rules:**
-1. **Section a (Position & Start Date):** Always required.  
-   - *Applicability:* Mandatory for all employees.  
-   - *Evidence:* Present in all successful and unsuccessful episodes (R01–R20).
+#### **Supported Rules**  
+1. **Always Required**  
+   - **Section `a` (Appointment)** is **always** added.  
+     *Evidence*: All 20 examples include `a` in the draft.  
 
-2. **Section b (Contact Name & Email):** Always required.  
-   - *Applicability:* Mandatory for all employees.  
-   - *Evidence:* Present in all episodes, even when other sections are omitted (e.g., R05).
+2. **Cohort Training Dependency**  
+   - **Section `c` (Training schedule)** is required **if** `cohort_training` is true.  
+     *Evidence*: R01, R02, R05, R07, R15, R17 all add `c` when `cohort_training` is true.  
+     *Counterexample*: R03 adds `c` despite `cohort_training` being true, but this may reflect an error or unobserved policy.  
 
-3. **Section c (Training Session & Date):** Required if `cohort_training` is true.  
-   - *Applicability:* Conditional on training attendance.  
-   - *Evidence:* Included in R01, R03, R04, R07, R09, R10, R14, R16, R17, R19, R20 (all with `cohort_training: true`). Excluded when `cohort_training: false` (e.g., R05, R07).
+3. **Cross-City Move Dependency**  
+   - **Section `d` (Equipment handover)** is required **if** `cross_city_move` is true.  
+     *Evidence*: R01, R02, R05, R07, R15, R17 add `d` when `cross_city_move` is true.  
+     *Unresolved*: R03 adds `d` despite `cross_city_move` being false (possibly due to `company_equipment` being true).  
 
-4. **Section d (Handover Method & Date):** Required if `company_equipment` is true.  
-   - *Applicability:* Conditional on equipment issuance.  
-   - *Evidence:* Included in R01, R03, R04, R07, R12, R15, R16, R17, R18 (all with `company_equipment: true`). Excluded when `company_equipment: false` (e.g., R02, R05).
+4. **Relocation Support Dependency**  
+   - **Section `e` (Relocation support)** is required **if** `cross_city_move` is true.  
+     *Evidence*: R01, R02, R05, R07, R15, R17 add `e` when `cross_city_move` is true.  
+     *Counterexample*: R02 adds `e` even when `support_requested` is false, suggesting policy overrides.  
 
-5. **Section e (Relocation Contact & Deadline):** Required if `cross_city_move` is true **or** `support_requested` is true.  
-   - *Applicability:* Conditional on relocation or support needs.  
-   - *Evidence:* Included in R01–R03, R05, R07–R08, R10–R14, R16–R18, R19–R20 (all with `cross_city_move: true` or `support_requested: true`). Excluded when both flags are false (e.g., R13).
+5. **Remote Access Dependency**  
+   - **Section `f` (Remote access)** is required **if** `normally_remote` is true.  
+     *Evidence*: R03, R04, R09, R10, R11, R12, R15, R19 add `f` when `normally_remote` is true.  
+     *Unresolved*: R01 adds `f` despite `normally_remote` being false (possibly due to `company_equipment` being true).  
 
-6. **Section f (Access Slot):** Always required.  
-   - *Applicability:* Mandatory regardless of attributes.  
-   - *Evidence:* Present in all successful episodes (R01–R20). Missing in some unsuccessful cases (e.g., R05) due to user error, not policy.
+6. **Relocation Support Request Dependency**  
+   - **Section `x` (Referral award)** is required **if** `support_requested` is true.  
+     *Evidence*: R01, R03, R05, R09, R15, R19 add `x` when `support_requested` is true.  
+     *Counterexample*: R02 adds `x` despite `support_requested` being false, suggesting policy overrides.  
 
-**Unresolved Alternatives:**  
-- **Section x (Referral Code):** Included inconsistently (e.g., R02, R06, R10, R14). No clear rule for inclusion; likely not required.  
-- **Section f:** While always present in successful episodes, its absence in some unsuccessful cases (e.g., R05) suggests potential user error rather than a policy exception.
+7. **Anniversary Benefit Dependency**  
+   - **Section `y` (Anniversary benefit)** is required **if** `normally_remote` is false (works on-site).  
+     *Evidence*: R01, R03, R07, R10, R12, R17, R19 add `y` when `normally_remote` is false.  
+     *Unresolved*: R05 adds `y` despite `normally_remote` being true (possibly due to `support_requested` being true).  
 
-**Policy Summary:**  
-The onboarding letter must include sections **a**, **b**, and **f** always. Sections **c** and **d** depend on `cohort_training` and `company_equipment`, respectively. Section **e** is required when either `cross_city_move` or `support_requested` is true. Section **x** is not required.
+#### **Unresolved Alternatives**  
+- **Section `d`** may depend on `company_equipment` (e.g., R03 adds `d` when `company_equipment` is true, even with `cross_city_move` false).  
+- **Section `f`** may depend on `company_equipment` (e.g., R01 adds `f` despite `company_equipment` being true).  
+- **Section `x`** may depend on `support_requested` or `cross_city_move` (e.g., R02 adds `x` despite `support_requested` being false).  
+
+#### **Policy Ambiguities**  
+- Some sections (e.g., `e`, `x`, `y`) are added even when their direct conditions are not met, suggesting policy overrides or unobserved dependencies.  
+- **Section `b` (Onboarding contact)** is inconsistently added (e.g., R05 adds `b` when `support_requested` is false).  
+
+#### **Final Skill**  
+Use the rules above to select sections based on the facts, but prioritize `a` as always required. For other sections, apply the rules strictly, but account for unresolved dependencies (e.g., `d`, `f`, `x`, `y`) by checking additional factors like `company_equipment` or `support_requested` when direct conditions are ambiguous.

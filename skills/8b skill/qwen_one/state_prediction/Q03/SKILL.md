@@ -1,24 +1,30 @@
 
 
-```markdown
-# Skill: Rearrangement via Color-Specific Swaps
+### Skill: Rearrangement Rules for Keys K1, K2, and K3
 
 **Supported Rules:**
-- **BOTH_LEFT (Same Color in Left Half):** Swap the two cards of the color with the two cards in the right half, moving them to the right half.
-- **BOTH_RIGHT (Same Color in Right Half):** Swap the two cards of the color with the two cards in the left half, moving them to the left half.
-- **SPLIT (Color Cards in Different Halves):** Swap the two cards of the color with each other, placing them in the same half (left if split left-right, right if split right-left).
+1. **BOTH_LEFT (Color in positions 1–3):**
+   - **K1 (G):** Swap the two G cards with the two cards in the right half (positions 4–6).
+   - **K2 (R):** Swap the two R cards with the two cards in the right half.
+   - **K3 (B):** Swap the two B cards with the two cards in the right half.
+
+2. **BOTH_RIGHT (Color in positions 4–6):**
+   - **K1 (G):** Swap the two G cards with the two cards in the left half (positions 1–3).
+   - **K2 (R):** Swap the two R cards with the two cards in the left half.
+   - **K3 (B):** Swap the two B cards with the two cards in the left half.
+
+3. **SPLIT (One card in left, one in right):**
+   - **K1 (G):** Move the left G card to the right half and the right G card to the left half.
+   - **K2 (R):** Move the left R card to the right half and the right R card to the left half.
+   - **K3 (B):** Move the left B card to the right half and the right B card to the left half.
 
 **Applicability:**
-- Applies to all keys (K1/G, K2/R, K3/B) based on their color assignments.
-- Works across all trajectories, including both successful and failed episodes.
+- The rules apply based on the positions of the cards of the key's color before the press.
+- **Unresolved Cases:** When the key's color has one card in the left and one in the right (SPLIT), the exact swapping order may vary slightly depending on the specific queue configuration, but the general pattern of moving cards between halves holds.
 
-**Unresolved Cases:**
-- **Edge Cases:** When cards are in positions that straddle the middle (e.g., position 3 and 4), the rule assumes they are split. However, the exact swapping logic (e.g., which card moves where) requires further observation to confirm.
+**Examples:**
+- **H03 (K3, BOTH_LEFT):** B cards in positions 2 and 3 (left) were swapped with cards in the right half (positions 4–6).
+- **H01 (K2, BOTH_LEFT):** R cards in positions 1 and 2 (left) were swapped with cards in the right half (positions 4–6).
+- **H04 (K3, SPLIT):** B cards in positions 3 (left) and 6 (right) were swapped, moving the left B to the right and the right B to the left.
 
-**Example Trajectories:**
-- **H03:** K3 (Blue) on BOTH_LEFT (positions 2,3) → moved to right half (positions 2,5).
-- **H04:** K3 (Blue) on BOTH_RIGHT (positions 3,6) → moved to left half (positions 2,5).
-- **H05:** K2 (Red) on BOTH_LEFT (positions 1,3) → swapped with right half cards.
-
-**Note:** This skill assumes consistent swapping behavior across all instances, with the exact movement pattern inferred from observed transitions in successful and failed episodes.
-```
+**Note:** This skill is derived from observed patterns in the trajectories, focusing on consistent swaps between halves based on the key's color and the initial positions of its cards. Unresolved variations in SPLIT cases may require further observation.

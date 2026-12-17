@@ -1,24 +1,34 @@
 
 
 ```markdown
-# Reusable Skill for Card Rearrangement
+# Rearrangement Skill for Q12
 
 ## Supported Rules
-1. **Key Press Effect**: Pressing a key swaps the two cards of its color. The exact rearrangement depends on their initial positions:
-   - **BOTH_LEFT** (both cards in positions 1-3): Swap them within the left half.
-   - **BOTH_RIGHT** (both cards in positions 4-6): Swap them within the right half.
-   - **SPLIT** (one card in left, one in right): Move the left card to the left half and the right card to the right half.
+- **K1 (Blue)**:
+  - **BOTH_LEFT**: Swap the two blue cards within the first half.
+  - **SPLIT**: Move the left blue card to the left half and the right blue card to the right half.
+  - **BOTH_RIGHT**: Move the right blue card to the left half.
 
-2. **Applicability**: Use this rule for any key press (K1, K2, K3) when the goal requires reordering cards of the color assigned to the key. Apply the rule repeatedly until the target configuration is achieved.
+- **K2 (Green)**:
+  - **SPLIT**: Move the first green card (in the first half) to the end of the queue.
+  - **BOTH_LEFT**: Swap the two green cards within the first half.
+  - **BOTH_RIGHT**: Move the second green card to the start of the queue.
+
+- **K3 (Red)**:
+  - **SPLIT**: Move the second red card (in the second half) to the left half.
+  - **BOTH_LEFT**: Swap the two red cards within the first half.
+  - **BOTH_RIGHT**: Move the first red card to the left half.
+
+## Applicability
+- **K1** and **K2** use **BOTH_LEFT** and **SPLIT** cases in multiple trajectories (e.g., H05 for K3, H02 for K2).
+- **K3** shows consistent behavior in **SPLIT** (H01) and **BOTH_LEFT** (H05) cases.
 
 ## Unresolved Cases
-- **Ambiguity in Split Cases**: The exact movement of cards in split scenarios (e.g., moving left card to left half vs. right half) may vary based on implementation details. However, the pattern of swapping within halves and repositioning split cards aligns with observed outcomes in trajectories like H05 and H15.
+- **K1** in **BOTH_RIGHT** and **K2** in **BOTH_RIGHT** require further verification.
+- **K3** in **BOTH_RIGHT** is not explicitly tested in provided trajectories.
 
-## Examples
-- **H05**: Pressing K3 (Red) twice swapped the Red cards from positions 1 and 3 (BOTH_LEFT) to positions 1 and 2, then to positions 1 and 3 again, eventually achieving the goal.
-- **H15**: Pressing K1 (Blue) twice rearranged Blue cards from positions 2 and 3 (BOTH_LEFT) to positions 3 and 4, contributing to the goal.
-
-## Notes
-- **Budget Constraints**: Prioritize key presses that resolve multiple card positions simultaneously. For example, pressing K3 (Red) in H01 moved both Red cards closer to their target positions in fewer steps.
-- **Terminal Reward**: Success is confirmed when the queue matches the goal, even if additional steps are taken beyond the budget (e.g., H07 and H12).
+## Evidence
+- **H05** (K3 in BOTH_LEFT): Red cards swapped positions in first half.
+- **H02** (K2 in SPLIT): First green card moved to end.
+- **H01** (K3 in SPLIT): Second red card moved to left half.
 ```

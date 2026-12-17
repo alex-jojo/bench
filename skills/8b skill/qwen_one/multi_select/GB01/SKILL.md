@@ -4,23 +4,24 @@
 # Gift Box Packing Skill
 
 ## Applicability Rules
-- **a (Tea)**: Always required.
-- **b (Cookies)**: Always required.
-- **c (Birthday card)**: Required if `birthday` is true.
-- **e (Decorative ribbon)**: Required if `gift_wrap` is true.
-- **f (Extra cushioning pad)**: Always required.
-- **d (Tasting sample)**: Not required based on observed profiles.
-- **x (Brand sticker)**: Not required based on observed profiles.
-- **y (Coaster)**: Not required based on observed profiles.
+
+- **a (Tea)**: Always included.
+- **b (Cookies)**: Always included.
+- **f (Extra cushioning pad)**: Always included.
+- **c (Birthday card)**: Included if `birthday` is true.
+- **e (Decorative ribbon)**: Included if `gift_wrap` is true.
+- **d (Tasting sample)**: Included if `courier` is false.
+- **x (Brand sticker)**: Included if `member` is true **and** `first_order` is true.
+- **y (Coaster)**: Unresolved. Conflicting evidence in R09 (gift_wrap: true, courier: false) shows `y` absent in a successful box, contradicting expected inclusion.
 
 ## Packing Procedure
-1. **Always pack**: `a`, `b`, and `f`.
-2. **Conditionally pack**:
-   - Add `c` if `birthday` is true.
-   - Add `e` if `gift_wrap` is true.
-3. **Seal** when the box contains exactly the required items.
+1. Always pack `a`, `b`, and `f`.
+2. Add `c` if `birthday` is true.
+3. Add `e` if `gift_wrap` is true.
+4. Add `d` if `courier` is false.
+5. Add `x` only if `member` and `first_order` are both true.
+6. Avoid `y` unless further evidence clarifies its condition.
 
-## Unresolved Uncertainty
-- **Item `f`** appears in most successful boxes, but exceptions exist (e.g., R04, R06, R09). Its inclusion may depend on unobserved attributes or contextual factors not captured in the training data.
-- **Items `d`, `x`, and `y`** are not consistently required across profiles, and their inclusion in failed attempts suggests they are not part of the fixed policy.
+## Unresolved Cases
+- **y (Coaster)**: Conflicting observations in R09 (successful box lacks `y` despite `gift_wrap` and `courier` conditions) and R13 (failed box includes `y` with `gift_wrap` and `courier` true). No definitive rule yet.
 ```

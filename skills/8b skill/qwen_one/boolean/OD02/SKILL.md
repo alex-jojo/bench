@@ -1,18 +1,19 @@
 
 
-Based on the historical submissions and feedback, the skill can be inferred as follows:
+**Skill for Promotion Selection:**
 
-**Skill:**  
-If the order includes a store-brand item (e) and the subtotal is at least CNY 200 (d), apply **"CNY 20 off"**. If the order is placed on Saturday/Sunday (f) via the app (c), apply **"Free shipping"**. If the customer is a member (b) with no prior orders (a), apply **"Double points"**. Otherwise, default to **"No promotion"**.
+- **Priority Conditions (Evaluated in Order):**
+  1. **(e AND d)** → **CNY 20 off** (Store-brand item + subtotal ≥ CNY 200)
+  2. **(f AND c)** → **Free shipping** (Saturday/Sunday + app order)
+  3. **(a AND b)** → **Double points** (First-time order + member)
 
-**Instance-Specific Guidance:**  
-- **CNY 20 off** is triggered by **e AND d**.  
-- **Free shipping** is triggered by **c AND f**.  
-- **Double points** is triggered by **a AND b**.  
-- **No promotion** is the default when none of the above conditions apply.  
+- **Default:** **No promotion** (if all conditions fail)
 
-**Unresolved Alternatives:**  
-- H05 and H09 suggest edge cases where the default might not align with feedback, possibly due to unaccounted conditions (e.g., membership tiers or app-specific rules).  
-- The interaction between **e** and **f** (e.g., store-brand items on weekends) requires further validation.  
+**Instance-Specific Guidance:**
+- **CNY 20 off** is triggered by store-brand items and a subtotal ≥ CNY 200, even if other conditions like Saturday orders are present.
+- **Free shipping** requires both Saturday/Sunday placement and app usage.
+- **Double points** applies to first-time orders by members, overriding other conditions.
+- **No promotion** is the fallback unless one of the three conditions is met.
 
-This skill prioritizes **e AND d** for discounts, **c AND f** for shipping, and **a AND b** for loyalty rewards, with clear prioritization of conditions.
+**Unresolved Alternatives:**
+- **H05** and **H11** conflict with the default rule, suggesting possible exceptions (e.g., hidden criteria for "No promotion" when subtotal ≥ CNY 200 but no store-brand item). Further data is needed to clarify.

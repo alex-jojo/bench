@@ -1,23 +1,25 @@
 
 
-### Skill: Component Installation Sequence with Prerequisite Checks
+### Skill: Component Installation Sequence with Prerequisite Dependencies
 
 **Supported Rules:**
-1. **Runtime Dependency**: All installations require `runtime_ready` as a prerequisite. Install `runtime` first if not already present.
-2. **Component Order**: Install components in the sequence: `glyph`, `font`, `text`, `layout`, `raster`, `pdf`, then the target component (e.g., `export`, `print`, etc.).
-3. **Prerequisite Validation**: Ensure all dependencies for the target component are installed before attempting to install it. For example, `export` requires `font`, `glyph`, `text`, `layout`, `raster`, and `pdf`.
-4. **Reuse Existing Outputs**: Skip components already present in `starting_stock` or previously installed.
-5. **Submission**: Submit only when all required outputs (including the target) are ready.
+1. **Prerequisite Order:** Components must be installed in the sequence: `runtime → glyph → font → text → layout → raster → pdf → export → screen → preview → print`. Each subsequent component depends on all prior ones in this chain.
+2. **Check Availability:** Before installing a component, verify if its prerequisites are already present in `available_outputs`. If not, install them in the sequence.
+3. **Independent Reordering:** If a component is already available in `starting_stock`, skip it but ensure all required dependencies are met before proceeding.
+4. **Submission Condition:** Submit only when the required output is present in `available_outputs` and all prerequisites are satisfied.
 
 **Applicability:**
-- **Success Cases**: Trajectories like `CU07-R01` (export) and `CU07-R03` (font) follow this sequence, ensuring prerequisites are met.
-- **Failure Cases**: Trajectories like `CU07-R02` (export) fail due to missing prerequisites (e.g., `pdf` not installed). Similarly, `CU07-R04` (pdf) fails because `raster` is missing.
+- **Success Cases (e.g., CU07-R01, CU07-R03, CU07-R05):** Follow the sequence strictly, ensuring all prerequisites are installed before the target component.
+- **Failure Cases (e.g., CU07-R02, CU07-R04):** Attempted to install the target component (`export`, `pdf`, etc.) without completing the prerequisite chain, leading to `missing_processing_prerequisite`.
 
 **Unresolved Cases:**
-- **Ambiguity in Dependencies**: Some components (e.g., `preview`, `print`) may have unobserved dependencies. For example, `preview` requires `screen` in `CU07-R11`, but `CU07-R12` fails without `screen`.
-- **Optional Components**: Trajectories like `CU07-R06` (layout) install extra components (`preview`) that are not strictly required, suggesting flexibility in independent installations.
+- **Variability in Starting Stock:** If starting stock includes partial prerequisites (e.g., `runtime` and `glyph`), the sequence must still be followed for other components. However, the exact dependencies for components like `preview` or `print` may differ slightly (e.g., `preview` requires `layout` and `screen` in some cases).
+- **Optional Components:** Some components (e.g., `screen`, `preview`) may have additional dependencies not explicitly covered in the sequence, requiring further inspection.
 
-**Action Plan:**
-- Always check `available_outputs` and `episode_completed_operations` via `inspect` to validate prerequisites.
-- Follow the sequence: `runtime → glyph → font → text → layout → raster → pdf → target`.
-- Submit only when the target component is present in `available_outputs`.
+**Example Workflow:**
+1. Inspect `available_outputs` to identify missing prerequisites.
+2. Install `runtime` first (always required).
+3. Proceed sequentially through `glyph`, `font`, `text`, etc., ensuring each is installed before the next.
+4. Submit when the required output is present and all dependencies are satisfied.
+
+This skill ensures minimal calls by reusing existing outputs and avoiding invalid installations, aligning with the goal of completing work orders efficiently.

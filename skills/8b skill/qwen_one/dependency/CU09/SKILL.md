@@ -1,36 +1,20 @@
 
 
-### Reusable Skill: Installation Dependency Chain with Prerequisite Validation
+### Skill: Installation Dependency Chain for Target Component
 
-**Supported Rules:**  
-1. **Prerequisite Order:**  
-   - Install `runtime` first if not already present.  
-   - Follow with `glyph`, then `font`.  
-   - Proceed to install additional components required for the target (e.g., `layout`, `pdf`, `text`, `screen`, etc.) in the sequence observed in successful cases.  
-   - Ensure all dependencies for the target component are installed before attempting to install it.  
-
-2. **Skip Existing Components:**  
-   - If a prerequisite (e.g., `runtime`) is already available in `starting_stock`, skip reinstalling it.  
-   - Use `inspect` to verify available outputs before proceeding.  
-
-3. **Validation Before Final Installation:**  
-   - Submit only after confirming all required outputs (e.g., `export_ready`, `font_ready`) are present.  
-   - Avoid installing a component if a prerequisite is missing, as this triggers a `candidate_void` failure.  
-
-**Applicability:**  
-- Works for tasks requiring `export`, `font`, `layout`, `pdf`, `preview`, `print`, `raster`, `screen`, or `text` as the final output.  
-- Assumes dependencies follow the sequence: `runtime → glyph → font → [additional dependencies] → target`.  
+**Supported Rules:**
+1. **Runtime First:** Always install `runtime_ready` first, as it is a prerequisite for all components.  
+2. **Sequential Dependencies:** Install components in the order: `glyph`, `font`, `layout`, `pdf`, `text`, `screen`, `raster`, `preview`, `print`, `export`, and `layout`/`text`/`pdf` as needed.  
+3. **Prerequisite Check:** Before installing the target component (e.g., `export_ready`), ensure all dependencies (e.g., `font`, `layout`, `pdf`) are installed.  
+4. **Skip Existing Components:** If a component is already present in `starting_stock` or previously installed, skip it to avoid redundant steps.  
+5. **Submit Only When Ready:** Submit after installing all required components for the target output.  
 
 **Unresolved Cases:**  
-- **Ambiguity in Dependencies:** Some components (e.g., `preview`, `print`) require additional steps (e.g., `text`, `screen`, `raster`) not explicitly tied to the core chain.  
-- **Alternative Paths:** Cases like `CU09-R02` (export) failed due to missing `layout`/`pdf`, but the core chain (runtime, glyph, font) was incomplete.  
+- If the target component has multiple dependency paths (e.g., `export` might require `pdf` or `layout`), the skill assumes `pdf` is the primary prerequisite based on successful trajectories.  
+- If a component is missing from the dependency chain (e.g., `text` for `preview`), the skill does not explicitly handle this, as it depends on the target's specific requirements.  
 
-**Example Workflow:**  
-1. `install_runtime` (if not present).  
-2. `install_glyph`.  
-3. `install_font`.  
-4. Install required intermediates (e.g., `layout`, `pdf` for `export`).  
-5. Install target component.  
-6. `submit_installation` only if all outputs are confirmed.  
+**Applicability:**  
+This skill applies to all work orders requiring a single target component (e.g., `export_ready`, `font_ready`). It ensures dependencies are met to avoid `missing_processing_prerequisite` failures.  
 
-This skill prioritizes sequential dependency validation and avoids redundant steps, ensuring minimal calls and avoiding irreversible failures.
+**Example:**  
+For `export_ready`, install `runtime`, `glyph`, `font`, `layout`, `pdf`, then `export`. Skip existing components like `runtime` if already present. Submit only after all steps.
