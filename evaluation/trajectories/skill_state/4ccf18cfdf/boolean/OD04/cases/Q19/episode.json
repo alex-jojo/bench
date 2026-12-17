@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Third-party brands only\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Decision Policy:**  \\n1. **If the customer's first order (a)** → **\\\"Double points\\\"**  \\n2. **If the order includes a store-brand item (e) AND was placed on Saturday/Sunday (f)** → **\\\"Free shipping\\\"**  \\n3. **If the order was placed through the app (c) AND the subtotal is ≥ CNY 200 (d)** → **\\\"No promotion\\\"**  \\n**Default:** **\\\"CNY 20 off\\\"**  \\n\\n**Explanation:**  \\n- **Condition 1 (a):** Prioritizes first-time orders (a) for \\\"Double points,\\\" aligning with examples where a was true and the correct label was \\\"Double points\\\" (e.g., OD04-001, OD04-006).  \\n- **Condition 2 (e AND f):** Ensures \\\"Free shipping\\\" overrides other promotions when store-brand items (e) and weekend placement (f) are true, resolving conflicts like OD04-002.  \\n- **Condition 3 (c AND d):** Applies \\\"No promotion\\\" for app orders (c) with subtotals ≥ CNY 200 (d), validated by OD04-008.  \\n- **Default (\\\"CNY 20 off\\\"):** Covers remaining cases, such as OD04-005 (d true but c false) or OD04-003 (none of the conditions met).  \\n\\n**Uncertainty:**  \\n- **OD04-007** (a and c true) conflicts with the policy, as a alone triggers \\\"Double points\\\" but the correct label was \\\"Free shipping.\\\" This suggests potential overlaps or unobserved interactions (e.g., a and c together).  \\n- **OD04-004** (f true) might require re-evaluating priority if f and e are both true, though the policy prioritizes e AND f over f alone.  \\n\\n**Key Assumptions:**  \\n- The policy adheres to the training evidence, using each fact exactly once across conditions.  \\n- Conflicts like OD04-007 are unresolved but may stem from edge cases not captured in the data.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Double points\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1477,
+        "prompt_tokens": 903,
+        "total_tokens": 2380,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Double points"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q19",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

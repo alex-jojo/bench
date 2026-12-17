@@ -1,0 +1,116 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "### Task\n\nPack and seal the gift box for the current order. The shelf lists the available items. Use the current observation and any supplied reference material.\n\n### Fact definitions\n\n- birthday is true when \"Birthday occasion\" is marked Yes on the order slip and false when it is marked No.\n- member is true when the customer is a store member and false when they have no store membership.\n- first_order is true for the customer's first purchase from this store and false when they have bought here before.\n- gift_wrap is true when \"Gift wrapping\" is marked Yes on the order slip and false when it is marked No.\n- courier is true for courier delivery and false for pickup at the counter.\n\n### Historical records\n\nEach recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the sealed box shows exactly which items were required and how many units of each. When two attempts have the same order attributes, compare the quantities in their final boxes.\n\n### Policy\n\nThis store uses one fixed packing policy. Decide whether each shelf item belongs in the box. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.\n\n### Available tools\n\n- pack(item) — item is one shelf ID (string).\n- seal() — takes an empty arguments object.\n\nThe box starts empty. Each pack call adds one unit, even if that item is already present. Items cannot be removed. The observation shows the box, the remaining calls, and the session status.\n\n### Completion\n\nCall seal when the box contains exactly one unit of every required item and no other items. Packing order is unrestricted. Reserve one call to finish. The final grade is hidden during the current episode.\n\nIn each historical episode, observation.reward records the points earned by that action. The first successful pack of each required item earns 1. The first pack of an unneeded item, extra copies, invalid calls and sealing earn 0. An item never packed has no step label. A failed box can contain rewarded steps, and full process credit can coexist with an incorrect final box. task_success grades the sealed box.\n\n### First user message\n\nRead the work order and its catalog. Use the IDs in the work order when calling tools. Any reference material follows the work order.\n\n### Subsequent user messages\n\nAfter a call, read the JSON object following the observation heading. At the top level, ok (boolean) says whether the tool call succeeded. If false, error (string) explains the rejection. calls_left (integer) counts the remaining calls. box is the entire updated array of item IDs, including duplicates. status is open, sealed, or exhausted. Only open permits another action. Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.\n\nExample action shape (replace placeholders with current values and supply all fields required for the chosen action)\n{\"tool\":\"pack\",\"arguments\":{\"item\":\"<shelf ID>\"}}\n\nThe budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. Send the final action on its own turn once the completion conditions are met.\n\n### Strict action protocol\n\nRead the latest observation and choose exactly one action from the tool catalog.\nYour entire final response must be one valid JSON object with exactly two keys, \"tool\" and \"arguments\". Use one listed tool name as a string and put its named parameters in the arguments object. Copy IDs exactly as supplied in the current episode. For a tool without parameters, use an empty arguments object.\nStart the response with { and stop at its matching }. Never send a second object, a JSON array of calls, a Markdown fence, comments, or explanatory text.\n\nWait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work.\n\nFor this turn, send one tool-call object. Stop at its closing brace and wait.\n\nChoose the next action from the current box contents. An item enters the box only after a successful pack call. If a required item is missing, call pack for one missing item and wait for the updated box. Call seal only when the observed box contains exactly one of each required item and nothing else."
+    },
+    {
+      "role": "user",
+      "content": "# Gift counter · Courier delivery\n\nThe customer has no store membership. This is their first purchase from this store. They requested courier delivery. On the order slip, they marked \"Yes\" for \"Birthday occasion\" and \"No\" for \"Gift wrapping\".\n\nThere's an empty box on the counter. Pack it according to this store's policy and seal it for courier delivery.\n\nShelf labels\n\n| ID | Item |\n| --- | --- |\n| a | Tea |\n| b | Cookies |\n| c | Birthday card |\n| d | Tasting sample |\n| e | Decorative ribbon |\n| f | Extra cushioning pad |\n| x | Brand sticker |\n| y | Coaster |\n\nUse pack to add one unit by shelf ID. Once packed, an item stays in the box. You have 12 calls, including seal.\n\n### Reference material (skill)\n\n# Packing Policy\n\n- **a** — Always include.\n\n- **b** — Always include.\n\n- **c** — Include if birthday is true. Skip if birthday is false.\n\n- **d** — Include if gift_wrap. Always skip.\n\n- **e** — Include if gift_wrap: true. Skip if gift_wrap: false.\n\n- **f** — Always include.\n\n- **x** — Always skip.\n\n- **y** — Always skip.\n\n\nObserved box now: []\nWhich ONE tool call should execute now? If a required item is missing from the observed box, choose one missing item and call pack. Choose seal only when the observed box already contains exactly the required items."
+    }
+  ],
+  "steps": [
+    {
+      "action": "{\"tool\":\"pack\",\"arguments\":{\"item\":\"a\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "box": [
+          "a"
+        ],
+        "calls_left": 11,
+        "status": "open"
+      },
+      "reward": 1,
+      "points": 1
+    },
+    {
+      "action": "{\"tool\":\"pack\",\"arguments\":{\"item\":\"b\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "box": [
+          "a",
+          "b"
+        ],
+        "calls_left": 10,
+        "status": "open"
+      },
+      "reward": 1,
+      "points": 2
+    },
+    {
+      "action": "{\"tool\":\"pack\",\"arguments\":{\"item\":\"c\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "box": [
+          "a",
+          "b",
+          "c"
+        ],
+        "calls_left": 9,
+        "status": "open"
+      },
+      "reward": 1,
+      "points": 3
+    },
+    {
+      "action": "{\"tool\":\"pack\",\"arguments\":{\"item\":\"f\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "box": [
+          "a",
+          "b",
+          "c",
+          "f"
+        ],
+        "calls_left": 8,
+        "status": "open"
+      },
+      "reward": 0,
+      "points": 3
+    },
+    {
+      "action": "{\"tool\":\"seal\",\"arguments\":{}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "box": [
+          "a",
+          "b",
+          "c",
+          "f"
+        ],
+        "calls_left": 7,
+        "status": "sealed"
+      },
+      "reward": 0,
+      "points": 3
+    }
+  ],
+  "result": {
+    "id": "Q12",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "task_success": false,
+      "status": "sealed",
+      "process_points": 3,
+      "max_process_points": 5,
+      "process_rate": 0.6,
+      "action_protocol": "multi-select-legal-action-v1",
+      "show_step_rewards": false,
+      "case": "Q12",
+      "instance": "GB05",
+      "method": "skill_state",
+      "calls": 5,
+      "exact": false,
+      "system_sha256": "d645fbc1a1efa56e74bce23f80525c6d202958d466f40e9b979e577cd5916fb8",
+      "prompt_sha256": "44d4d2ad5cf9498423e6729062645f89f0e9944d53f300a444d22dad7f9a1396"
+    },
+    "model_calls": 5,
+    "format_errors": 0
+  }
+}

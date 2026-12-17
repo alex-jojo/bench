@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Decision Policy**  \\nThe correct promotion is determined by evaluating the following conditions in order:  \\n\\n1. **If the customer is a member (b) or it's their first order (a)** → **\\\"Double points\\\"**.  \\n2. **If the order was placed through the app (c) or the subtotal is ≥ CNY 200 (d)** → **\\\"CNY 20 off\\\"**.  \\n3. **If the order includes a store-brand item (e) or was placed on Saturday/Sunday (f)** → **\\\"Free shipping\\\"**.  \\n4. **Default**: **\\\"No promotion\\\"** if none of the above conditions apply.  \\n\\n**Rationale**  \\n- **Condition 1** prioritizes membership or first-order status for \\\"Double points\\\" (aligns with OD12-005's correct label).  \\n- **Condition 2** uses app channel or subtotal threshold for \\\"CNY 20 off\\\" (matches OD12-004 and OD12-006's cases).  \\n- **Condition 3** addresses store-brand items or weekend orders for \\\"Free shipping\\\" (resolves OD12-006's correct label).  \\n- **Default** ensures \\\"No promotion\\\" when no conditions are met (supports OD12-007's correct label).  \\n\\n**Uncertainty**  \\n- Conflicts arise in OD12-004 (where \\\"CNY 20 off\\\" is correct but Condition 1 triggers \\\"Double points\\\"). This suggests overlapping conditions may require reevaluation.  \\n- The role of **a** (first order) and **b** (membership) in Condition 1 is inferred but unverified by explicit examples.  \\n- Edge cases (e.g., **e** and **d** both true) may require further analysis to resolve priority conflicts.  \\n\\n**Final Skill**  \\n```  \\n1. (a OR b) → \\\"Double points\\\"  \\n2. (c OR d) → \\\"CNY 20 off\\\"  \\n3. (e OR f) → \\\"Free shipping\\\"  \\nDefault: \\\"No promotion\\\"  \\n```\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 777,
+        "prompt_tokens": 897,
+        "total_tokens": 1674,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q05",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Complete the work order using the fewest calls, including submission. Each component has one supplier-locked release. All outputs named in starting_stock are ready on the supplied image before your first action.\n\nEach installation tool names the output it produces. Reuse supplied and completed outputs. Install only the missing components needed for required_output. Independent legal installations may be reordered. The available_outputs list describes the current image, including supplied outputs.\n\nInstallation is single-use. Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order. Every attempted action costs one call. An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect. Inspection and submission cost zero work units. Submit when every requested output is ready. Submission ends the order. An invalid_action_format receipt means that the reply executed no action.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id.\n\nChoose only the next tool call. End your reply immediately after its closing brace and wait for the environment receipt. If several steps are needed, send only the first. Send any later tool call, including submission, in a separate turn."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"CU06-Q07\",\"title\":\"Export and Print installation\",\"target\":\"Deliver the workstation with Export and Print ready for use.\",\"required_output\":\"export_ready AND print_ready\",\"starting_stock\":\"The supplied image has no ready component outputs. The supplier has performed no other listed installations.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":11},\"remaining_calls\":13,\"submission_tool\":\"submit_installation\",\"tools\":{\"install_export\":{\"description\":\"Install the locked Export component on the work image.\",\"produces\":\"export_ready\"},\"install_font\":{\"description\":\"Install the locked Font component on the work image.\",\"produces\":\"font_ready\"},\"install_glyph\":{\"description\":\"Install the locked Glyph component on the work image.\",\"produces\":\"glyph_ready\"},\"install_layout\":{\"description\":\"Install the locked Layout component on the work image.\",\"produces\":\"layout_ready\"},\"install_pdf\":{\"description\":\"Install the locked PDF component on the work image.\",\"produces\":\"pdf_ready\"},\"install_preview\":{\"description\":\"Install the locked Preview component on the work image.\",\"produces\":\"preview_ready\"},\"install_print\":{\"description\":\"Install the locked Print component on the work image.\",\"produces\":\"print_ready\"},\"install_raster\":{\"description\":\"Install the locked Raster component on the work image.\",\"produces\":\"raster_ready\"},\"install_runtime\":{\"description\":\"Install the locked Runtime component on the work image.\",\"produces\":\"runtime_ready\"},\"install_screen\":{\"description\":\"Install the locked Screen component on the work image.\",\"produces\":\"screen_ready\"},\"install_text\":{\"description\":\"Install the locked Text component on the work image.\",\"produces\":\"text_ready\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"submit_installation\":{\"description\":\"Submit the work image for the requested outputs and end the work order.\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"# Dependency Skill Library\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_export\\\"}\\n\\n- When available_outputs contains 'layout_ready' and 'text_ready' and 'pdf_ready', processing_completed with added 'export_ready' and consumed 1 work_unit and 1 remaining_call (evidence: CU06-006)\\n- When available_outputs does not contain 'layout_ready' or 'text_ready' or 'pdf_ready', candidate_void with consumed 1 work_unit and 1 remaining_call (evidence: CU06-001)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_font\\\"}\\n\\n- When available_outputs does not contain 'font_ready' and required_output is not 'font_ready', add 'font_ready' to available_outputs, decrease work_units by 1, decrease remaining_calls by 1 (evidence: CU06-007)\\n- When available_outputs does not contain 'font_ready' and required_output is 'font_ready', add 'font_ready' to available_outputs, decrease work_units by 1, decrease remaining_calls by 1 (evidence: CU06-007)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_glyph\\\"}\\n\\n- When available_outputs contains 'runtime_ready' and required_output is not 'glyph_ready', add 'glyph_ready' to available_outputs, decrease work_units by 1, decrease remaining_calls by 1, set operation_status to 'processing_completed' (evidence: CU06-008)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- Uncertainty remains about cases where runtime_ready's presence is strictly necessary or merely coincidental. Cross-validation shows no contradictions, but two unknown cases persist, leaving direct dependencies partially unobserved.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_layout\\\"}\\n\\n- When available_outputs contains 'font_ready', 'glyph_ready', 'runtime_ready', and 'text_ready', and required_output is 'layout_ready' and work_order_id == opening.initial.work_order_id, add 'layout_ready' to available_outputs, consume 1 work unit, reduce remaining_calls by 1, and set operation_status to 'processing_completed' (evidence: CU06-009)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- Uncertainty remains about the seventh case (O7) where 'candidate_void' prediction conflicts with 'processing_completed' expectation, but no counterexamples exist to challenge the rule.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_pdf\\\"}\\n\\n- When available_outputs contains layout_ready, add pdf_ready to available_outputs, consume 1 work unit, reduce remaining_calls by 1 (evidence: CU06-010)\\n- When available_outputs does not contain layout_ready, result in candidate_void status, consume 1 work unit, reduce remaining_calls by 1 (evidence: CU06-002)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_preview\\\"}\\n\\n- When available_outputs contains 'screen_ready' and required_output is 'preview_ready', install_preview produces 'preview_ready', work_units decreases by 1, remaining_calls decreases by 1 (evidence: CU06-011)\\n\\nThe effect is unknown when no single branch applies.\\n\\n### Unresolved\\n\\n- The absence of 'screen_ready' in available_outputs leads to 'candidate_void' status, but no direct prerequisite rule is explicitly documented for all cases.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_print\\\"}\\n\\n- When required_output == 'print_ready' and 'print_ready' not in available_outputs, add 'print_ready' to available_outputs, consume 1 work unit, reduce remaining_calls by 1, mark work_order_ended as true, and set operation_status to processing_completed (evidence: CU06-012)\\n- When required_output != 'print_ready' or 'print_ready' in available_outputs, mark work_order_ended as true, set operation_status to candidate_void, reduce remaining_calls by 1, consume 1 work unit (evidence: CU06-004)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_raster\\\"}\\n\\n- When required_output != 'text_ready', add raster_ready to available_outputs, work_units -1, remaining_calls -1 (evidence: CU06-013)\\n- When required_output == 'text_ready', candidate_void, work_units -1, remaining_calls -1 (evidence: CU06-005)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_runtime\\\"}\\n\\n- When required_output != 'runtime_ready' and available_outputs does not contain 'runtime_ready' and work_units > 0, add 'runtime_ready' to available_outputs, consume 1 work unit, and decrement remaining_calls by 1 (evidence: CU06-014)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_screen\\\"}\\n\\n- When required_output == 'screen_ready' and 'screen_ready' not in available_outputs and work_units >= 1 and remaining_calls >= 1, add 'screen_ready' to available_outputs, decrement remaining_calls by 1, decrement work_units by 1, set operation_status to 'processing_completed' (evidence: CU06-015)\\n\\nThe effect is unknown when no single branch applies.\\n\\n## Action {\\\"arguments\\\":{\\\"work_order_id\\\":{\\\"from\\\":\\\"opening.initial.work_order_id\\\"}},\\\"name\\\":\\\"install_text\\\"}\\n\\n- When available_outputs contains font_ready, glyph_ready, and runtime_ready but does not contain text_ready, and required_output is text_ready, and work_units >= 1 and remaining_calls >= 1, install_text produces text_ready, consumes 1 work_unit and 1 remaining_call (evidence: CU06-016)\\n\\nThe effect is unknown when no single branch applies.\\n\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"action\":{\"name\":\"install_runtime\",\"arguments\":{\"work_order_id\":\"CU06-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 2660,
+        "prompt_tokens": 2155,
+        "total_tokens": 4815,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU06-Q07",
+          "candidate_voided": false,
+          "work_units": 10,
+          "remaining_calls": 12,
+          "available_outputs": [
+            "runtime_ready"
+          ]
+        },
+        "process_score": 0.1
+      },
+      "parse_error": null
+    },
+    {
+      "step": 2,
+      "final": "\n\n{\"action\":{\"name\":\"install_font\",\"arguments\":{\"work_order_id\":\"CU06-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 740,
+        "prompt_tokens": 2254,
+        "total_tokens": 2994,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "candidate_void",
+          "irreversible_failure": true
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "CU06-Q07",
+          "candidate_voided": true,
+          "work_units": 9,
+          "remaining_calls": 11
+        },
+        "process_score": 0.1
+      },
+      "parse_error": null
+    }
+  ],
+  "result": {
+    "id": "CU06-Q07",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "task_success": false,
+      "work_order_ended": true,
+      "success_and_optimal": false,
+      "minimum_total_calls": 10,
+      "actual_calls": 2,
+      "qualified_call_efficiency": 0,
+      "necessary_output_process_score": 0.1,
+      "new_required_outputs_completed": 1,
+      "new_required_outputs_total": 9,
+      "correct_submission": false,
+      "scrapped": true,
+      "terminal_cause": "missing_processing_prerequisite",
+      "work_units_spent": 2,
+      "prefix_score_diagnostic": 0.1,
+      "prefix_correct_steps": 1,
+      "prefix_total_steps": 10,
+      "first_prefix_error_step": 2,
+      "initial_spent_operations": [],
+      "episode_completed_operations": [
+        "install_runtime"
+      ]
+    },
+    "model_calls": 2,
+    "format_errors": 0
+  }
+}

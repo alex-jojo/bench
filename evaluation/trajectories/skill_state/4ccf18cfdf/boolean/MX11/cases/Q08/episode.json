@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q08\", \"thread_id\": \"mail-balanced-Q08\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Project Specialist\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service is running normally.\\nThe customer has confirmed that their work is blocked and cannot proceed for now.\\nWe have verified that a workaround is available for this request.\\nWe have not agreed on a delivery date or completion deadline for this request.\\n\\nPlease follow up on the usual schedule and acknowledge receipt.\\n\\nYue Lin\\nProject Specialist | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\nThe derived skill uses all six facts exactly once across three conditions and assigns labels P0-P3 uniquely. The conditions prioritize deadlines or executive involvement first, then business impact with no workaround, and finally urgent requests, defaulting to P3 for non-urgent cases.\\n\\n**Skill:**  \\n1. **If** (d OR e OR f) → **P0**  \\n2. **Else if** (b AND c) → **P1**  \\n3. **Else if** a → **P2**  \\n4. **Else** → **P3**  \\n\\n**Explanation:**  \\n- **P0** (most urgent) is triggered by deadlines (d), executives (e), or urgent requests (f), aligning with high-priority scenarios.  \\n- **P1** addresses business impact (b) with no workaround (c), ensuring critical customer issues are prioritized.  \\n- **P2** handles service failures (a), which are severe but not paired with other urgency signals.  \\n- **P3** (least urgent) applies when none of the above conditions are met, ensuring non-urgent cases are resolved last.  \\n\\n**Uncertainty:**  \\n- The rule assumes deadlines (d) and executive involvement (e) override urgent requests (f) in P0, but synthetic data shows conflicting cases (e.g., MX11-007). Further validation is needed for edge cases where e and f coexist without d.  \\n- The absence of a workaround (c) with business impact (b) is explicitly tied to P1, but real-world scenarios with partial impacts may require refinement.  \\n\\nThis skill balances the training evidence while adhering to the constraint of using each fact once.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P3\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 549,
+        "prompt_tokens": 949,
+        "total_tokens": 1498,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P3"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q08",
+        "terminal": true,
+        "label_correct": false,
+        "task_success": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q08",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "prediction": {
+        "email_id": "Q08",
+        "priority": "P3"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

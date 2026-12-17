@@ -1,5 +1,7 @@
 # Held-out evaluation
 
+Browse [all 2,268 SkillState L2 held-out trajectories](trajectories/skill_state/4ccf18cfdf/README.md) from the December 17, 2026 run. Qwen3-4B answered 889 cases correctly across 189 instances (39.20%).
+
 Browse [all 2,304 Qwen One held-out trajectories](trajectories/qwen_one/Ysn8D8XZ/README.md) from the December 17, 2026 evaluation of 192 Qwen3-8B skills with Qwen3-4B.
 
 For rule-based reviews of skill text, see the [skill fidelity prompt and reproducible Sol/Astra inputs](skill_fidelity/README.md).
