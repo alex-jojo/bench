@@ -151,9 +151,9 @@ def load_skill(folder, adapter, instance, *, require_actual=False, expected_prot
     for key in ("refinement_prompt", "refinement_family"):
         if run.get(key) != receipt.get(key):
             raise ValueError(f"Inconsistent SkillRefiner {key} for {instance}")
-    if run.get("refinement_prompt", refinement.UPSTREAM) not in (refinement.PROFILE, refinement.UPSTREAM):
+    if run.get("refinement_prompt", refinement.UPSTREAM) not in (*refinement.INSTANCE_PROFILES, refinement.UPSTREAM):
         raise ValueError(f"Unknown SkillRefiner prompt profile for {instance}")
-    if (run.get("refinement_prompt") == refinement.PROFILE
+    if (run.get("refinement_prompt") in refinement.INSTANCE_PROFILES
             and run.get("refinement_family") != refinement.family_for(adapter, instance)):
         raise ValueError(f"Unexpected SkillRefiner family for {instance}")
     data = inputs(adapter, instance, summary_profile=profile, aligned=protocol in (QWEN_CONTEXT_V4, PROTOCOL))
@@ -197,7 +197,7 @@ class SkillRefiner:
             raise ValueError("Set BENCH_SKILLREFINER_RUNTIME to the runtime configuration JSON")
         self.runtime = json.loads(Path(config).read_bytes())
         self.refinement_prompt = self.runtime.get("refinement_prompt", refinement.PROFILE)
-        if self.refinement_prompt not in (refinement.PROFILE, refinement.UPSTREAM):
+        if self.refinement_prompt not in (*refinement.INSTANCE_PROFILES, refinement.UPSTREAM):
             raise ValueError(f"Unknown SkillRefiner prompt profile: {self.refinement_prompt}")
         self.upstream = Path(self.runtime["upstream"]).resolve()
         self.encoder = None
@@ -222,7 +222,7 @@ class SkillRefiner:
         config.update(instance=instance, model=model.settings.model, revision=REVISION, input_sha256=evidence,
                       protocol=PROTOCOL)
         profiles = {"summary_prompt": single_summary.PROFILE, "refinement_prompt": self.refinement_prompt}
-        if self.refinement_prompt == refinement.PROFILE:
+        if self.refinement_prompt in refinement.INSTANCE_PROFILES:
             profiles["refinement_family"] = refinement.family_for(adapter, instance)
         config.update(profiles)
         save(folder / "run.json", config)

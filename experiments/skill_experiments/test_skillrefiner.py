@@ -60,6 +60,21 @@ class RefinerTest(unittest.TestCase):
                         self.assertIn(part, merged)
                     self.assertNotIn("raw text outside summaries", merged)
                     self.assertNotIn("guess", merged)
+                    self.assertIn("```markdown\nseed\n```", merged)
+                    example = merged.splitlines()[-1]
+                    normalized, status = format_response("merge", example, True, "stop")
+                    self.assertEqual(status, "valid")
+                    self.assertIn("\n# Task\n", json.loads(normalized)["proposed_content"])
+                    old = refinement.InstancePrompts(family, root, profile=refinement.LEGACY_PROFILE)
+                    for name in ("positive", "negative"):
+                        self.assertEqual(getattr(old, name)("seed", 2, 2, "cluster evidence"),
+                                         getattr(prompts, name)("seed", 2, 2, "cluster evidence"))
+                    self.assertEqual(audit, old.audit(2, candidate, "cluster evidence"))
+                    previous = old.merge([candidate], SimpleNamespace(content="seed"), total_traces=2)
+                    self.assertIn('{"proposed_content":"<full revised skill>"', previous)
+                    self.assertNotIn("```markdown", previous)
+                    self.assertEqual(previous.split("Candidate edits")[1].split("in key_observations.")[0],
+                                     merged.split("Candidate edits")[1].split("in key_observations.")[0])
 
     def test_archived_prompts_do_not_install_new_builders(self):
         for config in ({}, {"refinement_prompt": refinement.UPSTREAM}):

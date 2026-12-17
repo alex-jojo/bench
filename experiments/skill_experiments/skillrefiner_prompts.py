@@ -4,8 +4,20 @@ import json
 from unittest.mock import patch
 
 
-PROFILE = "instance_rules_v1"
+LEGACY_PROFILE = "instance_rules_v1"
+PROFILE = "instance_rules_v2"
+INSTANCE_PROFILES = (LEGACY_PROFILE, PROFILE)
 UPSTREAM = "upstream"
+
+# A valid JSON example shows the boundary between the JSON envelope and the Markdown document.
+_MERGE_FORMAT = r"""Return exactly one English JSON object with four unique keys. No comments or outer code fence.
+The value of proposed_content must be a single nonempty JSON string containing the entire revised
+Markdown skill. Start the string with the original YAML front matter including both --- lines.
+Continue with Markdown headings and concrete rules. Never use an object or array for proposed_content.
+Encode line breaks as \n and escape double quotes inside the string as \". Use a number for confidence
+between 0 and 1. Check that the character after "proposed_content": and any spaces is a double quote.
+Example of the format only (replace the example text with the complete skill and evidence)
+{"proposed_content":"---\nname: example\ndescription: Example task\n---\n# Task\n\n## Rules\n- When a condition holds, take the specified action.","rationale":"Brief evidence for the revision.","key_observations":["Trace ID and constraint"],"confidence":0.8}"""
 
 _GUIDANCE = {
     "boolean": (
@@ -53,7 +65,10 @@ def family_for(adapter, instance):
 
 
 class InstancePrompts:
-    def __init__(self, family, summaries):
+    def __init__(self, family, summaries, *, profile=PROFILE):
+        if profile not in INSTANCE_PROFILES:
+            raise ValueError(f"Unknown SkillRefiner prompt profile: {profile}")
+        self.profile = profile
         self.guidance = _GUIDANCE[family]
         self.summaries = summaries
 
@@ -125,11 +140,14 @@ Return one English JSON object. Use a JSON boolean for supported.
             f"{p.reinforce or p.soften}\nEdit: {p.suggested_edit}"
             for p in proposals
         )
-        return f"""Write a complete, self-contained skill for new cases in this instance.
+        current = skill.content
+        if self.profile == PROFILE:
+            current = f"```markdown\n{current}\n```"
+        prompt = f"""Write a complete, self-contained skill for new cases in this instance.
 {self.guidance}
 
 Current skill
-{skill.content}
+{current}
 
 Candidate edits from clusters covering {total_traces} histories
 {edits}
@@ -147,8 +165,11 @@ actions, labels or effects. Explicitly mark any missing branch as unresolved. In
 exceptions, precedence and fallback where applicable. Verify that overlapping conditions yield one
 consistent decision. Keep the public interface and required placeholders. Remove learning instructions,
 generic reminders and references to unavailable histories. Put supporting trace IDs and conflict
-resolutions in key_observations. Return one English JSON object without a Markdown wrapper.
-{{"proposed_content":"<full revised skill>", "rationale":"<brief evidence for changes>", "key_observations":["<trace and constraint>"], "confidence":<number from 0 to 1>}}"""
+resolutions in key_observations."""
+        if self.profile == LEGACY_PROFILE:
+            return prompt + """ Return one English JSON object without a Markdown wrapper.
+{"proposed_content":"<full revised skill>", "rationale":"<brief evidence for changes>", "key_observations":["<trace and constraint>"], "confidence":<number from 0 to 1>}"""
+        return prompt + "\n\n" + _MERGE_FORMAT
 
 
 @contextmanager
@@ -158,12 +179,12 @@ def refinement_prompts(config, output_dir):
     if profile == UPSTREAM:
         yield
         return
-    if profile != PROFILE:
+    if profile not in INSTANCE_PROFILES:
         raise ValueError(f"Unknown SkillRefiner prompt profile: {profile}")
     from skill_refiner.merge import synthesize
     from skill_refiner.propose import polarity
 
-    prompts = InstancePrompts(config["refinement_family"], output_dir / "summaries")
+    prompts = InstancePrompts(config["refinement_family"], output_dir / "summaries", profile=profile)
     with (patch.object(polarity, "_positive_cluster_prompt", prompts.positive),
           patch.object(polarity, "_negative_cluster_prompt", prompts.negative),
           patch.object(polarity, "_verify_prompt", prompts.audit),

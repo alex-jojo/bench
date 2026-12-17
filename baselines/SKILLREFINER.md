@@ -36,7 +36,9 @@ Use distinct output directories for each independent shard. For mail, `--instanc
 
 ## Refinement prompts
 
-New extractions in this checkout use [instance_rules_v1](../experiments/skill_experiments/skillrefiner_prompts.py).
+New extractions in this checkout use [instance_rules_v2](../experiments/skill_experiments/skillrefiner_prompts.py).
+The merge shows the seed as Markdown and gives a valid JSON example with a single escaped Markdown
+string in `proposed_content`. Set `"refinement_prompt": "instance_rules_v1"` for the earlier merge wording.
 The single-history summary stays on `qwen_twenty_evidence_v1`. Embeddings, positive and negative
 partitions, clustering, negative-only verification, JSON fields and the v5 format protocol stay unchanged.
 
