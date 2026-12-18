@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q03\", \"thread_id\": \"mail-balanced-Q03\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Chief Operating Officer\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\\nThe customer has confirmed that their work is proceeding normally and is unaffected.\\nWe have verified that a workaround is available for this request.\\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\\n\\nPlease follow up on the usual schedule and acknowledge receipt.\\n\\nYue Lin\\nChief Operating Officer | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n```markdown\\n## Skill: Determine Email Priority Based on Conditions\\n\\n**Priority Rules:**\\n1. **Condition 1:** If `(a OR b) AND (d OR e OR f)` is true → **P0** (highest urgency).  \\n   - *Example:* Service failure (a), customer impact (b), or deadline (d) with urgent request (f) or executive (e).  \\n2. **Condition 2:** If `(c OR d) AND (e OR f)` is true → **P1** (moderate urgency).  \\n   - *Example:* No workaround (c) or deadline (d) with urgent request (f) or executive (e).  \\n3. **Condition 3:** If `(e OR f)` is true → **P2** (lower urgency).  \\n   - *Example:* Executive (e) or explicit urgent request (f), but no service failure (a), customer impact (b), or deadline (d).  \\n4. **Default:** If none of the above conditions are met → **P3** (lowest urgency).  \\n\\n**Instance-Specific Guidance:**  \\n- **Condition 1** takes precedence over all others. For example, a service failure (a) with a deadline (d) triggers **P0**, overriding even urgent requests (f).  \\n- **Condition 2** applies when there’s no workaround (c) or a deadline (d), combined with urgent requests (f) or executives (e).  \\n- **Condition 3** is used only if no higher-priority conditions are met. For instance, an executive (e) without service failure (a) or deadline (d) triggers **P2**.  \\n- **Unresolved Alternatives:**  \\n  - If **f** (urgent request) and **d** (deadline) co-occur, **Condition 1** overrides **Condition 2**.  \\n  - If **c** (no workaround) and **e** (executive) are true without **d** (deadline), **Condition 2** applies.  \\n  - If **e** (executive) is the only true condition, **P2** is assigned.  \\n\\n**Key Conflicts & Resolutions:**  \\n- **H02:** No workaround (c) and executive (e) → **Condition 2** applies, but the correct label is **P2**, suggesting **Condition 3** might override in some cases.  \\n- **H08:** Executive (e) and urgent request (f) → **Condition 3** triggers **P2**, but feedback rules out **P0**, indicating **Condition 1** might not apply.  \\n- **H18:** Multiple conditions true → **Condition 1** is evaluated first, but feedback rules out **P0**, implying condition-priority mapping may vary.  \\n\\n**Final Decision:**  \\nUse the three ordered conditions to evaluate urgency, with **Condition 1** (service failure + deadline/urgency/executive) as the highest priority. If unresolved conflicts arise, prioritize **Condition 1** over **Condition 2**, and **Condition 2** over **Condition 3**.\\n```\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 978,
+        "prompt_tokens": 1282,
+        "total_tokens": 2260,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q03",
+        "terminal": true,
+        "label_correct": false,
+        "task_success": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q03",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "prediction": {
+        "email_id": "Q03",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

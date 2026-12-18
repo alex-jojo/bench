@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Third-party brands only\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Promotion Selector\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nSelect the correct promotion by evaluating three ordered conditions in sequence. Apply the promotion associated with the first true condition. If all conditions are false, use the default \\\"No promotion\\\".\\n\\n## Possible Strategies\\n1. Check if the order meets the first condition (a = first order)\\n2. If not, check the second condition (e = store-brand item)\\n3. If not, check the third condition (f = weekend order)\\n4. If none are met, apply the default \\\"No promotion\\\"\\n\\n## Retrieved Lessons\\n- **od-od04-h07**: Evaluates conditions in sequence (a → e → f) and applies promotions based on the first true condition.\\n- **od-od04-h19**: For weekend orders (f), checks the subtotal threshold (d) before applying promotions. However, this skill is not used in the current framework's condition order.\\n- **check-subtotal-threshold**: Validates numeric thresholds but is only referenced in condition d, which is not part of the current evaluation sequence.\\n\\n## Execution Checklist\\n1. **Check first order (a)**: \\n   - The customer has 2 prior orders → **false**\\n2. **Check store-brand item (e)**: \\n   - Products are third-party only → **false**\\n3. **Check weekend order (f)**: \\n   - Order placed on Saturday → **true**\\n4. **Apply promotion for first true condition (f)**: \\n   - Based on **od-od04-h07**, weekend orders trigger \\\"Free shipping\\\" promotion\\n5. **Final Decision**: \\\"Free shipping\\\" is applied as it is the first true condition\\n\\n## Cautions\\n- Ensure conditions are evaluated in the exact order: a → e → f.\\n- The subtotal threshold (d) is not checked for condition f in this framework.\\n- \\\"Free shipping\\\" is applied for weekend orders regardless of subtotal, per the current condition mapping.\\n- Default to \\\"No promotion\\\" only if all conditions are false.\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 301,
+        "prompt_tokens": 881,
+        "total_tokens": 1182,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q12",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

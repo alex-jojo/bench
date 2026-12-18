@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 86, \"product_brands\": \"Third-party brands only\", \"order_day\": \"Wednesday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Promotion Evaluation Logic\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nCondition-based Promotion Selection for orders using sequential condition evaluation\\n\\n## Possible Strategies\\n1. Check if order meets \\\"CNY 20 off\\\" criteria (app or subtotal ≥200)\\n2. Check if order meets \\\"Double points\\\" criteria (member, app, store-brand)\\n3. Check if order meets \\\"Free shipping\\\" criteria (Saturday/Sunday)\\n4. Default to \\\"No promotion\\\" if none apply\\n\\n## Retrieved Lessons\\n- Use app (c) or subtotal ≥200 (d) for \\\"CNY 20 off\\\" promotions\\n- Combine member (b), app (c), store-brand (e) for \\\"Double points\\\"\\n- Prioritize subtotal ≥200 (d) for \\\"CNY 20 off\\\" when applicable\\n- Default to \\\"No promotion\\\" only if all conditions fail\\n\\n## Execution Checklist\\n1. Check if order was placed via app (c) or subtotal ≥200 (d):\\n   - If true, apply \\\"CNY 20 off\\\"\\n2. If not, check if customer is member (b), used app (c), and has store-brand (e):\\n   - If true, apply \\\"Double points\\\"\\n3. If not, check if order was placed on Saturday/Sunday (f):\\n   - If true, apply \\\"Free shipping\\\"\\n4. If none apply, default to \\\"No promotion\\\"\\n\\n## Cautions\\n- Conditions must be evaluated in strict order\\n- Default to \\\"No promotion\\\" only if all conditions fail\\n- Verify app (c) is true even if subtotal is below 200\\n- Ensure no other conditions override the first true condition\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 559,
+        "prompt_tokens": 801,
+        "total_tokens": 1360,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q20",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

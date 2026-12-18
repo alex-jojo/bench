@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/src/orders/v1/custom/models/dispatch.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# File Ownership Determination\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nClassify file ownership according to CODEOWNERS policy by evaluating path conditions in priority order.\\n\\n## Possible Strategies\\n1. Check if path matches payments directory (a) or tests directory (b)\\n2. If not, check for generated/v2/models directories (c/d/e)\\n3. If not, check filename suffix (f)\\n4. Default to core team if none match\\n\\n## Retrieved Lessons\\n- Priority order: payments directory > tests directory > generated/v2/models directories > filename suffix\\n- Conditions are evaluated sequentially - earlier conditions override later ones\\n- The filename suffix `.py` only triggers the default if none of the previous conditions are met\\n\\n## Execution Checklist\\n- Split path into components and identify filename\\n- Check if path matches condition a (payments directory directly after `sdk/src/` or `sdk/tests/`)\\n- If not, check if path starts with `sdk/tests/` (condition b)\\n- If neither a nor b apply, scan all directory components for `generated`, `v2`, or `models` (conditions c/d/e)\\n- If none found, check if filename ends with `.py` (condition f)\\n- Default to `@example/core` if all previous conditions fail\\n\\n## Cautions\\n- Conditions must be evaluated in exact priority order\\n- The filename suffix check (f) only applies if all prior conditions fail\\n- Ensure path components are correctly split and analyzed at all depths\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/core\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 6528,
+        "prompt_tokens": 831,
+        "total_tokens": 7359,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/core"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q03",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

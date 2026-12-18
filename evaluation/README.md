@@ -2,7 +2,20 @@
 
 Browse [all 2,268 SkillState L2 held-out trajectories](trajectories/skill_state/4ccf18cfdf/README.md) from the December 17, 2026 run. Qwen3-4B answered 889 cases correctly across 189 instances (39.20%).
 
-Browse [all 2,304 Qwen One held-out trajectories](trajectories/qwen_one/Ysn8D8XZ/README.md) from the December 17, 2026 evaluation of 192 Qwen3-8B skills with Qwen3-4B.
+## Qwen3-8B skill evaluations
+
+Qwen3-4B evaluated four methods on the same 2,304 held-out cases at temperature 0 with hidden feedback. Each method covers 192 instances in 16 environments. The results include all attempts, including format errors.
+
+| Method | Correct | Scored | Planned | Accuracy | Results |
+| --- | ---: | ---: | ---: | ---: | --- |
+| [Qwen One](trajectories/qwen_one/Ysn8D8XZ/README.md) | 650 | 2,304 | 2,304 | 28.21% | [Summary](trajectories/qwen_one/Ysn8D8XZ/summary.json) |
+| [Qwen Twenty](trajectories/qwen_twenty/uzBBTsgQ/README.md) | 748 | 2,304 | 2,304 | 32.47% | [Summary](trajectories/qwen_twenty/uzBBTsgQ/summary.json) |
+| [Qwen Merge20](trajectories/qwen_merge20/uzBBTsgQ/README.md) | 686 | 2,304 | 2,304 | 29.77% | [Summary](trajectories/qwen_merge20/uzBBTsgQ/summary.json) |
+| [SkillPyramid](trajectories/skillpyramid/uzBBTsgQ/README.md) | 662 | 2,304 | 2,304 | 28.73% | [Summary](trajectories/skillpyramid/uzBBTsgQ/summary.json) |
+
+Download [all 9,216 case results](trajectories/qwen3-8b-case-results.csv). Each row identifies the method, task family, instance and case, with a binary correctness score, model call count, format error count and episode path relative to the CSV. A multi-select native trajectory describes the same case as its episode.
+
+## Run an evaluation
 
 For rule-based reviews of skill text, see the [skill fidelity prompt and reproducible Sol/Astra inputs](skill_fidelity/README.md).
 

@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q25\", \"thread_id\": \"mail-balanced-Q25\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Project Specialist\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\\nThe customer has confirmed that their work is blocked and cannot proceed for now.\\nThere is currently no workaround available for this request.\\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\\n\\nPlease follow up on the usual schedule and acknowledge receipt.\\n\\nYue Lin\\nProject Specialist | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n```markdown\\n## Skill: Email Priority Decision Procedure\\n\\n### Conditions and Priority Mapping\\n1. **Condition 1**: `(a OR b OR c)`  \\n   - **Priority**: **P0**  \\n   - **Explanation**: Service failure, customer impact, or no workaround triggers the highest priority.  \\n   - **Unresolved**: Conflicts arise if `f` (urgent request) is true but not included in this condition.  \\n\\n2. **Condition 2**: `(d OR e OR f)`  \\n   - **Priority**: **P1**  \\n   - **Explanation**: Deadline, executive sender, or explicit urgency elevates priority.  \\n   - **Unresolved**: Overlaps with `f` (urgent request) in Condition 1; if `f` is true, it should override Condition 2.  \\n\\n3. **Condition 3**: `(e AND b) OR (d AND c)`  \\n   - **Priority**: **P2**  \\n   - **Explanation**: Executive sender + customer impact or deadline + no workaround triggers mid-priority.  \\n   - **Unresolved**: Conflicts with Condition 2 if `d` or `e` are true.  \\n\\n### Default\\n- **Priority**: **P3** (if all conditions are false).  \\n\\n### Instance-Specific Guidance\\n- **Priority P0** is assigned if **a**, **b**, or **c** is true, even if other conditions (e.g., `f`) are also present.  \\n- **Priority P1** applies if **d**, **e**, or **f** is true, but **P0** takes precedence if Condition 1 is true.  \\n- **Priority P2** is used for combinations like **e + b** or **d + c**, unless Condition 1 or 2 is true.  \\n- **Unresolved Conflicts**:  \\n  - **`f` (urgent request)**: Conflicts with Condition 1 and 2. If `f` is true, it should override Condition 2 but not Condition 1.  \\n  - **`d` (deadline)**: May trigger P1, but overlaps with Condition 3 (e.g., `d + c`).  \\n  - **Executive sender (`e`)**: Overrides P3 but may conflict with Condition 2.  \\n\\n### Example Scenarios\\n- **Email with `a = true`**: → **P0** (service failure).  \\n- **Email with `f = true`**: → **P0** (urgent request).  \\n- **Email with `d = true` and `e = true`**: → **P1** (deadline + executive).  \\n- **Email with `e = true` and `b = true`**: → **P2** (executive + customer impact).  \\n- **Email with `d = true` and `c = true`**: → **P2** (deadline + no workaround).  \\n- **Email with no conditions met**: → **P3** (default).  \\n\\n### Resolved Alternatives\\n- **P0** is the highest priority for critical issues (a, b, c, f).  \\n- **P1** is for deadlines, executives, or urgency (d, e, f) unless overridden.  \\n- **P2** is for specific combinations (e + b, d + c) when lower conditions are false.  \\n- **P3** is the default for non-urgent, non-critical emails.  \\n\\n### Unresolved Alternatives\\n- **`f` (urgent request)**: Should it always override Condition 2 (d, e, f) or only Condition 1 (a, b, c)?  \\n- **`d` (deadline)**: Does it trigger P1 independently or only in combination with other factors?  \\n- **Executive sender (`e`)**: Does it independently trigger P1 or only in specific combinations?  \\n\\n### Final Note\\nThis skill prioritizes critical issues (a, b, c) first, followed by urgency (f), deadlines (d), and executive involvement (e). Conflicts are resolved by the first true condition, with exceptions noted for unresolved ambiguities.  \\n```\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 401,
+        "prompt_tokens": 1517,
+        "total_tokens": 1918,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q25",
+        "terminal": true,
+        "label_correct": false,
+        "task_success": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q25",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "prediction": {
+        "email_id": "Q25",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

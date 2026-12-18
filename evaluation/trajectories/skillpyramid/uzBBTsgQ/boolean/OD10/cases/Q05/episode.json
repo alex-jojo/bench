@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Promotion Selector with Sequential Condition Check\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nSelect the correct promotion from [Double points, CNY 20 off, Free shipping, No promotion] by evaluating order conditions in sequence.\\n\\n## Possible Strategies\\n1. Check if (store-brand item **and** subtotal ≥ CNY 200) → apply \\\"CNY 20 off\\\"\\n2. If not, check if (app order **or** weekend order) → apply \\\"Free shipping\\\"\\n3. If not, check if (member **and** first order) → apply \\\"Double points\\\"\\n4. Default to \\\"No promotion\\\" if all conditions fail\\n\\n## Retrieved Lessons\\n- Use e (store-brand) and d (subtotal ≥200) for \\\"CNY 20 off\\\" (from od-od10-h03)\\n- Prioritize store-brand and subtotal checks before other conditions (from od-od10-h02)\\n- Ensure conditions are evaluated in strict order (from od-od10-h18)\\n\\n## Execution Checklist\\n1. Verify order includes store-brand item (e) and subtotal ≥ CNY 200 (d)\\n   - Both are true (product_brands: \\\"Includes a store-brand item\\\", subtotal: 218)\\n2. Confirm conditions are evaluated in order:\\n   - First: e AND d → \\\"CNY 20 off\\\"\\n   - Second: f (Saturday) → \\\"Free shipping\\\"\\n   - Third: a (first order) AND b (member) → \\\"Double points\\\"\\n3. Default to \\\"No promotion\\\" only if all conditions fail\\n4. Select first true condition's promotion\\n\\n## Cautions\\n- Conditions must be evaluated in the exact order specified\\n- Ensure no overlapping fact usage between conditions\\n- Verify subtotal is calculated before discounts and excludes shipping\\n- Confirm membership status is \\\"Member\\\" for \\\"Double points\\\" eligibility\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 366,
+        "prompt_tokens": 849,
+        "total_tokens": 1215,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q05",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

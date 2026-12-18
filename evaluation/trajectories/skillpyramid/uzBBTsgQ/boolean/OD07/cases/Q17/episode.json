@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Promotion Selection by Order Facts\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nSelect the correct promotion based on the order's facts by evaluating conditions in sequence and applying the first true condition.\\n\\n## Possible Strategies\\nEvaluate the order facts in the specified sequence: first check if the order was placed on Saturday (f), then check the subtotal (d), and finally check for a store-brand item (e). Use the first true condition's promotion. If all are false, default to \\\"No promotion\\\".\\n\\n## Retrieved Lessons\\n- **OD-od07-h09**: If the order is placed on Saturday (f), the promotion is \\\"CNY 20 off\\\".\\n- **OD-od07-h14**: If the order includes a store-brand item (e) and is placed on Saturday (f), the promotion is \\\"Free shipping\\\".\\n- **OD-od07-h19**: If the order is placed on Saturday (f) and the subtotal is ≥ CNY 200 (d), the promotion is \\\"Free shipping\\\".\\n- **OD-od07-h02**: If the subtotal is ≥ CNY 200 (d), the promotion is \\\"CNY 20 off\\\".\\n- **OD-od07-h10**: If the order is the customer's first (a), the promotion is \\\"Double points\\\".\\n\\n## Execution Checklist\\n1. **Check if the order was placed on Saturday (f):**  \\n   - If true, apply \\\"CNY 20 off\\\" (from OD-od07-h09).  \\n   - If false, proceed to the next condition.\\n\\n2. **Check if the subtotal is ≥ CNY 200 (d):**  \\n   - If true, apply \\\"CNY 20 off\\\" (from OD-od07-h02).  \\n   - If false, proceed to the next condition.\\n\\n3. **Check if the order includes a store-brand item (e):**  \\n   - If true, apply \\\"Free shipping\\\" (from OD-od07-h14).  \\n   - If false, default to \\\"No promotion\\\".\\n\\n## Cautions\\n- **Condition Order Matters:** The promotion is determined by the first true condition in the sequence (f → d → e).  \\n- **Saturday (f) Conflicts:** If f is true, it may trigger \\\"CNY 20 off\\\" or \\\"Free shipping\\\" depending on other conditions.  \\n- **Default Rule:** If all conditions are false, use \\\"No promotion\\\" as the default.  \\n- **Ambiguity in Mapping:** The exact mapping of conditions to promotions may require further data, but the examples guide the selection.  \\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 2431,
+        "prompt_tokens": 1035,
+        "total_tokens": 3466,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q17",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

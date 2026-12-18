@@ -1,0 +1,53 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one complete email and choose its priority under the current organization's policy. P0 is the most urgent priority and P3 is the least urgent.\n\nShared Public Task Structure\na = The email reports a service failure.\nb = The customer's business is affected.\nc = No workaround is available.\nd = The email states a deadline for completing the work. Any stated deadline counts, however near or far.\ne = The sender is an executive.\nf = The sender explicitly asks for urgent or immediate action. A request to follow the usual schedule makes f false, even if a deadline is near or the customer's work is blocked.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, or (X AND Y) OR Z. AND takes precedence over OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"P0\", \"P1\", \"P2\", \"P3\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"email\": {\"id\": \"Q27\", \"thread_id\": \"mail-balanced-Q27\", \"received_at\": \"2026-11-09T09:00:00+08:00\", \"from\": {\"name\": \"Yue Lin\", \"role\": \"Chief Operating Officer\", \"email\": \"yue.lin@yunzhou.example\"}, \"to\": [\"ops-desk@yunzhou.example\"], \"subject\": \"Update on our joint work\", \"body\": \"Hello everyone,\\n\\nOur technical team has confirmed that the internal processing service has failed and has not yet recovered.\\nThe customer has confirmed that their work is blocked and cannot proceed for now.\\nThere is currently no workaround available for this request.\\nBoth parties have agreed that delivery must be completed by 09:00 on November 10.\\n\\nPlease follow up on the usual schedule and acknowledge receipt.\\n\\nYue Lin\\nChief Operating Officer | Yunzhou Technology\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n```markdown\\n## Skill: Priority Determination Based on Email Content\\n\\n**Conditions in Order:**\\n1. **(a AND b) OR c** → If true, **P0** (Service failure, customer impact, or no workaround).  \\n2. **d** → If true, **P1** (Deadline).  \\n3. **e OR f** → If true, **P2** (Executive sender or urgent request).  \\n**Default**: **P3** (No critical factors).  \\n\\n**Instance-Specific Guidance:**  \\n- **P0** takes precedence for service failures (a) or no workaround (c), even if deadlines (d) or urgency (f) are present.  \\n- **P1** applies to deadlines (d) if earlier conditions are false.  \\n- **P2** is for executives (e) or explicit urgency (f), but **P0** overrides **P2** if (a AND b) OR c is true.  \\n- **P3** is the fallback if none of the above apply.  \\n\\n**Unresolved Alternatives:**  \\n- **Urgent requests (f)** may sometimes map to **P0** (e.g., H03), but this conflicts with the current condition-to-priority mapping. Further clarification is needed.  \\n- **Executive senders (e)** might influence priority independently, but **P0** or **P1** takes precedence if other conditions are met.  \\n- **Deadlines (d)** could be interpreted differently (e.g., non-urgent vs. critical), but the policy treats all stated deadlines as **P1**.  \\n\\n**Example Application:**  \\n- If an email reports a service failure (a) and customer impact (b), **P0** is assigned.  \\n- If a deadline (d) is present without (a AND b) OR c, **P1** is assigned.  \\n- If an executive (e) or urgent request (f) is present and no earlier conditions are met, **P2** is assigned.  \\n- If none of the above apply, **P3** is the default.  \\n```\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"P0\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 468,
+        "prompt_tokens": 1061,
+        "total_tokens": 1529,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "P0"
+      },
+      "parse_error": null,
+      "observation": {
+        "recorded": true,
+        "email_id": "Q27",
+        "terminal": true,
+        "label_correct": false,
+        "task_success": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q27",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "prediction": {
+        "email_id": "Q27",
+        "priority": "P0"
+      },
+      "termination_reason": "submitted"
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

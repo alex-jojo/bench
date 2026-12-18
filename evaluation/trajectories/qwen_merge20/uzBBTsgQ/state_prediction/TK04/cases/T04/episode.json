@@ -1,0 +1,38 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "You are given the current water levels (\"before\") and a specified valve (\"action\"). Only the specified valve opens, exactly once. The other two valves remain inactive. Predict the resulting levels of all four tanks.\n\nThe four water levels are nonnegative integers in [A, B, C, D] order with no upper limit. V1 is assigned to tanks A and B, V2 to B and C, and V3 to C and D. Compare the assigned tanks before opening the valve. Use HIGH when the left level exceeds the right, EQUAL when they match, and LOW when the left level is smaller.\n\nWithin this instance, each valve has a fixed four-tank change for each comparison case. Opening a valve can change any tank's level by -1, 0, or +1. All changes from that opening happen together. If a resulting level is below zero, set it to zero.\n\nA recorded attempt earns 1 for reaching its goal and 0 for exhausting its budget. Both outcomes provide transition evidence.\n\nIf histories are provided, compare the states before and after recorded actions to infer the applicable rule. If a skill is provided, use it to identify the applicable rule. With no reference material, use the public task description and the current state to make your best prediction.\n\n1. Identify the specified valve.\n2. Determine comparison_case from the original before state.\n3. Identify the change vector for that valve and comparison case. If a rule table is provided, read delta = rules[action][comparison_case].\n4. Use that same vector for all four coordinates in [A, B, C, D] order.\n5. Apply all four updates simultaneously using next_state[i] = max(0, before[i] + delta[i]).\n\nReturn exactly one JSON object with the single key \"next_state\". Its value must be a list of four integers in [A, B, C, D] order."
+    },
+    {
+      "role": "user",
+      "content": "{\"id\":\"T04\",\"instance_id\":\"TK04\",\"before\":[9,5,8,1],\"action\":\"V2\",\"reference_context\":{\"kind\":\"skill\",\"content\":\"\\n\\n# Valve Delta Rules for Comparison Cases (TK04)\\n\\n## Application Procedure\\n\\n1. **Identify the specified valve** (V1, V2, V3) and its assigned tanks.  \\n   - V1: A and B  \\n   - V2: B and C  \\n   - V3: C and D  \\n\\n2. **Determine the comparison case** between the valve's assigned tanks:  \\n   - **HIGH**: Left tank level > Right tank level  \\n   - **EQUAL**: Left tank level = Right tank level  \\n   - **LOW**: Left tank level < Right tank level  \\n\\n3. **Apply the corresponding delta vector** from the rules below. All four tanks (A, B, C, D) are updated simultaneously.  \\n\\n4. **Clamp all levels to zero** if negative after applying deltas.  \\n\\n---\\n\\n## Supported Rules\\n\\n### **Valve V1 (A & B)**  \\n- **HIGH (A > B):** `[+1, 0, -1, +1]`  \\n  - *Example:* A=10, B=6 → A↑1, C↓1, D↑1 (A=11, B=6, C=5, D=7).  \\n- **EQUAL (A = B):** `[-1, 0, +1, 0]`  \\n  - *Example:* A=4, B=4 → A↓1, C↑1 (A=3, B=4, C=6).  \\n- **LOW (A < B):** `[0, +1, 0, 0]`  \\n  - *Example:* A=5, B=6 → B↑1 (A=5, B=7).  \\n\\n### **Valve V2 (B & C)**  \\n- **HIGH (B > C):** `[+1, -1, +1, 0]`  \\n  - *Example:* B=7, C=2 → A↑1, B↓1, C↑1 (A=10, B=6, C=3).  \\n- **EQUAL (B = C):** `[0, +1, +1, 0]`  \\n  - *Example:* B=5, C=5 → B↑1, C↑1 (B=6, C=6).  \\n- **LOW (B < C):** `[0, 0, 0, +1]`  \\n  - *Example:* B=2, C=3 → D↑1 (D=4).  \\n\\n### **Valve V3 (C & D)**  \\n- **HIGH (C > D):** `[0, -1, 0, +1]`  \\n  - *Example:* C=8, D=5 → B↓1, D↑1 (B=4, D=6).  \\n- **EQUAL (C = D):** `[0, 0, 0, +1]`  \\n  - *Example:* C=5, D=5 → D↑1 (D=6).  \\n- **LOW (C < D):** `[+1, 0, +1, -1]`  \\n  - *Example:* C=2, D=3 → A↑1, C↑1, D↓1 (A=8, C=3, D=2).  \\n\\n---\\n\\n## Unresolved Cases\\n\\n- **V1 EQUAL/LOW**: No data to confirm deltas for these cases.  \\n- **V2 HIGH/EQUAL**: V2 EQUAL is confirmed; V2 HIGH is supported by multiple sources.  \\n- **V3 HIGH/EQUAL**: V3 HIGH and EQUAL are supported; V3 LOW is confirmed.  \\n- **General Ambiguity**: Some deltas affect non-connected tanks (e.g., V2 HIGH impacts A). This behavior is consistent across sources but not explicitly explained.  \\n\\n---\\n\\n## Notes\\n\\n- **Delta Vectors**: All changes are applied simultaneously to all four tanks, even if the valve connects only two.  \\n- **Clamping**: Levels are set to zero if negative after applying deltas.  \\n- **Validation**: Rules are derived from observed examples in the trajectory. Unresolved cases may behave differently.  \\n- **Limitations**: This skill applies only to the tested cases. New scenarios (e.g., V1 HIGH) require further validation.  \\n\\n--- \\n\\n## Example Workflow\\n\\n**Before State**: [A=10, B=6, C=5, D=4]  \\n**Valve**: V1 (A & B)  \\n**Comparison**: A=10 > B=6 → **HIGH**  \\n**Delta**: `[+1, 0, -1, +1]`  \\n**After State**:  \\n- A = max(0, 10 + 1) = **11**  \\n- B = max(0, 6 + 0) = **6**  \\n- C = max(0, 5 - 1) = **4**  \\n- D = max(0, 4 + 1) = **5**  \\n**Result**: [11, 6, 4, 5]  \\n\\n--- \\n\\nThis skill synthesizes tested rules while explicitly noting unresolved cases, ensuring consistency with observed data and providing actionable guidance for new tasks.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\n  \"next_state\": [9, 5, 8, 2]\n}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 596,
+        "prompt_tokens": 1680,
+        "total_tokens": 2276,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      }
+    }
+  ],
+  "result": {
+    "id": "T04",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "format_valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

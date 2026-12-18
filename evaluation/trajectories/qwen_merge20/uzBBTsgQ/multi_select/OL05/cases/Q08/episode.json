@@ -1,0 +1,118 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "### Task\n\nPrepare and submit the onboarding letter for the employee in the work order. The catalog lists the available sections and their fields. Use the current observation and any supplied reference material.\n\n### Fact definitions\n\n- cohort_training is true when the employee will attend cohort training and false when they will not attend.\n- company_equipment is true when the company will issue equipment to the employee and false when it will issue none.\n- cross_city_move is true when the employee is moving from another city and false when they are staying in the same city.\n- support_requested is true when the employee has requested relocation support and false when they have made no such request.\n- normally_remote is true when the employee usually works remotely and false when they usually work on site.\n\n### Historical records\n\nEach recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the final draft gives the exact set of required sections. When two attempts use the same work order, compare their section IDs.\n\n### Policy\n\nThis company uses one fixed policy for including sections. Decide whether each catalog section belongs in the letter. The reference sheet supplies values for all sections, including those that do not apply. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.\n\n### Available tools\n\n- add_section(section) — section is one catalog ID (string).\n- submit() — takes an empty arguments object.\n\nThe draft starts empty. For each add_section call, supply only the section ID. The system copies its fields from the current work order. Each valid call appends one copy. There is no edit or remove action. If ok is false, the draft is unchanged.\n\n### Completion\n\nCall submit when the draft contains exactly one copy of every required section. Section order is unrestricted. An extra or duplicate section earns zero credit. Reserve one call to finish. The final grade is hidden during the current episode.\n\nIn each historical episode, observation.reward is 1 when the first copy of a required section is added. An unneeded section, a duplicate, a rejected call and submission earn 0. A rejected call leaves the draft unchanged, so a later valid first copy can earn 1. A section never added has no step label. A failed letter can contain rewarded steps. task_success grades the complete letter.\n\n### First user message\n\nRead the work order and its catalog. Use the IDs in the work order when calling tools. Any reference material follows the work order.\n\n### Subsequent user messages\n\nAfter a call, read the JSON object following the observation heading. At the top level, ok (boolean) says whether the tool call succeeded. If false, error (string) explains the rejection. calls_left (integer) counts the remaining calls. draft is the complete updated array in append order. Each entry contains a section ID under section and a fields object with the strings written for that section. status is open, submitted, or exhausted. Only open permits another action. Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.\n\nExample action shape (replace placeholders with current values and supply all fields required for the chosen action)\n{\"tool\":\"add_section\",\"arguments\":{\"section\":\"<section ID>\"}}\n\nThe budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. Send the final action on its own turn once the completion conditions are met.\n\n### Strict action protocol\n\nRead the latest observation and choose exactly one action from the tool catalog.\nYour entire final response must be one valid JSON object with exactly two keys, \"tool\" and \"arguments\". Use one listed tool name as a string and put its named parameters in the arguments object. Copy IDs exactly as supplied in the current episode. For a tool without parameters, use an empty arguments object.\nStart the response with { and stop at its matching }. Never send a second object, a JSON array of calls, a Markdown fence, comments, or explanatory text.\n\nWait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work.\n\nFor this turn, send one tool-call object. Stop at its closing brace and wait."
+    },
+    {
+      "role": "user",
+      "content": "# People Operations · Welcome letter request Q08\n\nPlease prepare the welcome letter for our new Design Assistant, who starts on 2027-03-01. They're staying in the same city and have requested relocation support. They'll usually work on site and we won't issue company equipment. They won't be attending cohort training.\n\nThe draft is empty. Use company OL05's policy to decide which sections belong in the letter. The mail-merge sheet has an entry for every available template. For each section you use, the system copies its field names and values automatically.\n\n| Section ID | Template | Mail-merge fields and values |\n| --- | --- | --- |\n| a | Appointment | position = Design Assistant · start_date = 2027-03-01 |\n| b | Onboarding contact | contact_name = Casey Moss · contact_email = casey.moss@example.org |\n| c | Training schedule | training_session = TR-3633 · training_date = 2027-03-04 |\n| d | Equipment handover | handover_method = desk pickup · handover_date = 2027-02-27 |\n| e | Relocation support | relocation_contact = Jo Vale · relocation_deadline = 2027-03-08 |\n| f | Remote access | access_slot = 2027-03-01 11:00 UTC |\n| x | Referral award | referral_code = REF-6884 |\n| y | Anniversary benefit | benefit_name = book voucher |\n\nUse add_section to append each required section once. When the letter is complete, file it with submit. You have 12 calls, including submission.\n\n### Reference material (skill)\n\n\n\n```markdown\n# Onboarding Section Selection Skill\n\n## Application Procedure\n1. Add **a (Appointment)** first (always required).\n2. Check the five facts and add sections based on the following rules:\n   - **c (Training schedule)** if `cohort_training` is true.\n   - **d (Equipment handover)** if `company_equipment` is false.\n   - **e (Relocation support)** if `support_requested` is true.\n   - **f (Remote access)** if `normally_remote` is false.\n3. Submit after adding all required sections.\n\n## Conditional Rules\n- **a (Appointment)** is always required.\n- **c (Training schedule)** is required when `cohort_training` is true.\n- **d (Equipment handover)** is required when `company_equipment` is false.\n- **e (Relocation support)** is required when `support_requested` is true.\n- **f (Remote access)** is required when `normally_remote` is false.\n\n## Unresolved Cases\n- **x (Referral award)** and **y (Anniversary benefit)** were added in the trajectory but lack explicit policy conditions. Their inclusion may depend on untested factors (e.g., employee start date, role-specific policies) or could be defaults. The evidence does not rule out alternative explanations for their inclusion.\n\n## Notes\n- Conflicts between rules (e.g., `company_equipment` true/false for d, `normally_remote` true/false for f) are resolved based on the observed instance's fact values.\n- Sections **x** and **y** are not tied to any stated conditions and remain unresolved.\n```"
+    }
+  ],
+  "steps": [
+    {
+      "action": "{\"tool\":\"add_section\",\"arguments\":{\"section\":\"a\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a"
+        ],
+        "status": "open",
+        "calls_left": 11
+      },
+      "reward": 1,
+      "points": 1
+    },
+    {
+      "action": "{\"tool\":\"add_section\",\"arguments\":{\"section\":\"d\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a",
+          "d"
+        ],
+        "status": "open",
+        "calls_left": 10
+      },
+      "reward": 1,
+      "points": 2
+    },
+    {
+      "action": "{\"tool\":\"add_section\",\"arguments\":{\"section\":\"e\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a",
+          "d",
+          "e"
+        ],
+        "status": "open",
+        "calls_left": 9
+      },
+      "reward": 1,
+      "points": 3
+    },
+    {
+      "action": "{\"tool\":\"add_section\",\"arguments\":{\"section\":\"f\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a",
+          "d",
+          "e",
+          "f"
+        ],
+        "status": "open",
+        "calls_left": 8
+      },
+      "reward": 1,
+      "points": 4
+    },
+    {
+      "action": "{\"tool\":\"submit\",\"arguments\":{}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "draft": [
+          "a",
+          "d",
+          "e",
+          "f"
+        ],
+        "status": "submitted",
+        "calls_left": 7
+      },
+      "reward": 0,
+      "points": 4
+    }
+  ],
+  "result": {
+    "id": "Q08",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "selection_exact": false,
+      "task_success": false,
+      "partial_score": 0.5714285714285714,
+      "duplicate": [],
+      "process_points": 4,
+      "max_process_points": 7,
+      "process_rate": 0.5714285714285714,
+      "action_protocol": "multi-select-legal-action-v1",
+      "show_step_rewards": false,
+      "case": "Q08",
+      "instance": "OL05",
+      "method": "qwen_merge20",
+      "calls": 5,
+      "exact": false,
+      "system_sha256": "7abfa33e60a33844a06e0e6bec1b387c41c649963fee4bf8e3df8d3c5287d176",
+      "prompt_sha256": "d06dbbce6a7f4c3c58b8b7d4103d1ea3e07eb225e555dd375c590174573321d1"
+    },
+    "model_calls": 5,
+    "format_errors": 0
+  }
+}

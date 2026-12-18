@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Regular customer\", \"order_channel\": \"Website\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"# Promotion Evaluation Logic\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nSelects the correct promotion from the available options based on the order's conditions and default rules.\\n\\n## Possible Strategies\\nEvaluate the three ordered conditions in sequence. If any condition is met, apply the corresponding promotion. If none are met, use the default \\\"No promotion\\\".\\n\\n## Retrieved Lessons\\n- **OD-od02-h12**: Applies \\\"Free shipping\\\" if the order includes a store-brand item (e) or was placed on a weekend (f). These conditions are evaluated first.\\n- **OD-od02-h18**: Uses conditions a (first order), d (subtotal ≥200), and e (store-brand item) to determine promotions. However, this is secondary to conditions involving e or f.\\n- **Promotion-CNY20off-Conditions**: Evaluates conditions (a AND c), (b OR d), (e OR f). This is relevant when conditions involving e or f are true.\\n\\n## Execution Checklist\\n1. **Check for store-brand item (e) or weekend placement (f)**:\\n   - If either is true, apply **\\\"Free shipping\\\"** (per OD-od02-h12).\\n2. **If no conditions above are met**:\\n   - Evaluate the next condition: **first order (a)**. If true, apply **\\\"Double points\\\"** (per OD-od02-h19).\\n   - If false, check **subtotal ≥200 (d)**. If true, apply **\\\"CNY 20 off\\\"** (per Promotion-CNY20off-Conditions).\\n   - If all conditions fail, default to **\\\"No promotion\\\"**.\\n\\n## Cautions\\n- **Conditions are evaluated in strict order**: Earlier conditions override later ones.\\n- **\\\"Free shipping\\\" takes precedence** if e or f is true, even if other conditions like a or d are also met.\\n- **Membership status (b) and order channel (c)** affect eligibility for certain promotions but are not directly tied to the default rule.\\n- **Feedback validation** is critical: If \\\"Free shipping\\\" is ruled out by feedback, reassess conditions in order.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Free shipping\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 425,
+        "prompt_tokens": 897,
+        "total_tokens": 1322,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Free shipping"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q29",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

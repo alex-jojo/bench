@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 0, \"membership_status\": \"Member\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Wednesday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Skill:**  \\nEvaluate conditions in the following priority order:  \\n1. **a (first order)** → \\\"Double points\\\"  \\n2. **b (membership)** → \\\"Double points\\\"  \\n3. **c (app)** → \\\"Double points\\\"  \\n4. **d (subtotal ≥ CNY 200)** → \\\"CNY 20 off\\\"  \\n5. **e (store-brand item)** → \\\"CNY 20 off\\\"  \\n6. **f (Saturday/Sunday)** → \\\"Free shipping\\\"  \\n7. Default: \\\"No promotion\\\"  \\n\\n**Instance-Specific Guidance:**  \\n- **Priority of Conditions:** The order above ensures \\\"Double points\\\" is triggered by first-time orders, membership, or app usage. Subtotal and store-brand items trigger \\\"CNY 20 off\\\", while weekends trigger \\\"Free shipping\\\".  \\n- **Conflicts:**  \\n  - **H19** (d true → \\\"Double points\\\") contradicts the \\\"CNY 20 off\\\" mapping for d. This may indicate an exception or a scenario where other conditions override d.  \\n  - **H03** (d and e true → \\\"CNY 20 off\\\") aligns with the d/e priority.  \\n- **Unresolved Alternatives:**  \\n  - If d is true and no higher-priority conditions (a/b/c) are met, \\\"CNY 20 off\\\" applies.  \\n  - If d is true and higher-priority conditions (a/b/c) are also met, the higher-priority condition takes precedence.  \\n  - \\\"Free shipping\\\" is only triggered if f is true and no higher-priority conditions are met.  \\n\\n**Label Mapping:**  \\n- **Double points** for a, b, or c.  \\n- **CNY 20 off** for d or e.  \\n- **Free shipping** for f.  \\n- **No promotion** if all conditions are false.  \\n\\n**Example Application:**  \\n- If a customer is a first-time member (a and b true), \\\"Double points\\\" applies.  \\n- If a customer uses the app (c true) and no higher-priority conditions, \\\"Double points\\\" applies.  \\n- If a customer has a subtotal ≥ CNY 200 (d true) and no higher-priority conditions, \\\"CNY 20 off\\\" applies.  \\n- If a customer orders on a weekend (f true) and no higher-priority conditions, \\\"Free shipping\\\" applies.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"Double points\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 496,
+        "prompt_tokens": 975,
+        "total_tokens": 1471,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "Double points"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q14",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

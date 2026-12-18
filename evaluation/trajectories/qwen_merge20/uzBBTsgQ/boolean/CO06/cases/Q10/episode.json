@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/payments/v2/custom/models/refund.test.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n```markdown\\n## Merged Skill\\n\\n**Decision Procedure:**\\n\\n1. **Check for Condition `a` (payments directory):**  \\n   If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (i.e., the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`), the team is **@example/payments**. This overrides all other conditions.  \\n   *Example:* `sdk/tests/payments/v2/generated/models/refund.test.ts` → `@example/payments`.\\n\\n2. **Check for Condition `b` (tests directory):**  \\n   If the path starts with `sdk/tests/` but does **not** satisfy condition `a`, the team is **@example/quality**.  \\n   *Example:* `sdk/tests/orders/v1/test_dispatch.py` → `@example/quality`.\\n\\n3. **Check for Condition `c/d/e` (generated, v2, models):**  \\n   If any directory component is `generated`, `v2`, or `models`, the team is **@example/core**. This overrides condition `b` but not condition `a`.  \\n   *Example:* `sdk/src/orders/v2/generated/models/dispatch.py` → `@example/core`.\\n\\n4. **Check for Condition `f` (filename ends with `.py`):**  \\n   If none of the above apply and the filename ends with `.py`, the team is **@example/sdk-tooling**.  \\n   *Example:* `sdk/src/models/refund.py` → `@example/sdk-tooling`.\\n\\n5. **Default:**  \\n   If none of the above apply, the team is **@example/core**.  \\n\\n---\\n\\n**Unresolved Conflicts and Guidance:**\\n\\n- **Condition `a` Mapping:**  \\n  While most sources (H01, H06, H13, H16) map condition `a` to `@example/payments`, H19 suggests it might map to `@example/core`. This discrepancy remains unresolved and requires further validation. Prioritize `@example/payments` unless explicit feedback contradicts it.\\n\\n- **Condition `c/d/e` Mapping:**  \\n  Some sources (H02, H03) map `generated` to `@example/sdk-tooling`, while others (H18, H20) map it to `@example/core`. This conflict is unresolved. The skill prioritizes `@example/core` for `generated`, `v2`, or `models` directories unless overridden by condition `a`.\\n\\n- **Condition `b` Mapping:**  \\n  H04 and H17 map `sdk/tests/` to `@example/quality`, while H07 and H08 suggest `@example/core`. This is unresolved, but the skill defaults to `@example/quality` for condition `b` unless condition `a` applies.\\n\\n- **Condition `f` (`.py` files):**  \\n  The `.py` filename (condition `f`) is treated as a secondary condition, mapping to `@example/sdk-tooling` only if no prior conditions apply. This aligns with H05 and H18 but may require refinement.\\n\\n**Instance-Specific Guidance:**  \\n- **Prioritize `a` over all other conditions.**  \\n- **Use `c/d/e` as a secondary check for `@example/core`.**  \\n- **Treat `sdk/tests/` paths as `@example/quality` unless `a` applies.**  \\n- **Default to `@example/core` if no conditions match.**  \\n```\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 520,
+        "prompt_tokens": 1300,
+        "total_tokens": 1820,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q10",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

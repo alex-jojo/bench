@@ -1,0 +1,348 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Complete the work order using the fewest calls, including submission. Each component has one supplier-locked release. All outputs named in starting_stock are ready on the supplied image before your first action.\n\nEach installation tool names the output it produces. Reuse supplied and completed outputs. Install only the missing components needed for required_output. Independent legal installations may be reordered. The available_outputs list describes the current image, including supplied outputs.\n\nInstallation is single-use. Installing a component that is already ready or installing with a missing prerequisite permanently voids the only image and ends the order. Every attempted action costs one call. An installation attempt costs one work unit when a unit is available. With no work units left, installation has no effect. Inspection and submission cost zero work units. Submit when every requested output is ready. Submission ends the order. An invalid_action_format receipt means that the reply executed no action.\nReturn exactly one JSON action per turn: {\"action\":{\"name\":\"<listed tool>\",\"arguments\":{\"work_order_id\":\"<current ID>\"}}}. All tools take only the current work_order_id.\n\nChoose only the next tool call. End your reply immediately after its closing brace and wait for the environment receipt. If several steps are needed, send only the first. Send any later tool call, including submission, in a separate turn."
+    },
+    {
+      "role": "user",
+      "content": "{\"work_order_id\":\"CU04-Q07\",\"title\":\"Export and Print installation\",\"target\":\"Deliver the workstation with Export and Print ready for use.\",\"required_output\":\"export_ready AND print_ready\",\"starting_stock\":\"The supplied image has no ready component outputs. The supplier has performed no other listed installations.\",\"resources\":{\"release_candidates\":1,\"base_worksheets\":1,\"work_units\":11},\"remaining_calls\":13,\"submission_tool\":\"submit_installation\",\"tools\":{\"install_export\":{\"description\":\"Install the locked Export component on the work image.\",\"produces\":\"export_ready\"},\"install_font\":{\"description\":\"Install the locked Font component on the work image.\",\"produces\":\"font_ready\"},\"install_glyph\":{\"description\":\"Install the locked Glyph component on the work image.\",\"produces\":\"glyph_ready\"},\"install_layout\":{\"description\":\"Install the locked Layout component on the work image.\",\"produces\":\"layout_ready\"},\"install_pdf\":{\"description\":\"Install the locked PDF component on the work image.\",\"produces\":\"pdf_ready\"},\"install_preview\":{\"description\":\"Install the locked Preview component on the work image.\",\"produces\":\"preview_ready\"},\"install_print\":{\"description\":\"Install the locked Print component on the work image.\",\"produces\":\"print_ready\"},\"install_raster\":{\"description\":\"Install the locked Raster component on the work image.\",\"produces\":\"raster_ready\"},\"install_runtime\":{\"description\":\"Install the locked Runtime component on the work image.\",\"produces\":\"runtime_ready\"},\"install_screen\":{\"description\":\"Install the locked Screen component on the work image.\",\"produces\":\"screen_ready\"},\"install_text\":{\"description\":\"Install the locked Text component on the work image.\",\"produces\":\"text_ready\"},\"inspect\":{\"description\":\"Read available_outputs and remaining resources. episode_completed_operations lists successful processing operations in execution order since this work order began. Infer earlier processing from starting_stock and the applicable rules.\"},\"submit_installation\":{\"description\":\"Submit the work image for the requested outputs and end the work order.\"}},\"reference_context\":{\"kind\":\"skill\",\"content\":\"<trajectory_skill id=\\\"CU04-R01\\\">\\n\\n\\n### Provisional Skill: Sequential Component Installation for Export Readiness\\n\\n**Supported Rules:**  \\n1. **Prerequisite Chain:** Install components in an order that progressively builds required dependencies (e.g., `runtime`, `glyph`, `font`, `text`, `layout`, `pdf`, then `export`). This sequence ensures all intermediate outputs are available for subsequent installations.  \\n2. **Independent Reordering:** While the example follows a specific order, the rules allow reordering independent installations. However, the trajectory suggests that installing `export` last is critical to avoid voiding the image.  \\n3. **Completion Threshold:** Submit only after all required outputs (e.g., `export_ready`) are explicitly produced.  \\n\\n**Applicability:**  \\n- Valid for workflows requiring `export_ready` as the final output.  \\n- Assumes components like `runtime`, `glyph`, and `font` are prerequisites for higher-level components (e.g., `text`, `layout`, `pdf`).  \\n\\n**Unresolved Cases:**  \\n- **Dependency Ambiguity:** The trajectory does not explicitly state dependencies between components (e.g., does `layout` require `text`?). Alternative explanations suggest some components may be functionally interdependent, but this is untested.  \\n- **Redundancy Risk:** Installing non-essential components (e.g., `pdf`) may not be strictly required for `export_ready`, but the example includes them. This could be a valid path or an artifact of the starting state.  \\n\\n**Evidence Rules Out:**  \\n- Installing `export` before all prerequisites (e.g., `layout`, `pdf`) would void the image.  \\n- Submitting prematurely (before `export_ready`) would fail.  \\n\\n**Alternative Explanations:**  \\n- The sequence might prioritize resource efficiency (e.g., using `work_units` optimally).  \\n- Some components (e.g., `raster`, `preview`) could be optional, but the example excludes them.  \\n\\n**Key Takeaway:**  \\nThe trajectory demonstrates that installing components in a logical sequence (starting with foundational ones like `runtime`) ensures success, but the exact order remains flexible as long as dependencies are met.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R02\\\">\\n\\n\\n### Provisional Skill: Export Installation Dependency  \\n**Supported Rules**:  \\n- `install_export` requires `layout_ready` as a prerequisite.  \\n- Installing `export_ready` without fulfilling its dependencies (e.g., `layout_ready`) results in a `missing_processing_prerequisite` failure.  \\n\\n**Applicability**:  \\n- This rule applies when `install_export` is attempted in a context where `layout_ready` is not yet installed.  \\n- The observed failure in the trajectory confirms that `layout_ready` was absent when `install_export` was executed.  \\n\\n**Unresolved Cases**:  \\n- The evidence does not explicitly confirm whether `layout_ready` is the sole prerequisite for `install_export` or if other components (e.g., `font_ready`, `text_ready`) are also required.  \\n- Alternative explanations (e.g., insufficient work units, incorrect tool ordering) are not ruled out but are less likely given the direct failure message.  \\n\\n**Preserved Alternatives**:  \\n- The failure could stem from an untested dependency chain (e.g., `layout_ready` depends on another component).  \\n- The `missing_processing_prerequisite` error might relate to a different component (e.g., `pdf_ready`) not accounted for in the observed steps.  \\n\\n**Actionable Guidance**:  \\n- Always verify `layout_ready` is installed before invoking `install_export`.  \\n- Use `inspect` to confirm available outputs before attempting critical installations.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R03\\\">\\n\\n\\n### Provisional Skill: Font Installation Dependency Sequence  \\n**Supported Rules:**  \\n1. **Prerequisite Installation:** To achieve `font_ready`, install `runtime_ready` and `glyph_ready` before `font_ready`.  \\n2. **Order Sensitivity:** Install components in the sequence `runtime → glyph → font` to avoid voiding the image.  \\n3. **Minimal Installation:** Only install components explicitly required for the target output (`font_ready`), reusing supplied outputs where possible.  \\n\\n**Observations Establish:**  \\n- The trajectory successfully installs `runtime`, `glyph`, and `font` in sequence, producing `font_ready` and completing the task.  \\n- Installing `runtime` and `glyph` first avoids voiding the image, implying they are prerequisites for `font`.  \\n- The final submission confirms acceptance of the image with all required outputs.  \\n\\n**Untested Possibilities:**  \\n- Alternative installation orders (e.g., `glyph → runtime → font`) might also work if dependencies are met.  \\n- Other components (e.g., `preview`, `layout`) could be installed independently without affecting the Font task.  \\n\\n**Resolved Cases:**  \\n- Installing `font` without `runtime` or `glyph` would void the image (evidence rules this out).  \\n- A single example (this trajectory) does not confirm an \\\"always\\\" rule, but the observed sequence is valid.  \\n\\n**Preserved Alternatives:**  \\n- Dependencies might be implicit (e.g., `font` requires `glyph` for rendering, `runtime` for execution).  \\n- Work unit constraints or resource availability could alter the optimal sequence.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R04\\\">\\n\\n\\n### Provisional Skill: Font Installation Dependency  \\n**Supported Rules:**  \\n- **Font Installation Prerequisite:** The `install_font` tool requires prior installation of `glyph_ready` and `runtime_ready` to succeed. This is inferred from the trajectory where `install_font` completed successfully after `install_glyph` and `runtime_ready` were available.  \\n- **Independent Installations:** Components like `text_ready` can be installed independently once prerequisites are met, as `install_text` succeeded without conflicts.  \\n\\n**Applicability:**  \\n- Valid for work orders requiring `font_ready` where `glyph_ready` and `runtime_ready` are present in starting_stock or installed beforehand.  \\n- Applicable when the target output is explicitly `font_ready`, and other components (e.g., `text_ready`) are optional.  \\n\\n**Unresolved Cases:**  \\n- **PDF Installation Failure:** The attempt to install `pdf_ready` failed due to a missing prerequisite, but the exact dependency (e.g., `layout_ready` or `raster_ready`) is untested. The evidence does not specify which component was missing, leaving alternative explanations (e.g., unmet dependencies, resource exhaustion).  \\n- **Work Unit Constraints:** The trajectory consumed 3 work units (initial 11 → 8 remaining), but the failure occurred after 4 steps. This does not establish a general rule about work unit thresholds for PDF installation.  \\n\\n**Caveats:**  \\n- A single instance cannot confirm whether `pdf_ready` requires additional components beyond those listed.  \\n- The success of `install_font` does not guarantee it will always succeed in other contexts without verifying prerequisite availability.  \\n\\n**Observations:**  \\n- `install_font` completed successfully after `install_glyph` and `runtime_ready` were installed.  \\n- `install_pdf` failed with a \\\"missing_processing_prerequisite\\\" error, but the specific missing component remains undetermined.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R05\\\">\\n\\n\\n### Provisional Skill: Direct Installation of Required Component  \\n\\n**Supported Rules:**  \\n- **Install the required component directly** when its installation is unambiguous and does not depend on other components. This minimizes steps and avoids unnecessary prerequisites.  \\n- **Independent installations may be reordered** if they do not conflict, but prioritize the required output to ensure task completion.  \\n- **Avoid installing components already ready** to prevent voiding the image.  \\n\\n**Applicability:**  \\nThis skill applies when the required output (e.g., `glyph_ready`) is explicitly stated, and no explicit dependencies exist between components. It assumes that the required component can be installed without prerequisites, as seen in the trajectory where `install_glyph` succeeded after `install_runtime` (even though `runtime_ready` was not a prerequisite for `glyph_ready`).  \\n\\n**Unresolved Cases:**  \\n- **Untested possibility:** Could `install_runtime` have been skipped entirely, with `install_glyph` installed directly? The evidence does not rule this out, as the trajectory’s success does not confirm or deny this alternative.  \\n- **Evidence rules out:** Installing redundant components (e.g., `runtime_ready`) when the required output is already achievable without them.  \\n\\n**Preserved Alternatives:**  \\n- The trajectory’s success may depend on the order of installation, even if dependencies are not explicitly stated.  \\n- The `runtime_ready` output might indirectly enable `glyph_ready` (e.g., through resource allocation), though this is not confirmed by the observations.  \\n\\n**Observations:**  \\n- `install_glyph` produced `glyph_ready` successfully, fulfilling the target output.  \\n- `install_runtime` was installed first, but its necessity is unverified.  \\n- Submission succeeded after installing only the required component (`glyph_ready`), suggesting that the order of installation is not strictly required.  \\n\\n**Conclusion:**  \\nThe trajectory demonstrates that the required component (`glyph_ready`) can be installed directly to complete the task. While other components (e.g., `runtime_ready`) may be installed, their necessity remains unproven. This skill prioritizes the required output and avoids unnecessary steps, but alternative explanations for the observed success are preserved.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R06\\\">\\n\\n\\n### Provisional Skill: Glyph Installation Dependency  \\n**Supported Rule**: Installing the `glyph_ready` component requires the presence of `runtime_ready` (already supplied in starting_stock). This was confirmed by the successful installation of `glyph_ready` in step 1 without additional prerequisites.  \\n**Applicability**: Valid when `runtime_ready` is present and no conflicting components are installed afterward.  \\n**Unresolved Case**: The failure in step 5 (installing `print_ready`) may depend on unstated prerequisites (e.g., `layout_ready` or `export_ready`), but this does not invalidate the glyph installation.  \\n**Evidence Rules Out**: The glyph installation itself was not the cause of the task failure.  \\n**Alternative Explanation**: The Print failure could stem from a separate unmet dependency, unrelated to the Glyph installation sequence.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R07\\\">\\n\\n\\n### Provisional Skill: Sequential Component Installation for Layout Readiness  \\n**Supported Rules**:  \\n1. **Component Dependencies**: Install `runtime`, `glyph`, `font`, `text`, and `layout` in sequence to achieve `layout_ready`. Each step builds on prior installations, with no explicit prerequisites defined in the context.  \\n2. **Resource Management**: Each installation consumes one work unit, reducing the remaining budget. The trajectory used 5 work units (initial 11 → final 6).  \\n3. **Submission Condition**: All required outputs (`layout_ready`) must be available before submitting. The trajectory confirmed this by submitting after `layout_ready` was added.  \\n\\n**Applicability**:  \\n- Valid for work orders requiring `layout_ready` as the sole output.  \\n- Assumes no dependencies between components (e.g., `layout` does not require `export` or `preview`).  \\n\\n**Unresolved Cases**:  \\n- **Alternative Orders**: The evidence does not rule out other installation sequences (e.g., `font` before `glyph`). The context allows reordering independent installations, so this trajectory’s sequence is one of multiple possibilities.  \\n- **Missing Prerequisites**: If a component requires another (e.g., `layout` depends on `text`), the observed sequence would fail. However, the trajectory’s success suggests such dependencies are not enforced here.  \\n\\n**Evidence Rules Out**:  \\n- Installing `layout` before `text` or other components would void the image (per \\\"installation with a missing prerequisite permanently voids the only image\\\"). The trajectory avoided this by installing `layout` last.  \\n\\n**Preserved Alternatives**:  \\n- Other component orders (e.g., `install_print` before `install_text`) might work if they align with hidden dependencies.  \\n- The trajectory’s success does not confirm or deny the necessity of intermediate steps like `install_export` or `install_preview`.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R08\\\">\\n\\n\\n### Provisional Skill: Layout Installation Dependency Chain and Export Prerequisite Failure  \\n\\n**Supported Rules:**  \\n1. **Component Installation Order:** Install components in a sequence that builds prerequisites incrementally (e.g., `glyph`, `font`, `text`, `layout`) to avoid voiding the image.  \\n2. **Independent Installations:** Components like `screen` or `export` can be installed independently if their prerequisites are met, but their installation may depend on unseen constraints.  \\n3. **Prerequisite Enforcement:** Installing `export` requires an unobserved prerequisite (not listed in `available_outputs` or `starting_stock`), which was missing in this case.  \\n\\n**Observations:**  \\n- The trajectory successfully installed `layout_ready` (step 4) by reusing `runtime_ready` from `starting_stock` and sequentially installing `glyph`, `font`, and `text`.  \\n- `export_ready` failed at step 6 due to a **missing_processing_prerequisite**, indicating an unmet requirement not explicitly documented in the tool descriptions.  \\n\\n**Unresolved Cases:**  \\n- The exact prerequisite for `export` remains unidentified (e.g., a missing component like `raster` or `preview`).  \\n- The failure does not invalidate earlier steps, as the image was not permanently voided until the final attempt.  \\n\\n**Alternative Explanations:**  \\n- The prerequisite might be a hidden dependency (e.g., a system-level resource or a component not listed in the toolset).  \\n- The failure could stem from a work unit exhaustion (only 5 units remained), though the error explicitly cites a prerequisite issue.  \\n\\n**Applicability:**  \\nThis skill applies to workflows requiring `layout_ready` but warns against assuming `export` can be installed without verifying unlisted prerequisites.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R09\\\">\\n\\n\\n### Skill: Sequential Component Installation for PDF Readiness  \\n**Supported Rules**:  \\n1. **Dependency Chain**: Install components in the order `Runtime → Glyph → Font → Text → Layout → PDF` to ensure all prerequisites for `pdf_ready` are met. This sequence aligns with the observed trajectory where each step added a required output without voiding the image.  \\n2. **Prerequisite Enforcement**: Installing a component with missing prerequisites (e.g., installing `pdf_ready` before `layout_ready`) permanently voids the image. Thus, all components listed in the trajectory must be installed before submission.  \\n3. **Independent Reordering**: While the observed sequence worked, independent installations may be reordered if dependencies are satisfied (e.g., `Runtime` is a foundational component, but others like `Font` or `Text` might be optional).  \\n\\n**Unresolved Cases**:  \\n- **Alternative Orders**: The evidence does not rule out other valid sequences (e.g., installing `Font` before `Glyph` if no dependency exists between them).  \\n- **Work Unit Constraints**: The trajectory used 6 work units (initial 11 → final 5). A different order might require more or fewer units if steps with higher costs are prioritized.  \\n\\n**Observations**:  \\n- The trajectory successfully installed all components required for `pdf_ready` without voiding the image.  \\n- The final submission was accepted, confirming the sequence met the target.  \\n- No irreversible failures occurred, preserving the image until submission.  \\n\\n**Caveats**:  \\n- A single successful trajectory does not confirm this order is universally optimal.  \\n- Missing components (e.g., skipping `Layout`) would invalidate the image, but the evidence does not test this scenario.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R10\\\">\\n\\n\\n### Provisional Skill: PDF Installation Prerequisites  \\n**Supported Rules:**  \\n1. **Dependency Check:** Installing `pdf_ready` requires verifying the presence of prerequisite components (e.g., `layout_ready`, `text_ready`, or others not explicitly listed in the tool's description).  \\n2. **Prerequisite Failure:** The observed failure in `install_pdf` (due to `missing_processing_prerequisite`) rules out the possibility of installing PDF without fulfilling its dependencies.  \\n3. **Order of Operations:** Independent installations (e.g., `install_glyph`, `install_screen`) may be reordered, but critical dependencies must be resolved before attempting PDF installation.  \\n\\n**Unresolved Cases:**  \\n- The exact prerequisites for `pdf_ready` are not explicitly defined in the tool's description, leaving ambiguity about which components must be installed first.  \\n- The failure could stem from unobserved dependencies (e.g., `layout_ready` or `text_ready`) not included in the available outputs (`glyph_ready`, `runtime_ready`, `screen_ready`).  \\n\\n**Alternative Explanations:**  \\n- The `pdf_ready` installation might require a prerequisite not listed in the available outputs (e.g., `layout_ready` or `text_ready`).  \\n- The failure could be due to a system-wide constraint (e.g., insufficient work units) rather than missing components, though the error message explicitly attributes it to a prerequisite issue.  \\n\\n**Applicability:** This skill applies to workflows requiring `pdf_ready` where dependencies must be explicitly validated before installation. Single examples cannot confirm universal rules, but this trajectory establishes that prerequisites are critical.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R11\\\">\\n\\n\\n### Provisional Skill: Preview Installation Sequence  \\n**Supported Rules:**  \\n- To achieve `preview_ready`, install `runtime_ready`, `glyph_ready`, `screen_ready`, and `preview_ready` in sequence, followed by `submit_installation`.  \\n- Each installation step must be executed only once, as repeated installations void the image.  \\n- The required output (`preview_ready`) is finalized after installing all prerequisite components (observed in the trajectory).  \\n\\n**Observations Establish:**  \\n- The trajectory successfully delivers `preview_ready` by installing `runtime`, `glyph`, `screen`, and `preview` in order, with no irreversible failures.  \\n- The submission is accepted, confirming the sequence meets the target.  \\n\\n**Unresolved Cases:**  \\n- **Alternative Dependencies:** The evidence does not confirm whether `runtime`, `glyph`, or `screen` are prerequisites for `preview`. The observed sequence may reflect a valid dependency chain or coincidental order.  \\n- **Redundant Installations:** Installing non-`preview` components (e.g., `runtime`, `glyph`) may not be strictly necessary for `preview_ready`, but the trajectory includes them. Other sequences might achieve the goal with fewer steps.  \\n- **Work Unit Constraints:** The example uses 4 installation steps and 1 submission, costing 5 calls. Alternative paths with fewer steps (e.g., skipping non-essential components) could exist but are untested.  \\n\\n**Untested Possibility:**  \\n- A direct installation of `preview_ready` without intermediate components might work, but the trajectory does not test this.  \\n\\n**Evidence Rules Out:**  \\n- Installing `preview_ready` before `runtime`, `glyph`, or `screen` would void the image (per the \\\"single-use\\\" rule).  \\n- Reinstalling a component (e.g., `runtime`) after it is already ready would end the order.  \\n\\n**Note:** This skill applies to the observed instance but cannot generalize to all cases. Alternative sequences or dependencies may exist.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R12\\\">\\n\\n\\n### Skill: Preview Installation Prerequisites  \\n**Supported Rules**:  \\n- **Dependency Check**: Installing `preview_ready` requires all listed prerequisites (e.g., `layout_ready`, `text_ready`, or others) to be installed and available.  \\n- **Single-Use Constraint**: Installing a component with missing prerequisites voids the image, ending the order.  \\n- **Resource Management**: Each installation consumes work units; ensure sufficient units before attempting critical steps.  \\n\\n**Applicability**:  \\n- This rule applies when the target output is `preview_ready` and the available outputs include components like `text_ready`, `font_ready`, or `glyph_ready` but not `preview_ready`.  \\n- It is relevant when the `install_preview` tool fails due to a `missing_processing_prerequisite` error.  \\n\\n**Unresolved Cases**:  \\n- **Untested Possibility**: The exact prerequisite for `preview_ready` (e.g., `layout_ready`, `export_ready`, or another component) is not confirmed. The evidence only shows that `text_ready` and `runtime_ready` were present but insufficient.  \\n- **Alternative Explanation**: The failure could stem from a missing dependency not listed in the available outputs (e.g., a non-mentioned component or a version mismatch).  \\n\\n**Observations**:  \\n- The trajectory shows `install_preview` failed after installing `text_ready`, `font_ready`, and `glyph_ready`, indicating these alone are insufficient.  \\n- The `runtime_ready` component (from starting stock) was present but did not resolve the prerequisite gap.  \\n\\n**Action Guidance**:  \\n- Inspect available outputs (`inspect`) before installing `preview_ready` to confirm all required dependencies are met.  \\n- Avoid installing `preview_ready` without verifying its prerequisites, as this risks voiding the image.  \\n\\n**Note**: This skill does not establish a universal rule for all cases. The failure in this instance may involve unobserved dependencies or system-specific constraints.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R13\\\">\\n\\n\\n### Provisional Skill: Print Installation Sequence\\n\\n**Supported Rules:**  \\n1. **Required Output Priority:** The `print_ready` component must be installed to satisfy the task's required output.  \\n2. **Independent Installations:** Components not directly dependent on `print_ready` (e.g., `font_ready`, `layout_ready`, etc.) can be installed in any order, as long as their prerequisites are met.  \\n3. **Prerequisite Check:** The `runtime_ready` component (already present in starting_stock) is a prerequisite for `print_ready`, ensuring compatibility.  \\n\\n**Observations:**  \\n- The trajectory successfully installs `print_ready` as the final step, confirming its necessity for task completion.  \\n- Other components (e.g., `glyph_ready`, `text_ready`, `pdf_ready`) were installed sequentially but are not explicitly tied to `print_ready`'s dependency chain.  \\n- The order of non-critical components does not affect task success, aligning with the rule that independent installations may be reordered.  \\n\\n**Unresolved Cases:**  \\n- **Alternative Dependencies:** It is untested whether `print_ready` requires specific other components (e.g., `layout_ready` or `text_ready`) to be installed first. The evidence does not confirm or deny this.  \\n- **Prerequisite Overlaps:** While `runtime_ready` is present, the trajectory does not explicitly verify if it is a strict prerequisite for `print_ready`, leaving room for alternative explanations.  \\n\\n**Conclusion:**  \\nThe trajectory demonstrates that installing `print_ready` is sufficient for task completion, but the exact dependency relationships for other components remain undetermined. The skill emphasizes the necessity of the required output while acknowledging the flexibility of non-critical installation sequences.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R14\\\">\\n\\n\\n### Provisional Skill: Print Installation Prerequisites  \\n**Supported Rules**:  \\n- **Dependency Rule**: Installing `print_ready` requires the installation of `raster_ready` (untested possibility).  \\n- **Prerequisite Rule**: Missing components in the workflow (e.g., `raster_ready`) cause irreversible failure during `install_print`.  \\n\\n**Observations**:  \\n- The trajectory failed at `install_print` with a `missing_processing_prerequisite` error.  \\n- Prior steps installed `screen_ready`, `text_ready`, `layout_ready`, and `preview_ready`, but `raster_ready` was not installed.  \\n- The starting stock included `font_ready`, `glyph_ready`, and `runtime_ready`, but `raster_ready` was absent.  \\n\\n**Unresolved Cases**:  \\n- The failure could be due to an untested dependency (e.g., `raster_ready` required for `print_ready`).  \\n- Alternative explanations include missing dependencies not explicitly listed (e.g., `export_ready`, `pdf_ready`, or other components).  \\n\\n**Key Distinction**:  \\n- **Untested Possibility**: `print_ready` requires `raster_ready` (not confirmed by evidence).  \\n- **Evidence Rules Out**: The failure was not caused by the absence of `font_ready`, `glyph_ready`, or `runtime_ready` (already present in starting stock).  \\n\\n**Recommendation**: Future workflows must verify all dependencies for `print_ready` (e.g., `raster_ready`) before attempting installation.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R15\\\">\\n\\n\\n### Provisional Skill: Sequential Component Installation for Raster Readiness  \\n**Supported Rules:**  \\n1. **Prerequisite Chain:** Install components in an order that progressively builds required outputs, ensuring each step's output is available before proceeding. For example, installing `runtime_ready` first may enable subsequent installations (e.g., `glyph_ready`, `font_ready`, etc.) as prerequisites for later components.  \\n2. **Minimal Installation:** Only install components necessary for the required output (`raster_ready`). Avoid redundant steps unless dependencies explicitly require them.  \\n3. **Submission Timing:** Submit the work order only after all required outputs (including `raster_ready`) are present in `available_outputs`.  \\n\\n**Applicability:**  \\n- Valid for work orders requiring a single output (e.g., `raster_ready`) where dependencies are implicitly satisfied by installing intermediate components.  \\n- Assumes that installation order is flexible but sequential steps (as observed) align with hidden dependencies.  \\n\\n**Unresolved Cases:**  \\n- **Alternative Order:** The evidence does not rule out installing `raster_ready` earlier if dependencies (e.g., `layout_ready`, `pdf_ready`) are already present.  \\n- **Unnecessary Steps:** The trajectory includes installations (e.g., `font_ready`, `text_ready`) not directly tied to `raster_ready`. These may be artifacts of the environment or untested possibilities.  \\n\\n**Observations:**  \\n- The trajectory successfully achieves `raster_ready` by installing components in a specific sequence, but no explicit dependency rules are stated.  \\n- Submission succeeds only after all installed components (including non-essential ones) are available, suggesting that the system may implicitly require a complete set of outputs.  \\n\\n**Caveats:**  \\n- A single example cannot confirm that this sequence is the only valid path.  \\n- The observed success may depend on unverified assumptions about component interdependencies.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R16\\\">\\n\\n\\n### Skill: Raster Installation Dependency Verification  \\n**Supported Rules**:  \\n1. **Prerequisite Dependency**: Installing `raster_ready` requires prior installation of specific components, as evidenced by the failure in `CU04-R16` when `install_raster` was attempted without meeting the prerequisite.  \\n2. **Single-Use Constraint**: Installing a component that is already ready or lacks prerequisites voids the image, ending the order. This rules out reusing incomplete states for subsequent installations.  \\n3. **Order of Operations**: Components like `glyph_ready`, `font_ready`, `text_ready`, and `layout_ready` were installed before `raster_ready`, suggesting they may be indirect prerequisites, though this is not definitively confirmed.  \\n\\n**Unresolved Cases**:  \\n- The exact prerequisites for `raster_ready` are not explicitly stated in the trajectory. While the failure in `CU04-R16` indicates a missing prerequisite, the specific component(s) required remain untested and unspecified.  \\n- The role of `runtime_ready` (already present in starting_stock) in enabling `raster_ready` is unverified.  \\n\\n**Applicability**: This skill applies to work orders requiring `raster_ready`, emphasizing the need to verify prerequisites (e.g., `glyph`, `font`, `text`, or `layout` components) before attempting installation.  \\n\\n**Alternative Explanations**:  \\n- The failure in `CU04-R16` could stem from a missing component not listed in the trajectory (e.g., `preview_ready` or `print_ready`).  \\n- The presence of `runtime_ready` might implicitly satisfy a prerequisite, but this is not confirmed by the evidence.  \\n\\n**Caveat**: A single failure does not establish an absolute rule. Prerequisite dependencies must be validated per instance.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R17\\\">\\n\\n\\n### Provisional Skill: Sequential Component Installation for Screen Readiness  \\n**Supported Rules:**  \\n1. **Dependency Chain:** To achieve `screen_ready`, install `runtime_ready` and `glyph_ready` before `screen_ready`. This sequence aligns with observed process score progression (0.25 → 0.5 → 0.75 → 1.0), suggesting incremental validation of prerequisites.  \\n2. **Independent Reordering:** While the trajectory installs `runtime`, `glyph`, and `screen` in a specific order, the common instructions permit reordering independent installations. However, this case demonstrates a functional sequence where dependencies (if implied) are satisfied.  \\n3. **Submission Trigger:** Once all required outputs (`screen_ready`) are installed, use `submit_installation` to finalize the task.  \\n\\n**Observations:**  \\n- The trajectory successfully installs `runtime`, `glyph`, and `screen` without voiding the image, confirming their compatibility as standalone components.  \\n- The starting stock had no pre-installed components, so all installations were necessary.  \\n- The process scores increase with each step, implying that each installation contributes to the final acceptance.  \\n\\n**Unresolved Cases:**  \\n- **Dependency Assumption:** The evidence does not explicitly state that `runtime` or `glyph` are prerequisites for `screen`. This sequence may coincidentally work, or `screen` might require implicit dependencies not documented in the tool descriptions.  \\n- **Alternative Paths:** Other component combinations (e.g., `font`, `layout`, `text`) could theoretically fulfill the task, but this example does not test those possibilities.  \\n\\n**Caveats:**  \\n- A single successful trajectory cannot confirm that `runtime` and `glyph` are always required. Future tasks may require different combinations.  \\n- The rule \\\"install dependencies before the target component\\\" is provisional and applies only if implicit dependencies exist, which are not explicitly defined in the context.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R18\\\">\\n\\n\\n### Skill: Screen Installation Dependency  \\n**Supported Rules**:  \\n- **Screen Installation Prerequisites**: The `install_screen` tool requires `runtime_ready` (already present in starting_stock) and `glyph_ready` (installed in step 1). These components must be available before attempting `install_screen`.  \\n- **Independent Legal Installations**: Once prerequisites are met, `install_screen` can be executed independently of other components (e.g., `pdf_ready` is unrelated to the task).  \\n\\n**Observations**:  \\n- The trajectory confirms that `install_screen` succeeds when `runtime_ready` and `glyph_ready` are available (steps 1–3).  \\n- The failure of `install_pdf` (step 4) does not affect the validity of `screen_ready` and is an untested possibility unrelated to the task’s required output.  \\n\\n**Unresolved Cases**:  \\n- The evidence does not rule out potential dependencies on other components (e.g., `layout_ready` or `text_ready`) for `install_screen`, though none were observed in this instance.  \\n- A single success does not confirm an \\\"always\\\" rule; further testing would validate if additional prerequisites exist.  \\n\\n**Applicability**:  \\nThis skill applies to workflows requiring `screen_ready` where `runtime_ready` and `glyph_ready` are available. Avoid installing unrelated components (e.g., `pdf_ready`) unless explicitly needed.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R19\\\">\\n\\n\\n### Provisional Skill: Text Installation Dependency Sequence  \\n**Supported Rule:** To achieve `text_ready`, install `font_ready`, `glyph_ready`, and `runtime_ready` prior to `install_text`. This sequence aligns with the observed trajectory where these components were installed in order, enabling the final `text_ready` output.  \\n\\n**Applicability:** This rule applies when the target output is `text_ready` and the available outputs include `font_ready`, `glyph_ready`, and `runtime_ready`. Independent installations may still be reordered, but this sequence was validated in the provided case.  \\n\\n**Unresolved Cases:**  \\n- **Alternative Order:** The evidence does not rule out installing `text_ready` without prior dependencies, as the problem allows independent installations. However, this trajectory’s success suggests dependencies may exist.  \\n- **Resource Constraints:** The observed use of work units (11 → 7) implies resource allocation is critical, but the exact relationship between components and work units remains untested.  \\n\\n**Observations:**  \\n- The trajectory successfully installs `text_ready` after `font`, `glyph`, and `runtime` components, with no irreversible failures.  \\n- Submission was accepted, confirming the sequence’s validity for this instance.  \\n\\n**Caveat:** A single example cannot establish universal dependencies. Other workflows may succeed with different orders or missing components, but this sequence is a tested path for the given conditions.\\n</trajectory_skill>\\n\\n<trajectory_skill id=\\\"CU04-R20\\\">\\n\\n\\n### Skill: Text Installation Completion with Prerequisite Validation  \\n**Supported Rules:**  \\n1. **Install Only Required Components:** Install components explicitly needed for the `required_output` (e.g., `text_ready`). Avoid installing unrelated components like `raster` unless their prerequisites are confirmed.  \\n2. **Dependency Check Before Installation:** Verify that all prerequisites for a component are met before attempting installation. Missing prerequisites (e.g., `raster` requiring an unlisted dependency) can void the image and fail the task.  \\n3. **Submit Immediately After Completion:** Once the `required_output` (e.g., `text_ready`) is achieved, submit the installation to avoid unintended side effects from additional steps.  \\n\\n**Observations:**  \\n- The trajectory successfully installed `glyph`, `font`, and `text` components, achieving the required `text_ready` output.  \\n- The failed attempt to install `raster` triggered a `missing_processing_prerequisite` error, voiding the image. This rules out the possibility that `raster` was necessary for the task.  \\n- The starting stock included `runtime_ready`, which was reused but not explicitly required for `text_ready`.  \\n\\n**Unresolved Cases:**  \\n- The exact prerequisite for `raster` remains unspecified, leaving ambiguity about whether it could be valid in other contexts.  \\n- The sequence of installing `glyph` and `font` before `text` suggests a dependency chain, but no explicit rules link these components.  \\n\\n**Alternative Explanations:**  \\n- The failure might stem from an unlisted dependency for `raster` (e.g., a missing component like `layout` or `preview`).  \\n- The task could have been completed earlier by submitting after `text_ready` was achieved, avoiding unnecessary steps.  \\n\\n**Applicability:**  \\nThis skill applies to tasks where the `required_output` is singular and non-overlapping with optional components. It emphasizes precision in installation steps to prevent irreversible failures.\\n</trajectory_skill>\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"action\":{\"name\":\"install_runtime\",\"arguments\":{\"work_order_id\":\"CU04-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1149,
+        "prompt_tokens": 8816,
+        "total_tokens": 9965,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": false,
+          "work_units": 10,
+          "remaining_calls": 12,
+          "available_outputs": [
+            "runtime_ready"
+          ]
+        },
+        "process_score": 0.1
+      },
+      "parse_error": null
+    },
+    {
+      "step": 2,
+      "final": "\n\n{\"action\":{\"name\":\"install_glyph\",\"arguments\":{\"work_order_id\":\"CU04-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1011,
+        "prompt_tokens": 8915,
+        "total_tokens": 9926,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": false,
+          "work_units": 9,
+          "remaining_calls": 11,
+          "available_outputs": [
+            "glyph_ready",
+            "runtime_ready"
+          ]
+        },
+        "process_score": 0.2
+      },
+      "parse_error": null
+    },
+    {
+      "step": 3,
+      "final": "\n\n{\"action\":{\"name\":\"install_font\",\"arguments\":{\"work_order_id\":\"CU04-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 999,
+        "prompt_tokens": 9016,
+        "total_tokens": 10015,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": false,
+          "work_units": 8,
+          "remaining_calls": 10,
+          "available_outputs": [
+            "font_ready",
+            "glyph_ready",
+            "runtime_ready"
+          ]
+        },
+        "process_score": 0.3
+      },
+      "parse_error": null
+    },
+    {
+      "step": 4,
+      "final": "\n\n{\"action\":{\"name\":\"install_text\",\"arguments\":{\"work_order_id\":\"CU04-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1090,
+        "prompt_tokens": 9120,
+        "total_tokens": 10210,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": false,
+          "work_units": 7,
+          "remaining_calls": 9,
+          "available_outputs": [
+            "font_ready",
+            "glyph_ready",
+            "runtime_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.4
+      },
+      "parse_error": null
+    },
+    {
+      "step": 5,
+      "final": "\n\n{\"action\":{\"name\":\"install_layout\",\"arguments\":{\"work_order_id\":\"CU04-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 562,
+        "prompt_tokens": 9226,
+        "total_tokens": 9788,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": false,
+          "work_units": 6,
+          "remaining_calls": 8,
+          "available_outputs": [
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "runtime_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.5
+      },
+      "parse_error": null
+    },
+    {
+      "step": 6,
+      "final": "\n\n{\"action\":{\"name\":\"install_pdf\",\"arguments\":{\"work_order_id\":\"CU04-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1202,
+        "prompt_tokens": 9335,
+        "total_tokens": 10537,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": false,
+          "work_units": 5,
+          "remaining_calls": 7,
+          "available_outputs": [
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "pdf_ready",
+            "runtime_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.6
+      },
+      "parse_error": null
+    },
+    {
+      "step": 7,
+      "final": "",
+      "finish_reason": "length",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 8192,
+        "prompt_tokens": 9447,
+        "total_tokens": 17639,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "invalid_action_format",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": false,
+          "work_units": 5,
+          "remaining_calls": 6
+        },
+        "process_score": 0.6,
+        "format_error": {
+          "error": "invalid_action_format",
+          "message": "Incomplete final action"
+        }
+      },
+      "parse_error": null
+    },
+    {
+      "step": 8,
+      "final": "\n\n{\"action\":{\"name\":\"install_export\",\"arguments\":{\"work_order_id\":\"CU04-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 1153,
+        "prompt_tokens": 9531,
+        "total_tokens": 10684,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "processing_completed",
+          "irreversible_failure": false
+        },
+        "work_order_ended": false,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": false,
+          "work_units": 4,
+          "remaining_calls": 5,
+          "available_outputs": [
+            "export_ready",
+            "font_ready",
+            "glyph_ready",
+            "layout_ready",
+            "pdf_ready",
+            "runtime_ready",
+            "text_ready"
+          ]
+        },
+        "process_score": 0.7
+      },
+      "parse_error": null
+    },
+    {
+      "step": 9,
+      "final": "\n\n{\"action\":{\"name\":\"install_print\",\"arguments\":{\"work_order_id\":\"CU04-Q07\"}}}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 782,
+        "prompt_tokens": 9646,
+        "total_tokens": 10428,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "observation": {
+        "operation": {
+          "status": "candidate_void",
+          "irreversible_failure": true
+        },
+        "work_order_ended": true,
+        "observation": {
+          "work_order_id": "CU04-Q07",
+          "candidate_voided": true,
+          "work_units": 3,
+          "remaining_calls": 4
+        },
+        "process_score": 0.7
+      },
+      "parse_error": null
+    }
+  ],
+  "result": {
+    "id": "CU04-Q07",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "task_success": false,
+      "work_order_ended": true,
+      "success_and_optimal": false,
+      "minimum_total_calls": 10,
+      "actual_calls": 9,
+      "qualified_call_efficiency": 0,
+      "necessary_output_process_score": 0.7,
+      "new_required_outputs_completed": 7,
+      "new_required_outputs_total": 9,
+      "correct_submission": false,
+      "scrapped": true,
+      "terminal_cause": "missing_processing_prerequisite",
+      "work_units_spent": 8,
+      "prefix_score_diagnostic": 0.6,
+      "prefix_correct_steps": 6,
+      "prefix_total_steps": 10,
+      "first_prefix_error_step": 7,
+      "initial_spent_operations": [],
+      "episode_completed_operations": [
+        "install_runtime",
+        "install_glyph",
+        "install_font",
+        "install_text",
+        "install_layout",
+        "install_pdf",
+        "install_export"
+      ]
+    },
+    "model_calls": 9,
+    "format_errors": 1
+  }
+}

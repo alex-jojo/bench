@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/orders/v1/custom/models/dispatch.test.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# File Ownership Determination\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nClassify file ownership by evaluating path conditions in priority order to assign the correct team.\\n\\n## Possible Strategies\\n1. Check if the path matches condition **a** (payments directory directly after `sdk/src/` or `sdk/tests/`). If yes, assign to `@example/payments`.\\n2. If not, check if the path starts with `sdk/tests/` (condition **b**). If yes, assign to `@example/quality`.\\n3. If neither **a** nor **b** apply, check for presence of `generated`, `v2`, or `models` directories (conditions **c**, **d**, or **e**). If found, assign to `@example/sdk-tooling`.\\n4. If all previous conditions fail, check if the filename ends with `.py` (condition **f**). If yes, assign to `@example/core`.\\n\\n## Retrieved Lessons\\n- **file-ownership-rules**: Prioritize checking for `payments` directories first, then `tests` directories, followed by `generated/v2/models` directories, and finally filename suffixes. Conditions are evaluated in this strict order, with no exceptions.\\n\\n## Execution Checklist\\n- **Check condition a**: Is the path `sdk/src/payments/` or `sdk/tests/payments/`?  \\n  - If yes → Label: `@example/payments`  \\n  - If no → Proceed to condition b  \\n- **Check condition b**: Does the path start with `sdk/tests/`?  \\n  - If yes → Label: `@example/quality`  \\n  - If no → Proceed to condition c/d/e  \\n- **Check condition c/d/e**: Are any directory components `generated`, `v2`, or `models`?  \\n  - If yes → Label: `@example/sdk-tooling`  \\n  - If no → Proceed to condition f  \\n- **Check condition f**: Does the filename end with `.py`?  \\n  - If yes → Label: `@example/core`  \\n  - If no → Label: `@example/core` (fallback)  \\n\\n## Cautions\\n- Conditions are evaluated in strict priority order. A `models` directory in a subpath (e.g., `sdk/src/payments/models/`) does not override higher-priority conditions like `sdk/tests/`.\\n- The `.ts` filename suffix in this case does not trigger the default (`@example/core`) because higher-priority conditions are met first.\\n- Ensure the path is split into components correctly (e.g., `sdk/tests/orders/v1/custom/models/dispatch.test.ts` → `[\\\"sdk\\\", \\\"tests\\\", \\\"orders\\\", \\\"v1\\\", \\\"custom\\\", \\\"models\\\", \\\"dispatch.test.ts\\\"]`).\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/quality\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 912,
+        "prompt_tokens": 1129,
+        "total_tokens": 2041,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/quality"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q06",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

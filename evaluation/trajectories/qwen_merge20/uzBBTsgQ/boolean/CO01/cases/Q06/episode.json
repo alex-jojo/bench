@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/src/orders/v1/custom/codecs/dispatch_codec.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n### Skill for Team Ownership Determination\\n\\n**Decision Procedure**  \\nEvaluate the path against the following conditions in order. The first true condition determines the team. If none apply, use the default.  \\n\\n1. **Condition a**: If the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (i.e., the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`), the team is **@example/payments**.  \\n   - *Example*: `sdk/tests/payments/v1/custom/models/test_dispatch.py` → @example/payments.  \\n   - *Priority*: Overrides all other conditions.  \\n\\n2. **Condition b**: If the path starts with `sdk/tests/`, the team is **@example/quality**.  \\n   - *Example*: `sdk/tests/orders/v1/generated/models/test_dispatch.ts` → @example/quality.  \\n   - *Priority*: Overrides condition c/d/e.  \\n\\n3. **Condition c/d/e**: If any directory component is `generated`, `v2`, or `models` (regardless of depth), the team is **@example/sdk-tooling**.  \\n   - *Example*: `sdk/src/orders/v2/generated/models/dispatch.ts` → @example/sdk-tooling.  \\n   - *Priority*: Overrides default.  \\n\\n4. **Default**: If none of the above conditions are met, the team is **@example/core**.  \\n   - *Example*: `sdk/src/orders/v1/custom/codecs/dispatch_codec.ts` → @example/core.  \\n\\n---\\n\\n### **Guidance**  \\n- **Condition a** takes precedence over all other conditions, including `sdk/tests/` (condition b) or `generated`/`v2`/`models` (condition c/d/e).  \\n- **Condition b** maps to `@example/quality` for paths starting with `sdk/tests/`, even if nested directories like `generated` or `models` exist.  \\n- **Condition c/d/e** maps to `@example/sdk-tooling` for paths containing `generated`, `v2`, or `models` directories. This overrides the default but does not override condition a or b.  \\n- **Default** applies only if none of the above conditions are satisfied.  \\n\\n---\\n\\n### **Unresolved Alternatives**  \\n1. **Generated directories**: While `generated` directories (condition c) map to `@example/sdk-tooling`, some examples (e.g., H10) suggest ambiguity. Further validation is needed for nested `generated` directories.  \\n2. **Condition b conflicts**: H05 claims `sdk/tests/` maps to `@example/core`, but most sources (e.g., H06, H08) align with `@example/quality`. This discrepancy requires clarification.  \\n3. **Model directories**: `models` (condition e) may overlap with `generated` or `v2` in some paths, but the current rules treat them as separate triggers for `@example/sdk-tooling`.  \\n\\n---\\n\\n### **Instance-Specific Notes**  \\n- Always prioritize **condition a** for paths under `sdk/src/payments/` or `sdk/tests/payments/`.  \\n- For `sdk/tests/` paths, use **condition b** to map to `@example/quality` unless overridden by higher-priority conditions.  \\n- Use **condition c/d/e** for paths containing `generated`, `v2`, or `models` directories.  \\n- Default to `@example/core` only when no other conditions apply.  \\n\\nThis skill balances the priority hierarchy and resolves conflicts observed in the sources while preserving flexibility for edge cases.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/core\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 418,
+        "prompt_tokens": 1311,
+        "total_tokens": 1729,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/core"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": true
+      }
+    }
+  ],
+  "result": {
+    "id": "Q06",
+    "tested": true,
+    "success": true,
+    "grade": {
+      "success": true,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

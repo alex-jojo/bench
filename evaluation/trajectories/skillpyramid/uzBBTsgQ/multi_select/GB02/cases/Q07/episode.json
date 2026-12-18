@@ -1,0 +1,81 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "### Task\n\nPack and seal the gift box for the current order. The shelf lists the available items. Use the current observation and any supplied reference material.\n\n### Fact definitions\n\n- birthday is true when \"Birthday occasion\" is marked Yes on the order slip and false when it is marked No.\n- member is true when the customer is a store member and false when they have no store membership.\n- first_order is true for the customer's first purchase from this store and false when they have bought here before.\n- gift_wrap is true when \"Gift wrapping\" is marked Yes on the order slip and false when it is marked No.\n- courier is true for courier delivery and false for pickup at the counter.\n\n### Historical records\n\nEach recorded attempt is a separate episode. Its task_success grades the final result. A failed outcome alone does not identify a particular mistake. In a successful attempt, the sealed box shows exactly which items were required and how many units of each. When two attempts have the same order attributes, compare the quantities in their final boxes.\n\n### Policy\n\nThis store uses one fixed packing policy. Decide whether each shelf item belongs in the box. Each candidate may be always required, never required, or required according to at most two of the five attributes. Evaluate each candidate separately.\n\n### Available tools\n\n- pack(item) — item is one shelf ID (string).\n- seal() — takes an empty arguments object.\n\nThe box starts empty. Each pack call adds one unit, even if that item is already present. Items cannot be removed. The observation shows the box, the remaining calls, and the session status.\n\n### Completion\n\nCall seal when the box contains exactly one unit of every required item and no other items. Packing order is unrestricted. Reserve one call to finish. The final grade is hidden during the current episode.\n\nIn each historical episode, observation.reward records the points earned by that action. The first successful pack of each required item earns 1. The first pack of an unneeded item, extra copies, invalid calls and sealing earn 0. An item never packed has no step label. A failed box can contain rewarded steps, and full process credit can coexist with an incorrect final box. task_success grades the sealed box.\n\n### First user message\n\nRead the work order and its catalog. Use the IDs in the work order when calling tools. Any reference material follows the work order.\n\n### Subsequent user messages\n\nAfter a call, read the JSON object following the observation heading. At the top level, ok (boolean) says whether the tool call succeeded. If false, error (string) explains the rejection. calls_left (integer) counts the remaining calls. box is the entire updated array of item IDs, including duplicates. status is open, sealed, or exhausted. Only open permits another action. Step scores are hidden in this run. Live tool results omit reward. A missing reward conveys no score.\n\nExample action shape (replace placeholders with current values and supply all fields required for the chosen action)\n{\"tool\":\"pack\",\"arguments\":{\"item\":\"<shelf ID>\"}}\n\nThe budget is 12 calls, including rejected calls and the final action. Reserve one call to finish. Send the final action on its own turn once the completion conditions are met.\n\n### Strict action protocol\n\nRead the latest observation and choose exactly one action from the tool catalog.\nYour entire final response must be one valid JSON object with exactly two keys, \"tool\" and \"arguments\". Use one listed tool name as a string and put its named parameters in the arguments object. Copy IDs exactly as supplied in the current episode. For a tool without parameters, use an empty arguments object.\nStart the response with { and stop at its matching }. Never send a second object, a JSON array of calls, a Markdown fence, comments, or explanatory text.\n\nWait for the environment's observation before choosing the next action. Use the observed state and remaining budget. If a call is rejected, use the returned state to recover. Avoid repeating completed work.\n\nFor this turn, send one tool-call object. Stop at its closing brace and wait.\n\nChoose the next action from the current box contents. An item enters the box only after a successful pack call. If a required item is missing, call pack for one missing item and wait for the updated box. Call seal only when the observed box contains exactly one of each required item and nothing else."
+    },
+    {
+      "role": "user",
+      "content": "# Gift counter · Courier delivery\n\nThe customer has no store membership. They have bought from this store before. They requested courier delivery. On the order slip, they marked \"No\" for \"Birthday occasion\" and \"Yes\" for \"Gift wrapping\".\n\nThere's an empty box on the counter. Pack it according to this store's policy and seal it for courier delivery.\n\nShelf labels\n\n| ID | Item |\n| --- | --- |\n| a | Tea |\n| b | Cookies |\n| c | Birthday card |\n| d | Tasting sample |\n| e | Decorative ribbon |\n| f | Extra cushioning pad |\n| x | Brand sticker |\n| y | Coaster |\n\nUse pack to add one unit by shelf ID. Once packed, an item stays in the box. You have 12 calls, including seal.\n\n### Reference material (skill)\n\n# Gift Box Packing Policy for Gift Wrap and Courier Delivery\n\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\n\n## Purpose\nDetermine which shelf items to pack based on gift_wrap and courier attributes, then seal the box with exactly one unit of each required item.\n\n## Possible Strategies\n1. Confirm order attributes: gift_wrap=true, courier=true, birthday=false, member=false, first_order=false\n2. Apply conditional-item-inclusion rules for gift_wrap:\n   - Pack e (Decorative ribbon) when gift_wrap is true\n3. Apply courier-specific rule:\n   - Pack f (Extra cushioning pad) when courier is true\n4. Verify no other items (a, b, c, d, x, y) are required based on attribute combinations\n5. Seal the box after confirming exactly one unit of each required item\n\n## Retrieved Lessons\n- From multi-select-gb02-r05: Courier delivery requires f (Extra cushioning pad)\n- From conditional-item-inclusion: Gift wrapping requires e (Decorative ribbon)\n- From multi-select-gb02-r04: First_order and gift_wrap combination requires d (Tasting sample) - not applicable here\n- From multi-select-gb02-r09: Items x (Brand sticker) and y (Coaster) are never required\n\n## Execution Checklist\n- [ ] Verify current attributes: gift_wrap=true, courier=true\n- [ ] Pack e (Decorative ribbon) using `pack(\"e\")`\n- [ ] Pack f (Extra cushioning pad) using `pack(\"f\")`\n- [ ] Confirm box contains exactly [\"e\",\"f\"] before sealing\n- [ ] Call `seal()` when box contains exactly one unit of each required item\n\n## Cautions\n- Assumes no additional requirements from untested attributes (member, first_order, birthday)\n- Ensures no extra items (a, b, c, d, x, y) are included\n- Requires exactly one unit of each required item before sealing\n\nCurrent observations and environment feedback always override this skill.\n\nObserved box now: []\nWhich ONE tool call should execute now? If a required item is missing from the observed box, choose one missing item and call pack. Choose seal only when the observed box already contains exactly the required items."
+    }
+  ],
+  "steps": [
+    {
+      "action": "{\"tool\":\"pack\",\"arguments\":{\"item\":\"e\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "box": [
+          "e"
+        ],
+        "calls_left": 11,
+        "status": "open"
+      },
+      "reward": 1,
+      "points": 1
+    },
+    {
+      "action": "{\"tool\":\"pack\",\"arguments\":{\"item\":\"f\"}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "box": [
+          "e",
+          "f"
+        ],
+        "calls_left": 10,
+        "status": "open"
+      },
+      "reward": 1,
+      "points": 2
+    },
+    {
+      "action": "{\"tool\":\"seal\",\"arguments\":{}}",
+      "usable": true,
+      "event": {
+        "ok": true,
+        "box": [
+          "e",
+          "f"
+        ],
+        "calls_left": 9,
+        "status": "sealed"
+      },
+      "reward": 0,
+      "points": 2
+    }
+  ],
+  "result": {
+    "id": "Q07",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "task_success": false,
+      "status": "sealed",
+      "process_points": 2,
+      "max_process_points": 4,
+      "process_rate": 0.5,
+      "action_protocol": "multi-select-legal-action-v1",
+      "show_step_rewards": false,
+      "case": "Q07",
+      "instance": "GB02",
+      "method": "skillpyramid",
+      "calls": 3,
+      "exact": false,
+      "system_sha256": "d645fbc1a1efa56e74bce23f80525c6d202958d466f40e9b979e577cd5916fb8",
+      "prompt_sha256": "31f726561b1ff91c468faea56ef4bce5b34135f8337310d924951940039830f7"
+    },
+    "model_calls": 3,
+    "format_errors": 0
+  }
+}

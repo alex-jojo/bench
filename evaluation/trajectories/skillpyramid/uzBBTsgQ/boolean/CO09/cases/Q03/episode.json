@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/tests/payments/v1/generated/codecs/refund_codec.test.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# SDK File Ownership Determination\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nClassify file ownership by applying prioritized path interpretation rules to map paths to CODEOWNERS teams.\\n\\n## Possible Strategies\\n1. Split the path into components and identify the filename\\n2. Check if the path matches condition a (payments directory)\\n3. If not, check condition b (tests prefix)\\n4. If not, check conditions c/d/e (generated/v2/models directories)\\n5. Default to condition f (.py files) if no other conditions match\\n\\n## Retrieved Lessons\\n- sdk-team-ownership-rules: Paths under `sdk/tests/payments/` always map to `@example/payments` regardless of deeper directories\\n- Priority order: a > b > (c/d/e) > f\\n- `.test.ts` files use the same logic as `.py` files but follow the same condition priority\\n\\n## Execution Checklist\\n- Split path into components: [\\\"sdk\\\", \\\"tests\\\", \\\"payments\\\", \\\"v1\\\", \\\"generated\\\", \\\"codecs\\\", \\\"refund_codec.test.ts\\\"]\\n- Check condition a: Path starts with `sdk/tests/payments/` → TRUE\\n- Apply team: @example/payments (condition a takes priority over other conditions)\\n\\n## Cautions\\n- Paths with `generated` directories still follow the same condition priority\\n- `.test.ts` files use the same logic as `.py` files but are not classified under `@example/core`\\n- Always verify condition priority order (a > b > c/d/e > f)\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/payments\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 337,
+        "prompt_tokens": 845,
+        "total_tokens": 1182,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/payments"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q03",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

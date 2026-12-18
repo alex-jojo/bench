@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/src/payments/v2/generated/models/refund.ts\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Skill:**  \\nIf the path contains the directory `v2` (fact d) or `models` (fact e) at any depth, the team is `@example/core`. If the path starts with `sdk/tests/` (fact b), the team is `@example/quality`. If the path starts with `sdk/src/payments/` (fact a), the team is `@example/payments`. If the path contains `generated` (fact c), the team is `@example/sdk-tooling`. If none of these conditions are met, the default is `@example/core`.  \\n\\n**Condition Order:**  \\n1. Check for `v2` or `models` (d/e) → `@example/core`  \\n2. Check for `sdk/tests/` (b) → `@example/quality`  \\n3. Check for `sdk/src/payments/` (a) → `@example/payments`  \\n4. Check for `generated` (c) → `@example/sdk-tooling`  \\n5. Default → `@example/core`  \\n\\n**Guidance:**  \\n- Prioritize `v2`/`models` (d/e) over `sdk/tests/` (b) and `sdk/src/payments/` (a) for `@example/core`.  \\n- `generated` (c) overrides all other conditions except when explicitly overridden by higher-priority rules (e.g., `sdk/tests/` in H14).  \\n- `sdk/src/payments/` (a) maps to `@example/payments` unless `v2`/`models` (d/e) are present, which take precedence.  \\n- Resolve conflicts by evaluating conditions in the specified order, ensuring `v2`/`models` (d/e) and `generated` (c) are checked first.  \\n\\n**Unresolved Alternatives:**  \\n- Could `generated` (c) in nested directories (e.g., `v2/generated`) still apply? The rules specify `generated` at any depth, so this is already covered.  \\n- Could `v2`/`models` (d/e) in non-payment paths (e.g., `orders/v2/models`) map to `@example/core`? Confirmed in H01 and H19, but requires validation for other modules.  \\n- Could `sdk/src/payments/` (a) map to `@example/core` in some cases (e.g., H17)? Confirmed, but inconsistent with H02, suggesting context-dependent mappings.  \\n\\n**Instance-Specific Notes:**  \\n- The presence of `v2`/`models` (d/e) in paths under `sdk/src/payments/` (a) overrides the `payments` team, mapping to `@example/core`.  \\n- `generated` (c) takes precedence over `sdk/tests/` (b) in H14, but this may not apply universally.  \\n- Ensure `v2`/`models` (d/e) are checked before `sdk/tests/` (b) and `sdk/src/payments` (a) to align with H01 and H17.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/core\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 991,
+        "prompt_tokens": 1182,
+        "total_tokens": 2173,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/core"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q10",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

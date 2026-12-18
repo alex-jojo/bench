@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/src/orders/v1/generated/models/dispatch.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"# SDK Team Ownership Determination\\n\\nThis skill is a reference for planning, not a fixed action prescription. The agent must adapt it to the current observation and environment feedback.\\n\\n## Purpose\\nAssign the correct team to a file path based on hierarchical condition evaluation.\\n\\n## Possible Strategies\\n1. Check if the path starts with `sdk/src/payments/` or `sdk/tests/payments/` (condition a) → @example/payments\\n2. If not, check if the path starts with `sdk/tests/` (condition b) → @example/quality\\n3. If not, check for `generated`, `v2`, or `models` directories at any depth (condition c/d/e) → @example/sdk-tooling\\n4. Default to @example/core if none of the above conditions are met\\n\\n## Retrieved Lessons\\n- **CO-co03-h04**: Paths starting with `sdk/src/payments/` always map to @example/payments (condition a)\\n- **CO-co03-h08**: Condition a takes precedence over other conditions\\n- **CO-co03-h16**: Generated/v2 directories can create ambiguous mappings but are evaluated after condition a\\n- **sdk-team-ownership**: Prioritized condition evaluation is critical\\n\\n## Execution Checklist\\n- **Check condition a**: Is the directory immediately after `sdk/src/` or `sdk/tests/` exactly `payments`?  \\n  - For `sdk/src/orders/v1/generated/models/dispatch.py`: No (directory is `orders`)\\n- **Check condition b**: Does the path start with `sdk/tests/`?  \\n  - No (starts with `sdk/src/`)\\n- **Check condition c/d/e**: Does the path contain `generated`, `v2`, or `models` at any depth?  \\n  - Yes (`generated` and `models` are present)\\n- **Assign team**: Based on condition c/d/e → @example/sdk-tooling\\n\\n## Cautions\\n- Condition order is strictly enforced (a > b > c/d/e)\\n- Generated/v2/models directories may create ambiguous mappings\\n- Filename suffix (.py) is only used as default if all conditions fail\\n- The example `sdk/src/orders/v2/generated/codecs/dispatch_codec.py` labeled as @example/payments suggests potential rule exceptions, but current path follows standard condition evaluation\\n\\nCurrent observations and environment feedback always override this skill.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/sdk-tooling\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 402,
+        "prompt_tokens": 991,
+        "total_tokens": 1393,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/sdk-tooling"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q06",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

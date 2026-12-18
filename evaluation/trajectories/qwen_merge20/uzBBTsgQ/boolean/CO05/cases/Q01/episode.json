@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead the path of the single changed file and choose the team that owns it in the current repository.\n\nShared Public Task Structure\nPath Interpretation Rules\n\nSplit the path on `/`. The last component is the filename.\n\na = The directory immediately after `sdk/src/` or `sdk/tests/` is exactly `payments`.\n    Both `sdk/src/payments/` and `sdk/tests/payments/` satisfy a.\n    Determine the module from this directory alone. Ignore the filename, the file's business purpose, and any later directory named `payments`.\nb = The path starts with `sdk/tests/`.\nc = A directory component is exactly `generated`.\nd = A directory component is exactly `v2`.\ne = A directory component is exactly `models`.\nf = The filename ends with `.py`.\n\nFor c, d, and e, a matching directory may occur at any depth. It does not have to be the file's immediate parent.\nFor example, `generated/models/file.py` satisfies both c and e, while `generated_models/file.py` satisfies neither.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, two or three facts joined by AND or by OR, X AND (Y OR Z), or X OR (Y AND Z).\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"@example/payments\", \"@example/quality\", \"@example/sdk-tooling\", \"@example/core\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"path\": \"sdk/src/orders/v2/custom/codecs/dispatch_codec.py\", \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n### Skill: Determine Team Ownership Based on Path Conditions\\n\\n**Priority Order of Evaluation:**\\n\\n1. **Condition a** (Payments Directory):  \\n   - **Rule**: If the directory immediately after `sdk/src/` or `sdk/tests/` is `payments`, the team is **@example/payments**.  \\n   - **Override**: This condition takes precedence over all other conditions (including `generated`, `v2`, `models`, and `tests`).  \\n   - **Example**: `sdk/tests/payments/v2/generated/models/test_refund.py` → `@example/payments`.  \\n\\n2. **Condition b** (Tests Root):  \\n   - **Rule**: If the path starts with `sdk/tests/`, the team is **@example/quality**.  \\n   - **Override**: This condition applies only if **condition a** is not met.  \\n   - **Example**: `sdk/tests/orders/v2/generated/models/test_dispatch.py` → `@example/quality`.  \\n\\n3. **Condition c/d/e** (Generated, v2, or Models):  \\n   - **Rule**: If the path contains a directory named `generated`, `v2`, or `models`, the team is **@example/sdk-tooling**.  \\n   - **Override**: This condition applies only if **condition a** and **condition b** are not met.  \\n   - **Example**: `sdk/src/payments/v2/generated/codecs/refund_codec.ts` → `@example/sdk-tooling`.  \\n\\n4. **Condition f** (Filename Ends with `.py`):  \\n   - **Rule**: If the filename ends with `.py`, the team is **@example/core**.  \\n   - **Override**: This condition applies only if **conditions a, b, and c/d/e** are not met.  \\n   - **Example**: `sdk/tests/payments/v1/models/test_refund.py` → `@example/core`.  \\n\\n5. **Default**:  \\n   - **Rule**: If none of the above conditions are met, the team is **@example/core**.  \\n   - **Example**: `sdk/src/payments/v1/custom/test_refund.txt` → `@example/core`.  \\n\\n---\\n\\n### **Unresolved Conflicts and Alternatives**  \\n- **Conflict in H11**: The path `sdk/src/payments/v2/generated/codecs/refund_codec.ts` satisfies **condition a** (payments directory) and **condition d** (v2). According to the skill above, **condition a** takes precedence, but the source claims **condition d** overrides it. This contradiction highlights a potential ambiguity in the evaluation order.  \\n- **Edge Case in H19**: The path `sdk/tests/payments/v2/custom/models/refund.test.ts` satisfies **condition a** and **condition b**. The skill prioritizes **condition a**, but the source suggests **condition b** takes precedence. This discrepancy may require further validation.  \\n- **Versioning in `v1`**: While `v2` is explicitly mapped to **@example/sdk-tooling**, the presence of `v1` in a path (e.g., `sdk/tests/payments/v1/models/test_refund.py`) does not trigger any rule, as per the skill. This remains an unresolved edge case.  \\n\\n---\\n\\n### **Instance-Specific Guidance**  \\n- Always evaluate **condition a** first to avoid overriding payments-specific ownership.  \\n- If **condition a** is not met, check **condition b** for `sdk/tests/` paths.  \\n- For paths with `generated`, `v2`, or `models` directories, prioritize **condition c/d/e** only if **conditions a and b** are false.  \\n- Use **condition f** (`.py` files) as a fallback, but ensure it does not override higher-priority conditions.  \\n- For paths not matching any explicit rule, default to **@example/core**.  \\n\\nThis skill balances the priority of conditions while resolving conflicts based on the majority of sources, though some edge cases remain unresolved.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"@example/sdk-tooling\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 959,
+        "prompt_tokens": 1390,
+        "total_tokens": 2349,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "@example/sdk-tooling"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q01",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}

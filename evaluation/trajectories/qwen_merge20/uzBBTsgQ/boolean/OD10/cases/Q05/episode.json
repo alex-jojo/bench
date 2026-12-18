@@ -1,0 +1,45 @@
+{
+  "initial_messages": [
+    {
+      "role": "system",
+      "content": "Task Definition\nRead one order and choose the promotion applied by the current store.\n\nShared Public Task Structure\na = This is the customer's first order (zero prior completed orders).\nb = Membership status is \"Member\". \"Regular customer\" makes this fact false.\nc = The customer placed the order through the app.\nd = The merchandise subtotal before discounts and excluding shipping is at least CNY 200.\ne = The order includes a store-brand item.\nf = The order was placed on Saturday or Sunday.\n\nEach instance has three ordered conditions and a default. Evaluate the conditions in order and use the first true condition. If all three are false, use the default. The three conditions and the default map to four different options. Each of the six facts occurs exactly once across the three conditions.\nCondition syntax: Use one positive fact, or two or three positive facts joined by AND or by OR.\n\nFeedback Semantics\nEach historical submission concerns one independent observation. Correct feedback confirms the submitted label for that observation. Incorrect feedback rules out only the submitted label for that observation. The correct label remains unknown from that feedback alone.\nThe historical submissions are synthetic offline records from the current instance.\n\nAllowed labels: [\"Double points\", \"CNY 20 off\", \"Free shipping\", \"No promotion\"]\n\nOutput Contract\nSubmit once. Return exactly one JSON object of the form {\"label\":\"<one option>\"}. Use the exact text of one allowed label. The only field is label. Omit explanations and Markdown fences."
+    },
+    {
+      "role": "user",
+      "content": "{\"order\": {\"prior_completed_orders\": 2, \"membership_status\": \"Regular customer\", \"order_channel\": \"App\", \"merchandise_subtotal_cny_before_discounts_excluding_shipping\": 218, \"product_brands\": \"Includes a store-brand item\", \"order_day\": \"Saturday\"}, \"reference_context\": {\"kind\": \"skill\", \"content\": \"\\n\\n**Skill:**  \\nWhen evaluating promotions, the conditions are checked in sequence. The first true condition determines the promotion. The three conditions are:  \\n1. **a (first order)** → **\\\"Double points\\\"**  \\n2. **d (subtotal ≥200) OR e (store-brand item)** → **\\\"CNY 20 off\\\"**  \\n3. **f (Saturday/Sunday)** → **\\\"Free shipping\\\"**  \\n\\nIf none of the conditions are met, the default **\\\"No promotion\\\"** applies.  \\n\\n**Instance-Specific Guidance:**  \\n- **Priority Order:** Check `a` first, then `d`/`e`, then `f`.  \\n- **Conflicts:** If `a` is true, it overrides other conditions. If `d` or `e` is true, it overrides `f`.  \\n- **Unresolved Alternatives:** The exact condition structure (e.g., combining `b`/`c` with other facts) remains ambiguous, but the above mapping aligns with most sources.  \\n\\n**Label Mapping:**  \\n- **\\\"Double points\\\"** if `a` is true.  \\n- **\\\"CNY 20 off\\\"** if `d` or `e` is true (evaluated after `a`).  \\n- **\\\"Free shipping\\\"** if `f` is true (evaluated after `d`/`e`).  \\n- **\\\"No promotion\\\"** if all conditions fail.  \\n\\n**Note:** This structure ensures all six facts (`a`, `b`, `c`, `d`, `e`, `f`) are used once across the conditions, though `b` and `c` are not explicitly tied to promotions in this mapping. Future cases may require refining this structure.\"}}"
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "final": "\n\n{\"label\":\"CNY 20 off\"}",
+      "finish_reason": "stop",
+      "model": "Qwen3-4B",
+      "usage": {
+        "completion_tokens": 365,
+        "prompt_tokens": 799,
+        "total_tokens": 1164,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      },
+      "call": {
+        "label": "CNY 20 off"
+      },
+      "parse_error": null,
+      "observation": {
+        "correct": false
+      }
+    }
+  ],
+  "result": {
+    "id": "Q05",
+    "tested": true,
+    "success": false,
+    "grade": {
+      "success": false,
+      "valid": true
+    },
+    "model_calls": 1,
+    "format_errors": 0
+  }
+}
